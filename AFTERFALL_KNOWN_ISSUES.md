@@ -15,7 +15,7 @@ No known fault loses progress, stops the game or blocks an ending.
 | Contributor names | The names | The credits name the packs |
 
 ## Limits
-- The first room after loading can show one or two long frames, 180 ms at most in the last measurement, while pictures reach the graphics card. Play waits at the door for the main pictures.
+- The first room after loading can show one or two long frames, up to 183 ms in the slowest measurement, while pictures reach the graphics card. Play waits at the door for the main pictures.
 - Vertical scroll in long lists follows the focus. With 150% text and the test language, which adds 40% to every text, a few labels end in cut filler marks. English fits.
 - An input recording ends after about an hour of busy play, so a longer Infinite Descent leaves no ghost to race. Its record is kept.
 - Changing one's mind about a letter is not possible in the same save. New Game+ asks again.
