@@ -235,8 +235,10 @@ pub fn pack(b: &[u8]) -> Option<Vec<u8>> {
     w.out.extend_from_slice(&b[..from]);
     w.out.extend_from_slice(&b[from + len..]);
     let samples: Vec<i32> = b[from..from + len]
-        .chunks_exact(2)
-        .map(|v| i32::from(i16::from_le_bytes([v[0], v[1]])))
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|v| i32::from(i16::from_le_bytes(*v)))
         .collect();
     for part in samples.chunks(BLOCK * channels) {
         if channels == 1 {

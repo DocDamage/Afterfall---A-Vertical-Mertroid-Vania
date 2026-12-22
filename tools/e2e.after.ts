@@ -226,6 +226,53 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     t.same(await t.ev(`[app.main.af.best.rush.runs, app.main.af.best.rush.clears]`), [1, 0], 'one attempt, no victory')
   },
 
+  /** Photo mode, a race against the best attempt, and language and assistance settings. */
+  async extras(t) {
+    await t.open()
+    await t.load(into(8, 'station', 0))
+    await t.until(`app.view.ready(app.G) && app.G.run.tick > 30`, 'the Station')
+    await t.key('F8')
+    await t.until(`app.nav.top?.id === 'photo'`, 'photo mode')
+    const tick = await t.ev<number>(`app.G.run.tick`)
+    for (let i = 0; i < 4; i++) await t.key('ArrowRight')
+    t.ok((await t.ev<string>(`document.querySelector('#menu .photo .num').textContent`)).includes('1.50'), 'the zoom answers the arrow keys')
+    const got = t.page.waitForEvent('download')
+    await t.press('save')
+    const file = await (await got).path()
+    const png = readFileSync(file)
+    const size = await t.ev<number[]>(`[app.view.canvas.width, app.view.canvas.height]`)
+    t.same([png.toString('latin1', 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)], ['PNG', ...size], 'the saved picture')
+    t.ok(png.length > 100000, `the picture shows something (${png.length} bytes)`)
+    t.same(await t.ev(`app.G.run.tick`), tick, 'time stands still for a photo')
+    await t.key('Escape')
+    await t.until(`app.nav.top?.id !== 'photo'`, 'the end of photo mode')
+    // A language that is written from right to left turns the pages around, and back again.
+    await t.ev(`app.apply({ ...app.settings, locale: 'mirror' })`)
+    t.same(await t.ev(`document.body.dir`), 'rtl', 'the direction of the page')
+    await t.ev(`app.apply({ ...app.settings, locale: 'en', ghost: true, dmg: 50 })`)
+    t.same(await t.ev(`document.body.dir`), 'ltr', 'the direction afterwards')
+    // The best attempt is kept as a recording and runs beside the next one.
+    await t.ev(`(app.apply({ ...app.settings, dmg: 100 }), app.G = ${JSON.stringify(rich())}, app.toTitle(), app.commit())`)
+    const enter = async () => {
+      await t.ev(`app.after.startMode('infinite', { seed: 5 })`)
+      await t.until(`app.where === 'infinite' && app.phase === 'playing' && !app.waited && app.G.run.act > 5`, 'Infinite', 30000)
+    }
+    await enter()
+    t.same(await t.ev(`app.after.racer`), null, 'nobody to race at first')
+    await t.hold(['KeyD'], `app.G.run.p.x > 6.5 || app.G.run.ord > 0`, 'walking off the first shelf')
+    await t.until(`app.G.run.act > 240`, 'two seconds')
+    const end = await t.ev<number[]>(`[app.G.run.tick, app.G.run.p.x]`)
+    await t.ev(`app.after.leave()`)
+    await t.until(`app.nav.top?.id === 'result'`, 'the result')
+    t.ok(await t.ev(`app.after.outcome.best`), 'a first attempt is a best attempt')
+    await t.ev(`app.toTitle()`)
+    await enter()
+    t.ok(await t.ev(`!!app.after.racer`), 'the earlier attempt races')
+    await t.until(`!app.after.racer || app.after.racer.G.run.p.x > 5`, 'the racer to walk its own way')
+    t.ok(await t.ev(`app.after.racer && app.G.run.p.x < 5`), `the racer moves alone (${end})`)
+    await t.shot('race')
+  },
+
   /** The last choice, its pictures and the credits. */
   async endings(t) {
     await t.open()
