@@ -7494,6 +7494,1374 @@
     "sha256": "9c73e304f175eeffcffaa23b5f10e22a94fbf435f70058c49f3f23bd7d0b073a"
   },
   {
+    "path": "painted/actors/acolyte/page-0.webp",
+    "bytes": 181036,
+    "spec": "2048x512",
+    "sha256": "619b9719bdc60bdd63dc0c2a8051a228a90ebef470ff8aa386c7af60fd3236d1"
+  },
+  {
+    "path": "painted/actors/acolyte/rig.json",
+    "bytes": 3682,
+    "spec": "data",
+    "sha256": "232a26b8b8496926ea83795a601f413987de06f559b237c6177bd56e4213cc9e"
+  },
+  {
+    "path": "painted/actors/broker/page-0.webp",
+    "bytes": 90196,
+    "spec": "1536x256",
+    "sha256": "c68a017de342a648c1fced550c92f1b1631be4dc0dd275e59bab3631faec6627"
+  },
+  {
+    "path": "painted/actors/broker/rig.json",
+    "bytes": 2245,
+    "spec": "data",
+    "sha256": "fae82fa7ec1e83f86965fe3c0b7a6dd29a678ac7e25e9a67e6134b00e1b2638e"
+  },
+  {
+    "path": "painted/actors/cleaver/page-0.webp",
+    "bytes": 93714,
+    "spec": "1536x256",
+    "sha256": "443bcbcd0e5b686427333fee2daa6ea07bed0f66000c161f520ff095d8cb6f8d"
+  },
+  {
+    "path": "painted/actors/cleaver/rig.json",
+    "bytes": 2332,
+    "spec": "data",
+    "sha256": "c86cfe692f3a533f4df0497bc5444d0b55cce350cca68aff3560543b07023372"
+  },
+  {
+    "path": "painted/actors/courier/page-0.webp",
+    "bytes": 997940,
+    "spec": "2048x2048",
+    "sha256": "3813278283228b0e606d75af56af68297f08fff3907e09798521b0e58a7e1403"
+  },
+  {
+    "path": "painted/actors/courier/page-1.webp",
+    "bytes": 229606,
+    "spec": "2048x512",
+    "sha256": "557461acf065acba700c945f5d05c18a0d9f3a63190beeda4d36821b6e0943ad"
+  },
+  {
+    "path": "painted/actors/courier/page-2.webp",
+    "bytes": 158552,
+    "spec": "2048x512",
+    "sha256": "bdf1cfdf00f057823211be44fed5235dfd79a435aa0a35ab358778f4be272d23"
+  },
+  {
+    "path": "painted/actors/courier/rig.json",
+    "bytes": 125602,
+    "spec": "data",
+    "sha256": "aa73cf646277f6c6dd667e66c0b8d29e0c642dd7fc740350138ee131b405ae24"
+  },
+  {
+    "path": "painted/actors/duelist/page-0.webp",
+    "bytes": 159668,
+    "spec": "2048x512",
+    "sha256": "19a8d4797efb381cea29c85bce5fd5857a2e4d89c4721a1ce62d20583db5c8e6"
+  },
+  {
+    "path": "painted/actors/duelist/rig.json",
+    "bytes": 3670,
+    "spec": "data",
+    "sha256": "60cec36f57777c6fb552dacb0a68f44b116e4eb67e8bf29dad2ac342f07e2580"
+  },
+  {
+    "path": "painted/actors/echo/page-0.webp",
+    "bytes": 736540,
+    "spec": "2048x1536",
+    "sha256": "9afcdc1515c934257ac87db55574d5bb6ba3812d40d258f306e6492bed36cd81"
+  },
+  {
+    "path": "painted/actors/echo/rig.json",
+    "bytes": 6512,
+    "spec": "data",
+    "sha256": "384ad806a8eae6c6365e5ec30055738697ac5be1c0064931da1f58ac3ef1c36c"
+  },
+  {
+    "path": "painted/actors/fangs/page-0.webp",
+    "bytes": 107804,
+    "spec": "1536x256",
+    "sha256": "bf9b37b70f03085b26d3fbaa92852d4b5786206ba2f77ac08ecb8d6242b6d41e"
+  },
+  {
+    "path": "painted/actors/fangs/rig.json",
+    "bytes": 2287,
+    "spec": "data",
+    "sha256": "7bd8788659c27381ae07bac4562d2b384c81416cdc95f79bdb9b000143f602fb"
+  },
+  {
+    "path": "painted/actors/fly/page-0.webp",
+    "bytes": 227268,
+    "spec": "2048x512",
+    "sha256": "59547fc3420db3044fab3c99221be9b3f4fca398fd7b36411a1892834634a251"
+  },
+  {
+    "path": "painted/actors/fly/rig.json",
+    "bytes": 3421,
+    "spec": "data",
+    "sha256": "4203c2b477fa1e8e9c7f1ddbab36f6512a91f0a6ebc30f09ddda49cde67ca5d9"
+  },
+  {
+    "path": "painted/actors/forge/page-0.webp",
+    "bytes": 113914,
+    "spec": "1536x256",
+    "sha256": "0b51ccf30fc8a145a9d58033505d0f3dc2cf9934f496ae795ec403879b3de657"
+  },
+  {
+    "path": "painted/actors/forge/rig.json",
+    "bytes": 2179,
+    "spec": "data",
+    "sha256": "7741ab76ad7632a0cad98a290f5b3a753f4a231d4905ad25ef78d0e2ea36ede6"
+  },
+  {
+    "path": "painted/actors/fraud/page-0.webp",
+    "bytes": 1031130,
+    "spec": "2048x1536",
+    "sha256": "3f958f5d0c6bb25425b7f06aba3d68fcaca0e9a010c2b80a661a2486c9b438e8"
+  },
+  {
+    "path": "painted/actors/fraud/rig.json",
+    "bytes": 6561,
+    "spec": "data",
+    "sha256": "1fe088d797ecce5692ff5890e1e651769ab405dd1f20d36cd6d7903277a44428"
+  },
+  {
+    "path": "painted/actors/gargoyle/page-0.webp",
+    "bytes": 216018,
+    "spec": "2048x512",
+    "sha256": "040f9fa0c4f45897b9b8c86fbda13f1a09ee5edded32fc170229b3a63c580275"
+  },
+  {
+    "path": "painted/actors/gargoyle/rig.json",
+    "bytes": 3728,
+    "spec": "data",
+    "sha256": "b6010c3629b87a17dc87602b48282d348334654a372891f85517ee247b993164"
+  },
+  {
+    "path": "painted/actors/gluttony/page-0.webp",
+    "bytes": 1170480,
+    "spec": "2048x1536",
+    "sha256": "dda1a41be69a4ae022e63540f41568e9c6dcd5a69784d8d52b7788a3d560c37c"
+  },
+  {
+    "path": "painted/actors/gluttony/rig.json",
+    "bytes": 6998,
+    "spec": "data",
+    "sha256": "c0072e3d05785b37e1751096992be72dc6efb5f90d4852fc04cf4da5b5906d77"
+  },
+  {
+    "path": "painted/actors/greed/page-0.webp",
+    "bytes": 1383096,
+    "spec": "2048x1536",
+    "sha256": "39fbe45d20853b14099569af95ca2948e25c062913e6257b68f9a3b53406db93"
+  },
+  {
+    "path": "painted/actors/greed/rig.json",
+    "bytes": 6847,
+    "spec": "data",
+    "sha256": "9c560bd414a704e470193d59680705b2fb9cdd072fed210457023622616f48bb"
+  },
+  {
+    "path": "painted/actors/heresy/page-0.webp",
+    "bytes": 1242214,
+    "spec": "2048x1536",
+    "sha256": "0a27ee1aaa69d4c4b87d87310c32d873c2a90f48a37f37e47fdbe98be716aae1"
+  },
+  {
+    "path": "painted/actors/heresy/rig.json",
+    "bytes": 6741,
+    "spec": "data",
+    "sha256": "911a3d07cf3ef6dd47ad20fa40e154b1fc9352716bdd4c3e873cf762295249b6"
+  },
+  {
+    "path": "painted/actors/imp/page-0.webp",
+    "bytes": 192998,
+    "spec": "2048x512",
+    "sha256": "b07afad984cc409555ad4ba356e97bb9ec0e0c554bed35e1d3cbb842639f8600"
+  },
+  {
+    "path": "painted/actors/imp/rig.json",
+    "bytes": 3528,
+    "spec": "data",
+    "sha256": "36adc0693cccc6202368e80d158cd3dfb56c3579a3bf9d3ac5ed74177eca3a41"
+  },
+  {
+    "path": "painted/actors/leech/page-0.webp",
+    "bytes": 183194,
+    "spec": "2048x512",
+    "sha256": "f1358e1a9f1fb15b3786db72f216abe8d2a745faf2777ad96429320a1a34d4e0"
+  },
+  {
+    "path": "painted/actors/leech/rig.json",
+    "bytes": 3596,
+    "spec": "data",
+    "sha256": "63839236e73a05170ccaac6779de98b0faf721659081d0ebfbba96ffa6deefeb"
+  },
+  {
+    "path": "painted/actors/limbo/page-0.webp",
+    "bytes": 907912,
+    "spec": "2048x1536",
+    "sha256": "73fa9af778dc9f04c414abf8e914ede20d1b6554a2672911d1d1bc5c000b6dab"
+  },
+  {
+    "path": "painted/actors/limbo/rig.json",
+    "bytes": 5685,
+    "spec": "data",
+    "sha256": "e09be9578e24da8e2e00cb714431d30d1e5db04215d4a6e8a76df63312b6f804"
+  },
+  {
+    "path": "painted/actors/lust/page-0.webp",
+    "bytes": 991740,
+    "spec": "2048x1536",
+    "sha256": "bde72c6d438eff97f2541a3902c26b8326c859696a33d5a990fa8a42b84b3da9"
+  },
+  {
+    "path": "painted/actors/lust/rig.json",
+    "bytes": 6047,
+    "spec": "data",
+    "sha256": "e54a52e0de2ae7cad7b23f3e18b8324e40ad152ab6647d11722008831285aad3"
+  },
+  {
+    "path": "painted/actors/nadir/page-0.webp",
+    "bytes": 948330,
+    "spec": "2048x1536",
+    "sha256": "889d3fcaaa6e4e39f1b58e8f05024627ec12a1efd3815173416d23298941a318"
+  },
+  {
+    "path": "painted/actors/nadir/rig.json",
+    "bytes": 7510,
+    "spec": "data",
+    "sha256": "633bf2bf062056ef46b01793322d0babf493dc6c3c43d54c64cb9354ce701007"
+  },
+  {
+    "path": "painted/actors/reaper/page-0.webp",
+    "bytes": 644974,
+    "spec": "2048x1536",
+    "sha256": "6c7c28d5cde10a1816bfa330891319c0a27adae5322d7d9bf562cbdcf84853bb"
+  },
+  {
+    "path": "painted/actors/reaper/rig.json",
+    "bytes": 7117,
+    "spec": "data",
+    "sha256": "b5cc0d4debe9560f2ad886141dae1c80b0f7e7404dc8fafb22259bb0e5e4bdba"
+  },
+  {
+    "path": "painted/actors/refraction/page-0.webp",
+    "bytes": 821152,
+    "spec": "2048x1536",
+    "sha256": "00599a86669a0349c2acec972d8599f5acf47771104c5e4937af2f9e55b6b47d"
+  },
+  {
+    "path": "painted/actors/refraction/rig.json",
+    "bytes": 7913,
+    "spec": "data",
+    "sha256": "fc538e7262c6a97fa0916e9252a964ea11f28d5010cbdae5fb1f1112bda5815e"
+  },
+  {
+    "path": "painted/actors/scythe/page-0.webp",
+    "bytes": 89608,
+    "spec": "1536x256",
+    "sha256": "da30d2aa8ba3d24bfda7a1e394bec72797ca6d9f066545aa5a925654371a40fc"
+  },
+  {
+    "path": "painted/actors/scythe/rig.json",
+    "bytes": 2293,
+    "spec": "data",
+    "sha256": "c1c929ac49557156f385cbcd657d96b6d8541636ff2ae925a3be82ce0de5e9cc"
+  },
+  {
+    "path": "painted/actors/sentinel/page-0.webp",
+    "bytes": 183508,
+    "spec": "2048x512",
+    "sha256": "50a2ad0d8feef535e7464280971181a4990be74539b0fa284c5e18f7275ad4f7"
+  },
+  {
+    "path": "painted/actors/sentinel/rig.json",
+    "bytes": 3668,
+    "spec": "data",
+    "sha256": "2edb501858e6f64b19e55b63c89537d43a4d641081e81d8a5f694aabc6c7ae60"
+  },
+  {
+    "path": "painted/actors/tidal/page-0.webp",
+    "bytes": 694724,
+    "spec": "2048x1536",
+    "sha256": "f0252459ed5eb14f0874819032dadd6e1c469ee6b701b684f76058b210311884"
+  },
+  {
+    "path": "painted/actors/tidal/rig.json",
+    "bytes": 6662,
+    "spec": "data",
+    "sha256": "270cd2a277603b00e928970e6e16a9d5d12a57a8212488be3af8e5fdc0ad0c57"
+  },
+  {
+    "path": "painted/actors/treachery/page-0.webp",
+    "bytes": 1079946,
+    "spec": "2048x1536",
+    "sha256": "34ec2625006ae61da263cf3f0078b186b72952c4d46f82298bd017629a9535f8"
+  },
+  {
+    "path": "painted/actors/treachery/rig.json",
+    "bytes": 7652,
+    "spec": "data",
+    "sha256": "c76b87634e91438a499f5d52dccd7fb6e614ab08fdec32f5e55058d66f49dc94"
+  },
+  {
+    "path": "painted/actors/valkyrie/page-0.webp",
+    "bytes": 186726,
+    "spec": "2048x512",
+    "sha256": "d324e8cf12fa1f6dca65b957c93d626bb8eb464180278e7263163069e24a0148"
+  },
+  {
+    "path": "painted/actors/valkyrie/rig.json",
+    "bytes": 3802,
+    "spec": "data",
+    "sha256": "50dfbab676d8dabaab7cf24e5292d551066ce987ff90e18e80b8e28b5eae5f60"
+  },
+  {
+    "path": "painted/actors/violence/page-0.webp",
+    "bytes": 903316,
+    "spec": "2048x1536",
+    "sha256": "ff568a07e1d19345d0823b0c53c5e9d4b9b3c5c4fdda922631be1b7330b99f01"
+  },
+  {
+    "path": "painted/actors/violence/rig.json",
+    "bytes": 6947,
+    "spec": "data",
+    "sha256": "cb2e17cf5dbe9c6a20bd454e437cdf374b8d5de2303bbf8c66c2ce2aa40e20d4"
+  },
+  {
+    "path": "painted/actors/whip/page-0.webp",
+    "bytes": 123562,
+    "spec": "1536x256",
+    "sha256": "4f88a524a4244ca5cf5d63cef5a8f9682100342f245a10073ff9b0edd4020034"
+  },
+  {
+    "path": "painted/actors/whip/rig.json",
+    "bytes": 2277,
+    "spec": "data",
+    "sha256": "51239d8683cd6e20a2aa03e882a086441ad5ca4f2c656f8ed5f4c589e2e39292"
+  },
+  {
+    "path": "painted/actors/wisp/page-0.webp",
+    "bytes": 199428,
+    "spec": "2048x512",
+    "sha256": "9f60733278b0bc893c33836c0fbb583247130e14dc83ff4caa13e9947cde17ee"
+  },
+  {
+    "path": "painted/actors/wisp/rig.json",
+    "bytes": 3645,
+    "spec": "data",
+    "sha256": "dbf8a1c95d158d4e94ab9476492606c17f7c0a2b6f3cf48093288805c8a0333b"
+  },
+  {
+    "path": "painted/actors/wrath/page-0.webp",
+    "bytes": 831696,
+    "spec": "2048x1536",
+    "sha256": "437ba221ec80d92efcacd2a0502301d0d143cc06130fb68258ada99557a9fac8"
+  },
+  {
+    "path": "painted/actors/wrath/rig.json",
+    "bytes": 6601,
+    "spec": "data",
+    "sha256": "2fc2f880d56a1a54dbb67226eed20d60066fa2b6f9fb8c4c121b81d246686003"
+  },
+  {
+    "path": "painted/afterfall/boss_angel/page-0.webp",
+    "bytes": 602454,
+    "spec": "2048x1536",
+    "sha256": "d69b5e4a06bbc6ec84d7ee0fc08690ae800a179c7fd030d2dd62be27a07b35cc"
+  },
+  {
+    "path": "painted/afterfall/boss_angel/rig.json",
+    "bytes": 10452,
+    "spec": "data",
+    "sha256": "9214bfc5d0c084f0e1f7c9e33310e15e1a28aea0d2bb479ee1e19ebdb0c56fb3"
+  },
+  {
+    "path": "painted/afterfall/boss_archivist/page-0.webp",
+    "bytes": 669342,
+    "spec": "2048x1536",
+    "sha256": "b87ec11dddf24785d03f1567fea997d9513a83d0e386f36b16dd811ea7a6355e"
+  },
+  {
+    "path": "painted/afterfall/boss_archivist/rig.json",
+    "bytes": 10456,
+    "spec": "data",
+    "sha256": "0f60879c8284deef1b7298998a61a237b23ed17819f91210f365471f347b95dd"
+  },
+  {
+    "path": "painted/afterfall/boss_cathedral/page-0.webp",
+    "bytes": 524962,
+    "spec": "2048x1536",
+    "sha256": "d0f04ab2d32f17f94cad8bcb1f9244d615c06c8e0edb1e6af7525f950dd49ed5"
+  },
+  {
+    "path": "painted/afterfall/boss_cathedral/rig.json",
+    "bytes": 10433,
+    "spec": "data",
+    "sha256": "96dc0850d95bed972d652442c240607af00518a763f0485808d9f18949331815"
+  },
+  {
+    "path": "painted/afterfall/boss_courier/page-0.webp",
+    "bytes": 608166,
+    "spec": "2048x1536",
+    "sha256": "f1bfd8c969aaf83f33d963ac81e73acd8dd7c2db31e9877ffec199a1400c00dc"
+  },
+  {
+    "path": "painted/afterfall/boss_courier/rig.json",
+    "bytes": 10551,
+    "spec": "data",
+    "sha256": "e02acb916f25aa53302eab8518c397108c8105963fe24a3780ba5ebf61dd62d9"
+  },
+  {
+    "path": "painted/afterfall/boss_distance/page-0.webp",
+    "bytes": 635102,
+    "spec": "2048x1536",
+    "sha256": "a0df2eaa394599f933f1b959b38ff8da98a416ce9e23db851d8a2d76ab9ea7ec"
+  },
+  {
+    "path": "painted/afterfall/boss_distance/rig.json",
+    "bytes": 10410,
+    "spec": "data",
+    "sha256": "03bd7505df1835e7e59935f6a81eb6ca3977d9e9f6dad929841969aa42247258"
+  },
+  {
+    "path": "painted/afterfall/boss_god/page-0.webp",
+    "bytes": 571136,
+    "spec": "2048x1536",
+    "sha256": "1f09808975433c17e705a12b67f38f3f16c2a389db3a92dafd933905f2c0a39c"
+  },
+  {
+    "path": "painted/afterfall/boss_god/rig.json",
+    "bytes": 10501,
+    "spec": "data",
+    "sha256": "16e003b123f8f7f7eda3b38a1a30eea3020a3a14724254f7bd330b3a90f04562"
+  },
+  {
+    "path": "painted/afterfall/boss_ninth/page-0.webp",
+    "bytes": 513430,
+    "spec": "2048x1536",
+    "sha256": "31da2fb48adbf0ffd5276f1bfb2cdb342b6e572874f87b1327508bacbdbec11f"
+  },
+  {
+    "path": "painted/afterfall/boss_ninth/rig.json",
+    "bytes": 10550,
+    "spec": "data",
+    "sha256": "330d27222daafff1cffccbf15ae67578fe84301313906546c90dd5994ccf324d"
+  },
+  {
+    "path": "painted/afterfall/boss_unborn/page-0.webp",
+    "bytes": 484064,
+    "spec": "2048x1536",
+    "sha256": "788b519aa17a875017d4f8010c327ac1e08c82bf27b0eac9c6a6c2778ce98817"
+  },
+  {
+    "path": "painted/afterfall/boss_unborn/rig.json",
+    "bytes": 10383,
+    "spec": "data",
+    "sha256": "f0c446dae801d83037c8071cca718784d1493907970478d9d2bf865501b00dad"
+  },
+  {
+    "path": "painted/afterfall/crowd_0/page-0.webp",
+    "bytes": 125528,
+    "spec": "768x576",
+    "sha256": "b745a1825ead4b3bafd7939d861a05717459c77a2192cf71cf8a77fbb35228e9"
+  },
+  {
+    "path": "painted/afterfall/crowd_0/rig.json",
+    "bytes": 1967,
+    "spec": "data",
+    "sha256": "138b356945b225818f80e034405b5050c7c71514b355c0ae47cbf37f269e2593"
+  },
+  {
+    "path": "painted/afterfall/crowd_1/page-0.webp",
+    "bytes": 122118,
+    "spec": "768x576",
+    "sha256": "1d60d14e096161b3e0fa50a649f2fc80dcc57bc8e1b1b1c2e789823ffda39b5e"
+  },
+  {
+    "path": "painted/afterfall/crowd_1/rig.json",
+    "bytes": 1955,
+    "spec": "data",
+    "sha256": "c2bb0710792fa397cc3ceef3b29965bbed2fa0830732c626b09057180d584d0a"
+  },
+  {
+    "path": "painted/afterfall/crowd_2/page-0.webp",
+    "bytes": 121438,
+    "spec": "768x576",
+    "sha256": "b8b643f6c8b2bd7dc34d4e424eb2bebccd59f16a13dc269a65a9780eb7663581"
+  },
+  {
+    "path": "painted/afterfall/crowd_2/rig.json",
+    "bytes": 1943,
+    "spec": "data",
+    "sha256": "38c17ca4f2dc2785fd2cadb672454800c9d47083708aed0a7eeb5c7ee8769454"
+  },
+  {
+    "path": "painted/afterfall/crowd_3/page-0.webp",
+    "bytes": 109278,
+    "spec": "768x576",
+    "sha256": "bd37d344a04dad7320a37db01084c848db6c1960c51f0e97ddf4a96394b3fd23"
+  },
+  {
+    "path": "painted/afterfall/crowd_3/rig.json",
+    "bytes": 1963,
+    "spec": "data",
+    "sha256": "76d80e6dbee9d09670f138cb4d787ea6e8b4642ab227ce5d944830d2af296ad0"
+  },
+  {
+    "path": "painted/afterfall/crowd_4/page-0.webp",
+    "bytes": 117310,
+    "spec": "768x576",
+    "sha256": "4c5db122fbd7b91f07e526c805a824993baa9097292a4c4c39a9e97079f99491"
+  },
+  {
+    "path": "painted/afterfall/crowd_4/rig.json",
+    "bytes": 1942,
+    "spec": "data",
+    "sha256": "d9c9e9bd6002605ba0b736acf26656e7ee3bff64b28f431efdd78fe0d64a58f1"
+  },
+  {
+    "path": "painted/afterfall/crowd_5/page-0.webp",
+    "bytes": 116532,
+    "spec": "768x576",
+    "sha256": "9831a2b924e679c1f9c264dccf10e60568276f34f1a1b781f8940d92f760e05a"
+  },
+  {
+    "path": "painted/afterfall/crowd_5/rig.json",
+    "bytes": 1955,
+    "spec": "data",
+    "sha256": "9ff1216e28ceadd5a632c46e028f99205532efa8a1e25ae45db4c58e22b049be"
+  },
+  {
+    "path": "painted/afterfall/crowd_6/page-0.webp",
+    "bytes": 110608,
+    "spec": "768x576",
+    "sha256": "12a00492cacd9d84b9048b78a17643503fa61f949639c1e5d93e2d173f480ae9"
+  },
+  {
+    "path": "painted/afterfall/crowd_6/rig.json",
+    "bytes": 1957,
+    "spec": "data",
+    "sha256": "d27740c350de38afaca75d4961074453250627d77428713702685ca798f6a5ed"
+  },
+  {
+    "path": "painted/afterfall/crowd_7/page-0.webp",
+    "bytes": 112746,
+    "spec": "768x576",
+    "sha256": "5152aace6120a5627cc1eee2c62f86e48f44ca85acc9a1449294d2ea48a9f1c6"
+  },
+  {
+    "path": "painted/afterfall/crowd_7/rig.json",
+    "bytes": 1941,
+    "spec": "data",
+    "sha256": "b0ea0b6daa49ce63d1858f6d0a58eaf604242368d4d6680005c918e09c16aa68"
+  },
+  {
+    "path": "painted/afterfall/crowd_8/page-0.webp",
+    "bytes": 105300,
+    "spec": "768x576",
+    "sha256": "fdc30aa48416257fa379820c7c5a0360d490c993f16cad9676d574cf5edd2425"
+  },
+  {
+    "path": "painted/afterfall/crowd_8/rig.json",
+    "bytes": 1958,
+    "spec": "data",
+    "sha256": "1e3ac0c1aaec31548b9f257f790ff772f38988196c25a903d063470e9e558453"
+  },
+  {
+    "path": "painted/afterfall/crowd_9/page-0.webp",
+    "bytes": 121860,
+    "spec": "768x576",
+    "sha256": "e5f62c42d08522c9e51cc67736068e153d16a1a1b3bcb5fcd4515f3e8f98f4fe"
+  },
+  {
+    "path": "painted/afterfall/crowd_9/rig.json",
+    "bytes": 1975,
+    "spec": "data",
+    "sha256": "a133ffd4dc0f1b467b5b03e681320653a554ed3a15859a972c5c08d02811692d"
+  },
+  {
+    "path": "painted/afterfall/event_ghost/page-0.webp",
+    "bytes": 200440,
+    "spec": "1920x640",
+    "sha256": "60516ee84fb4796386c29bb76611ddc4d228bc6ba92f52e9b12edeffdc566e83"
+  },
+  {
+    "path": "painted/afterfall/event_ghost/rig.json",
+    "bytes": 6173,
+    "spec": "data",
+    "sha256": "74da7eca30cfc6ce82f31a345d5abbc927119b2c57f4ba9cef19c0c4d3b6d9b9"
+  },
+  {
+    "path": "painted/afterfall/event_hunter/page-0.webp",
+    "bytes": 263680,
+    "spec": "1920x640",
+    "sha256": "4b9c31b9defe2aacd21c57b1a47494a46fae26ed7e2beb2549cf3f3c5ee055a2"
+  },
+  {
+    "path": "painted/afterfall/event_hunter/rig.json",
+    "bytes": 6174,
+    "spec": "data",
+    "sha256": "84591ad4fd2d7d19e4cc54cbb6d1321704920694a2d0f7ab7b9ee858f29d9057"
+  },
+  {
+    "path": "painted/afterfall/event_invader/page-0.webp",
+    "bytes": 239140,
+    "spec": "1920x640",
+    "sha256": "91b46e126be7770cf3ea56509fe47b9fc1fb3ffac736653f7bc29decd710c758"
+  },
+  {
+    "path": "painted/afterfall/event_invader/rig.json",
+    "bytes": 6172,
+    "spec": "data",
+    "sha256": "be304cb200af4badaaf34f825e7af4637a1c50dc1b567594ed4324081144d5cf"
+  },
+  {
+    "path": "painted/afterfall/event_traveler/page-0.webp",
+    "bytes": 99888,
+    "spec": "1280x320",
+    "sha256": "977ab3ab9d2c0c98e418978d4bd9dc8bdbe1e84234f26f4fc87507672e49660b"
+  },
+  {
+    "path": "painted/afterfall/event_traveler/rig.json",
+    "bytes": 2857,
+    "spec": "data",
+    "sha256": "11479bbde0ba9ef63ab9f328605d613a61e5a345ee2d846c880e7a18c35dbdac"
+  },
+  {
+    "path": "painted/afterfall/form_envy/page-0.webp",
+    "bytes": 37444,
+    "spec": "2048x512",
+    "sha256": "c68857b1871d633de6d53000256b321ef819cad8de987c95461728f90fc63cc6"
+  },
+  {
+    "path": "painted/afterfall/form_envy/rig.json",
+    "bytes": 2629,
+    "spec": "data",
+    "sha256": "5aa4d6b25fbdfbd59874d1f27c15fe11c568f6add24a4919777d333c3988c2fb"
+  },
+  {
+    "path": "painted/afterfall/form_gluttony/page-0.webp",
+    "bytes": 33674,
+    "spec": "2048x512",
+    "sha256": "6a91a6c13374fdce967fe2bc08909af0005c01b52d1f384d4279bf39865c90d9"
+  },
+  {
+    "path": "painted/afterfall/form_gluttony/rig.json",
+    "bytes": 2626,
+    "spec": "data",
+    "sha256": "1937da8de5c32a29734ab4e934107b35e7dd88bc5813e758a05825a5da0055a6"
+  },
+  {
+    "path": "painted/afterfall/form_greed/page-0.webp",
+    "bytes": 32380,
+    "spec": "2048x512",
+    "sha256": "d98d07dab1f4c2d1a1b7062eb26abc9542faaad793ae58369cbbeda0db3de547"
+  },
+  {
+    "path": "painted/afterfall/form_greed/rig.json",
+    "bytes": 2641,
+    "spec": "data",
+    "sha256": "024831e99aa68f99008f6a3ccc47797d1d60ea8ffff6ddcd5da192ad1cd621f2"
+  },
+  {
+    "path": "painted/afterfall/form_lust/page-0.webp",
+    "bytes": 42976,
+    "spec": "2048x512",
+    "sha256": "686d0a7930a2645965aece1b76006f953a828bb329684587a1c9d96eca6d82f2"
+  },
+  {
+    "path": "painted/afterfall/form_lust/rig.json",
+    "bytes": 2642,
+    "spec": "data",
+    "sha256": "a32788f46a729cf6137258c579289901d633dedefcb834542140e05c438b4a30"
+  },
+  {
+    "path": "painted/afterfall/form_pride/page-0.webp",
+    "bytes": 34104,
+    "spec": "2048x512",
+    "sha256": "06fa2b2a309609008a4240a9abe551ee470405fd4344fe4a4d9dd189280f7a45"
+  },
+  {
+    "path": "painted/afterfall/form_pride/rig.json",
+    "bytes": 2643,
+    "spec": "data",
+    "sha256": "3bdb69e691fcc38e91a1d37a5715d417442c4937d04ce6d6273805c6e49a9cb1"
+  },
+  {
+    "path": "painted/afterfall/form_sloth/page-0.webp",
+    "bytes": 34700,
+    "spec": "2048x512",
+    "sha256": "004df86a3f1225209fcc3267aa2bc60c1056fed200760500e67bad50fae77f7e"
+  },
+  {
+    "path": "painted/afterfall/form_sloth/rig.json",
+    "bytes": 2643,
+    "spec": "data",
+    "sha256": "9221f4bd6c31a8ef643f65d705d6b0df2631c0b7bf383792a82414c6d01bf78f"
+  },
+  {
+    "path": "painted/afterfall/form_wrath/page-0.webp",
+    "bytes": 39254,
+    "spec": "2048x512",
+    "sha256": "1b0f9c5b62dee201321f8b9e8709dc536f4800d18817c2503419f4b18e0c35b1"
+  },
+  {
+    "path": "painted/afterfall/form_wrath/rig.json",
+    "bytes": 2631,
+    "spec": "data",
+    "sha256": "901570bc7824c1605120c96ef7ea47819abf7c1abee80d547787cdaee9c09e6f"
+  },
+  {
+    "path": "painted/afterfall/iri_bells/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_bells/page-1.webp",
+    "bytes": 169634,
+    "spec": "1920x1920",
+    "sha256": "0ed5bd07b0e8f0c221c7541e43b40fa7b81763fc4cf01cbb1ebfb17aaf72577a"
+  },
+  {
+    "path": "painted/afterfall/iri_bells/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_bells/rig.json",
+    "bytes": 135808,
+    "spec": "data",
+    "sha256": "3de0c08f6225fb9bf5d16e3904b524473e4bae3da92c83bf660d93b7f23724d0"
+  },
+  {
+    "path": "painted/afterfall/iri_cleaver/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_cleaver/page-1.webp",
+    "bytes": 172880,
+    "spec": "1920x1920",
+    "sha256": "8b582d030decfc093a9aa4c7c91d537a943635cb00523bd15de8581458ee0f7e"
+  },
+  {
+    "path": "painted/afterfall/iri_cleaver/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_cleaver/rig.json",
+    "bytes": 61523,
+    "spec": "data",
+    "sha256": "5525a747ef17749cc33388f2b75d7178a3e5d96fcd9c79e1840bd26b72d3e986"
+  },
+  {
+    "path": "painted/afterfall/iri_fangs/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_fangs/page-1.webp",
+    "bytes": 160222,
+    "spec": "1920x1920",
+    "sha256": "1c7115c0e8644b6945af2f6e614edf77abdd469bcfce8ce4d53417e2316b0c5c"
+  },
+  {
+    "path": "painted/afterfall/iri_fangs/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_fangs/rig.json",
+    "bytes": 61684,
+    "spec": "data",
+    "sha256": "68638ffd94fc9bbce0bd77361f660db7933fd0a42399065b986021863855d507"
+  },
+  {
+    "path": "painted/afterfall/iri_gauntlets/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_gauntlets/page-1.webp",
+    "bytes": 174792,
+    "spec": "1920x1920",
+    "sha256": "5803bf8b0ac6f0128101f8db50c4889fad4600a07695ce65b473bdcdfaf4c9f7"
+  },
+  {
+    "path": "painted/afterfall/iri_gauntlets/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_gauntlets/rig.json",
+    "bytes": 128956,
+    "spec": "data",
+    "sha256": "528b8a89c004b88279b876802fa867206e28204b8ca7998df618c5c4bc001fa2"
+  },
+  {
+    "path": "painted/afterfall/iri_greatsword/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_greatsword/page-1.webp",
+    "bytes": 187250,
+    "spec": "1920x1920",
+    "sha256": "59bc5fddc68450518283522138be9d38bf587c43de8371cf73bcfcffaac5f5c1"
+  },
+  {
+    "path": "painted/afterfall/iri_greatsword/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_greatsword/rig.json",
+    "bytes": 148062,
+    "spec": "data",
+    "sha256": "fc9f86ec6c84501ce1e56d88d39500f4911ea067f6c0cf4a43611c9b1fde1182"
+  },
+  {
+    "path": "painted/afterfall/iri_grimoire/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_grimoire/page-1.webp",
+    "bytes": 181364,
+    "spec": "1920x1920",
+    "sha256": "e9da2bb33db5866a285864eae5fb770ee07c7164979fda3c6b098b25809d74ec"
+  },
+  {
+    "path": "painted/afterfall/iri_grimoire/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_grimoire/rig.json",
+    "bytes": 128147,
+    "spec": "data",
+    "sha256": "4b101e1f9a5c28003bf0f0fdebc4df609b91c206d9e4e791585ff0acc35b3ded"
+  },
+  {
+    "path": "painted/afterfall/iri_hourglass/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_hourglass/page-1.webp",
+    "bytes": 166628,
+    "spec": "1920x1920",
+    "sha256": "6704c4df0ce13ac97bca77b408032d25169ce2c5156acdcc2c565ec76c963d08"
+  },
+  {
+    "path": "painted/afterfall/iri_hourglass/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_hourglass/rig.json",
+    "bytes": 131423,
+    "spec": "data",
+    "sha256": "3707a0d8f897252d634143854b18a2fdd77ee00836cd16e50098411c0086c6a0"
+  },
+  {
+    "path": "painted/afterfall/iri_razor/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_razor/page-1.webp",
+    "bytes": 177222,
+    "spec": "1920x1920",
+    "sha256": "33af94098d1dab88069e28cfe2c9f4c54ce8dca3389c81c3c7746cc334258228"
+  },
+  {
+    "path": "painted/afterfall/iri_razor/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_razor/rig.json",
+    "bytes": 128873,
+    "spec": "data",
+    "sha256": "679ac266e6bca0e736bac61bb4d0040136cf8e761656ece652f26216e37444f9"
+  },
+  {
+    "path": "painted/afterfall/iri_scythe/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_scythe/page-1.webp",
+    "bytes": 184914,
+    "spec": "1920x1920",
+    "sha256": "cec6bef5a73d76a81916d0763f1352668b0f9887239f7a6dfbd0eecac90ae886"
+  },
+  {
+    "path": "painted/afterfall/iri_scythe/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_scythe/rig.json",
+    "bytes": 61593,
+    "spec": "data",
+    "sha256": "8af2e1ff491752772a530936a51dd7eacf2a6dcc98f85a56c830ee178750f64c"
+  },
+  {
+    "path": "painted/afterfall/iri_spear/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_spear/page-1.webp",
+    "bytes": 187094,
+    "spec": "1920x1920",
+    "sha256": "8f72b652ac94dca03cd590d74b65419b38757efbc5964c6e7baa32bb2245cffb"
+  },
+  {
+    "path": "painted/afterfall/iri_spear/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_spear/rig.json",
+    "bytes": 127455,
+    "spec": "data",
+    "sha256": "d1010173bd4024fd12a85161dbe5228261eedd370a9906c1ed20ac5a569a8263"
+  },
+  {
+    "path": "painted/afterfall/iri_thread/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_thread/page-1.webp",
+    "bytes": 157716,
+    "spec": "1920x1920",
+    "sha256": "b7d8bdfd50dcfbf5449ffbf6c07a7bbfc1a58ea94110483c7e03a6d3c5b25cd4"
+  },
+  {
+    "path": "painted/afterfall/iri_thread/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_thread/rig.json",
+    "bytes": 125656,
+    "spec": "data",
+    "sha256": "a9f5e3ccfbeab1aafd08a97ea78b085e0eebd01c683c17c26005495ac2580a5e"
+  },
+  {
+    "path": "painted/afterfall/iri_whip/page-0.webp",
+    "bytes": 149054,
+    "spec": "1920x1920",
+    "sha256": "e0c62e4360aa537100b587a67ed2c6fdcb0f8caa1c4710e0f432afd01fa714da"
+  },
+  {
+    "path": "painted/afterfall/iri_whip/page-1.webp",
+    "bytes": 177586,
+    "spec": "1920x1920",
+    "sha256": "7e125ded782252ed8015424ea715cc79bbb353014beb2713ff937b53fda603fc"
+  },
+  {
+    "path": "painted/afterfall/iri_whip/page-2.webp",
+    "bytes": 4604,
+    "spec": "384x384",
+    "sha256": "7695ad186842c67845d394a10ae7a23da8e9f119a0bbc767994eceb2e898995b"
+  },
+  {
+    "path": "painted/afterfall/iri_whip/rig.json",
+    "bytes": 61641,
+    "spec": "data",
+    "sha256": "7e0f8f6b33a17c20f999a1512f6f6daecf12d591ae795b8056f61a16b559e8f3"
+  },
+  {
+    "path": "painted/afterfall/moth/page-0.webp",
+    "bytes": 202076,
+    "spec": "2048x512",
+    "sha256": "3fbaebd2b4d4376fedbb0d5743f224d46b2e997f10ca7f59e5b140602dc997f1"
+  },
+  {
+    "path": "painted/afterfall/moth/rig.json",
+    "bytes": 1309,
+    "spec": "data",
+    "sha256": "9e7bba61fc66ca81b7039829b9f2fe9e543139f19c433f674bdd63cd3814f03a"
+  },
+  {
+    "path": "painted/afterfall/npc_ash/page-0.webp",
+    "bytes": 338778,
+    "spec": "1920x1280",
+    "sha256": "9745c7179b91650b6444b57d75d190b7f646ffb168d062df159e6fe968822906"
+  },
+  {
+    "path": "painted/afterfall/npc_ash/rig.json",
+    "bytes": 12517,
+    "spec": "data",
+    "sha256": "7fda99eaaa2c98eb10f16cdcc26231d4f2191be5f1658a328bf421223c303e7d"
+  },
+  {
+    "path": "painted/afterfall/npc_balcony/page-0.webp",
+    "bytes": 360432,
+    "spec": "1920x1280",
+    "sha256": "4307837bd4a2a0d47cf57547e9bcbdabbeab1a0e3992092fe8a92db06a08e730"
+  },
+  {
+    "path": "painted/afterfall/npc_balcony/rig.json",
+    "bytes": 13913,
+    "spec": "data",
+    "sha256": "f71d97a660c139da2b0ae69610ca1a5e7e43722d683fbec2e2bedb0f09b93010"
+  },
+  {
+    "path": "painted/afterfall/npc_bellspring/page-0.webp",
+    "bytes": 418494,
+    "spec": "1920x1280",
+    "sha256": "580ca2caf2b66938bcdc065c48a9b0b2de3963785d0bede950f1a59299c9e843"
+  },
+  {
+    "path": "painted/afterfall/npc_bellspring/rig.json",
+    "bytes": 14960,
+    "spec": "data",
+    "sha256": "e376cb20ea0a53cbbbf3ade99051263990bda14eeeaa7e9290e68fdc33fb90c1"
+  },
+  {
+    "path": "painted/afterfall/npc_ferry/page-0.webp",
+    "bytes": 446484,
+    "spec": "1920x1280",
+    "sha256": "ac944f179cb49607c0ff7d9c4111b29eba459d0b2fb47a67368077096db411f1"
+  },
+  {
+    "path": "painted/afterfall/npc_ferry/rig.json",
+    "bytes": 13215,
+    "spec": "data",
+    "sha256": "066b106337c73c5da852d3d41c960f0ca07160d59dd330bde28fb48a444fdcb8"
+  },
+  {
+    "path": "painted/afterfall/npc_glass/page-0.webp",
+    "bytes": 434626,
+    "spec": "1920x1280",
+    "sha256": "767691be2fb7a74939d1f9b9bc545d874f8ea1ccddeff8309ee58098e30f6d3d"
+  },
+  {
+    "path": "painted/afterfall/npc_glass/rig.json",
+    "bytes": 13215,
+    "spec": "data",
+    "sha256": "950dffa11d456673916d3099205fd82f694223dad2f3a632ce5f17cbf4d0f8de"
+  },
+  {
+    "path": "painted/afterfall/npc_kitchen/page-0.webp",
+    "bytes": 366514,
+    "spec": "1920x1280",
+    "sha256": "c163e179f61a20a82f1f542ad6199a0b8b0f70df03e08c3a85f6e945910d8475"
+  },
+  {
+    "path": "painted/afterfall/npc_kitchen/rig.json",
+    "bytes": 13913,
+    "spec": "data",
+    "sha256": "9567fd540946cb88bf80b48de7f8543a7fb49528b3369ff36e8604ee24e8a9e4"
+  },
+  {
+    "path": "painted/afterfall/npc_lake/page-0.webp",
+    "bytes": 386644,
+    "spec": "1920x1280",
+    "sha256": "cd527bb5a1d5e2520190da9d4fdd29c2e2462a8a0f3800b5f7bba5350d9ba708"
+  },
+  {
+    "path": "painted/afterfall/npc_lake/rig.json",
+    "bytes": 12866,
+    "spec": "data",
+    "sha256": "815fbbae622cd0c05a71bddec5c428f338b204f384a45d362411d923442833ef"
+  },
+  {
+    "path": "painted/afterfall/npc_mint/page-0.webp",
+    "bytes": 424964,
+    "spec": "1920x1280",
+    "sha256": "4ec8e2a6af5624186123b302c69f4a476018aa9b23d1aaf83809bdf0c184134e"
+  },
+  {
+    "path": "painted/afterfall/npc_mint/rig.json",
+    "bytes": 12866,
+    "spec": "data",
+    "sha256": "3c295cfc689be6addd6f617f35687269a8aa21f29cd5490b2f4b5b43e434b873"
+  },
+  {
+    "path": "painted/afterfall/npc_root/page-0.webp",
+    "bytes": 397998,
+    "spec": "1920x1280",
+    "sha256": "32d9eaec967ff386be7768fa5cb8486b8d4a1d69f43931c6ab7a8d04b635bdbb"
+  },
+  {
+    "path": "painted/afterfall/npc_root/rig.json",
+    "bytes": 12866,
+    "spec": "data",
+    "sha256": "cf6691e7c3afcd31ca3560e8a37301a873a13712c7e2418139fce65d40731d0f"
+  },
+  {
+    "path": "painted/arsenal.json",
+    "bytes": 149,
+    "spec": "data",
+    "sha256": "e58d9f11bbf369c879c0b4a6baea5b82ad3134fc9a83623fc7b532263a8c57c7"
+  },
+  {
+    "path": "painted/arsenal.webp",
+    "bytes": 461438,
+    "spec": "1200x900",
+    "sha256": "df07d1e98c621f4bfcee92602cd6af23cf644b5f2f59d17bad2d4a8d3df11d08"
+  },
+  {
+    "path": "painted/index.json",
+    "bytes": 6142,
+    "spec": "data",
+    "sha256": "82e560e3c87f80680170048642392ad3a86a8f6a6cf9b59bcac98a09c01d4962"
+  },
+  {
+    "path": "painted/living/iri_bells/page-0.webp",
+    "bytes": 58728,
+    "spec": "1920x640",
+    "sha256": "c77492a0521f37dbe9920313d6d023be30cfb8f2cfcb73a079cc551a6d7b662b"
+  },
+  {
+    "path": "painted/living/iri_bells/rig.json",
+    "bytes": 43840,
+    "spec": "data",
+    "sha256": "64a733b897d62c379e59c495991ae0371626328497415191cab3882b1d01448f"
+  },
+  {
+    "path": "painted/living/iri_cleaver/page-0.webp",
+    "bytes": 62324,
+    "spec": "1920x640",
+    "sha256": "bfe9aa12398a35f72af179f539aaf8e0356f5cac0eaefbef6b8d37a1d0b394fc"
+  },
+  {
+    "path": "painted/living/iri_cleaver/rig.json",
+    "bytes": 43486,
+    "spec": "data",
+    "sha256": "f4653ab5e4b17d6859a23a4119d68a8d4c0a3673d239e01bed2b81a0f0e0c9e5"
+  },
+  {
+    "path": "painted/living/iri_fangs/page-0.webp",
+    "bytes": 53138,
+    "spec": "1920x640",
+    "sha256": "61eeb1e3f803593c43fc9414e4df046da6854eb47ad1c9ccd98af74c7adf58a3"
+  },
+  {
+    "path": "painted/living/iri_fangs/rig.json",
+    "bytes": 44171,
+    "spec": "data",
+    "sha256": "01c3b2ed2f0a4b5243fc7b82329007a0cd6162070613cb93723825ac9390c5ff"
+  },
+  {
+    "path": "painted/living/iri_gauntlets/page-0.webp",
+    "bytes": 63540,
+    "spec": "1920x640",
+    "sha256": "440ec57069adb3ed338b7a64e3a7d7bac9a521d6c882f37f645042e2e47bb08a"
+  },
+  {
+    "path": "painted/living/iri_gauntlets/rig.json",
+    "bytes": 44132,
+    "spec": "data",
+    "sha256": "f8084e0dc5dd52a464330d2dce3932f8b29628b369860ce906a35ba6c1ee21d5"
+  },
+  {
+    "path": "painted/living/iri_greatsword/page-0.webp",
+    "bytes": 70396,
+    "spec": "1920x640",
+    "sha256": "2e11ea5e91fade519abb4e7b65620e783ab7550c47c0c0250e56d7ed29b6fe86"
+  },
+  {
+    "path": "painted/living/iri_greatsword/rig.json",
+    "bytes": 44039,
+    "spec": "data",
+    "sha256": "cdb7b85fa0a7bf5a5a222b8716869f00d1a87a6229a74af6cc3db4ee1986465b"
+  },
+  {
+    "path": "painted/living/iri_grimoire/page-0.webp",
+    "bytes": 66998,
+    "spec": "1920x640",
+    "sha256": "f9306be018e92a768f9fd61dfdfa416c14523c964545f318e106512b6164caf5"
+  },
+  {
+    "path": "painted/living/iri_grimoire/rig.json",
+    "bytes": 44149,
+    "spec": "data",
+    "sha256": "b44ddc2aa2083d637abf1a3fd788c44e0800136e58f7b9bbc896cb87bd3bb353"
+  },
+  {
+    "path": "painted/living/iri_hourglass/page-0.webp",
+    "bytes": 57956,
+    "spec": "1920x640",
+    "sha256": "f40037484d0b0eb56ba1d721022e65e915df63a3a8463fb4ab6d82249f526055"
+  },
+  {
+    "path": "painted/living/iri_hourglass/rig.json",
+    "bytes": 44125,
+    "spec": "data",
+    "sha256": "0746eda4aa2b50d3d898feb14ac13c9181293ebdbc7cc419a71212a19f9b579c"
+  },
+  {
+    "path": "painted/living/iri_quiet/page-0.webp",
+    "bytes": 176162,
+    "spec": "1920x1600",
+    "sha256": "1250626f9ca13b4d638aa0bf0deb79b3f756c292dc71655dc7496197dd12e07b"
+  },
+  {
+    "path": "painted/living/iri_quiet/rig.json",
+    "bytes": 78193,
+    "spec": "data",
+    "sha256": "e3fc0d1e9792b66bff196a6193cfc29aed84a4be53ce994337c5f3af6c814f68"
+  },
+  {
+    "path": "painted/living/iri_razor/page-0.webp",
+    "bytes": 64130,
+    "spec": "1920x640",
+    "sha256": "e96434b459c781901009d2b5860d78467d59b6643898582ec3a5d5f04534ec07"
+  },
+  {
+    "path": "painted/living/iri_razor/rig.json",
+    "bytes": 44161,
+    "spec": "data",
+    "sha256": "be043b9d32ab9dfd0bab49b9aa286ad087e27ab997de09595224210d6554ab75"
+  },
+  {
+    "path": "painted/living/iri_scythe/page-0.webp",
+    "bytes": 69840,
+    "spec": "1920x640",
+    "sha256": "e96044da7a7dcc4e12c9ec5b66130367793d4eb3b1d08cc0475fc90477769ad9"
+  },
+  {
+    "path": "painted/living/iri_scythe/rig.json",
+    "bytes": 44067,
+    "spec": "data",
+    "sha256": "cc91004ea49e5221914c7ab08d61b054a701dbc0580978ae2b8e88cdab616212"
+  },
+  {
+    "path": "painted/living/iri_spear/page-0.webp",
+    "bytes": 71074,
+    "spec": "1920x640",
+    "sha256": "d2ac088449a9883eaeacf6a20833fb28e89860f5dd2893f34f0748901f382aa1"
+  },
+  {
+    "path": "painted/living/iri_spear/rig.json",
+    "bytes": 43736,
+    "spec": "data",
+    "sha256": "d8c6db4f102c002aafee5d4991d3b8a5a5af5c121ac536ae17041ac7e583fa15"
+  },
+  {
+    "path": "painted/living/iri_thread/page-0.webp",
+    "bytes": 52228,
+    "spec": "1920x640",
+    "sha256": "7f499503990c093daec82f5ec95dc432a2f3776ba9efe8e3b11c4201cb0d0363"
+  },
+  {
+    "path": "painted/living/iri_thread/rig.json",
+    "bytes": 44004,
+    "spec": "data",
+    "sha256": "5bb878b3c60d37e1ec24f2c1356d4807af93bce744541a63fad47e1dd04c86a2"
+  },
+  {
+    "path": "painted/living/iri_whip/page-0.webp",
+    "bytes": 64462,
+    "spec": "1920x640",
+    "sha256": "8e265f3ba9d27d3faebb56bc800248f6a5079e994637af958abf2256f448eeae"
+  },
+  {
+    "path": "painted/living/iri_whip/rig.json",
+    "bytes": 44118,
+    "spec": "data",
+    "sha256": "5bb5ca20864f4334ff79a58efc1bb4f4a0cfc3881a59e38c37f8cf336145ea80"
+  },
+  {
+    "path": "painted/portraits/ash.webp",
+    "bytes": 618344,
+    "spec": "1152x1280",
+    "sha256": "75de5ba54ea90627d88aa6ecc6f6c1c1094c1405dec5a74ee7a3665ecf904e2a"
+  },
+  {
+    "path": "painted/portraits/balcony.webp",
+    "bytes": 631072,
+    "spec": "1152x1280",
+    "sha256": "3eb2c8a2cfd323b53901aba1a2557b4ccb65d2f6b1c7d615425d1333cdcd25e2"
+  },
+  {
+    "path": "painted/portraits/bellspring.webp",
+    "bytes": 746538,
+    "spec": "1152x1280",
+    "sha256": "c4ff6125697c7ef536168229622a983b01035ff3447aae69f8341b13ebc5a42b"
+  },
+  {
+    "path": "painted/portraits/expressions.json",
+    "bytes": 175,
+    "spec": "data",
+    "sha256": "b4521f92cb444a51542548a6dda1bb7412568b193d3a5cefa1f29ba8d32d5a8a"
+  },
+  {
+    "path": "painted/portraits/ferry.webp",
+    "bytes": 551596,
+    "spec": "1152x1280",
+    "sha256": "8d230f141aa549cdc057f410423f561fe323624710c2cf5b1ab54f5ba6b58796"
+  },
+  {
+    "path": "painted/portraits/glass.webp",
+    "bytes": 638090,
+    "spec": "1152x1280",
+    "sha256": "44524c4b1239e263d9c5634457c04bde1ef65e535be3bd4c83ec4be04c75c620"
+  },
+  {
+    "path": "painted/portraits/hero.webp",
+    "bytes": 595986,
+    "spec": "1152x1280",
+    "sha256": "7fa58f8d8edfd6147b7d105291bc96ccf32378d1af5cb12ba414a4e04eb9540d"
+  },
+  {
+    "path": "painted/portraits/kitchen.webp",
+    "bytes": 581072,
+    "spec": "1152x1280",
+    "sha256": "c74b699b72d8c4cf1329856b4c9cb7d95aa610f751df2d99e2b94cc5114235fd"
+  },
+  {
+    "path": "painted/portraits/lake.webp",
+    "bytes": 659166,
+    "spec": "1152x1280",
+    "sha256": "b6e96dba26c021ba3e27d32ac0fe8ee178d627b13f828be9f80daad7f23ca24b"
+  },
+  {
+    "path": "painted/portraits/mint.webp",
+    "bytes": 576774,
+    "spec": "1152x1280",
+    "sha256": "0b450db715287643a1df36e89fcbc15abc581e557229d0ebc5325e22446fcb05"
+  },
+  {
+    "path": "painted/portraits/root.webp",
+    "bytes": 658258,
+    "spec": "1152x1280",
+    "sha256": "5e588d263827c4a57cd288e49d824187cbc30a1e6bbaad590753868d8211eae0"
+  },
+  {
     "path": "ui/altar.svg",
     "spec": "64x64 viewBox",
     "bytes": 772,

@@ -18,5 +18,9 @@
   "afterfall": {
     "origin": "The Afterfall production package: rigs, paintings, portraits, story pictures, music, ambience and effects made for this expansion (Afterfall/docs 05 and 07, Asset index.csv).",
     "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "painted": {
+    "origin": "Original generated character, portrait and boss sheets created for Vertical Vania from the approved lineup and nine supplied visual references. Assembled in Character Overhaul/tools.",
+    "terms": "Created for use in Vertical Vania. Reference paintings are excluded from the distributed assets."
   }
 }

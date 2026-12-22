@@ -1,3 +1,4 @@
+/* Painted cast */
 import type { Content } from '../content/load.ts'
 import { freeTex, makeTex, type Tex } from './batch.ts'
 import { fetchTwice } from './fetch.ts'
@@ -64,7 +65,7 @@ export class Assets {
   }
   async data<T>(path: string): Promise<T> {
     if (!this.json.has(path)) {
-      const r = await fetchTwice(this.base + path)
+      const r = await fetchTwice(this.base + (path.startsWith('actors/') ? 'painted/' : '') + path)
       if (!r.ok) throw new Error(`${path} (${r.status})`)
       this.json.set(path, await r.json())
     }
@@ -112,7 +113,7 @@ export class Assets {
     const me = e
     me.job = (async () => {
       try {
-        const r = await fetchTwice(this.base + path)
+        const r = await fetchTwice(this.base + (path.startsWith('actors/') ? 'painted/' : '') + path)
         if (!r.ok) throw new Error(String(r.status))
         const blob = await r.blob()
         const opt: ImageBitmapOptions = { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }

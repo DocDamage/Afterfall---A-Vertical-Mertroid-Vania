@@ -1,3 +1,4 @@
+/* Painted cast */
 import * as THREE from 'three'
 import type { Content } from '../content/load.ts'
 import { idle } from '../input/frame.ts'
@@ -35,7 +36,7 @@ export interface ViewOptions {
 /** World size of a full atlas cell. Chosen so painted feet and heads match the collision bodies. */
 const CELL: Record<string, number> = {
   courier: 2.06, broker: 2.4, forge: 2.5, gargoyle: 2.45, wisp: 1.7, sentinel: 2.95, leech: 1.7, imp: 1.95, acolyte: 1.85, duelist: 2.25,
-  valkyrie: 2.2, fly: 1.5, nadir: 6.4,
+  valkyrie: 2.2, fly: 1.5, nadir: 10.1, limbo: 7.6, lust: 7.8, gluttony: 8.2, greed: 7.9, wrath: 8.1, heresy: 8.3, violence: 8.6, fraud: 8.5, treachery: 9.7, refraction: 8.2, tidal: 8.7, echo: 7.9, reaper: 8.5,
 } // prettier-ignore
 const FLOAT = new Set(['wisp', 'acolyte', 'valkyrie', 'fly', 'nadir', 'echo', 'refraction', 'tidal'])
 const AMBER = 0xffcf7d
@@ -595,9 +596,12 @@ export class View {
     for (const n of seen) this.after.dress(S, n.g, n.s.ord)
     for (const n of seen) this.dressing(S, n.g, n.s.ord)
     for (const n of seen) this.dangers(S, n.g, n.s.ord)
-    if (R.boss) this.tells(S, R.boss)
+
     for (const f of R.foes) this.foe(S, f, alpha)
-    if (R.boss) this.guardian(S, R.boss, alpha)
+    if (R.boss) {
+      this.guardian(S, R.boss, alpha)
+      this.tells(S, R.boss)
+    }
     this.shade(S)
     for (const p of R.posts)
       this.object('spear', p.x, p.y + 0.9, 2.1, { rot: -Math.PI * 0.75, a: Math.min(1, (400 - p.t) / 30) })
@@ -1365,7 +1369,9 @@ export class View {
       for (const s of [-1, 1])
         if (x < A - 1) this.kit('ring', s * x, b.by + lift, 2.4, 2.4, { tint: CORAL, a: 0.4 + k * 0.5 })
     } else if (b.key === 'swap') this.kit('ring', -b.x, b.y, 3.4, 3.4, { tint: CYAN, a: 0.4 + k * 0.5 })
-    this.glyph(a.parry, b.x, b.y + b.size / 2 + 1.5, k)
+    const extent = (CELL[b.id] ?? 4.3) * (FLOAT.has(b.id) ? 0.43 : 0.81)
+    const crest = b.y + extent - (FLOAT.has(b.id) ? 0 : b.size / 2)
+    this.glyph(a.parry, b.x, Math.max(crest + 0.75, b.y + b.size / 2 + 1.5), k)
   }
   /** Path of a future projectile, from the same description the simulation releases. */
   private preview(q: ReturnType<typeof plan>[number], b: Boss, A: number, k: number, tint: number) {

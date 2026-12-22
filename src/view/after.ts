@@ -1,3 +1,4 @@
+/* Painted cast */
 import { reachAt, hiddenId, SPINES } from '../afterfall/bosses.ts'
 import { currents, HUNT, live, stallAt } from '../afterfall/events.ts'
 import {
@@ -50,7 +51,78 @@ const TINTS: Record<string, number> = { pride: 0xffe08a, envy: 0x7fe0a0, wrath: 
 const MOVES = ['rest', 'sprint', 'rise', 'apex', 'fall', 'ledge', 'wall', 'slide', 'dash', 'grapple', 'landing', 'swapIn', 'swapOut', 'hurt', 'death', 'ring', 'mantle'] // prettier-ignore
 const ACTS = ['guard', 'riposte', 'execute', 'hookPull', 'dodge', 'transform', 'swapIn', 'swapOut']
 const BLADES = ['open', 'launch', 'pogo', 'skill', 'super']
-const NPC = ['idle', 'walk', 'talk', 'work', 'surprise', 'relief']
+const NPC = [
+  'idle',
+  'wait',
+  'scan',
+  'ponder',
+  'proud',
+  'fidget',
+  'walk',
+  'stride',
+  'start',
+  'stop',
+  'stepBack',
+  'hurry',
+  'approach',
+  'turnAway',
+  'talk',
+  'explain',
+  'ask',
+  'listen',
+  'reply',
+  'warn',
+  'refuse',
+  'agree',
+  'whisper',
+  'argue',
+  'thank',
+  'farewell',
+  'surprise',
+  'relief',
+  'joy',
+  'laugh',
+  'fear',
+  'grief',
+  'anger',
+  'doubt',
+  'shock',
+  'shame',
+  'hope',
+  'trust',
+  'work',
+  'begin',
+  'finish',
+  'inspect',
+  'practice',
+  'show',
+  'pause',
+  'collect',
+  'resume',
+  'demonstrate',
+  'greet',
+  'accept',
+  'deliver',
+  'beckon',
+  'point',
+  'bow',
+  'welcome',
+  'reward',
+  'wind',
+  'rain',
+  'cold',
+  'flash',
+  'rumble',
+  'shelter',
+  'sun',
+  'watch',
+  'sit',
+  'rest',
+  'sleep',
+  'wake',
+  'rise',
+  'sitDown',
+]
 const ONCE = ['world.stamp', 'world.coin', 'world.paper', 'world.dash', 'world.hook', 'world.parry', 'world.perfect', 'world.execute', 'world.swap', 'world.grapple', 'world.rail', 'world.shatter', 'world.landing', 'world.ripple', 'world.splinter', 'world.spark', 'world.thread', 'world.ink'] // prettier-ignore
 /** Original movement names without their own entry in the release catalog. */
 const MORE: Record<string, string> = { kick: 'rise', airTurn: 'apex', updraft: 'rise', dive: 'fall', glide: 'apex', glideOpen: 'apex', rebound: 'rise', roll: 'slide' } // prettier-ignore
@@ -139,6 +211,9 @@ export class AfterView {
       if (p.seals.length) obj('seals', p.seals.map((v) => `seal.${v}`))
       if (k.shown.length) obj('shown', k.shown.map((v) => `decor.${v}`))
       for (const v of D.branches) out.push({ key: `npc.${v.id}`, rig: `npc_${v.id}`, clips: p.letters.includes(v.id) ? NPC : ['idle'], scale: s })
+      for (let i = 0; i < 10; i++) {
+        out.push({ key: 'crowd.' + i, rig: 'crowd_' + i, clips: ['rest0','rest1','rest2','wave0','wave1','wave2'], scale: s })
+      }
       sig('w.station', ['world.dust'])
     } else if (a === 'annex') {
       const id = b
@@ -240,7 +315,17 @@ export class AfterView {
   private npc(id: string, clip: string, x: number, fy: number, face: number, o: Look = {}) {
     const p = this.packs.get(`npc.${id}`)
     if (!p) return
-    const name = p.clips[clip] ? clip : 'idle'
+    const cycle = Math.floor(this.v.time / 3 + D.branches.findIndex((b) => b.id === id) * 1.7)
+    const choices: Record<string, string[]> = {
+      idle: ['idle', 'wait', 'ponder', 'idle', 'scan', 'fidget'],
+      work: ['work', 'practice', 'work', 'pause', 'resume', 'inspect', 'work', 'show'],
+      talk: ['talk', 'listen', 'explain', 'ask', 'reply', 'agree'],
+      relief: ['relief', 'thank', 'joy', 'trust'],
+      surprise: ['surprise', 'doubt', 'warn', 'listen'],
+    }
+    const list = choices[clip] ?? [clip]
+    const want = this.v.o.calm ? clip : list[cycle % list.length]!
+    const name = p.clips[want] ? want : p.clips[clip] ? clip : 'idle'
     sprite(this.v.b, p, name, { t: this.v.time * 120 }, x, fy, this.cellFor(p, 1.85), face, 1, o)
   }
   /** Small lettering for numerals and rates, drawn once and kept. */
@@ -681,7 +766,15 @@ export class AfterView {
           continue
         }
         const near = Math.abs(S.P.x - s.x) < 3 && Math.abs(S.P.y - y - HY) < 2
-        this.stallArt(S, s.id, s.x, y)
+        const place = D.branches.findIndex(d => d.id === b.id)
+          const group = place === 0 && Math.floor(v.time / 36) % 2 ? 9 : place
+          const guest = this.packs.get('crowd.' + group)
+          if (guest) {
+            const which = (Math.floor(v.time / 12) + place) % 3
+            const anim = (near && !v.o.calm ? 'wave' : 'rest') + which
+            sprite(v.b, guest, anim, { t: v.o.calm ? 0 : v.time * 120 }, s.x - 1.65, y, 1.86, 1, 1, { a: 0.72, gray: 0.2 })
+          }
+          this.stallArt(S, s.id, s.x, y)
         this.npc(b.id, near ? 'talk' : 'work', s.x + 1.3, y, near ? face(s.x + 1.3) : -1)
         continue
       }
@@ -1211,7 +1304,7 @@ export class AfterView {
     const { v } = this
     const p = this.packs.get(`boss.${id}`)
     const i = D.bosses.findIndex((d) => d.id === id)
-    const tall = TALL * (this.release?.arenaScale[i] ?? 2)
+    const tall = Math.max([4.8, 7.6, 6.4, 5.6, 5.8, 6.2, 4.7, 8.4][i] ?? 5, TALL * (this.release?.arenaScale[i] ?? 2))
     const by = b.by
     v.kit('glow', x, by + 0.06, tall * 1.1, 0.5, { tint: 0, a: 0.6 })
     if (id === 'archivist') for (const j of [0, 1] as const) {
@@ -1317,7 +1410,8 @@ export class AfterView {
         if (h.key === 'shear') for (let i = 0; i < 4; i++) v.kit('arrow', -9 + i * 6, by + 1, 1, 1, { rot: Math.PI / 2, tint, a: 0.4 + 0.5 * k })
       }
     }
-    const tall = TALL * (this.release?.arenaScale[D.bosses.findIndex((d) => d.id === id)] ?? 2)
+    const i = D.bosses.findIndex((d) => d.id === id)
+    const tall = Math.max([4.8, 7.6, 6.4, 5.6, 5.8, 6.2, 4.7, 8.4][i] ?? 5, TALL * (this.release?.arenaScale[i] ?? 2))
     this.sig(`tell.${h.key}`, x, by + tall + 1.3, 3.2, { k })
     v.glyph(parry, x + 1.7, by + tall + 1.3, k)
     return true
@@ -1628,7 +1722,7 @@ export class AfterView {
     }
     const id = c.dataset.actor!
     const extra = id.startsWith('boss_')
-    const dir = extra ? `afterfall/motion/${id}/` : `actors/${id}/`
+    const dir = extra ? `painted/afterfall/${id}/` : `painted/actors/${id}/`
     const g = c.getContext('2d')!
     const s = this.stage[id]
     if (!s) {

@@ -1,4 +1,5 @@
-import { cast, illustrate, panelAt, portrait, type Card, type Mood, type Panel } from './story.js'
+/* Painted cast */
+import { cast, illustrate, panelAt, type Card, type Mood, type Panel } from './story.js'
 import { fetchTwice } from './fetch.ts'
 
 export interface Speaker { id: string; mood: Mood; talking: boolean } // prettier-ignore
@@ -37,10 +38,7 @@ export class Cinema {
     return all.every((r) => r.status === 'fulfilled')
   }
   async faces(id: string) {
-    const list = (['neutral', 'doubt', 'relief'] as const).map((m) => `${this.root}portraits/${id}-${m}.webp`)
-    await Promise.allSettled(
-      [...list, `${this.media}art/shared/hud-0.webp`, `${this.root}cinema/open.webp`].map((u) => this.pic(u)),
-    )
+    await Promise.allSettled([id, 'hero'].map((k) => this.pic(`${this.media}painted/portraits/${k}.webp`)))
   }
   length(seq: readonly string[]) {
     return seq.reduce((n, id) => n + (this.book[id]?.ticks ?? 0), 0)
@@ -88,35 +86,23 @@ export class Cinema {
     const g = c.getContext('2d')!
     g.clearRect(0, 0, w, h)
     const ease = low ? 0 : (1 - Math.min(tick / 36, 1)) ** 2
-    const im = this.pics.get(`${this.root}portraits/${who.id}-${who.mood}.webp`)
-    const t = low ? 0 : tick
-    if (im && cast.includes(who.id)) {
-      const ph = h * 0.96
-      const pw = (ph * im.width) / im.height
-      g.globalAlpha = who.talking ? 1 : 0.72
-      portrait(g, im, who.id, who.mood, w / 3 - pw / 2 - w * 0.09 * ease, h - ph, pw, ph, t, who.talking && !low)
+    const draw = (id: string, actor: { mood: Mood; talking: boolean }, right: boolean) => {
+      const im = this.pics.get(`${this.media}painted/portraits/${id}.webp`)
+      if (!im || (!right && !cast.includes(id))) return
+      const variant = actor.mood === 'doubt' ? [5, 4, 10] : actor.mood === 'relief' ? [15, 1, 3] : [0, 4, 11]
+      const blink = !low && (tick + (right ? 190 : 0)) % 479 > 462
+      const frame = blink ? 14 : variant[!low && actor.talking ? [0, 1, 0, 2][Math.floor(tick / 110) % 4]! : 0]!
+      const ph = Math.min(h * 0.96, w * 0.36)
+      const pw = ph * 0.9
+      g.save()
+      g.globalAlpha = actor.talking ? 1 : 0.72
+      g.translate(w * (right ? 2 / 3 : 1 / 3) + w * 0.09 * ease * (right ? 1 : -1), h)
+      if (right) g.scale(-1, 1)
+      g.drawImage(im, (frame % 4) * 288, Math.floor(frame / 4) * 320, 288, 320, -pw / 2, -ph, pw, ph)
+      g.restore()
     }
-    const sheet = this.pics.get(`${this.media}art/shared/hud-0.webp`)
-    if (sheet) {
-      const cell = sheet.width / 4
-      const s = h * 0.74
-      const bob = iri.talking && !low ? Math.sin(tick / 9) * h * 0.006 : 0
-      g.globalAlpha = iri.talking ? 1 : 0.72
-      const cx = (w * 2) / 3 + w * 0.09 * ease
-      const cy = h - s / 2 - h * 0.05 + bob
-      // Iri has no separate portrait, so the flower ring frames the face from the painting of the opened letter.
-      const own = this.pics.get(`${this.root}cinema/open.webp`)
-      if (own) {
-        const side = own.height * 0.64
-        g.save()
-        g.beginPath()
-        g.arc(cx, cy, s * 0.4, 0, Math.PI * 2)
-        g.clip()
-        g.drawImage(own, own.width * 0.46 - side / 2, 0, side, side, cx - s * 0.41, cy - s * 0.41, s * 0.82, s * 0.82)
-        g.restore()
-      }
-      g.drawImage(sheet, 0, 0, cell, cell, (w * 2) / 3 - s / 2 + w * 0.09 * ease, h - s - h * 0.05 + bob, s, s)
-    }
+    draw(who.id, who, false)
+    draw('hero', iri, true)
     g.globalAlpha = 1
   }
   show(on: boolean) {

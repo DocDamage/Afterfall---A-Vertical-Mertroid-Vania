@@ -1,5 +1,5 @@
+/* Painted cast */
 import { fetchTwice } from './fetch.ts'
-
 export interface Order { base: string; rig: string; clips: string[]; scale: number } // prettier-ignore
 /** One trimmed drawing. `at` is its place in the packed picture, `off` its place in the original cell from 0 to 1. */
 export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]> } // prettier-ignore
@@ -20,7 +20,7 @@ const EMPTY = 6
  * sheets give every drawing a full square cell, which would need several times the graphics memory.
  */
 export async function pack(o: Order, load: (url: string) => Promise<Response> = fetchTwice): Promise<Packed> {
-  const dir = `${o.base}afterfall/motion/${o.rig}/`
+  const dir = `${o.base}${['objects', 'signals'].includes(o.rig) ? 'afterfall/motion' : 'painted/afterfall'}/${o.rig}/`
   const res = await load(`${dir}rig.json`)
   if (!res.ok) throw new Error(`${o.rig} (${res.status})`)
   const rig = (await res.json()) as Rig
