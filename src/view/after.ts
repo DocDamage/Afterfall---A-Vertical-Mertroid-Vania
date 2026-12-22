@@ -30,6 +30,7 @@ import { courierPose, type Pose } from './anim.ts'
 import { secondary } from './animation.js'
 import { Atlases, socket, sprite, type Ask, type Pack, type Time } from './atlas.ts'
 import type { Sheet } from './assets.ts'
+import { fetchTwice } from './fetch.ts'
 import { Furniture } from './furniture.ts'
 import { freeTex, makeTex, type Look, type Tex } from './batch.ts'
 import { BORROW, lookOf } from './looks.ts'
@@ -88,7 +89,7 @@ export class AfterView {
   }
   async start() {
     const root = `${this.v.assets.base}afterfall/`
-    const read = async <T>(f: string) => (await (await fetch(root + f)).json()) as T
+    const read = async <T>(f: string) => (await (await fetchTwice(root + f)).json()) as T
     const r = await read<Release>('release.json')
     this.papers = await read<Record<string, Painting>>(r.paintings)
     this.release = r

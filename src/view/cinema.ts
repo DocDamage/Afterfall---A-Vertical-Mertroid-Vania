@@ -1,4 +1,5 @@
 import { cast, illustrate, panelAt, portrait, type Card, type Mood, type Panel } from './story.js'
+import { fetchTwice } from './fetch.ts'
 
 export interface Speaker { id: string; mood: Mood; talking: boolean } // prettier-ignore
 
@@ -18,7 +19,7 @@ export class Cinema {
     this.el.setAttribute('aria-hidden', 'true')
   }
   async start() {
-    this.book = (await (await fetch(`${this.root}cinema.json`)).json()) as Record<string, Panel>
+    this.book = (await (await fetchTwice(`${this.root}cinema.json`)).json()) as Record<string, Panel>
   }
   private async pic(url: string): Promise<HTMLImageElement> {
     const had = this.pics.get(url)

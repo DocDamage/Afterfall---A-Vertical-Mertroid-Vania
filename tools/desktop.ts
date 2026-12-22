@@ -203,6 +203,12 @@ try {
   const old = readFileSync(new URL('./fixtures/saves/base-1.0.0-rest.json', import.meta.url), 'utf8')
   writeFileSync(join(saves, 'slot-1.json'), old)
   ;({ t, p, b } = await open())
+  t.ok(
+    first.includes('from before Afterfall. An exact copy of it is kept.'),
+    'the player is told about the kept original',
+  )
+  // The same page appears again until the first new save.
+  if ((await t.focus()) === 'ok') await t.key('Enter')
   t.same(await t.focus(), 'resume', 'the older descent can go on')
   await t.ev(`app.commit()`)
   await t.until(`!app.busy`, 'the first save of the expansion')

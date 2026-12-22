@@ -40,7 +40,7 @@ async function practice(t: Lane, id: string, o: object) {
     // Paused, so that the first recorded press meets the first tick.
     app.play(true)
   }, tr.state)
-  await t.until(`app.nav.top?.id === 'pause'`, `${id} on hold`)
+  await t.until(`app.nav.top?.id === 'practice'`, `${id} on hold`)
   await t.auto(tr, 0, 300)
   await t.until(`left() === 0`, `the end of ${id}`, 60000)
   await t.ev(`stopAuto()`)
