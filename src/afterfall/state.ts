@@ -32,6 +32,14 @@ export function newKeep(p?: Pick<Profile, 'bossClears' | 'weapons'>): Keep {
   } // prettier-ignore
 }
 
+/** Guardians and weapons won under the original rules count here as soon as a new descent starts. Letters are never inferred. */
+export function syncKeep(G: GameState) {
+  const p = G.af!.p
+  const q = imported(G.profile)
+  for (const id of q.wins) push(p.wins, id)
+  for (const id of q.unlocked) push(p.unlocked, id)
+}
+
 export function newSess(R: Pick<Run, 'id'>, primary: string, reserve: string): Sess {
   return {
     s: session(R.id, primary, reserve), at: -1, side: '', stack: [], puz: null, bolts: [], tack: null, swapQ: 0, hookQ: 0, supQ: 0, guard: null,

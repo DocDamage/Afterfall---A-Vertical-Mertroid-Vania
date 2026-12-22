@@ -1,0 +1,112 @@
+export interface Order { base: string; rig: string; clips: string[]; scale: number } // prettier-ignore
+/** One trimmed drawing. `at` is its place in the packed picture, `off` its place in the original cell from 0 to 1. */
+export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]> } // prettier-ignore
+export interface Strip { frames: Trim[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] } // prettier-ignore
+export interface Packed { bitmap: ImageBitmap; clips: Record<string, Strip>; cell: number; ppu: number } // prettier-ignore
+
+interface Rig {
+  cell: number
+  pages: string[]
+  pixelsPerUnit: number
+  frames: Record<string, { page: number; rect: [number, number, number, number]; pivot: [number, number]; sockets?: Record<string, [number, number]> }>
+  clips: Record<string, { frames: string[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] }>
+} // prettier-ignore
+const EMPTY = 6
+
+/**
+ * Cuts the empty margins from the drawings of some clips and packs what remains into one small picture. The supplied
+ * sheets give every drawing a full square cell, which would need several times the graphics memory.
+ */
+export async function pack(o: Order, load: typeof fetch = fetch): Promise<Packed> {
+  const dir = `${o.base}afterfall/motion/${o.rig}/`
+  const res = await load(`${dir}rig.json`)
+  if (!res.ok) throw new Error(`${o.rig} (${res.status})`)
+  const rig = (await res.json()) as Rig
+  const names = [...new Set(o.clips.flatMap((c) => rig.clips[c]?.frames ?? []))]
+  if (!names.length) throw new Error(`${o.rig} has none of ${o.clips.join(', ')}`)
+  const pages = new Map<number, ImageBitmap>()
+  const box = new Map<string, [number, number, number, number]>()
+  await Promise.all(
+    [...new Set(names.map((n) => rig.frames[n]!.page))].map(async (i) => {
+      const r = await load(dir + rig.pages[i])
+      if (!r.ok) throw new Error(`${o.rig} page ${i} (${r.status})`)
+      const im = await createImageBitmap(await r.blob())
+      pages.set(i, im)
+      const c = new OffscreenCanvas(im.width, im.height)
+      const g = c.getContext('2d', { willReadFrequently: true })!
+      g.drawImage(im, 0, 0)
+      for (const n of names) {
+        const f = rig.frames[n]!
+        if (f.page !== i) continue
+        const [x, y, w, h] = f.rect
+        box.set(n, bounds(g.getImageData(x, y, w, h).data, w, h))
+      }
+    }),
+  )
+  const k = o.scale
+  const items = names
+    .map((n) => {
+      const b = box.get(n)!
+      return { n, b, w: Math.max(1, Math.ceil(b[2] * k)), h: Math.max(1, Math.ceil(b[3] * k)), x: 0, y: 0 }
+    })
+    .sort((a, b) => b.h - a.h || (a.n < b.n ? -1 : 1))
+  const area = items.reduce((s, i) => s + (i.w + 2) * (i.h + 2), 0)
+  const widest = Math.max(...items.map((i) => i.w + 2))
+  const width = Math.min(4096, Math.max(widest, Math.ceil(Math.sqrt(area * 1.12) / 64) * 64))
+  let x = 0
+  let y = 0
+  let row = 0
+  for (const i of items) {
+    if (x + i.w + 2 > width) {
+      x = 0
+      y += row
+      row = 0
+    }
+    i.x = x + 1
+    i.y = y + 1
+    x += i.w + 2
+    row = Math.max(row, i.h + 2)
+  }
+  const out = new OffscreenCanvas(width, y + row)
+  const g = out.getContext('2d')!
+  g.imageSmoothingQuality = 'high'
+  const trims = new Map<string, Trim>()
+  for (const i of items) {
+    const f = rig.frames[i.n]!
+    g.drawImage(pages.get(f.page)!, f.rect[0] + i.b[0], f.rect[1] + i.b[1], i.b[2], i.b[3], i.x, i.y, i.w, i.h)
+    trims.set(i.n, {
+      at: [i.x, i.y, i.w, i.h],
+      off: [i.b[0] / f.rect[2], i.b[1] / f.rect[3], i.b[2] / f.rect[2], i.b[3] / f.rect[3]],
+      pivot: f.pivot,
+      sockets: f.sockets ?? {},
+    })
+  }
+  for (const p of pages.values()) p.close()
+  const clips: Packed['clips'] = {}
+  for (const c of o.clips) {
+    const d = rig.clips[c]
+    if (!d) continue
+    clips[c] = {
+      frames: d.frames.map((n) => trims.get(n)!), fps: d.fps, loop: d.loop,
+      ...(d.phases ? { phases: d.phases } : {}), ...(d.ticks ? { ticks: d.ticks } : {}),
+    } // prettier-ignore
+  }
+  const bitmap = await createImageBitmap(out, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' })
+  return { bitmap, clips, cell: rig.cell, ppu: rig.pixelsPerUnit }
+}
+/** Smallest rectangle that holds every visible pixel. */
+export function bounds(d: Uint8ClampedArray, w: number, h: number): [number, number, number, number] {
+  let x0 = w
+  let y0 = h
+  let x1 = -1
+  let y1 = -1
+  for (let y = 0, i = 3; y < h; y++)
+    for (let x = 0; x < w; x++, i += 4)
+      if (d[i]! > EMPTY) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        y1 = y
+      }
+  return x1 < 0 ? [0, 0, 1, 1] : [x0, y0, x1 - x0 + 1, y1 - y0 + 1]
+}

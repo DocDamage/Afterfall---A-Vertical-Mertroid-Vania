@@ -159,7 +159,7 @@ export function newAttempt(C: Content, main: GameState, o: Setup, prev?: GameSta
   }
   const launch: Launch = { ch, ...(route ? { route } : {}), ...(mode === 'quantum' ? { expanded: true } : {}) }
   startRun(C, G, {
-    id: o.id, seed: ch.picked, mode, start: 0, af: launch, ...(o.rate ? { rate: o.rate } : {}), ...(o.assist ? { assist: true } : {}),
+    id: o.id, seed: ch.picked, mode, start: 0, af: launch, ...(o.rate ? { rate: o.rate } : {}),
     ...(o.noAim ? { noAim: true } : {}),
   }) // prettier-ignore
   return G
@@ -494,16 +494,18 @@ export function reportBack(main: GameState, side: GameState): boolean {
   const won = ch.over === 'won' || (ch.mode === 'style' && ch.score.every((v) => v >= STYLE_GOAL))
   const deep = ch.mode === 'infinite' && R.loops >= 5
   const m = MODE[ch.mode]!
-  if (won || deep) {
+  // Only the first attempt of a day is official. Later ones are practice.
+  const counts = ch.mode !== 'daily' || ch.official
+  if ((won || deep) && counts) {
     push(main.profile.titles, m.title)
     push(k.p.modeClears, ch.mode)
   }
   const key = ch.mode === 'rush' && ch.marathon ? 'rush.marathon' : ch.mode
   const slot = ch.assisted || a.rules.assisted ? `${key}.assisted` : key
   const score = ch.mode === 'infinite' ? side.profile.bestFloor : ch.mode === 'daily' ? ch.split.length : ch.mode === 'style' ? ch.score.reduce((x, y) => x + y, 0) : won ? 1 : 0
-  const now: Best = { runs: 1, clears: won || deep ? 1 : 0, ticks: R.act, hits: ch.hits, score, assisted: slot !== key }
+  const now: Best = { runs: 1, clears: (won || deep) && counts ? 1 : 0, ticks: R.act, hits: ch.hits, score, assisted: slot !== key }
   const old = k.best[slot]
-  const ranks = won || ['infinite', 'daily', 'style'].includes(ch.mode)
+  const ranks = counts && (won || ['infinite', 'daily', 'style'].includes(ch.mode))
   k.best[slot] = {
     ...(ranks && better(old, now, ch.mode) ? now : (old ?? { ...now, score: 0, ticks: 0, hits: 0 })), runs: (old?.runs ?? 0) + 1,
     clears: (old?.clears ?? 0) + now.clears,

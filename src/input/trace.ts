@@ -9,7 +9,10 @@ import { frameFrom } from './frame.ts'
 /** One entry is either [held mask, ticks], [held mask, ticks, x, y] for analog input, or a menu command. */
 export type Item = [number, number] | [number, number, number, number] | Command
 export interface Trace {
-  v: 1
+  /** 1 is a recording of the original game. 2 needs the expansion and always carries its starting state. */
+  v: 1 | 2
+  /** Rule set of the expansion, for version 2. */
+  rules?: number
   rev: string
   seed: number
   mode: 'campaign' | 'quantum'
@@ -21,6 +24,15 @@ export interface Trace {
   items: Item[]
   ticks: number
   digest: string
+}
+
+/** Content that a recording was made with. A different revision is refused, never approximated. */
+export function contentOf(lib: { plain: Content; full: Content | null }, t: Pick<Trace, 'v' | 'rev' | 'state'>): Content {
+  const C = t.v === 1 ? lib.plain : lib.full
+  if (!C) throw new Error('This recording needs the expansion.')
+  if (t.v === 2 && !t.state) throw new Error('This recording has no starting state.')
+  if (C.revision !== t.rev) throw new Error('This recording belongs to another game version.')
+  return C
 }
 
 /** Stable identity of everything that must survive a replay. */

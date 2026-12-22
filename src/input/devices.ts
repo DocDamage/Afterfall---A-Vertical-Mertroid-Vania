@@ -1,13 +1,16 @@
-import { ACTIONS, BIT, frameFrom, type Action, type InputFrame } from './frame.ts'
+import { BIT, CONTROLS, frameFrom, maskOf, type Action, type Control, type InputFrame } from './frame.ts'
 
-export type Bind = [string, string, string]
+/** Two keyboard codes, then two gamepad controls. A chord joins codes with a plus sign, held parts first. */
+export type Bind = [string, string, string, string]
 export type Table<K extends string> = Record<K, Bind>
 export const PAD = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Start', 'LS', 'RS', 'DUp', 'DDown', 'DLeft', 'DRight'] as const // prettier-ignore
 
 export interface PadLike { axes: readonly number[]; buttons: readonly { pressed: boolean; value: number }[]; index: number; connected: boolean } // prettier-ignore
 
-/** Pause, map and loadout belong to the interface and never reach the simulation. */
-const PLAY = ~(BIT.pause | BIT.map | BIT.loadout)
+/** Pause, map, loadout and photo belong to the interface and never reach the simulation. */
+const PLAY = ~(BIT.pause | BIT.map | BIT.loadout | BIT.photo)
+/** Ticks between two strikes while hold-to-repeat is on. */
+const REPEAT = 24
 
 /** Radial dead zone rescaled so full tilt still reaches one. */
 export function stick(x: number, y: number, dead = 0.2): [number, number] {
@@ -19,7 +22,7 @@ export function stick(x: number, y: number, dead = 0.2): [number, number] {
 
 /** Latches raw device edges between ticks and turns them into frames. */
 export class Sampler {
-  binds: Table<Action>
+  binds: Table<Control>
   private keys = new Set<string>()
   private pads = new Set<string>()
   /** Actions pressed since the last tick, kept until a frame reports them. */
@@ -32,14 +35,33 @@ export class Sampler {
   /** Glide toggle keeps jump held after a second press in the air. */
   glideToggle = false
   glideOn = false
+  dead = 0.2
+  flipX = false
+  flipY = false
+  /** Holding Slash keeps striking. */
+  repeat = false
+  private rep = 0
   device: 'key' | 'pad' = 'key'
-  constructor(binds: Table<Action>) {
+  constructor(binds: Table<Control>) {
     this.binds = binds
   }
   private maskOf(code: string, slots: number[]): number {
     let m = 0
-    for (const a of ACTIONS) for (const s of slots) if (this.binds[a][s] === code) m |= BIT[a]
+    let long = 0
+    // The longest finished chord wins over the plain use of its last part.
+    for (const a of CONTROLS)
+      for (const s of slots) {
+        const parts = (this.binds[a][s] ?? '').split('+')
+        if (parts[parts.length - 1] !== code || !parts.slice(0, -1).every((p) => this.on(p))) continue
+        if (parts.length > long) m = 0
+        if (parts.length < long) continue
+        long = parts.length
+        m |= maskOf(a)
+      }
     return m
+  }
+  private on(code: string) {
+    return this.keys.has(code) || this.pads.has(code)
   }
   keyDown(code: string, repeat = false): number {
     if (repeat || this.keys.has(code)) return 0
@@ -65,24 +87,38 @@ export class Sampler {
         if (on) now.add(name)
         if (on && !was) down.push(name)
       })
-      ;[this.ax, this.ay] = stick(p.axes[0] ?? 0, -(p.axes[1] ?? 0))
+      ;[this.ax, this.ay] = stick(p.axes[0] ?? 0, -(p.axes[1] ?? 0), this.dead)
+      if (this.flipX) this.ax = -this.ax
+      if (this.flipY) this.ay = -this.ay
       if (down.length || Math.hypot(this.ax, this.ay) > 0.3) this.device = 'pad'
     } else this.ax = this.ay = 0
     this.pads = now
-    for (const d of down) this.latch |= this.maskOf(d, [2])
+    for (const d of down) this.latch |= this.maskOf(d, [2, 3])
     return down
+  }
+  /** True while one physical control is down. */
+  isDown(code: string): boolean {
+    return this.on(code)
   }
   /** True while a key for this action is down. */
   holds(a: Action): boolean {
     const b = this.binds[a]
     return this.keys.has(b[0]) || this.keys.has(b[1])
   }
+  private full(bind: string) {
+    return !!bind && bind.split('+').every((p) => this.on(p))
+  }
   private down(): number {
     let m = 0
-    for (const a of ACTIONS) {
-      const b = this.binds[a]
-      if ((b[0] && this.keys.has(b[0])) || (b[1] && this.keys.has(b[1])) || (b[2] && this.pads.has(b[2]))) m |= BIT[a]
-    }
+    const eaten = new Set<string>()
+    for (const a of CONTROLS)
+      for (const b of this.binds[a]) {
+        if (!b.includes('+') || !this.full(b)) continue
+        m |= maskOf(a)
+        eaten.add(b.slice(b.lastIndexOf('+') + 1))
+      }
+    for (const a of CONTROLS)
+      if (this.binds[a].some((b) => b && !b.includes('+') && !eaten.has(b) && this.on(b))) m |= maskOf(a)
     if (this.ax < -0.45) m |= BIT.left
     if (this.ax > 0.45) m |= BIT.right
     if (this.ay > 0.45) m |= BIT.up
@@ -100,6 +136,12 @@ export class Sampler {
       held &= ~again
       this.latch = again
     } else this.latch = 0
+    if (this.repeat && held & this.prior & BIT.strike) {
+      if (++this.rep >= REPEAT) {
+        this.rep = 0
+        held &= ~BIT.strike
+      }
+    } else this.rep = 0
     if (this.glideToggle) {
       const edge = held & ~this.prior & BIT.jump
       if (!airborne) this.glideOn = false

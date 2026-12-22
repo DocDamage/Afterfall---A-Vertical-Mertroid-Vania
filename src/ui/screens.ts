@@ -20,14 +20,14 @@ import { STORY } from './hud.ts'
 import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
 import { ACTION, DURATION, ENEMY, keyName, LESSONS, MENUS, METRES, NUM, T } from './text.ts'
 
-type Kid = Node | string | null | false | Kid[]
+type Kid = Node | string | null | false | undefined | Kid[]
 const WEAPONS: BaseWeapon[] = ['scythe', 'fangs', 'cleaver', 'whip']
 const RUNG = ['surface', ...CIRCLES, 'nadir'] as const
 
 /** Builds every menu. Each method returns a screen; the app decides when it opens. */
 export class Screens {
   private app: App
-  private btn: (o: ButtonOptions, act: () => void) => HTMLButtonElement
+  btn: (o: ButtonOptions, act: () => void) => HTMLButtonElement
   constructor(app: App) {
     this.app = app
     this.btn = makeButton(app.nav)
@@ -41,7 +41,7 @@ export class Screens {
 
   // Shared pieces
 
-  private panel(title: string, cls: string, side: Kid, body: Kid[], foot: Kid[] = []) {
+  panel(title: string, cls: string, side: Kid, body: Kid[], foot: Kid[] = []) {
     return h(
       'section',
       { class: `panel ${cls}`, 'aria-label': title },
@@ -50,16 +50,16 @@ export class Screens {
       foot.length ? h('footer', null, ...(foot as Node[])) : null,
     )
   }
-  private back(label: string = T.back, act?: () => void) {
+  back(label: string = T.back, act?: () => void) {
     return this.btn({ key: 'back', label }, act ?? (() => this.app.nav.top?.back()))
   }
-  private list(...kids: Kid[]) {
+  list(...kids: Kid[]) {
     return h('div', { class: 'scroll col' }, ...(kids as Node[]))
   }
-  private facts(rows: [string, Kid][]) {
+  facts(rows: [string, Kid][]) {
     return h('dl', null, ...rows.flatMap(([a, b]) => [h('dt', null, a), h('dd', null, b as Node)]))
   }
-  private tabs(names: string[], at: number, go: (i: number) => void) {
+  tabs(names: string[], at: number, go: (i: number) => void) {
     return h('div', { class: 'tabs', role: 'tablist' }, this.app.menuGlyph('prev'), ...names.map((n, i) => {
       const b = h('button', { type: 'button', class: `tab ${i === at ? 'on' : ''}`, role: 'tab', 'aria-selected': String(i === at), tabindex: '-1' }, n)
       b.addEventListener('click', () => go(i))
@@ -401,7 +401,7 @@ export class Screens {
     return i
   }
   /** Relic rows with cost, point meter and the reversed version once unlocked. */
-  private relics(eq: RelicRef[], set: (e: RelicRef[]) => void, locked = ''): HTMLElement[] {
+  relics(eq: RelicRef[], set: (e: RelicRef[]) => void, locked = ''): HTMLElement[] {
     const p = this.P
     const cap = capacity(p.bossClears)
     const used = equipCost(this.C, eq)
@@ -555,7 +555,7 @@ export class Screens {
       },
     } // prettier-ignore
   }
-  private scroll(d: number) {
+  scroll(d: number) {
     const s = [...document.querySelectorAll<HTMLElement>('#menu .screen:not([inert]) .scroll')][0]
     if (!s) return false
     const was = s.scrollTop
@@ -633,7 +633,7 @@ export class Screens {
     }
     const undo = () => {
       if (String(s.packs) !== String(before.packs))
-        app.useContent(baseContent(app.packs.filter((q) => before.packs.includes(q.id))))
+        app.useLibrary(app.packs.filter((q) => before.packs.includes(q.id)))
       app.apply(before)
       nav.pop('settings')
       if (nav.top) nav.refresh()

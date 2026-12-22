@@ -3,7 +3,7 @@ import type { Content } from '../content/load.ts'
 import type { Pack } from '../content/schema.ts'
 import { Director } from '../audio/director.ts'
 import { Sampler, stick, type PadLike } from '../input/devices.ts'
-import { ACTIONS, BIT, type Action } from '../input/frame.ts'
+import { ACTIONS, BIT, type Control } from '../input/frame.ts'
 import { Recorder, stateDigest, type Trace } from '../input/trace.ts'
 import { applyCommand, type Command, type Result, type Summary } from '../meta/commands.ts'
 import { newProfile } from '../meta/profile.ts'
@@ -15,20 +15,29 @@ import { step } from '../sim/step.ts'
 import type { GameEvent, GameState } from '../sim/types.ts'
 import { h, setMedia } from '../ui/dom.ts'
 import { Hud, STORY } from '../ui/hud.ts'
-import { Nav, type Dir } from '../ui/nav.ts'
+import { Nav, type Dir, type Screen } from '../ui/nav.ts'
 import { Screens } from '../ui/screens.ts'
 import { keyName, NUM, T } from '../ui/text.ts'
 import { View } from '../view/scene.ts'
 import { REAPER_ORD } from '../world/route.ts'
+import { fullContent, lessonPack } from '../afterfall/registry.ts'
+import { newKeep, syncKeep } from '../afterfall/state.ts'
+import type { Launch } from '../afterfall/modes.ts'
+import { RULES } from '../afterfall/registry.ts'
+import { After } from './after.ts'
 import { Clock, TICK } from './clock.ts'
 import { Hints } from './hints.ts'
 import { volatile, type Platform } from './platform.ts'
 import { defaults, MENU, mendSettings, type Settings } from './settings.ts'
 
-export type Phase = 'boot' | 'title' | 'opening' | 'playing' | 'dying' | 'ending' | 'transfer' | 'ledger'
+export type Phase = 'boot' | 'title' | 'opening' | 'playing' | 'dying' | 'ending' | 'transfer' | 'ledger' | 'cinema'
+/** Independent build switch. `VITE_AFTERFALL=off npm run build` leaves only the original game. */
+export const EXPANSION = import.meta.env.VITE_AFTERFALL !== 'off'
 const AUTOSAVE = 1800
 /** Events after which play waits for a durable write. */
 const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'death'])
+/** Expansion moments with a permanent result. */
+const KEPT = /^(rescue|seal|event\.done|mode|trophy|latch|note)\b/
 const TALES: [number, string][] = [
   [0, ''],
   [120, 'The letter holds a single musical rest.'],
@@ -39,12 +48,22 @@ const TALES: [number, string][] = [
 export class App {
   readonly platform: Platform
   readonly version: string
-  C: Content
+  /** Rules of the original game, and of the game with the expansion when this build has it. */
+  plain: Content
+  full: Content | null
   packs: Pack[] = []
   store!: Store
   slot: SlotId = 1
   slots: Record<SlotId, SlotState | null> = { 1: null, 2: null, 3: null }
-  G: GameState = { profile: newProfile(), run: null }
+  /** The campaign and endless save. Challenges, practice and visits keep their own state beside it. */
+  main: GameState = { profile: newProfile(), run: null }
+  /** One stored attempt per challenge. */
+  sides: Record<string, GameState> = {}
+  /** What is being played now: '' for the campaign, a challenge id, 'drill' or 'visit'. */
+  where = ''
+  /** A practice copy, or a walk through the Station that shares the durable progress. Neither is ever stored. */
+  apart: GameState | null = null
+  readonly after: After
   legacy: string | undefined
   settings: Settings
   phase: Phase = 'boot'
@@ -58,9 +77,9 @@ export class App {
   readonly hints = new Hints()
   summary: Summary | null = null
   /** The finished run, kept only so its last picture stays behind the ledger. */
-  private ghost: GameState | null = null
-  private veil: HTMLElement
-  private tale: HTMLElement
+  ghost: GameState | null = null
+  readonly veil: HTMLElement
+  readonly tale: HTMLElement
   private wait: HTMLElement
   private skipNote: HTMLElement
   private shown = 0
@@ -77,6 +96,8 @@ export class App {
   private stall = 0
   /** Debug overlay with exact collision shapes. */
   debug = false
+  /** Recent controls, for the training ring. */
+  inputs = false
   frameMs = 0
   /** Longest frame of live play, in milliseconds, and how often a gap was long enough to pause. */
   worst = 0
@@ -95,7 +116,8 @@ export class App {
   ) {
     this.platform = platform
     this.version = version
-    this.C = baseContent()
+    this.plain = baseContent()
+    this.full = EXPANSION ? fullContent() : null
     this.settings = defaults(matchMedia('(prefers-reduced-motion: reduce)').matches)
     this.sampler = new Sampler(this.settings.game)
     setMedia(platform.media)
@@ -109,6 +131,7 @@ export class App {
     this.hud = new Hud(hud, live)
     dom.frame.append(hud, this.tale, this.wait, this.skipNote, menu, this.hud.notices, live)
     this.hud.glyph = (a) => this.glyph(a)
+    this.after = new After(this)
     this.nav = new Nav(menu)
     this.nav.sound = (k) => this.audio.ui(k)
     this.nav.announce = (t) => this.hud.announce(t)
@@ -133,6 +156,21 @@ export class App {
     this.listen()
   }
 
+  /** State that the game is playing now. */
+  get G(): GameState {
+    return this.where === '' ? this.main : ((this.apart ?? this.sides[this.where]) as GameState)
+  }
+  set G(g: GameState) {
+    if (this.where === '') this.main = g
+    else if (this.apart) this.apart = g
+    else this.sides[this.where] = g
+  }
+  /** Rules of the present descent. A descent from before the expansion keeps its own to the end. */
+  get C(): Content {
+    const R = this.G?.run
+    return !this.full || (R && R.rev === this.plain.revision) ? this.plain : this.full
+  }
+
   // Startup
 
   async boot(canvas: HTMLCanvasElement) {
@@ -154,10 +192,11 @@ export class App {
     await this.useStorage(backend)
   }
   async useStorage(backend: Backend) {
-    this.store = new Store(backend, this.C, this.version)
+    this.store = new Store(backend, this.lib, this.version)
     this.hud.badge(backend.kind === 'none' ? T.volatile : backend.warning)
     const raw = await backend.getMeta('packs').catch(() => null)
     this.packs = await this.screens.readPacks(raw)
+    if (this.full && !this.packs.some((p) => p.id === lessonPack.id)) this.packs.unshift(lessonPack)
     for (const s of SLOTS)
       this.slots[s] = await this.store
         .load(s)
@@ -179,6 +218,7 @@ export class App {
       const x = this.slots[s]
       return x && x.status !== 'empty' ? x.notes.map((n) => `Slot ${s}: ${n}`) : []
     })
+    await this.after.start()
     this.toTitle()
     if (notes.length) this.nav.push(this.screens.note('About your saves', notes))
     void this.view.assets.bundle(['surface', 'limbo'], ['courier', 'gargoyle'])
@@ -195,40 +235,48 @@ export class App {
 
   async select(slot: SlotId) {
     this.slot = slot
+    this.where = ''
+    this.apart = null
     let x = this.slots[slot]
     this.settings =
       x?.status === 'ok'
         ? mendSettings(x.env.payload.settings)
         : defaults(matchMedia('(prefers-reduced-motion: reduce)').matches)
     const on = this.packs.filter((p) => this.settings.packs.includes(p.id))
-    this.useContent(baseContent(on))
+    this.useLibrary(on)
     if (x?.status === 'ok' && (x.stranded || on.length)) {
       // The active packs decide whether a suspended descent can continue.
       x = this.slots[slot] = await this.store.load(slot)
     }
-    this.G =
-      x?.status === 'ok'
-        ? { profile: x.env.payload.profile, run: x.stranded ? null : x.env.payload.run }
-        : { profile: newProfile(), run: null }
+    const p = x?.status === 'ok' ? x.env.payload : null
+    this.main = p ? { profile: p.profile, run: x?.status === 'ok' && x.stranded ? null : p.run } : { profile: newProfile(), run: null }
+    if (this.full) this.main.af = p?.after?.keep ?? newKeep(this.main.profile)
+    this.sides = p?.after?.slots ?? {}
     this.legacy = x?.status === 'ok' ? x.env.payload.legacy : undefined
     this.fresh = x?.status !== 'ok'
     this.apply(this.settings)
     await this.store.backend.setMeta('slot', String(slot)).catch(() => {})
   }
-  useContent(C: Content) {
-    this.C = C
-    this.view.setContent(C)
-    this.store.setContent(C)
+  get lib() {
+    return this.full ? { plain: this.plain, full: this.full } : this.plain
+  }
+  useLibrary(packs: Pack[]) {
+    this.plain = baseContent(packs)
+    this.full = EXPANSION ? fullContent(packs) : null
+    this.view.setContent(this.C)
+    this.store.setContent(this.lib)
     this.readyKey = ''
   }
   /** Changes the active packs. In a descent this affects only rooms that do not exist yet. Returns a reason on refusal. */
   async usePacks(ids: string[], settings: Settings): Promise<string> {
-    const C = baseContent(this.packs.filter((p) => ids.includes(p.id)))
+    const on = this.packs.filter((p) => ids.includes(p.id))
+    if (Object.values(this.sides).some((g) => g.run)) return 'Finish or abandon the open challenge first.'
     if (this.G.run) {
+      const C = this.C === this.plain || !this.full ? baseContent(on) : fullContent(on)
       const r = applyCommand(this.G, { type: 'rescan' }, C)
       if (!r.ok) return r.why
     }
-    this.useContent(C)
+    this.useLibrary(on)
     if (!this.G.run) return ''
     // Only the pack choice is stored here. Other unsaved changes on the page stay a preview.
     this.settings = { ...settings, packs: ids }
@@ -242,7 +290,10 @@ export class App {
     return x?.status === 'ok' && x.stranded
   }
   payload(): Payload {
-    const p: Payload = { profile: this.G.profile, settings: this.settings, run: this.G.run }
+    // A walk through the Station shares the durable progress, and a restored phase may have replaced its objects.
+    if (this.where === 'visit' && this.apart) Object.assign(this.main, { profile: this.apart.profile, af: this.apart.af })
+    const p: Payload = { profile: this.main.profile, settings: this.settings, run: this.main.run }
+    if (this.main.af) p.after = { keep: this.main.af, slots: this.sides }
     const x = this.slots[this.slot]
     // A stranded run stays in the file until the player abandons it.
     if (!p.run && x?.status === 'ok' && x.stranded) p.run = x.env.payload.run
@@ -251,6 +302,8 @@ export class App {
   }
   /** Writes now and waits. Play is held for as long as this takes. */
   async commit(): Promise<boolean> {
+    // Practice is a copy. It is never written.
+    if (this.where === 'drill') return true
     this.busy++
     this.sinceSave = 0
     const slot = this.slot
@@ -270,9 +323,9 @@ export class App {
     const p = this.payload()
     const st = this.store.stamp(slot)
     this.slots[slot] = {
-      status: 'ok', notes: [], stranded: x?.status === 'ok' && x.stranded && !this.G.run,
+      status: 'ok', notes: [], stranded: x?.status === 'ok' && x.stranded && !this.main.run,
       env: {
-        schema: 2, gameVersion: this.version, contentRevision: this.C.revision, slot, slotGeneration: st?.generation ?? 1, commitNumber: st?.commit ?? 0,
+        schema: this.full ? 3 : 2, gameVersion: this.version, contentRevision: (this.full ?? this.plain).revision, slot, slotGeneration: st?.generation ?? 1, commitNumber: st?.commit ?? 0,
         savedAtUtc: new Date().toISOString(), payload: { ...p }, checksum: '',
       },
     } // prettier-ignore
@@ -280,6 +333,7 @@ export class App {
   }
   private autosave() {
     this.sinceSave = 0
+    if (this.where === 'drill') return
     const slot = this.slot
     this.store.autosave(slot, this.payload()).then(
       () => this.touch(slot),
@@ -306,13 +360,16 @@ export class App {
 
   private viewOptions() {
     const s = this.settings
-    return { quality: s.quality, calm: s.calm, contrast: s.contrast, shake: s.shake, flash: s.flash }
+    return {
+      quality: s.quality, calm: s.calm, contrast: s.contrast, shake: s.shake, flash: s.flash, parallax: s.parallax, particles: s.particles,
+    } // prettier-ignore
   }
   /** Puts a settings object into effect without saving it. */
   apply(s: Settings) {
     this.settings = s
     this.sampler.binds = s.game
     this.sampler.glideToggle = s.glideToggle
+    Object.assign(this.sampler, { dead: s.dead / 100, flipX: s.flipX, flipY: s.flipY, repeat: s.repeat })
     this.view?.setOptions(this.viewOptions())
     this.audio.volumes(s)
     this.audio.rate = s.rate
@@ -321,13 +378,17 @@ export class App {
     document.body.classList.toggle('contrast', s.contrast)
     document.body.classList.toggle('calm', s.calm)
     document.body.classList.toggle('big', s.text === 150)
+    this.after.apply(s)
   }
   async keepSettings(s: Settings) {
     this.apply(s)
     if (this.G.run) {
-      const c: Command = { type: 'assist', rate: s.rate, assist: s.half, noAim: !s.autoAim }
-      applyCommand(this.G, c, this.C)
-      this.rec?.command(c)
+      const cs: Command[] = [{ type: 'assist', rate: s.rate, assist: !this.G.run.af && s.dmg <= 50, noAim: !s.autoAim }]
+      if (this.G.run.af) cs.push(this.after.rules(s))
+      for (const c of cs) {
+        applyCommand(this.G, c, this.C)
+        this.rec?.command(c)
+      }
     }
     if (s.fullscreen !== this.platform.isFull()) await this.platform.fullscreen(s.fullscreen)
     if (this.store) await this.commit()
@@ -337,7 +398,12 @@ export class App {
 
   toTitle() {
     this.phase = 'title'
-    this.G = { ...this.G }
+    this.where = ''
+    this.apart = null
+    this.main = { ...this.main }
+    if (this.main.af) syncKeep(this.main)
+    this.view?.setContent(this.C)
+    this.after.quiet()
     this.ghost = null
     this.seq = 0
     this.hud.root.hidden = true
@@ -347,14 +413,16 @@ export class App {
     this.nav.reset(this.screens.title())
     void this.audio.enter('surface')
   }
-  private hush() {
+  hush() {
     this.tale.hidden = true
     this.skipNote.hidden = true
     this.wait.hidden = true
     this.audio.hush()
   }
   /** Starts a new descent, writing it before the first tick. */
-  async begin(o: { mode: 'campaign' | 'quantum'; start: number; seed?: number }) {
+  async begin(o: { mode: 'campaign' | 'quantum'; start: number; seed?: number; af?: Launch }) {
+    this.where = ''
+    this.apart = null
     const seed = o.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!
     const id = `${seed.toString(36)}-${Date.now().toString(36)}`
     const s = this.settings
@@ -370,14 +438,16 @@ export class App {
         mode: o.mode,
         start: o.start,
         rate: s.rate,
-        assist: s.half,
+        assist: !this.full && s.dmg <= 50,
         noAim: !s.autoAim,
+        ...(this.full && o.af ? { af: o.af } : {}),
       },
-      this.C,
+      this.full ?? this.plain,
     )
     if (!r.ok) return this.hud.toast(r.why)
     this.summary = null
     this.ghost = null
+    if (this.G.run!.af) applyCommand(this.G, this.after.rules(s), this.C)
     this.record()
     this.hints.reset()
     if (!(await this.commit())) return
@@ -397,15 +467,48 @@ export class App {
     void this.audio.story('seal')
     this.setTale('To the keeper below')
   }
-  private setTale(text: string) {
+  setTale(text: string) {
     this.tale.hidden = !text
     if (this.tale.textContent !== text) {
       this.tale.textContent = text
       if (text) this.hud.announce(text)
     }
   }
+  /** Note beside a running story scene, with the progress of a held control. */
+  skipHint(text: string, k = 0) {
+    const e = this.skipNote
+    if (e.hidden === !!text) {
+      e.hidden = !text
+      if (text) e.replaceChildren(this.menuGlyph('confirm'), ` ${text}`, h('i', { class: 'hold' }))
+    }
+    if (text) e.style.setProperty('--k', String(Math.min(1, k)))
+  }
+  /** True while a controller button for Confirm or Interact is down. */
+  padHolds() {
+    const s = this.settings
+    return [...s.menu.confirm.slice(2), ...s.game.interact.slice(2)].some((c) => c && this.sampler.isDown(c))
+  }
+  /** Forgets that the present room was ready, after another state took its place. */
+  redraw() {
+    this.readyKey = ''
+  }
+  /** Result of a challenge over its last picture. */
+  showResult(page: Screen) {
+    this.phase = 'ledger'
+    this.rec = null
+    this.hush()
+    this.hud.root.hidden = true
+    this.cover(0.55, 0.3)
+    this.audio.leave(1.2)
+    this.nav.reset(page)
+  }
+  /** Writes the present picture without the interface. */
+  async savePicture(vignette: number): Promise<boolean> {
+    const blob = await this.view.snapshot(this.G, vignette)
+    return this.platform.saveImage(`vertical-vania-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}.png`, blob)
+  }
   /** Enters or returns to live play. */
-  private play(paused = false) {
+  play(paused = false) {
     this.hush()
     this.phase = 'playing'
     this.hud.root.hidden = false
@@ -432,18 +535,23 @@ export class App {
     this.readyKey = ''
     this.play(!R.over)
   }
-  private record() {
+  record() {
+    this.view.setContent(this.C)
     this.sampler.flush(true)
     this.rec = new Recorder()
-    this.recStart = { state: JSON.stringify(this.G), rev: this.C.revision }
+    const { profile, run } = this.G
+    // A recording of the original game stays in its original format.
+    this.recStart = { state: JSON.stringify(run?.af ? this.G : { profile, run }), rev: this.C.revision }
   }
   /** Exact input recording since this descent was started or resumed. */
   trace(): Trace | null {
     if (!this.rec || !this.recStart || !this.G.run) return null
     const g = JSON.parse(this.recStart.state) as GameState
+    const af = !!g.run!.af
+    const now = af ? this.G : { profile: this.G.profile, run: this.G.run }
     return {
-      v: 1, rev: this.recStart.rev, seed: g.run!.seed, mode: g.run!.mode, start: g.run!.startOrd, items: this.rec.items, ticks: this.rec.ticks,
-      digest: stateDigest(this.G), state: g,
+      v: af ? 2 : 1, ...(af ? { rules: RULES } : {}), rev: this.recStart.rev, seed: g.run!.seed, mode: g.run!.mode, start: g.run!.startOrd, items: this.rec.items, ticks: this.rec.ticks,
+      digest: stateDigest(now), state: g,
     } // prettier-ignore
   }
   pause() {
@@ -457,7 +565,8 @@ export class App {
     this.sampler.flush()
     this.clock.reset()
   }
-  async suspend() {
+  async suspend(): Promise<void> {
+    if (this.where && this.where !== 'visit') return this.after.suspend()
     if (!(await this.commit())) return
     this.toTitle()
   }
@@ -468,19 +577,25 @@ export class App {
   }
 
   /** Applies one menu command, writes it, and only then reports success. */
-  async act(cmd: Command, say = ''): Promise<Result> {
+  async act(cmd: Command, say = '', quiet = false): Promise<Result> {
     const r = applyCommand(this.G, cmd, this.C)
     if (!r.ok) {
-      this.hud.toast(r.why)
+      if (!quiet) this.hud.toast(r.why)
       return r
     }
     this.rec?.command(cmd)
     if (r.events.length) this.react(r.events)
+    this.after.settle()
     const ok = await this.commit()
     if (ok && say) this.hud.toast(say)
     return r
   }
+  /** The same, for a page that explains a refusal itself. */
+  actQuiet(cmd: Command) {
+    return this.act(cmd, '', true)
+  }
   async retire() {
+    if (this.where) return this.after.leave()
     this.ghost = JSON.parse(JSON.stringify(this.G)) as GameState
     const r = await this.act({ type: 'retire' })
     if (r.ok && r.summary) this.ledger(r.summary)
@@ -492,11 +607,12 @@ export class App {
     this.play(false)
   }
   async endRun() {
+    if (this.where) return this.after.end()
     this.ghost = JSON.parse(JSON.stringify(this.G)) as GameState
     const r = await this.act({ type: 'settle' })
     if (r.ok && r.summary) this.ledger(r.summary)
   }
-  private ledger(s: Summary) {
+  ledger(s: Summary) {
     this.summary = s
     this.phase = 'ledger'
     this.rec = null
@@ -506,7 +622,8 @@ export class App {
     this.audio.leave(1.2)
     this.nav.reset(this.screens.summary(s))
   }
-  private finale() {
+  finale() {
+    if (this.where) return void this.after.end()
     this.phase = 'ending'
     this.nav.reset()
     this.hud.root.hidden = true
@@ -569,7 +686,7 @@ export class App {
     this.cover(0, 0.45)
   }
 
-  private cover(a: number, seconds: number) {
+  cover(a: number, seconds: number) {
     this.veil.style.transition = `opacity ${seconds}s`
     this.veil.style.opacity = String(a)
   }
@@ -583,6 +700,7 @@ export class App {
     const R = this.G.run!
     const g = geoFor(this.C, R, R.ord)!
     const w = this.C.worlds[g.room.world]!
+    if (this.after.greets(g)) return
     if (!force && this.greeted === `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`) return
     this.greeted = `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`
     if (g.room.role !== 'sanctuary') this.hud.arrive(w.name, w.title, STORY[w.id]?.arrival ?? '')
@@ -591,9 +709,10 @@ export class App {
 
   // Events
 
-  private react(events: readonly GameEvent[]) {
+  react(events: readonly GameEvent[]) {
     this.view.react(events, this.G)
     this.audio.react(events, this.G, this.C)
+    this.after.react(events)
     for (const e of events) {
       switch (e.kind) {
         case 'shard':
@@ -615,6 +734,8 @@ export class App {
             )
           else if (e.id.startsWith('tether.'))
             this.hud.toast(`Tether set: ${this.C.worlds[e.id.slice(7)]?.name ?? ''}`, 2600)
+          else if (e.id.startsWith('weapon.') && this.C.weapons[e.id.slice(7) as 'scythe'])
+            this.hud.toast(`Weapon received: ${this.C.weapons[e.id.slice(7) as 'scythe'].name}`, 3200)
           break
         case 'journal':
           this.hud.toast('A memory joins the journal', 3000)
@@ -642,6 +763,7 @@ export class App {
   private ask() {
     const R = this.G.run!
     const s = this.screens
+    if (R.ask.startsWith('af.')) return this.after.ask(R.ask, R.askAt)
     switch (R.ask) {
       case 'bell': {
         const i = Number(R.askAt.split(':')[1])
@@ -674,6 +796,15 @@ export class App {
         void this.act({ type: 'close' })
     }
   }
+  /** Applies a command that needs no durable write of its own. */
+  quick(c: Command) {
+    const r = applyCommand(this.G, c, this.C)
+    if (r.ok) {
+      this.rec?.command(c)
+      if (r.events.length) this.react(r.events)
+    } else this.hud.toast(r.why)
+    return r
+  }
   closeAsk = () => {
     const R = this.G.run
     if (R?.ask && R.ask !== 'draft' && R.ask !== 'reaper') {
@@ -696,6 +827,7 @@ export class App {
       this.pollPad(now)
       this.nav.tick(now)
       this.hud.age(now)
+      this.after.frame(now, dt)
       this.run(now, dt)
     } catch (e) {
       this.crash(e)
@@ -714,6 +846,7 @@ export class App {
     const G = this.ghost ?? this.G
     switch (this.phase) {
       case 'boot':
+      case 'cinema':
         return
       case 'title':
         this.view.painting('title', (now / TICK) % 960, dt)
@@ -729,7 +862,7 @@ export class App {
         if (this.stall > 0.95 && !this.busy) {
           this.stall = -1e9
           this.hud.root.hidden = true
-          if (this.G.run?.check) this.nav.reset(this.screens.phaseChoice())
+          if (this.G.run?.check && !this.C.x?.refuse(this.G, 'phase')) this.nav.reset(this.screens.phaseChoice())
           else void this.endRun()
         }
         return
@@ -786,7 +919,7 @@ export class App {
   /** True when the artwork for the current rooms is on the graphics card. */
   private get here() {
     const R = this.G.run!
-    const key = `${R.id}/${R.ord}/${R.weapon}/${this.settings.quality}`
+    const key = `${R.id}/${R.ord}/${R.weapon}/${R.af?.s.reserve ?? ''}/${this.settings.quality}`
     if (key === this.readyKey) return true
     if (!this.view.ready(this.G)) return false
     this.readyKey = key
@@ -838,6 +971,7 @@ export class App {
     if (this.phase !== 'playing' || !this.G.run) return
     this.view.hitboxes = this.debug
     this.view.render(this.G, this.nav.open || R.freeze || R.hold ? 1 : alpha, dt, active)
+    this.after.draw(dt, active)
     this.hud.hint = this.nav.open ? '' : this.hints.text
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
@@ -853,6 +987,7 @@ export class App {
     const f = this.sampler.sample(R.tick + 1, R.p.sup === null)
     this.rec?.add(f.held, f.x, f.y)
     const ev = step(G, f, this.C)
+    this.after.tick(f, ev)
     this.audio.tick(G, this.C)
     if (ev.length) this.react(ev)
     this.hints.update(G, this.C, ev)
@@ -874,6 +1009,7 @@ export class App {
           DURABLE.has(e.kind) ||
           (e.kind === 'break' && e.id === 'cache') ||
           e.kind === 'journal' ||
+          (e.kind === 'af' && KEPT.test(e.id)) ||
           (e.kind === 'room' && this.closed(e.id)),
       )
     ) {
@@ -904,7 +1040,7 @@ export class App {
     } else if (this.good > this.patience && this.level < 2) this.level++
     else return
     this.poor = this.good = this.settled = 0
-    this.view.setScale([0.7, 0.85, 1][this.level]!)
+    if (!this.settings.scale) this.view.setScale([0.7, 0.85, 1][this.level]!)
   }
   private avg = 16.7
   private poor = 0
@@ -933,14 +1069,18 @@ export class App {
 
   // Input
 
-  glyph(a: Action): HTMLElement {
+  glyphText(a: Control): string {
     const b = this.settings.game[a]
-    const code = this.sampler.device === 'pad' ? b[2] : b[0] || b[1]
+    return keyName(this.sampler.device === 'pad' ? b[2] || b[3] : b[0] || b[1])
+  }
+  glyph(a: Control): HTMLElement {
+    const b = this.settings.game[a]
+    const code = this.sampler.device === 'pad' ? b[2] || b[3] : b[0] || b[1]
     return h('kbd', { class: 'key' }, keyName(code))
   }
   menuGlyph(a: (typeof MENU)[number]): HTMLElement {
     const b = this.settings.menu[a]
-    return h('kbd', { class: 'key' }, keyName(this.sampler.device === 'pad' ? b[2] : b[0] || b[1]))
+    return h('kbd', { class: 'key' }, keyName(this.sampler.device === 'pad' ? b[2] || b[3] : b[0] || b[1]))
   }
   private dirOf(code: string): Dir | null {
     const fixed: Record<string, Dir> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
@@ -978,6 +1118,7 @@ export class App {
         this.menuPress(e.code, false)
         return
       }
+      if (this.after.key(e.code, false)) return
       if (this.phase === 'opening' || this.phase === 'ending') {
         this.sampler.keyDown(e.code)
         if (this.menuAction(e.code, [0, 1])) this.skip()
@@ -987,11 +1128,16 @@ export class App {
     })
     addEventListener('keyup', (e) => {
       this.sampler.keyUp(e.code)
+      this.after.keyUp(e.code)
       const d = this.dirOf(e.code)
       if (d) this.nav.release(d)
       if (e.code === 'Escape') this.escDown = 0
     })
-    addEventListener('pointerdown', () => void this.audio.start())
+    addEventListener('pointerdown', () => {
+      void this.audio.start()
+      this.after.press(true)
+    })
+    addEventListener('pointerup', () => this.after.press(false))
     addEventListener('click', () => {
       if (this.phase === 'opening' || this.phase === 'ending') this.skip()
     })
@@ -1028,10 +1174,11 @@ export class App {
     if (this.phase !== 'playing' || this.G.run?.over || this.G.run?.ask) return
     // A press during a short save is kept and answered as soon as play would go on.
     if (this.busy) {
-      this.owed |= mask & (BIT.pause | BIT.map | BIT.loadout)
+      this.owed |= mask & (BIT.pause | BIT.map | BIT.loadout | BIT.photo)
       return
     }
-    if (mask & BIT.pause) this.pause()
+    if (mask & BIT.photo) this.after.photo()
+    else if (mask & BIT.pause) this.pause()
     else if (mask & BIT.map) this.nav.push(this.screens.map(() => this.unpause()))
     else if (mask & BIT.loadout) this.nav.push(this.screens.loadout(() => this.unpause()))
     else return
@@ -1044,7 +1191,7 @@ export class App {
     const d = pad
       ? ({ DUp: 'up', DDown: 'down', DLeft: 'left', DRight: 'right' } as Record<string, Dir>)[code]
       : this.dirOf(code)
-    const m = this.menuAction(code, pad ? [2] : [0, 1])
+    const m = this.menuAction(code, pad ? [2, 3] : [0, 1])
     if (m === 'confirm') this.nav.accept()
     else if (m === 'back') this.nav.back()
     else if (m) this.nav.tab(m === 'prev' ? -1 : 1)
@@ -1089,12 +1236,13 @@ export class App {
     }
     this.menuPad = { up: false, down: false, left: false, right: false }
     if (!down.length) return
+    if (down.some((c) => this.after.key(c, true))) return
     if (this.phase === 'opening' || this.phase === 'ending') {
-      if (down.some((c) => this.menuAction(c, [2]))) this.skip()
+      if (down.some((c) => this.menuAction(c, [2, 3]))) this.skip()
       return
     }
     let mask = 0
-    for (const a of ACTIONS) if (down.includes(this.settings.game[a][2])) mask |= BIT[a]
+    for (const a of ACTIONS) if (this.settings.game[a].slice(2).some((c) => down.includes(c))) mask |= BIT[a]
     this.system(mask)
   }
   get isFresh() {

@@ -1,4 +1,4 @@
-import type { Action } from '../input/frame.ts'
+import type { Control } from '../input/frame.ts'
 import type { MenuAction } from '../app/settings.ts'
 
 /** All interface copy. Content names live in catalog.json and story.json. */
@@ -31,9 +31,10 @@ export const T = {
   loading: 'Listening for the next bell…',
 } as const
 
-export const ACTION: Record<Action, string> = {
+export const ACTION: Record<Control, string> = {
   left: 'Move left', right: 'Move right', up: 'Aim up', down: 'Aim down', jump: 'Jump and glide', strike: 'Slash and parry', dash: 'Dash',
   hook: 'Grapple', super: 'Weapon Super', interact: 'Interact', loadout: 'Inspect loadout', map: 'Tether map', pause: 'Pause',
+  swap: 'Swap weapon', transform: 'Transform', ability: 'World ability', execute: 'Execute', photo: 'Photo mode', skill: 'Weapon skill',
 } // prettier-ignore
 export const MENUS: Record<MenuAction, string> = {
   confirm: 'Confirm',
@@ -55,6 +56,7 @@ const PADS: Record<string, string> = {
 /** Readable name of a physical control. */
 export function keyName(code: string): string {
   if (!code) return '—'
+  if (code.includes('+')) return code.split('+').map(keyName).join(' + ')
   return KEYS[code] ?? PADS[code] ?? code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ')
 }
 

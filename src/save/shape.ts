@@ -4,6 +4,8 @@ import { canonical } from '../content/hash.ts'
 import { idle } from '../input/frame.ts'
 import { newProfile, startRun } from '../meta/profile.ts'
 import { context } from '../sim/kit.ts'
+import { checkSess } from '../afterfall/save.ts'
+import type { Keep } from '../afterfall/types.ts'
 import { step } from '../sim/step.ts'
 import type { GameState, Profile, Run } from '../sim/types.ts'
 
@@ -61,7 +63,7 @@ const shot = {
 } // prettier-ignore
 
 /** Validates a suspended descent, then advances a copy to prove that it can continue. */
-export function checkRun(C: Content, profile: Profile, raw: unknown): { run?: Run; errors: string[] } {
+export function checkRun(C: Content, profile: Profile, raw: unknown, keep?: Keep): { run?: Run; errors: string[] } {
   const errors: string[] = []
   const G: GameState = { profile: newProfile(), run: null }
   const o = raw as Partial<Run> | null
@@ -71,13 +73,14 @@ export function checkRun(C: Content, profile: Profile, raw: unknown): { run?: Ru
   const ex = JSON.parse(JSON.stringify(G.run)) as Record<string, unknown>
   const rooms = Object.values(ex.rooms as object)
   // Optional records are checked by their own examples when present.
-  const free = ['rooms', 'boss', 'shade', 'gift', 'boon', 'offer', 'check', 'reaperGate', 'p', 'foes', 'shots', 'route']
+  const free = ['rooms', 'boss', 'shade', 'gift', 'boon', 'offer', 'check', 'reaperGate', 'p', 'foes', 'shots', 'route', 'af']
   const flat = Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, free.includes(k) ? null : v]))
   like(flat, o, 'run', {
     equip: { id: 0, taint: false }, posts: { id: '', x: 0, y: 0, t: 0 }, decoys: { x: 0, y: 0, t: 0 },
     waves: { x: 0, y: 0, dir: 0, t: 0, dmg: 0, hits: [] }, shards: { at: 0, n: 0 }, altars: '', blessings: '', banked: '', hist: 0, cuts: 0,
     trail: 0,
   }, errors) // prettier-ignore
+  if (!errors.length && C.x) errors.push(...checkSess(o.af))
   if (!errors.length) {
     const p = ex.p as Record<string, unknown>
     const loose = ['dash', 'hook', 'ledge', 'slide', 'atk', 'chain', 'sup2', 'needleHit', 'sup', 'drop']
@@ -102,7 +105,7 @@ export function checkRun(C: Content, profile: Profile, raw: unknown): { run?: Ru
   if (errors.length) return { errors }
   try {
     canonical(o)
-    const T: GameState = JSON.parse(JSON.stringify({ profile, run: o })) as GameState
+    const T: GameState = JSON.parse(JSON.stringify({ profile, run: o, ...(C.x ? { af: keep } : {}) })) as GameState
     context(C, T, idle())
     for (let i = 0; i < 12; i++) step(T, idle(T.run!.tick + 1), C)
     canonical(T.run)
