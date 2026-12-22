@@ -21,6 +21,7 @@ export default tseslint.config(
     ignores: [
       'dist',
       'dist-shell',
+      'release',
       'node_modules',
       'public',
       'reports',

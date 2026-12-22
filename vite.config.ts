@@ -17,8 +17,10 @@ export default defineConfig({
     port: 5188,
     strictPort: true,
     host: '127.0.0.1',
-    watch: { ignored: ['**/reports/**', '**/dist/**', '**/src-tauri/**'] },
+    watch: { ignored: ['**/reports/**', '**/dist/**', '**/release/**', '**/src-tauri/**'] },
   },
+  // Finished builds under release/ hold a page of their own.
+  optimizeDeps: { entries: ['index.html'] },
   preview: { port: 5189, strictPort: true, host: '127.0.0.1' },
   build: {
     target: 'es2023',

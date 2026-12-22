@@ -10,6 +10,7 @@ tools/fixtures
 package-lock.json
 *.md
 dist-shell
+release
 reports
 src-tauri/icons
 src/afterfall/kit

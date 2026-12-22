@@ -1,6 +1,6 @@
 # Files of Afterfall
 
-Compared with the tag `base-1.0.0`: 152 files added, 64 changed, none removed. Nothing in `Plan/`, `Art Direction/`, `Afterfall/` or among the original art and sound was changed.
+Compared with the tag `base-1.0.0`: 152 files added, 65 changed, none removed. Nothing in `Plan/`, `Art Direction/`, `Afterfall/` or among the original art and sound was changed.
 
 ## Added
 
@@ -104,7 +104,7 @@ Compared with the tag `base-1.0.0`: 152 files added, 64 changed, none removed. N
 ### Documents
 | File | Lines | Purpose |
 |---|---|---|
-| `AFTERFALL_FILES.md` | 183 | This delivery |
+| `AFTERFALL_FILES.md` | 185 | This delivery |
 | `AFTERFALL_IMPLEMENTATION.md` | 100 | This delivery |
 | `AFTERFALL_KNOWN_ISSUES.md` | 23 | This delivery |
 | `AFTERFALL_PROGRESS.md` | 40 | This delivery |
@@ -121,7 +121,7 @@ Compared with the tag `base-1.0.0`: 152 files added, 64 changed, none removed. N
 |---|---|---|
 | `.github/workflows/build.yml` | 1 | 1 |
 | `.gitignore` | 2 | 0 |
-| `.prettierignore` | 5 | 0 |
+| `.prettierignore` | 20 | 14 |
 | `BUGS.md` | 38 | 22 |
 | `CHANGELOG.md` | 18 | 0 |
 | `DECISIONS.md` | 63 | 42 |
@@ -129,7 +129,7 @@ Compared with the tag `base-1.0.0`: 152 files added, 64 changed, none removed. N
 | `README.md` | 31 | 6 |
 | `RELEASE_NOTES.md` | 15 | 6 |
 | `TEST_RESULTS.md` | 8 | 4 |
-| `eslint.config.js` | 17 | 2 |
+| `eslint.config.js` | 18 | 2 |
 | `package-lock.json` | 2 | 2 |
 | `package.json` | 9 | 3 |
 | `src-tauri/Cargo.lock` | 1 | 1 |
@@ -183,3 +183,4 @@ Compared with the tag `base-1.0.0`: 152 files added, 64 changed, none removed. N
 | `tools/room-pack.schema.json` | 42 | 6 |
 | `tools/soak.view.ts` | 1 | 1 |
 | `tools/verify.mjs` | 6 | 1 |
+| `vite.config.ts` | 3 | 1 |
