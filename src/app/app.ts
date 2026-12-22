@@ -666,9 +666,15 @@ export class App {
     const r = await this.act({ type: 'finish' })
     if (r.ok) this.toTitle()
   }
-  credits(back: () => void) {
-    this.audio.leave(0.4)
-    void this.audio.story('credits')
+  /** With `room` the credits run over the sounds of the present place instead of their own piece. */
+  credits(back: () => void, room = false) {
+    if (room) {
+      this.audio.hush()
+      this.audio.place(this.G, this.C)
+    } else {
+      this.audio.leave(0.4)
+      void this.audio.story('credits')
+    }
     this.nav.push(
       this.screens.credits(() => {
         this.audio.hush()

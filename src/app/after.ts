@@ -42,6 +42,7 @@ interface Scene {
   age: number
   lines: [number, string][]
   hole: boolean
+  hushed?: boolean
   held: number
   ready: boolean
   done: () => void
@@ -217,7 +218,8 @@ export class After {
     const R = G.run!
     const a = R.af!
     const ch = a.ch!
-    if (!ch.over) ch.over = R.over === 'won' ? 'won' : 'lost'
+    // An Expedition is about the letters. Nadir alone does not complete it.
+    if (!ch.over) ch.over = R.over !== 'won' ? 'lost' : ch.mode === 'expedition' && G.af!.p.letters.length < 9 ? 'left' : 'won'
     const key = mode === 'rush' && ch.marathon ? 'rush.marathon' : mode
     const slot = ch.assisted || a.rules.assisted ? `${key}.assisted` : key
     const k = app.main.af!
@@ -530,6 +532,11 @@ export class After {
     let text = ''
     for (const [at, t] of s.lines) if (s.age >= at) text = t
     app.setTale(text)
+    // Leave Open: the music stops for four beats before the tone of the room returns.
+    if (s.seq.at(-1) === 'rest' && !s.hushed && s.age >= all - 4 * (app.audio.after?.beat ?? 0.75) * 120) {
+      s.hushed = true
+      app.audio.after?.hold()
+    }
     const hold = this.keyHeld !== '' || app.sampler.holds('interact') || app.padHolds()
     s.held = hold && s.age > 24 ? s.held + dt : 0
     app.skipHint(s.age > 24 ? 'Hold to skip' : '', s.held / SKIP)
@@ -569,13 +576,13 @@ export class After {
   tick(_f: InputFrame, _ev: readonly GameEvent[]) {
     const r = this.racer
     if (!r) return
-    const it = r.items[r.i]
-    if (!it || !r.G.run || r.G.run.over) return void (this.racer = null)
-    if (!Array.isArray(it)) {
+    // Choices take no time, so every one in a row is applied before the next input.
+    let it = r.items[r.i]
+    while (it && !Array.isArray(it)) {
       applyCommand(r.G, it, this.app.full!)
-      r.i++
-      return
+      it = r.items[++r.i]
     }
+    if (!it || !r.G.run || r.G.run.over) return void (this.racer = null)
     const [held, n, x, y] = it
     const f = { ...idle(r.G.run.tick + 1), held, x: x ?? (held & 2 ? 127 : 0) - (held & 1 ? 127 : 0), y: y ?? (held & 4 ? 127 : 0) - (held & 8 ? 127 : 0), pressed: (held & ~r.prior) >>> 0, released: (r.prior & ~held) >>> 0 } // prettier-ignore
     step(r.G, f, this.app.full!)

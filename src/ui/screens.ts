@@ -1125,13 +1125,15 @@ export class Screens {
       .filter(isExtra)
       .map((w) => {
         const on = s.primary === w
-        return this.btn(
-          { key: `f-${w}`, label: this.C.weapons[w as BaseWeapon].name, on, note: on ? 'Equipped' : 'Equip', why: on ? 'Held first.' : undefined },
+        const el = this.btn(
+          { key: `f-${w}`, label: this.C.weapons[w as BaseWeapon].name, on, note: on ? 'Equipped' : 'Equip', why: on ? app.after.ui.weaponLine(w) : undefined },
           async () => {
             const r = await app.act({ type: 'af', do: 'slots', primary: w, reserve: s.reserve === w ? s.primary : s.reserve }, `${this.C.weapons[w as BaseWeapon].name} equipped`)
             if (r.ok) app.nav.refresh()
           },
         )
+        if (!on) el.querySelector('.lab')!.append(h('small', { class: 'why' }, app.after.ui.weaponLine(w)))
+        return el
       }) // prettier-ignore
   }
   altar(): Screen {

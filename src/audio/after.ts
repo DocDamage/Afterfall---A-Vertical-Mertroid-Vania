@@ -177,6 +177,10 @@ export class AfterAudio {
     b.silence(false)
     await b.play(id === 'seal' ? 'station' : id, id === 'seal' ? [1, 0, 0, 0] : [1, 1, 1, 1]).catch(() => {})
   }
+  /** Seconds of one beat of the present score. */
+  get beat() {
+    return 60 / (this.bank?.current?.cue.bpm ?? 80)
+  }
   /** Four beats of nothing before the last picture closes. */
   hold() {
     this.bank?.silence(true)

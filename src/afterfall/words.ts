@@ -99,6 +99,20 @@ export const TALE = {
   },
 } as const // prettier-ignore
 
+/** Rules and goal of each challenge as the player reads them. */
+export const RULES: Record<string, [string, string]> = {
+  plus: ['The story again with your weapons and relics. Waves arrive in the opposite order, every trial hides one armored elite, enemies have a quarter more health and hit for one more.', 'Ring the last bell in Nadir'],
+  rush: ['Nine guardians, then Nadir. Two health return after each victory. The marathon adds the three Quantum guardians, the Reaper and every hidden guardian you have found.', 'Defeat every guardian on the list'],
+  ascent: ['The way home. Nine shafts lead upward from Nadir to the bridge, and the floor below never comes back.', 'Ring the village bell'],
+  daily: ['The same three circles for everybody on one day. Everyone carries the scythe, the Pendulum Ash and six health.', 'Defeat the three guardians of the day'],
+  hardcore: ['One life in a slot of its own. No Echo, no second try at a guardian. Death ends this attempt and nothing else.', 'Ring the last bell without dying'],
+  expedition: ['For exploring. Enemies deal half damage, bells secure everything, and a fall only restarts the room.', 'Answer all nine letters'],
+  style: ['Three arenas of ninety seconds with enemies that keep returning. New moves, links in the air and counters score. Repetition does not.', 'Reach 1,500 in each arena'],
+  random: ['The seed decides which vault holds which reward and which squad guards which trial. Everything you need stays in its place.', 'Ring the last bell in Nadir'],
+  infinite: ['Quantum floors without a merchant and without bought ranks. Six health, a weapon of your choice and one card after each guardian.', 'Go as deep as you can. The title comes with loop five'],
+  nightmare: ['Every third guardian attack is followed by a second marked one after half a second. Smaller enemies learn to feint.', 'Ring the last bell in Nadir'],
+} // prettier-ignore
+
 export const ABILITIES: Record<string, { name: string; text: string }> = {
   frost: { name: 'Frost', text: 'Freezes falling water and holds a note in the ice.' },
   draft: { name: 'Draft', text: 'Rides a column of rising air while you hold it.' },

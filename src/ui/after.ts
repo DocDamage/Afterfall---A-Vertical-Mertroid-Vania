@@ -19,6 +19,7 @@ import {
   GUIDE,
   LAWS,
   RECORD,
+  RULES,
   TALE,
   TROPHIES,
 } from '../afterfall/words.ts'
@@ -87,7 +88,7 @@ export class AfterScreens {
   modeName(m: string) {
     return MODE[m]?.name ?? m
   }
-  private weaponLine(w: string) {
+  weaponLine(w: string) {
     const d = this.app.full!.weapons[w as 'scythe']
     const [a, b, c] = d.windActiveRecovery
     return `Damage ${d.damage} · Reach ${d.reach} m · Timing ${a}/${b}/${c} ticks · ${d.super}`
@@ -452,7 +453,7 @@ export class AfterScreens {
             app.after.ending(id, () => app.credits(() => {
               app.play()
               this.nav.push(this.desk(app.closeAsk))
-            }))
+            }, id === 'rest'))
           })),
         ], [this.s.back('Leave', close)])
       },
@@ -702,7 +703,7 @@ export class AfterScreens {
             const live = !!app.sides[m.id]?.run
             const best = this.bestText(m.id, k.best[m.id])
             const b = this.btn({ key: `m-${m.id}`, label: m.name, note: live ? 'In progress' : best || (k.p.modeClears.includes(m.id) ? 'Cleared' : ''), why: why || undefined }, () => this.nav.push(this.mode(m.id)))
-            b.querySelector('.lab')!.append(h('small', { class: 'why' }, why ? '' : m.finish))
+            b.querySelector('.lab')!.append(h('small', { class: 'why' }, why ? '' : RULES[m.id]![1]))
             return b
           })),
         ], [this.btn({ key: 'code', label: 'Enter a shared code' }, () => this.nav.push(this.code())), this.btn({ key: 'records', label: 'Records' }, () => this.nav.push(this.stats())), this.s.back(T.back, close)])
@@ -755,7 +756,7 @@ export class AfterScreens {
         const best = k.best[marathon ? 'rush.marathon' : id]
         const soft = k.best[`${marathon ? 'rush.marathon' : id}.assisted`]
         return this.s.panel(m.name, '', h('span', { class: 'brass' }, `“${m.title}”`), [this.s.list(
-          h('p', null, m.rules), h('p', { class: 'quiet' }, `Goal: ${m.finish}.`),
+          h('p', null, RULES[id]![0]), h('p', { class: 'quiet' }, `Goal: ${RULES[id]![1]}.`),
           this.s.facts([
             [RECORD[id] ?? 'Best', this.bestText(id, best) || '—'], ['With assists', this.bestText(id, soft) || '—'], ['Attempts', NUM((best?.runs ?? 0) + (soft?.runs ?? 0))],
             ...(id === 'daily' ? [['Today', used ? (used.done ? `${used.bosses} of 3` : 'Official attempt used') : 'Official attempt open'] as [string, string]] : []),
@@ -1019,7 +1020,7 @@ export class AfterScreens {
       )
     }
     return {
-      id: 'bestiary', first: 'e-0', back: close, tab: () => { by = by === 'name' ? 'circle' : 'name'; this.nav.refresh() },
+      id: 'bestiary', first: `e-${Math.max(0, list().findIndex((b) => b.seen))}`, back: close, tab: () => { by = by === 'name' ? 'circle' : 'name'; this.nav.refresh() },
       build: () => {
         const all = list()
         const cur = all.find((b) => b.id === at) ?? all.find((b) => b.seen)
