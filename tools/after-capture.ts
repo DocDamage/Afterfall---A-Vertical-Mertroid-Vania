@@ -1,13 +1,16 @@
 /**
  * Photographs expansion places, guardians, weapons and forms in the running game.
- *   node tools/after-capture.ts OUT [--size 1280x720] [--only station,annex,world,boss,arms,form,mode] [--set '{"calm":true}'] [--ids mobius,garden]
+ *   node tools/after-capture.ts OUT [--size 1280x720] [--only station,annex,world,boss,climb,arms,form,mode,event,scene] [--set '{"calm":true}'] [--ids mobius,garden]
  * Starts its own development server and uses the installed Edge without opening a window.
  */
 import { mkdirSync } from 'node:fs'
-import { D } from '../src/afterfall/kit/rules.ts'
+import { D, eventAt } from '../src/afterfall/kit/rules.ts'
 import { newAttempt, newDrill } from '../src/afterfall/modes.ts'
 import { fullContent } from '../src/afterfall/registry.ts'
-import { BIT, frameFrom } from '../src/input/frame.ts'
+import { BIT, frameFrom, idle } from '../src/input/frame.ts'
+import { startRun } from '../src/meta/profile.ts'
+import { context } from '../src/sim/kit.ts'
+import { enterRoom } from '../src/sim/rooms.ts'
 import { step } from '../src/sim/step.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { climb, into, rich } from './after-fuzz.ts'
@@ -44,7 +47,8 @@ const drill = (kind: 'training' | 'boss' | 'world' | 'room', id: string, edit?: 
   if (typeof G === 'string') throw new Error(`${id}: ${G}`)
   return G
 }
-interface Shot { name: string; G: GameState } // prettier-ignore
+/** `code` runs in the page after the place is ready. `wait` is the time before the picture. */
+interface Shot { name: string; G: GameState; code?: string; wait?: number } // prettier-ignore
 const SHOTS: Record<string, () => Shot[]> = {
   station: () =>
     [-20, -12, -4, 4, 12, 20].map((x, i) => {
@@ -122,41 +126,91 @@ const SHOTS: Record<string, () => Shot[]> = {
       run(G, 120)
       return { name: `mode-${m.id}`, G }
     }),
+  event: () =>
+    D.events.map((e) => {
+      const M = rich()
+      let leg = 1
+      while (eventAt(70, leg)?.id !== e.id) leg += 2
+      Object.assign(M.af!, { lever: true, leg: leg - 1, cycle: 70, legs: [] })
+      startRun(C, M, { id: `e${e.id}`, seed: 5, mode: 'campaign', start: 6 })
+      const to = { invasion: 8, blood: 7, toll: 6 }[e.id as string] ?? 6
+      if (to > 6) enterRoom(context(C, M, idle()), to, true)
+      run(M, e.id === 'hunt' ? 70 : 150)
+      return { name: `event-${e.id}`, G: M }
+    }),
+  scene: () => {
+    const G = () => {
+      const g = into(43, 'station', 0)
+      run(g, 60)
+      return g
+    }
+    const at = (what: string, age: number) =>
+      `${what}; const s = app.after.scene; const w = setInterval(() => { if (s.ready && s.seq.every((id) => app.after.cinema.picture(id))) { s.age = ${age}; clearInterval(w); app.shotReady = 1 } }, 10)`
+    const open = 'app.after.opening(() => app.play())'
+    const end = (id: string) => `app.after.ending('${id}', () => app.play())`
+    return [
+      ...[60, 300, 540, 860, 930].map((age, i): Shot => ({
+        name: `scene-opening-${i}`,
+        G: G(),
+        code: at(open, age),
+        wait: 600,
+      })),
+      ...['letter', 'chorus', 'rest'].flatMap((id): Shot[] => [
+        { name: `scene-${id}-1`, G: G(), code: at(end(id), 200), wait: 600 },
+        { name: `scene-${id}-2`, G: G(), code: at(end(id), 9 * 144 + 260), wait: 600 },
+      ]),
+      { name: 'photo', G: G(), code: 'app.nav.push(app.after.ui.photo())', wait: 700 },
+    ]
+  },
 }
 
 if (process.argv[1]?.endsWith('after-capture.ts')) {
   mkdirSync(out, { recursive: true })
   const { browser, close, url } = await launch('', false)
-  const page = await browser.newPage({ viewport: { width: w, height: h } })
   const errors = new Set<string>()
-  page.on('pageerror', (e) => errors.add(String(e.stack ?? e)))
-  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.add(m.text()))
-  page.on('requestfailed', (r) => errors.add(`failed ${r.url()}`))
-  page.on('response', (r) => r.status() >= 400 && errors.add(`${r.status()} ${r.url()}`))
-  await page.goto(url)
-  await page.waitForFunction(`globalThis.app?.phase === 'title'`, undefined, { timeout: 60000 })
-  for (const [kind, make] of Object.entries(SHOTS)) {
-    if (only.length && !only.includes(kind)) continue
-    for (const { name, G } of make()) {
-      if (ids.length && !ids.some((i) => name.includes(i))) continue
-      await page.evaluate(
-        async ([G, set]) => {
-          const app = (globalThis as any).app
-          app.apply({ ...app.settings, ...(set as object) })
-          app.G = G
-          app.ghost = null
-          app.resume()
-          await app.view.prepare(app.G)
-          app.nav.reset()
-          app.busy = 1
-          app.hud.arriveLeft = 0
-        },
-        [G, set] as const,
-      )
-      await page.waitForTimeout(700)
-      await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 82 })
-    }
-  }
+  const list = Object.entries(SHOTS)
+    .filter(([kind]) => !only.length || only.includes(kind))
+    .flatMap(([, make]) => make())
+    .filter((s) => !ids.length || ids.some((i) => s.name.includes(i)))
+  // Neighbours share their artwork, so every tab takes one stretch of the list.
+  const lanes = Math.min(4, Math.ceil(list.length / 3))
+  const size = Math.ceil(list.length / lanes)
+  await Promise.all(
+    Array.from({ length: lanes }, async (_, lane) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h } })
+      const page = await ctx.newPage()
+      page.on('pageerror', (e) => errors.add(String(e.stack ?? e)))
+      page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.add(m.text()))
+      page.on('requestfailed', (r) => errors.add(`failed ${r.url()}`))
+      page.on('response', (r) => r.status() >= 400 && errors.add(`${r.status()} ${r.url()}`))
+      await page.goto(url)
+      await page.waitForFunction(`globalThis.app?.phase === 'title'`, undefined, { timeout: 60000 })
+      for (const { name, G, code, wait } of list.slice(lane * size, (lane + 1) * size)) {
+        await page.evaluate(
+          async ([G, set, code]) => {
+            const app = (globalThis as any).app
+            app.after.quiet()
+            app.apply({ ...app.settings, ...(set as object) })
+            app.G = G
+            app.ghost = null
+            app.resume()
+            await app.view.prepare(app.G)
+            app.nav.reset()
+            app.busy = 1
+            app.hud.arriveLeft = 0
+            app.shotReady = code?.includes('shotReady') ? 0 : 1
+            if (code) new Function('app', code as string)(app)
+          },
+          [G, set, code ?? ''] as const,
+        )
+        await page.waitForFunction(`app.phase !== 'playing' || app.view.ready(app.G)`, undefined, { timeout: 20000 })
+        await page.waitForFunction(`app.shotReady`, undefined, { timeout: 20000 })
+        await page.waitForTimeout(wait ?? 700)
+        await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 82 })
+      }
+      await ctx.close()
+    }),
+  )
   await close()
-  console.log(errors.size ? [...errors].slice(0, 20).join('\n') : 'No browser errors.')
+  console.log(`${list.length} pictures. ${errors.size ? [...errors].slice(0, 20).join('\n') : 'No browser errors.'}`)
 }

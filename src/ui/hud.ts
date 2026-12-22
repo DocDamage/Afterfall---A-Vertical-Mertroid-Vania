@@ -47,6 +47,8 @@ export class Hud {
   }
   private was: Record<string, unknown> = {}
   private more: Extra
+  /** Words that are written once. */
+  private labels: [HTMLElement, string][] = []
   private device = 'key'
   private arriveLeft = 0
   private caps: { text: string; until: number; el: HTMLElement }[] = []
@@ -63,13 +65,18 @@ export class Hud {
     const e = this.el
     const inner = e.face.firstElementChild as HTMLElement
     Object.assign(inner.style, { left: '15px', top: '15px' })
+    const name = (text: string) => {
+      const el = h('span', { class: 'quiet' }, text)
+      this.labels.push([el, text])
+      return el
+    }
     root.append(
       h('div', { class: 'corner' }, e.face, e.hp, e.soul, e.soulN,
         h('div', { class: 'tools' }, e.dash, e.hook, e.grav, e.sup)),
       h('div', { class: 'where' }, e.place, e.deep,
-        h('div', { class: 'purse' }, art('shard', 34), h('span', { class: 'quiet' }, 'Carried'), e.pouch),
-        h('div', { class: 'purse bank' }, art('bell', 34), h('span', { class: 'quiet' }, 'Secured'), e.bank),
-        h('div', { class: 'reso' }, e.sweep, h('span', { class: 'quiet' }, 'Resonance'), e.reso)),
+        h('div', { class: 'purse' }, art('shard', 34), name('Carried'), e.pouch),
+        h('div', { class: 'purse bank' }, art('bell', 34), name('Secured'), e.bank),
+        h('div', { class: 'reso' }, e.sweep, name('Resonance'), e.reso)),
       e.boss, e.arrive, e.line, e.caption, e.diag,
     ) // prettier-ignore
     this.more = new Extra(
@@ -83,6 +90,12 @@ export class Hud {
     if (this.was[k] === v) return
     this.was[k] = v
     f()
+  }
+  /** Writes every word again after the language has changed. */
+  relabel() {
+    for (const [el, text] of this.labels) el.textContent = tr(text)
+    this.was = {}
+    this.more.relabel()
   }
   announce(text: string) {
     this.live.textContent = ''

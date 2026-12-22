@@ -37,7 +37,9 @@ export class Cinema {
   }
   async faces(id: string) {
     const list = (['neutral', 'doubt', 'relief'] as const).map((m) => `${this.root}portraits/${id}-${m}.webp`)
-    await Promise.allSettled([...list, `${this.media}art/shared/hud-0.webp`].map((u) => this.pic(u)))
+    await Promise.allSettled(
+      [...list, `${this.media}art/shared/hud-0.webp`, `${this.root}cinema/open.webp`].map((u) => this.pic(u)),
+    )
   }
   length(seq: readonly string[]) {
     return seq.reduce((n, id) => n + (this.book[id]?.ticks ?? 0), 0)
@@ -68,8 +70,9 @@ export class Cinema {
     g.arc(w / 2, h * 0.53, r, 0, Math.PI * 2)
     g.clip()
     // The bridge is seen whole and small at first, then it fills the frame.
-    const z = 0.22 + 0.78 * Math.min(1, hole.size)
-    g.drawImage(hole.source, w / 2 - (w * z) / 2, h * 0.53 - h * 0.5 * z - h * 0.03 * hole.size, w * z, h * z)
+    const z = Math.min(1, Math.max(0.22, (2.2 * r) / h))
+    const cy = h * (0.5 + 0.03 * ((1 - z) / 0.78))
+    g.drawImage(hole.source, w / 2 - (w * z) / 2, cy - h * 0.5 * z, w * z, h * z)
     g.restore()
     g.strokeStyle = '#ffe5ad'
     g.lineWidth = Math.max(1, h / 540)
@@ -98,6 +101,19 @@ export class Cinema {
       const s = h * 0.74
       const bob = iri.talking && !low ? Math.sin(tick / 9) * h * 0.006 : 0
       g.globalAlpha = iri.talking ? 1 : 0.72
+      const cx = (w * 2) / 3 + w * 0.09 * ease
+      const cy = h - s / 2 - h * 0.05 + bob
+      // Iri has no separate portrait, so the flower ring frames the face from the painting of the opened letter.
+      const own = this.pics.get(`${this.root}cinema/open.webp`)
+      if (own) {
+        const side = own.height * 0.64
+        g.save()
+        g.beginPath()
+        g.arc(cx, cy, s * 0.4, 0, Math.PI * 2)
+        g.clip()
+        g.drawImage(own, own.width * 0.46 - side / 2, 0, side, side, cx - s * 0.41, cy - s * 0.41, s * 0.82, s * 0.82)
+        g.restore()
+      }
       g.drawImage(sheet, 0, 0, cell, cell, (w * 2) / 3 - s / 2 + w * 0.09 * ease, h - s - h * 0.05 + bob, s, s)
     }
     g.globalAlpha = 1

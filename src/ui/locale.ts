@@ -30,7 +30,8 @@ export function pseudo(text: string): string {
   const letters = text.replace(/[^A-Za-z]/g, '').length
   if (letters < 2) return text
   const long = text.replace(/[A-Za-z]/g, (c) => WIDE[c] ?? c)
-  return `${long}${'~'.repeat(Math.ceil(letters * 0.4))}`
+  // Short groups, so that the filling breaks into lines like words do.
+  return `${long}${'~'.repeat(Math.ceil(letters * 0.4)).replace(/~{6}(?=~)/g, '$& ')}`
 }
 
 let id: LocaleId = 'en'
@@ -47,6 +48,8 @@ export function setLocale(next: LocaleId, catalog: Catalog = {}, tag = 'en-US') 
 }
 export const formatNumber = (n: number) => numbers.format(Math.round(n))
 export function tr(text: string): string {
+  // A shared code is the same in every language.
+  if (/^AF1-/.test(text)) return text
   if (id === 'pseudo') return pseudo(text)
   if (id === 'en' || !/[A-Za-z]/.test(text)) return text
   // The isolate marks make the browser lay the sentence out from the right, as it would a real right-to-left text.

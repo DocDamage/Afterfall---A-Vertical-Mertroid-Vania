@@ -673,7 +673,7 @@ export class AfterScreens {
           return b
         })
         const body: Kid[] = at === 0
-          ? [h('div', { class: 'two' }, h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'First weapon'), ...col('p')), h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Second weapon ', h('span', { class: 'quiet' }, app.glyphText('swap'))), ...col('r')))]
+          ? [h('div', { class: 'two' }, h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'First weapon'), ...col('p')), h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Second weapon ', app.hud.glyph('swap')), ...col('r')))]
           : at === 1
             ? [h('p', { class: 'quiet' }, ...app.hud.rich('{transform} takes on the chosen form when its charge is full.')), this.s.list(this.btn({ key: 'f-', label: 'No form', on: !this.K.form }, () => void this.put({ type: 'af', do: 'form', id: '' })), ...D.forms.map((f, i) => {
               const has = this.P.forms.includes(f.id)

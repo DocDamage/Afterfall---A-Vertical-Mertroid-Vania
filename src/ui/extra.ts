@@ -50,6 +50,9 @@ export class Extra {
     style: h('div', { class: 'style' }, h('b'), h('span', { class: 'meter' }, h('i')), h('small')),
     clock: h('div', { class: 'timer num' }),
   } // prettier-ignore
+  relabel() {
+    this.was = {}
+  }
   constructor(glyph: (a: Action) => HTMLElement, say: (t: string) => void) {
     this.glyph = glyph
     this.say = say
@@ -167,7 +170,9 @@ export class Extra {
     const more = style
       ? `Arena ${ch.arena + 1} of 3 · ${q.style} of ${STYLE_GOAL}`
       : ch.mode === 'rush' || ch.mode === 'daily'
-        ? `${ch.split.length} ${ch.split.length === 1 ? 'guardian' : 'guardians'}${ch.split.length ? ` · last at ${clockText(ch.split.at(-1)! / 0.12)}` : ''}`
+        ? ch.split.length
+          ? `${ch.split.length} ${ch.split.length === 1 ? 'guardian' : 'guardians'} · last at ${clockText(ch.split.at(-1)! / 0.12)}`
+          : ''
         : ch.mode === 'infinite'
           ? `Loop ${ch.arena + 1}`
           : ''

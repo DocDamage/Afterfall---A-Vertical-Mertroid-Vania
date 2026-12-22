@@ -72,8 +72,11 @@ await Promise.all(
     for (let i = lane; i < list.length; i += lanes) {
       const [name, code] = list[i]!
       const bad = await page.evaluate(
-        async ([G, set, code]) => {
+        async ([G, set, code, name]) => {
           const app = (globalThis as any).app
+          const face = /^(talk|task|chat)-(.*)/.exec(name as string)?.[2]
+          // The game loads these when a conversation opens.
+          if (face) await Promise.all([app.after.cinema.faces(face), app.after.cinema.panels([`${face}.0`, `${face}.1`])])
           app.apply({ ...app.settings, ...(set as object) })
           app.G = G
           app.ghost = null
@@ -89,7 +92,8 @@ await Promise.all(
           } catch (e) {
             return [`failed: ${(e as Error).stack}`]
           }
-          await new Promise((r) => setTimeout(r, 900))
+          for (let i = 0; i < 200 && app.phase === 'playing' && !app.view.ready(app.G); i++) await new Promise((r) => setTimeout(r, 50))
+          await new Promise((r) => setTimeout(r, 700))
           const bad: string[] = []
           const W = innerWidth
           const H = innerHeight
@@ -106,7 +110,7 @@ await Promise.all(
           if (app.nav.top && !document.activeElement?.closest('button, input, select, [tabindex]')) bad.push('nothing has the focus')
           return bad
         },
-        [G, set, code] as const,
+        [G, set, code, name] as const,
       ) // prettier-ignore
       await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 82 })
       if (bad.length)

@@ -66,6 +66,7 @@ export class After {
   private wall = { id: '', ms: 0, marks: 0 }
   private racer: Racer | null = null
   private keyHeld = ''
+  private spoken = 'en'
   /** Photo camera, or null during play. */
   camera: { zoom: number; x: number; y: number; vignette: number } | null = null
 
@@ -108,6 +109,8 @@ export class After {
     b.classList.toggle('timed', s.timer)
     setLocale(s.locale)
     b.dir = direction()
+    if (this.spoken !== s.locale) this.app.hud?.relabel()
+    this.spoken = s.locale
   }
   rules(s: Settings): AfCommand {
     return { type: 'af', do: 'rules', dmg: s.dmg, guard: s.guard, ledge: s.ledge }
@@ -474,7 +477,10 @@ export class After {
     app.nav.reset()
     app.hud.root.hidden = true
     app.cover(1, 0.25)
-    void this.cinema.panels(seq).then(() => {
+    // The first pictures are enough to begin. The others arrive while these are on screen.
+    const rest = seq.slice(2)
+    void this.cinema.panels(seq.slice(0, 2)).then(() => {
+      if (this.scene === scene && rest.length) void this.cinema.panels(rest)
       if (this.scene !== scene) return
       scene.ready = true
       this.cinema.show(true)
@@ -526,7 +532,7 @@ export class After {
     const card = this.cinema.at(s.seq, Math.min(s.age, all - 1))
     if (card) {
       const end = s.hole ? Math.max(0, (s.age - (all - 200)) / 200) : 0
-      if (end > 0) app.view.painting('opening', s.age % 960, dt)
+      if (end > 0) app.view.painting('title', s.age % 960, dt)
       this.cinema.draw(card, s.age, app.settings.calm, end > 0 ? { source: app.view.canvas, size: 0.04 + 0.96 * end ** 3 } : undefined) // prettier-ignore
     }
     let text = ''

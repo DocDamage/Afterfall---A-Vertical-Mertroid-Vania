@@ -864,7 +864,9 @@ export class App {
     const G = this.ghost ?? this.G
     switch (this.phase) {
       case 'boot':
+        return
       case 'cinema':
+        this.wait.hidden = true
         return
       case 'title':
         this.view.painting('title', (now / TICK) % 960, dt)
