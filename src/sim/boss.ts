@@ -549,6 +549,8 @@ export function sweepArena(S: S) {
 
 export function hurtBoss(S: S, dmg: number, x: number, y: number): boolean {
   const { R, C } = S
+  const own = C.x?.harm(S, dmg, x, y)
+  if (own !== undefined) return own
   const b = R.boss
   if (!b || b.pend || b.mode === 'intro' || b.mode === 'phase' || b.mode === 'dead') {
     if (b && b.mode !== 'dead') emit(S, 'hit', 'guard', x, y, 0)
@@ -622,6 +624,7 @@ function defeat(S: S, b: Boss) {
   } else if (R.mode === 'campaign' && b.id !== 'nadir') room.lock = 2
   if (R.gift && R.mode === 'quantum' && b.id !== 'reaper') R.gift = null
   emit(S, 'victory', b.id, b.x, b.y, R.stats.kills)
+  if (C.x?.defeated(S, b.id)) return
   if (b.id === 'nadir') {
     p.quantum = true
     p.clears++

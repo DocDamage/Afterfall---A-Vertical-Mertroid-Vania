@@ -5,6 +5,7 @@ import { context } from '../sim/kit.ts'
 import { newPlayer } from '../sim/player.ts'
 import { enterRoom } from '../sim/rooms.ts'
 import { derive } from '../sim/stats.ts'
+import type { Launch } from '../afterfall/modes.ts'
 import { resolveCampaign, type Mode } from '../world/route.ts'
 
 export function newProfile(): Profile {
@@ -23,6 +24,8 @@ export interface Begin {
   rate?: number
   assist?: boolean
   noAim?: boolean
+  /** Expansion settings for this descent. */
+  af?: Launch
 }
 
 export const CIRCLES = [
@@ -55,6 +58,7 @@ export function startRun(C: Content, G: GameState, o: Begin): GameEvent[] {
     net: -1, check: null, wonAt: 0, first: false,
   } // prettier-ignore
   G.run = R
+  C.x?.begin(G, R, o)
   const S = context(C, G, idle())
   enterRoom(S, o.start, true)
   R.hp = derive(C, G).maxHp

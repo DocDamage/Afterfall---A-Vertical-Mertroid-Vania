@@ -32,6 +32,7 @@ export function spawnFoe(S: S, o: SpawnAt): Foe {
     summon: !!o.summon, seq: o.seq,
   } // prettier-ignore
   R.foes.push(f)
+  C.x?.spawned(S, f)
   emit(S, 'spawn', o.kind, f.x, f.y)
   return f
 }

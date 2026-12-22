@@ -118,7 +118,10 @@ export const catalogSchema = z.strictObject({
   ),
 })
 export type Catalog = z.infer<typeof catalogSchema>
-export type WeaponId = Catalog['weapons'][number]['id']
+export type BaseWeapon = Catalog['weapons'][number]['id']
+/** The strict base schema keeps four weapons. Expansion weapons are decoded separately. */
+export type WeaponId =
+  | BaseWeapon | 'greatsword' | 'spear' | 'bells' | 'grimoire' | 'gauntlets' | 'thread' | 'hourglass' | 'razor' // prettier-ignore
 
 export const moveSchema = z.looseObject({
   key: z.string(),

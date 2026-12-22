@@ -119,6 +119,7 @@ export function control(S: S) {
     return
   }
   if (P.sup2) return
+  if (C.x?.control(S, I)) return
   if (I.pressed & BIT.super && trySuper(S)) return
 
   if (P.ledge) {
@@ -394,6 +395,7 @@ export function findHook(S: S, ix: number, iy: number) {
   for (const { g, s } of S.near)
     for (const q of g.props) {
       if (q.kind !== 'hook' || Math.abs(q.y - R.cam) > 9) continue
+      if (S.C.x && !S.C.x.hookable(S, s.ord, q.i)) continue
       const dx = q.x - P.x
       const dy = q.y - P.y
       const d = Math.hypot(dx, dy)
@@ -402,6 +404,14 @@ export function findHook(S: S, ix: number, iy: number) {
       bd = d
       best = { id: `${s.ord}:${q.i}`, x: q.x, y: q.y }
     }
+  for (const q of S.C.x?.extraHooks(S) ?? []) {
+    const dx = q.x - P.x
+    const dy = q.y - P.y
+    const d = Math.hypot(dx, dy)
+    if (d >= bd || d < 0.7 || (aimed && (dx * ix + dy * iy) / (d * al) < 0.5)) continue
+    bd = d
+    best = q
+  }
   return best
 }
 function tryHook(S: S, I: Intent) {

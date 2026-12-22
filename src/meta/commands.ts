@@ -1,5 +1,6 @@
 import type { Content } from '../content/load.ts'
-import type { WeaponId } from '../content/schema.ts'
+import type { AfCommand } from '../afterfall/commands.ts'
+import type { BaseWeapon } from '../content/schema.ts'
 import { idle } from '../input/frame.ts'
 import { context, credit, emit, geoFor, HY, refresh, type S } from '../sim/kit.ts'
 import { enterRoom, isDraft, leaveRest } from '../sim/rooms.ts'
@@ -14,7 +15,7 @@ export type Command =
   | { type: 'close' }
   | { type: 'ring' }
   | { type: 'rank'; i: number; owned: number }
-  | { type: 'weapon'; id: WeaponId }
+  | { type: 'weapon'; id: BaseWeapon }
   | { type: 'blessing'; i: number }
   | { type: 'relics'; equip: RelicRef[] }
   | { type: 'offer' }
@@ -31,6 +32,7 @@ export type Command =
   | { type: 'assist'; rate: number; assist: boolean; noAim: boolean }
   | { type: 'net'; ord: number }
   | { type: 'rescan' }
+  | AfCommand
 
 export interface Summary {
   runId: string
@@ -82,6 +84,9 @@ const askProp = (S: S) => {
 /** Applies one validated command. A refusal never changes state. */
 export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
   const p = G.profile
+  if (cmd.type === 'af') return C.x ? C.x.command(G, cmd, C) : no('The expansion is switched off.')
+  const stop = C.x?.refuse(G, cmd.type)
+  if (stop) return no(stop)
   if (cmd.type === 'begin') {
     if (G.run && !cmd.abandon) return no('A descent is already in progress.')
     if (cmd.mode === 'quantum' && !p.quantum) return no('Quantum opens after the last bell.')
@@ -155,7 +160,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       R.stats.banked += n
       R.banked.push(key)
       if (R.banked.length > 64) R.banked.shift()
-      if (R.mode === 'campaign') {
+      if (R.mode === 'campaign' && R.ord < REAPER_ORD) {
         const w = S.geo.room.world
         if (!p.tethers.includes(w)) {
           p.tethers.push(w)
@@ -167,6 +172,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       R.p.ringT = 80
       R.ask = ''
       emit(S, 'bell', key, q.x, q.y, n)
+      C.x?.rang(S, key)
       return done(`bell/${key}`)
     }
     case 'rank': {
@@ -278,8 +284,9 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
     case 'settle': {
       if (R.over !== 'dead') return no('The descent has not ended.')
       const at = shadeSpot(S)
-      p.echo = recordEcho(S, at, floorOf(R.ord))
+      if (!C.x?.echoless(G)) p.echo = recordEcho(S, at, floorOf(at.ord))
       const s = summarize(C, G, 'dead', R.pouch)
+      C.x?.ended(G, 'settle')
       G.run = null
       return done('settle', { summary: s })
     }
@@ -288,6 +295,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       const text = R.check
       const back = JSON.parse(text) as GameState
       Object.assign(p, back.profile)
+      if (back.af) G.af = back.af
       G.run = back.run!
       G.run.check = text
       // Commit identity must keep advancing across retries.
@@ -297,6 +305,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
     }
     case 'retire': {
       const s = summarize(C, G, 'retired', R.pouch)
+      C.x?.ended(G, 'retire')
       G.run = null
       return done('retire', { summary: s })
     }
@@ -308,6 +317,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
     case 'finish': {
       if (R.over !== 'won') return no('The last bell still rings.')
       const s = summarize(C, G, 'won', 0)
+      C.x?.ended(G, 'finish')
       G.run = null
       return done('finish', { summary: s })
     }
@@ -333,7 +343,7 @@ export function placeName(C: Content, R: Run): string {
   if (R.ord === REAPER_ORD) return C.worlds.reaper!.title
   const g = geoFor(C, R, R.ord)!
   const w = C.worlds[g.room.world]!
-  const f = R.mode === 'quantum' ? floorOf(R.ord) : -1
+  const f = R.mode === 'quantum' && R.ord < REAPER_ORD ? floorOf(R.ord) : -1
   return f >= 0 ? `${w.name} · ${floorLabel(f)}` : `${w.name} · ${w.title}`
 }
 
@@ -380,6 +390,13 @@ function shadeSpot(S: S) {
     return { ord, tid: s.tid, mir: s.mir, x: px, y: pl.y - g.top }
   }
   const role = S.geo.room.role
+  // A side room gives the Echo back to the place where the courier left the route.
+  const door = R.ord > REAPER_ORD ? R.af?.stack[0] : undefined
+  if (door) {
+    const g = geoFor(C, R, door.ord)!
+    const i = g.plats.findIndex((q) => q.key === door.sup)
+    return at(door.ord, door.x, Math.max(0, i))
+  }
   if (R.ord === REAPER_ORD) return at(R.reaperGate!.ord, R.reaperGate!.x, 0)
   if (role === 'boss') {
     if (R.mode === 'quantum') return at(R.ord, -11, 0)

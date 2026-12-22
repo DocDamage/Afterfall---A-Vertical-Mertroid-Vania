@@ -3,6 +3,8 @@ import {
   type Catalog, type Move, type Pack, type RawRoom, type WeaponId,
 } from './schema.ts' // prettier-ignore
 import { digest } from './hash.ts'
+// eslint-disable-next-line no-restricted-imports -- a type only, so no rule can be called from here
+import type { Hooks } from '../sim/hooks.ts'
 
 export type Material = 'stone' | 'gate' | 'rest' | 'iceGate' | 'crumble' | 'ice'
 export interface Platform { x: number; y: number; w: number; mat: Material } // prettier-ignore
@@ -46,6 +48,8 @@ export interface Content {
   packs: Record<string, string[]>
   revision: string
   reports: Report[]
+  /** Expansion rules, present only on content that was built with one. */
+  x?: Hooks
 }
 
 const supported = new Set(['bell', 'broker', 'forge', 'exit', 'memory', 'cache', 'entry', 'start', 'altar', 'shrine', 'reaperGate', 'seal', 'phase', 'crack']) // prettier-ignore

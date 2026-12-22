@@ -89,6 +89,7 @@ export function stepShots(S: S, list: Contact[]) {
       y: q.y,
       parry: q.parry,
       kind: q.src === 'world' ? 'world' : 'shot',
+      shot: q,
       onParry: () => {
         q.spent = true
         // One parry answers a whole volley arriving on the same tick.

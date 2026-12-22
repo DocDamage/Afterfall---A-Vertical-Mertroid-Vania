@@ -1,0 +1,910 @@
+{
+  "schema": 1,
+  "hz": 120,
+  "branches": [
+    {
+      "id": "bellspring",
+      "from": "limbo",
+      "name": "The Submerged City",
+      "need": "frost",
+      "source": "treachery",
+      "to": "lust",
+      "rescue": "Mira",
+      "job": "cartographer",
+      "facility": "Map room",
+      "puzzle": "Trace three submerged street names",
+      "token": "city",
+      "memory": "A child drew the route before the first bridge was built.",
+      "decision": "erase",
+      "left": "Leave the streets still",
+      "right": "Wake the lower bells"
+    },
+    {
+      "id": "balcony",
+      "from": "lust",
+      "name": "Post Office in the Wind",
+      "need": "draft",
+      "source": "lust",
+      "to": "greed",
+      "rescue": "Senn",
+      "job": "tailor",
+      "facility": "Residence",
+      "puzzle": "Catch three outbound letters in a single gust cycle",
+      "token": "nest",
+      "memory": "Two letters in the same hand bear dates a century apart.",
+      "decision": "name",
+      "left": "Post the letter unsigned",
+      "right": "Sign the name Iri"
+    },
+    {
+      "id": "kitchen",
+      "from": "gluttony",
+      "name": "Rain Kitchen",
+      "need": "drain",
+      "source": "gluttony",
+      "to": "wrath",
+      "rescue": "Old Ume",
+      "job": "gardener",
+      "facility": "Greenhouse",
+      "puzzle": "Drain the three bowls from highest to lowest",
+      "token": "seed",
+      "memory": "My favorite meal was waiting for me here before I arrived.",
+      "decision": "seed",
+      "left": "Feed the travelers",
+      "right": "Plant the last kernel"
+    },
+    {
+      "id": "mint",
+      "from": "greed",
+      "name": "Hours for Sale",
+      "need": "weight",
+      "source": "greed",
+      "to": "heresy",
+      "rescue": "Venn",
+      "job": "assayer",
+      "facility": "Workshop",
+      "puzzle": "Balance pans with weights 1, 2 and 3",
+      "token": "die",
+      "memory": "The hour bell was melted after I heard it ring.",
+      "decision": "time",
+      "left": "Restore the old clock",
+      "right": "Give time to the sick"
+    },
+    {
+      "id": "ferry",
+      "from": "wrath",
+      "name": "The Lost Mooring",
+      "need": "chain",
+      "source": "wrath",
+      "to": "violence",
+      "rescue": "Sol",
+      "job": "ferryman",
+      "facility": "Portal chamber",
+      "puzzle": "Link three mooring hooks without landing",
+      "token": "knot",
+      "memory": "I cut the rope. The ferryman remembers watching me untie it.",
+      "decision": "cross",
+      "left": "Keep the last fare",
+      "right": "Offer a free passage"
+    },
+    {
+      "id": "ash",
+      "from": "heresy",
+      "name": "The Blank Shelf",
+      "need": "ink",
+      "source": "heresy",
+      "to": "fraud",
+      "rescue": "Ada",
+      "job": "conservator",
+      "facility": "Museum",
+      "puzzle": "Read unburned lines in order 2, 1, 3",
+      "token": "page",
+      "memory": "Every version ends on the same unprinted beat.",
+      "decision": "page",
+      "left": "Preserve the names",
+      "right": "Release the names"
+    },
+    {
+      "id": "root",
+      "from": "violence",
+      "name": "The Thorn Infirmary",
+      "need": "cut",
+      "source": "violence",
+      "to": "treachery",
+      "rescue": "Taro",
+      "job": "beast healer",
+      "facility": "Research library",
+      "puzzle": "Break three iron collars without hitting their wearers",
+      "token": "antler",
+      "memory": "The oldest stag bowed to an empty coat.",
+      "decision": "stag",
+      "left": "Lead the stag home",
+      "right": "Open the forest gate"
+    },
+    {
+      "id": "glass",
+      "from": "fraud",
+      "name": "The Honest Mirror",
+      "need": "truth",
+      "source": "fraud",
+      "to": "limbo",
+      "rescue": "Nyx",
+      "job": "sparring master",
+      "facility": "Training ring",
+      "puzzle": "Strike three reflections with shadows",
+      "token": "mask",
+      "memory": "My reflection stayed when I walked away.",
+      "decision": "truth",
+      "left": "Break the mirror",
+      "right": "Ask it for a name"
+    },
+    {
+      "id": "lake",
+      "from": "treachery",
+      "name": "The Choir Below",
+      "need": "frost",
+      "source": "treachery",
+      "to": "gluttony",
+      "rescue": "Rin",
+      "job": "conductor",
+      "facility": "Music room",
+      "puzzle": "Answer four bells in the order 1, 3, 2, 1",
+      "token": "score",
+      "memory": "The chord contains all the rooms I have fallen through.",
+      "decision": "song",
+      "left": "Finish the song",
+      "right": "Rest for one beat"
+    }
+  ],
+  "weapons": [
+    {
+      "id": "greatsword",
+      "name": "Cathedral Greatsword",
+      "visual": "enormous rectangular ivory stained-glass two-handed sword",
+      "damage": 42,
+      "windup": 18,
+      "active": 13,
+      "recovery": 39,
+      "reach": 3.1,
+      "attack": "Pillar Cut",
+      "launcher": "Belfry Lift",
+      "plunge": "Falling Nave",
+      "skill": "Brace",
+      "super": "Cathedral Crash"
+    },
+    {
+      "id": "spear",
+      "name": "Seraphim Spear",
+      "visual": "very long silver spear with a feather shaped wing blade",
+      "damage": 20,
+      "windup": 6,
+      "active": 9,
+      "recovery": 19,
+      "reach": 4.1,
+      "attack": "Pinion",
+      "launcher": "Sunrise",
+      "plunge": "Sky Nail",
+      "skill": "Vault",
+      "super": "Wingstorm"
+    },
+    {
+      "id": "bells",
+      "name": "Mourning Bells",
+      "visual": "pair of small bronze handbells connected by red ribbons",
+      "damage": 16,
+      "windup": 9,
+      "active": 8,
+      "recovery": 22,
+      "reach": 5.6,
+      "attack": "Chime",
+      "launcher": "Peal",
+      "plunge": "Grave Note",
+      "skill": "Recall",
+      "super": "Dead Choir"
+    },
+    {
+      "id": "grimoire",
+      "name": "Living Grimoire",
+      "visual": "heavy open floating dark green magical book of glowing blank pages with squirming roots",
+      "damage": 19,
+      "windup": 11,
+      "active": 9,
+      "recovery": 23,
+      "reach": 4.9,
+      "attack": "Leaf",
+      "launcher": "Ink Riser",
+      "plunge": "Blot",
+      "skill": "Familiar",
+      "super": "Book of Ash"
+    },
+    {
+      "id": "gauntlets",
+      "name": "Blood Gauntlets",
+      "visual": "huge crimson armored boxing gloves with brass knuckles",
+      "damage": 13,
+      "windup": 4,
+      "active": 6,
+      "recovery": 10,
+      "reach": 1.3,
+      "attack": "Jab",
+      "launcher": "Uppercut",
+      "plunge": "Hammerfist",
+      "skill": "Clinch",
+      "super": "Red Cyclone"
+    },
+    {
+      "id": "thread",
+      "name": "Threadweaver",
+      "visual": "a gigantic golden eyed sewing needle trailing long glowing red silk",
+      "damage": 17,
+      "windup": 7,
+      "active": 10,
+      "recovery": 19,
+      "reach": 3.2,
+      "attack": "Stitch",
+      "launcher": "Drawn Thread",
+      "plunge": "Bobbin",
+      "skill": "Tack",
+      "super": "Loomfall"
+    },
+    {
+      "id": "hourglass",
+      "name": "Hourglass Blade",
+      "visual": "a curving turquoise glass saber with a golden hourglass guard",
+      "damage": 22,
+      "windup": 9,
+      "active": 9,
+      "recovery": 20,
+      "reach": 2.5,
+      "attack": "Second",
+      "launcher": "Minute",
+      "plunge": "Midnight",
+      "skill": "Delay",
+      "super": "Borrowed Time"
+    },
+    {
+      "id": "razor",
+      "name": "Quantum Razor",
+      "visual": "an angular indigo crystal cutlass splitting into luminous violet fragments",
+      "damage": 24,
+      "windup": 8,
+      "active": 8,
+      "recovery": 23,
+      "reach": 2.8,
+      "attack": "Split",
+      "launcher": "Branch",
+      "plunge": "Collapse",
+      "skill": "Twin",
+      "super": "All Outcomes"
+    }
+  ],
+  "forms": [
+    {
+      "id": "pride",
+      "name": "Pride",
+      "look": "Ivory crested crown, glowing white counter shield and indigo cape",
+      "advantage": "Parry deals 40 and replenishes a dash",
+      "price": "A missed parry adds 18 recovery ticks"
+    },
+    {
+      "id": "greed",
+      "name": "Greed",
+      "look": "brass coin cloak with a clockwork gold scale on the belt",
+      "advantage": "Double variable drops",
+      "price": "A damaging hit spills 20% of pouch, recoverable for 360 ticks"
+    },
+    {
+      "id": "wrath",
+      "name": "Wrath",
+      "look": "fiery crown of burning red maple leaves, scorched red armor",
+      "advantage": "Damage ×1.35 and startup ×0.8",
+      "price": "Protection after hit ×0.65, min 24"
+    },
+    {
+      "id": "envy",
+      "name": "Envy",
+      "look": "jade glass mask and green spectral feathers",
+      "advantage": "Parry records one enemy projectile to cast with Hook",
+      "price": "Grapple unavailable until discharged or cancelled"
+    },
+    {
+      "id": "lust",
+      "name": "Lust",
+      "look": "rose pink flower circlet, flowing magenta silks, pink flower petals",
+      "advantage": "First marked ordinary foe fights for you for 360 ticks",
+      "price": "On expiry surviving enemies get ×1.25 speed for 240 ticks"
+    },
+    {
+      "id": "gluttony",
+      "name": "Gluttony",
+      "look": "purple enamel kettle armor and hungry kettle mask",
+      "advantage": "Every third direct kill restores 1 HP",
+      "price": "Gravity ×1.25 and terminal speed ×1.12"
+    },
+    {
+      "id": "sloth",
+      "name": "Sloth",
+      "look": "midnight blue sleepy lunar moth mantle and glowing lavender crescent halo",
+      "advantage": "Enemy movement and shots at 70%",
+      "price": "Soul gains halved"
+    }
+  ],
+  "events": [
+    {
+      "id": "blood",
+      "name": "Blood Moon",
+      "warning": "Crescent shadow",
+      "effect": "Mark one ordinary enemy per trial as elite. HP ×1.4, drop ×2.",
+      "goal": "Defeat the marked foe",
+      "reward": "Garnet lens"
+    },
+    {
+      "id": "toll",
+      "name": "The Great Toll",
+      "warning": "All ropes rise",
+      "effect": "Reveal one hidden door in each visited vault.",
+      "goal": "Ring two different bells",
+      "reward": "Resonant spool"
+    },
+    {
+      "id": "flood",
+      "name": "The Flood",
+      "warning": "Foam line",
+      "effect": "A rising current follows the player below, capped at the nearest catch shelf.",
+      "goal": "Use two lift currents",
+      "reward": "Pearl clasp"
+    },
+    {
+      "id": "hunt",
+      "name": "The Hunt",
+      "warning": "Three claw tracks",
+      "effect": "A hunter persists across two eligible rooms. It retreats in a Sanctuary.",
+      "goal": "Parry it three times",
+      "reward": "Hunter knot"
+    },
+    {
+      "id": "caravan",
+      "name": "The Merchant Caravan",
+      "warning": "Copper pennants",
+      "effect": "One traveling stall offers a discounted existing blessing at 75% rounded up.",
+      "goal": "Visit the stall, no purchase needed",
+      "reward": "Striped awning"
+    },
+    {
+      "id": "invasion",
+      "name": "Heavenfall",
+      "warning": "White feathers fall",
+      "effect": "Replace one optional encounter with two gold-winged invaders. No celestial route.",
+      "goal": "Ground both with pogo attacks",
+      "reward": "Sunlit quill"
+    },
+    {
+      "id": "silence",
+      "name": "The Silence",
+      "warning": "Music staff fades",
+      "effect": "Music dims to zero. Ordinary guards detect noisy actions within 8 units.",
+      "goal": "Leave a trial without raising a noise alarm",
+      "reward": "Silent felt"
+    }
+  ],
+  "modes": [
+    {
+      "id": "plus",
+      "name": "New Game+",
+      "need": "clear",
+      "rules": "Keep kit and relics. Reverse ordinary wave order and add one armored elite per trial. Scale enemy HP ×1.25, damage +1.",
+      "finish": "Finish Nadir",
+      "title": "Second Post"
+    },
+    {
+      "id": "rush",
+      "name": "Boss Rush",
+      "need": "clear",
+      "rules": "Nine guardians then Nadir. Restore two HP after each. Optional marathon adds three Quantum guardians, Reaper and discovered expansion bosses.",
+      "finish": "Clear the selected playlist",
+      "title": "Unbroken"
+    },
+    {
+      "id": "ascent",
+      "name": "Ascension",
+      "need": "clear",
+      "rules": "Return from Nadir to the surface through nine upward shafts. No route extends above the bridge.",
+      "finish": "Ring the village bell",
+      "title": "Homebound"
+    },
+    {
+      "id": "daily",
+      "name": "Daily Descent",
+      "need": "limbo",
+      "rules": "Fixed scythe and Pendulum, 6 HP. Three seeded circles and their guardians. UTC date and content revision choose seed.",
+      "finish": "First attempt per UTC day is official on this profile",
+      "title": "Daybreak"
+    },
+    {
+      "id": "hardcore",
+      "name": "Hardcore",
+      "need": "clear",
+      "rules": "Separate irreversible challenge slot. No Echo or phase retry. Death marks only this attempt ended.",
+      "finish": "Clear Nadir without dying",
+      "title": "Single Thread"
+    },
+    {
+      "id": "expedition",
+      "name": "Expedition",
+      "need": "start",
+      "rules": "Enemies deal half damage rounded up. Bells secure all. Death restarts room, no bounty reset.",
+      "finish": "Collect nine side letters",
+      "title": "Wayfinder"
+    },
+    {
+      "id": "style",
+      "name": "Style Trials",
+      "need": "greed",
+      "rules": "Three 90-second arenas with infinite respawning enemies. No loot. Score unique contacts, aerial links and counters.",
+      "finish": "Reach 1500 in each",
+      "title": "Calligrapher"
+    },
+    {
+      "id": "random",
+      "name": "Randomizer",
+      "need": "clear",
+      "rules": "Shuffle optional vault rewards and trial squads by seed. Keep starter kit and all mandatory unlocks fixed.",
+      "finish": "Clear the verified seed",
+      "title": "Many Roads"
+    },
+    {
+      "id": "infinite",
+      "name": "Infinite Descent",
+      "need": "quantum",
+      "rules": "No merchant, no purchased ranks. Start with 6 HP and choose a free weapon. Draft after guardians.",
+      "finish": "Record depth until defeat. Award title at loop 5",
+      "title": "Bottomless"
+    },
+    {
+      "id": "nightmare",
+      "name": "Nightmare",
+      "need": "plus",
+      "rules": "Replace each third boss action with a second marked attack after a 60-tick pause. Ordinary foes gain the listed feints.",
+      "finish": "Finish Nadir",
+      "title": "Wakeful"
+    }
+  ],
+  "quantum": [
+    {
+      "id": "mobius",
+      "law": "Bottom socket returns to top in the next orientation; two wraps unlock the true exit.",
+      "power": "Anchor seam",
+      "use": "Pin one socket for 240 ticks to keep its side through the next wrap.",
+      "tell": "Three notches count passes. Mirror X about 0 and preserve vertical speed.",
+      "rule": "fold",
+      "name": "The Möbius Cathedral",
+      "art": "A flying cathedral of ivory ribs and lapis-blue mosaics twisting into ONE colossal continuous Möbius strip in a cobalt sky. The underside of the church becomes its ceiling, teal waterfalls ascend from the nave, swinging brass pendulums."
+    },
+    {
+      "id": "garden",
+      "law": "Two possible gardens occupy the same space until the first flower is touched.",
+      "power": "Exchange",
+      "use": "Swap with the projected courier at mirrored X if both destination and sweep are clear.",
+      "tell": "Circle leaves designate A, serrated leaves B. The central root stays solid.",
+      "rule": "branch",
+      "name": "Schrödinger’s Garden",
+      "art": "Two intertwined mirror trees, one in luminous spring green and one in crimson autumn, grow from a floating split glass terrarium. Butterflies emerge from a superposition of flowers against smoky sage mist."
+    },
+    {
+      "id": "fractal",
+      "law": "Each marked threshold moves the courier into a smaller nested copy of the chamber.",
+      "power": "Pocket portal",
+      "use": "Place entry on current safe ledge and exit on next discovered stable ledge. Use once.",
+      "tell": "Two levels of recursion. Rescale only scenery and authored sockets.",
+      "rule": "scale",
+      "name": "The Fractal Abyss",
+      "art": "A near vertical view through a gigantic geode split down its axis with recursive hexagonal chambers and many miniature amethyst geodes inside miniature geodes, blue firefly trails disappear into infinite depths."
+    },
+    {
+      "id": "library",
+      "law": "Three books sustain wind, falling ink and mirrored doors. Destroying one ends its rule.",
+      "power": "Redact",
+      "use": "Suspend the next non-boss projectile for 180 ticks.",
+      "tell": "Page icons announce active rules. Permanent shelves cannot be erased.",
+      "rule": "law",
+      "name": "The Unwritten Library",
+      "art": "An endless oval book archive carved into a dark canyon, spiral staircases wind between glowing parchment niches, floating BOOKS with blank pages and rivers of ink, amber and burned umber."
+    },
+    {
+      "id": "negative",
+      "law": "Filled and outlined reefs trade support on a four-beat clock.",
+      "power": "Gravity turn",
+      "use": "Reverse local gravity for 180 ticks. Strike and jump remain gravity-relative.",
+      "tell": "Outline the next support 90 ticks before changing. Keep one real ledge.",
+      "rule": "void",
+      "name": "The Negative Ocean",
+      "art": "A ghostly underwater realm in a stark reversed ink palette of navy and bone white. Vast whales shaped like voids swim inside a crashing luminous ivory sea in the sky. White kelp grows down into a black current."
+    },
+    {
+      "id": "clock",
+      "law": "Clock cones advance local enemy and shot time at half or one and a half rate.",
+      "power": "Time stop",
+      "use": "Freeze a marked enemy or clock hand for 120 ticks.",
+      "tell": "Roman numerals indicate the rate. Do not accelerate tell duration.",
+      "rule": "clock",
+      "name": "The Clockwork Graveyard",
+      "art": "An impossibly deep cemetery of towering tilted ruined clocks and colossal rusted brass gears slowly swallowed by giant wisteria. Frozen raindrops and two moons hang in a twilight lavender sky."
+    },
+    {
+      "id": "nursery",
+      "law": "Cocoons grow into platforms, mobile moths and seed husks every six seconds.",
+      "power": "Echo body",
+      "use": "Replay the last 240 ticks as a friendly ghost that can occupy a switch.",
+      "tell": "Display bud, leaf and ring outlines. Husk is a pogo target.",
+      "rule": "life",
+      "name": "The Infinite Nursery",
+      "art": "Inside a gigantic green seed pod full of translucent amber cocoons showing a tiny moth lifecycle. Young and ancient trees grow in tall spirals around a single luminous golden egg. Peach, emerald and leaf green."
+    },
+    {
+      "id": "color",
+      "law": "Red restores springs, blue restores currents, yellow restores hooks.",
+      "power": "Collapse",
+      "use": "Combine two outlined stepping stones into a single stable shelf for 300 ticks.",
+      "tell": "Use triangle, wave and loop glyphs even when grayscale.",
+      "rule": "paint",
+      "name": "The Colorless Kingdom",
+      "art": "Monochrome charcoal ink wash kingdom of abandoned rooftops and pennants at the bottom of a misty paper valley. Three tiny glowing red, blue and yellow paint drips leak from an immense broken palette. Leave the rest grayscale."
+    },
+    {
+      "id": "dream",
+      "law": "The previous traversal segment determines the next layout. Jumps make shelves, dashes open side routes.",
+      "power": "Recall",
+      "use": "Return to the last safe grounded pose up to 240 ticks ago. No heal or refund.",
+      "tell": "Freeze layout at threshold, show the trace and permit a fixed fallback.",
+      "rule": "memory",
+      "name": "The Dreaming Machine",
+      "art": "Gigantic sleeping mechanical brain woven from brass pipes and cotton clouds, with punched music rolls feeding into an enormous antique loom. Red and gold yarn weaving a model village out of clouds at blue twilight."
+    },
+    {
+      "id": "observer",
+      "law": "Only surfaces outside the courier’s facing cone may move between their two anchors.",
+      "power": "Still eye",
+      "use": "Lock the observed configuration for 240 ticks.",
+      "tell": "Pupil shuts before movement. No change under a supported body.",
+      "rule": "watch",
+      "name": "The Final Observer",
+      "art": "Vast obsidian astronomical observatory rising from a violet star sea. One enormous central luminous golden iris made of concentric floating astrolabes looks down into the abyss, distant constellations, deep indigo."
+    }
+  ],
+  "bosses": [
+    {
+      "id": "courier",
+      "name": "The First Courier",
+      "art": "An aged mirror of the original hero, a weathered female messenger with a frayed white scarf, patched russet cloak and bent bronze sickle",
+      "world": "station",
+      "hp": 980,
+      "phases": [
+        "Parcels are mirrors",
+        "Reverse Tread",
+        "Last Delivery"
+      ],
+      "moves": [
+        "needle",
+        "retrace",
+        "shear"
+      ],
+      "unlock": "Restore all nine letters",
+      "technique": "Return Step"
+    },
+    {
+      "id": "cathedral",
+      "name": "The Bell That Walks",
+      "art": "A huge striding Gothic cathedral on four segmented mechanical brass legs, with a suspended bell as its luminous heart",
+      "world": "mobius",
+      "hp": 1150,
+      "phases": [
+        "Stone Steps",
+        "Falling Nave",
+        "High Toll"
+      ],
+      "moves": [
+        "stomp",
+        "rain",
+        "toll"
+      ],
+      "unlock": "Clear the third pass in Möbius Cathedral without a hit",
+      "technique": "Bronze Drop"
+    },
+    {
+      "id": "angel",
+      "name": "The Angel of Unforgiveness",
+      "art": "An austere winged bronze executioner with six wings made of parchment and a huge broken sword, faceless cobalt porcelain mask",
+      "world": "library",
+      "hp": 1230,
+      "phases": [
+        "Edict",
+        "Redaction",
+        "Final Appeal"
+      ],
+      "moves": [
+        "edict",
+        "shear",
+        "rain"
+      ],
+      "unlock": "Close all three forbidden books",
+      "technique": "Margin Guard"
+    },
+    {
+      "id": "distance",
+      "name": "The Devourer of Distance",
+      "art": "Serpentine segmented purple eel-like cosmic monster, circular yawning black mouth filled with nested brass measuring rings, clawed forelimbs",
+      "world": "negative",
+      "hp": 1280,
+      "phases": [
+        "Mouth of Miles",
+        "Short Measure",
+        "Last Inch"
+      ],
+      "moves": [
+        "pull",
+        "bite",
+        "seam"
+      ],
+      "unlock": "Reach the exit during a void reversal",
+      "technique": "Borrowed Reach"
+    },
+    {
+      "id": "unborn",
+      "name": "The Unborn King",
+      "art": "Three mechanical faces of one ancient crowned emperor emerging like nesting dolls from a cracked gold egg on mechanical spider legs",
+      "world": "nursery",
+      "hp": 1350,
+      "phases": [
+        "Promise",
+        "Reign",
+        "Succession"
+      ],
+      "moves": [
+        "egg",
+        "age",
+        "stomp"
+      ],
+      "unlock": "Keep all three cocoons alive",
+      "technique": "Husk Double"
+    },
+    {
+      "id": "archivist",
+      "name": "The Archivist",
+      "art": "A tall owl librarian with a book for a head, plum robes, brass monocle and quill talons, carrying a tiny library on its back",
+      "world": "fractal",
+      "hp": 1290,
+      "phases": [
+        "Index",
+        "Errata",
+        "Final Volume"
+      ],
+      "moves": [
+        "summon",
+        "ink",
+        "edict"
+      ],
+      "unlock": "Complete all nine memory entries",
+      "technique": "Ink Echo"
+    },
+    {
+      "id": "ninth",
+      "name": "The Ninth Reflection",
+      "art": "A mirrored mercury glass figure broken into nine hovering fragments with a crimson internal filament and a silver rapier",
+      "world": "dream",
+      "hp": 1440,
+      "phases": [
+        "Study",
+        "Imitation",
+        "Reversal"
+      ],
+      "moves": [
+        "read",
+        "counter",
+        "retrace"
+      ],
+      "unlock": "Use six distinct techniques in one room",
+      "technique": "Mirror Reply"
+    },
+    {
+      "id": "god",
+      "name": "The Last God",
+      "art": "Colossal hollow starmaker of floating obsidian hands with an astronomical ring halo and one blazing white star at its center",
+      "world": "observer",
+      "hp": 1800,
+      "phases": [
+        "Witness",
+        "Unmaking",
+        "The Rest"
+      ],
+      "moves": [
+        "orbit",
+        "seam",
+        "silence"
+      ],
+      "unlock": "Earn the other seven seals and finish loop 10",
+      "technique": "Moment of Rest"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "needle",
+      "tell": 62,
+      "active": 36,
+      "recovery": 84,
+      "damage": 1,
+      "kind": "parry",
+      "action": "Fire a thin spear toward the saved point.",
+      "response": "Roll through or parry the open diamond."
+    },
+    {
+      "id": "retrace",
+      "tell": 120,
+      "active": 120,
+      "recovery": 90,
+      "damage": 1,
+      "kind": "path",
+      "action": "Replay the last 120 ticks in reverse as a ghost.",
+      "response": "Step outside your dotted footprints."
+    },
+    {
+      "id": "shear",
+      "tell": 84,
+      "active": 30,
+      "recovery": 90,
+      "damage": 2,
+      "kind": "lane",
+      "action": "Sweep the bottom 2.0 units horizontally.",
+      "response": "Jump or cling above the blade."
+    },
+    {
+      "id": "stomp",
+      "tell": 96,
+      "active": 42,
+      "recovery": 132,
+      "damage": 2,
+      "kind": "wave",
+      "action": "Two waves from the planted foot at 12 u/s.",
+      "response": "Hop, then pogo the ankle."
+    },
+    {
+      "id": "rain",
+      "tell": 90,
+      "active": 90,
+      "recovery": 96,
+      "damage": 1,
+      "kind": "lanes",
+      "action": "Chandelier shards fall down lanes 0, 2, 4, 6.",
+      "response": "Stand under a dark arch."
+    },
+    {
+      "id": "toll",
+      "tell": 84,
+      "active": 12,
+      "recovery": 120,
+      "damage": 1,
+      "kind": "parry",
+      "action": "An arena-wide pulse on the downbeat.",
+      "response": "Parry on the white ring or dash."
+    },
+    {
+      "id": "edict",
+      "tell": 108,
+      "active": 96,
+      "recovery": 84,
+      "damage": 1,
+      "kind": "mark",
+      "action": "A parchment seal follows, then locks its X.",
+      "response": "Leave the 3-unit column after the seal shuts."
+    },
+    {
+      "id": "pull",
+      "tell": 84,
+      "active": 120,
+      "recovery": 80,
+      "damage": 0,
+      "kind": "force",
+      "action": "Accelerate toward the mouth at 15 u/s².",
+      "response": "Hold away or grapple a rib."
+    },
+    {
+      "id": "bite",
+      "tell": 96,
+      "active": 36,
+      "recovery": 130,
+      "damage": 2,
+      "kind": "cone",
+      "action": "Bite within 5 units in front up to height 3.",
+      "response": "Cross behind or climb."
+    },
+    {
+      "id": "seam",
+      "tell": 120,
+      "active": 72,
+      "recovery": 110,
+      "damage": 2,
+      "kind": "lanes",
+      "action": "Erase outer two lanes on both sides.",
+      "response": "Return to the three center lanes."
+    },
+    {
+      "id": "egg",
+      "tell": 72,
+      "active": 120,
+      "recovery": 90,
+      "damage": 1,
+      "kind": "arc",
+      "action": "Three eggs arc onto marked spots 4 units apart.",
+      "response": "Wait between the round shadows."
+    },
+    {
+      "id": "age",
+      "tell": 96,
+      "active": 144,
+      "recovery": 96,
+      "damage": 1,
+      "kind": "ring",
+      "action": "A ring expands from radius 1 to 9.",
+      "response": "Dash across the one-unit rim."
+    },
+    {
+      "id": "summon",
+      "tell": 96,
+      "active": 1,
+      "recovery": 156,
+      "damage": 0,
+      "kind": "summon",
+      "action": "Spawn last two eligible slain species as ink copies.",
+      "response": "Break the book spine to dismiss."
+    },
+    {
+      "id": "ink",
+      "tell": 78,
+      "active": 84,
+      "recovery": 78,
+      "damage": 1,
+      "kind": "zone",
+      "action": "Pool at locked X spreads to width 6.",
+      "response": "Use the upper hook."
+    },
+    {
+      "id": "read",
+      "tell": 90,
+      "active": 42,
+      "recovery": 85,
+      "damage": 1,
+      "kind": "read",
+      "action": "Answer the most common of the last 8 attack families.",
+      "response": "Change height after the mask turns."
+    },
+    {
+      "id": "counter",
+      "tell": 84,
+      "active": 48,
+      "recovery": 112,
+      "damage": 1,
+      "kind": "parry",
+      "action": "Return the last strike direction as a silver dash line.",
+      "response": "Wait, then parry the white flash."
+    },
+    {
+      "id": "orbit",
+      "tell": 120,
+      "active": 240,
+      "recovery": 90,
+      "damage": 1,
+      "kind": "orbit",
+      "action": "Three stars orbit radius 5 at one revolution per 240 ticks.",
+      "response": "Stay in the inner circle or on the rim."
+    },
+    {
+      "id": "silence",
+      "tell": 120,
+      "active": 24,
+      "recovery": 144,
+      "damage": 2,
+      "kind": "still",
+      "action": "A collapsing stave checks for new attack presses.",
+      "response": "Release Attack before the bar closes. Movement remains legal."
+    }
+  ]
+}

@@ -12,3 +12,4 @@ package-lock.json
 dist-shell
 reports
 src-tauri/icons
+src/afterfall/kit

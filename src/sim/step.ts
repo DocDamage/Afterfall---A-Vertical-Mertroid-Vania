@@ -27,9 +27,10 @@ export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
     R.pcam = R.cam
     return S.ev
   }
+  const X = C.x
   if (R.freeze > 0) {
     R.freeze--
-    P.pend |= fr.pressed & EDGE
+    P.pend |= fr.pressed & (EDGE | (X?.edge ?? 0))
     P.px = P.x
     P.py = P.y
     R.pcam = R.cam
@@ -42,14 +43,20 @@ export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
   R.act++
   if (R.act % 120 === 0) G.profile.timePlayed++
   const contacts: Contact[] = []
+  X?.early(S)
+  if (R.over) return S.ev
   stepRooms(S, contacts)
   trials(S)
-  stepFoes(S, contacts)
-  stepBoss(S, contacts)
+  if (X)
+    X.foes(S, contacts, () => stepFoes(S, contacts), () => stepBoss(S, contacts)) // prettier-ignore
+  else {
+    stepFoes(S, contacts)
+    stepBoss(S, contacts)
+  }
   refresh(S)
   const wants = (fr.pressed | P.pend) & BIT.interact
   if (wants && P.sup !== null && !P.atk) {
-    const q = prompt(S)
+    const q = X ? X.prompt(S, () => prompt(S)) : prompt(S)
     if (q) {
       R.ask = q.kind
       R.askAt = `${R.ord}:${q.i}`
@@ -62,15 +69,19 @@ export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
   else stepAttack(S)
   stepWaves(S)
   needle(S)
-  stepShots(S, contacts)
+  X?.mid(S, contacts)
+  if (X) X.shots(S, contacts, () => stepShots(S, contacts))
+  else stepShots(S, contacts)
   stepShade(S, contacts)
-  if (!R.over) defend(S, contacts)
+  if (!R.over && !X?.defend(S, contacts)) defend(S, contacts)
   if (!R.over) {
     collect(S)
     resonance(S)
     depth(S)
+    X?.flush(S)
     transitions(S)
   }
+  X?.late(S)
   camera(S)
   history(S)
   decay(P)

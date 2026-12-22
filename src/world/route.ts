@@ -67,6 +67,8 @@ export function refAt(C: Content, mode: Mode, seed: number, route: string[], ord
     id: `${mode}:${seed}:${ord}:${tid}`, ord, tid, top, mir, floor, seed, rev: C.revision,
   }) // prettier-ignore
   if (ord === REAPER_ORD) return mk(C.optional, REAPER_TOP, false, -1)
+  const own = C.x?.ref(seed, route, ord)
+  if (own !== undefined) return own && { ...own, rev: C.revision }
   if (mode === 'campaign') {
     const tid = route[ord]
     return tid ? mk(tid, campaignTops(C, route)[ord]!, false, -1) : null

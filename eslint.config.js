@@ -11,12 +11,24 @@ const never = {
   view: ['app', 'save', 'audio', 'ui', 'meta'],
   audio: ['app', 'save', 'view', 'ui', 'meta'],
   ui: ['view', 'audio'],
+  afterfall: ['app', 'save', 'view', 'audio', 'ui'],
 }
 /** These folders run in Node, a worker and a replay, so they cannot reach for the page, the clock or chance. */
-const pure = ['content', 'sim', 'world', 'meta']
+const pure = ['content', 'sim', 'world', 'meta', 'afterfall']
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-shell', 'node_modules', 'public', 'reports', 'src-tauri', 'src/audio/verticalAudio.*'] },
+  {
+    ignores: [
+      'dist',
+      'dist-shell',
+      'node_modules',
+      'public',
+      'reports',
+      'src-tauri',
+      'src/audio/verticalAudio.*',
+      'src/afterfall/kit',
+    ],
+  },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.{ts,js,mjs}'],

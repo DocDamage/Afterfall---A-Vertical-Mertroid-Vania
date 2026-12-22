@@ -1,7 +1,7 @@
 import type { App } from '../app/app.ts'
 import { assign, clash, defaults, type Context, type Settings } from '../app/settings.ts'
 import { checkPack } from '../content/load.ts'
-import type { Pack, WeaponId } from '../content/schema.ts'
+import type { Pack, BaseWeapon } from '../content/schema.ts'
 import { baseContent } from '../content/base.ts'
 import type { Action } from '../input/frame.ts'
 import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
@@ -21,7 +21,7 @@ import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
 import { ACTION, DURATION, ENEMY, keyName, LESSONS, MENUS, METRES, NUM, T } from './text.ts'
 
 type Kid = Node | string | null | false | Kid[]
-const WEAPONS: WeaponId[] = ['scythe', 'fangs', 'cleaver', 'whip']
+const WEAPONS: BaseWeapon[] = ['scythe', 'fangs', 'cleaver', 'whip']
 const RUNG = ['surface', ...CIRCLES, 'nadir'] as const
 
 /** Builds every menu. Each method returns a screen; the app decides when it opens. */

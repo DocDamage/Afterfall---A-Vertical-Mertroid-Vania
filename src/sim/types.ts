@@ -1,4 +1,5 @@
-import type { WeaponId } from '../content/schema.ts'
+import type { BaseWeapon, WeaponId } from '../content/schema.ts'
+import type { Keep, Sess } from '../afterfall/types.ts'
 
 export type RelicRef = { id: number; taint: boolean }
 export type Draft = { kind: 'effect' | 'relic'; id: number; taint?: boolean }
@@ -28,11 +29,11 @@ export interface EchoRecord {
 export interface Profile {
   secured: number
   /** Kept as string sets sorted by insertion so canonical state is stable. */
-  weapons: WeaponId[]
+  weapons: BaseWeapon[]
   ranks: [number, number, number, number]
   relics: number[]
   tainted: boolean
-  weapon: WeaponId
+  weapon: BaseWeapon
   equip: RelicRef[]
   tethers: string[]
   bossClears: string[]
@@ -358,15 +359,22 @@ export interface Run {
   check: string | null
   wonAt: number
   first: boolean
+  /** Live expansion state. Absent in classic play, so classic records stay byte for byte the same. */
+  af?: Sess
 }
 
-export interface GameState { profile: Profile; run: Run | null } // prettier-ignore
+export interface GameState {
+  profile: Profile
+  run: Run | null
+  /** Durable expansion progress. Absent when the expansion is switched off. */
+  af?: Keep
+}
 
 export type EventKind =
   | 'jump' | 'land' | 'glide' | 'hook' | 'dash' | 'move' | 'telegraph' | 'strike' | 'hit' | 'parry' | 'bounce' | 'hurt'
   | 'death' | 'phase' | 'room' | 'hazard' | 'payment' | 'refund' | 'unlock' | 'bell' | 'purchase' | 'draft' | 'victory'
   | 'journal' | 'notice' | 'saveError' | 'kill' | 'super' | 'soul' | 'gate' | 'break' | 'step' | 'release' | 'interact'
-  | 'shard' | 'lock' | 'shatter' | 'spawn' | 'intro' | 'hint' | 'crumble' | 'recover' | 'full' // prettier-ignore
+  | 'shard' | 'lock' | 'shatter' | 'spawn' | 'intro' | 'hint' | 'crumble' | 'recover' | 'full' | 'af' // prettier-ignore
 export interface GameEvent {
   runId: string
   tick: number

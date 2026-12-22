@@ -63,7 +63,7 @@ export function derive(C: Content, G: GameState): Stats {
   for (const [id, t] of held) if (t && id !== 1) tainted++
   const pendTaint = held.get(1) === true
   const chalice = bl('Glass Chalice')
-  return {
+  const st: Stats = {
     maxHp: c.hp + vit - (chalice ? 1 : 0),
     dmg: 1 + 0.12 * edge + (al('Edge') ? 0.2 : 0) + (al('Tithe') ? 0.1 : 0) + (chalice ? 0.35 : 0) + 0.1 * tainted,
     pogo: 1 + (rel(1) ? (pendTaint ? 0.35 : 0.1) : 0) + (bl('Iron Pogo Spur') ? 0.35 : 0),
@@ -87,5 +87,7 @@ export function derive(C: Content, G: GameState): Stats {
     rel,
     q: quantFor(R && R.mode === 'quantum' ? 1 + loopOf(R.ord === REAPER_ORD ? (R.reaperGate?.ord ?? 0) : R.ord) : 0),
   }
+  C.x?.stats(st, G)
+  return st
 }
 export const giftIs = (G: GameState, n: number) => G.run?.gift?.kind === 'effect' && G.run.gift.id === n

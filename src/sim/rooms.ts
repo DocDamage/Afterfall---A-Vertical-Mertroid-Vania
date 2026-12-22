@@ -174,7 +174,8 @@ export function trials(S: S) {
     }
     if (room.lockT === at + 60 && room.spawn[e.i] === 0) {
       room.spawn[e.i] = 1
-      spawnFoe(S, { kind: e.kind, x: room.spawnX[e.i]!, sy: e.y, ord: room.ord, tag: 'required', seq: e.i })
+      const kind = S.C.x?.squad(S, e.kind, e.i) ?? e.kind
+      spawnFoe(S, { kind, x: room.spawnX[e.i]!, sy: e.y, ord: room.ord, tag: 'required', seq: e.i })
     }
   })
   room.lockT++
@@ -227,7 +228,9 @@ export function enterRoom(S: S, ord: number, scripted = false) {
   const role = S.geo.room.role
   const down = ord > from || scripted
   if (down && first) shiftOrigin(S)
-  if (role === 'boss' && first) {
+  if (role === 'boss' && first && C.x?.arena(S)) {
+    // The expansion placed its own guardian.
+  } else if (role === 'boss' && first) {
     sweepArena(S)
     R.foes = []
     R.waves = []
@@ -270,7 +273,7 @@ export function enterRoom(S: S, ord: number, scripted = false) {
   }
   if (down) for (const o of [ord, ord + 1]) if (ord !== REAPER_ORD) populate(S, o)
   // Endless play keeps two rooms plus the current one.
-  if (R.mode === 'quantum' && ord !== REAPER_ORD) {
+  if (R.mode === 'quantum' && ord < REAPER_ORD) {
     for (const k of Object.keys(R.rooms)) {
       const o = Number(k)
       if (o < ord - 1 || (o > ord + 1 && o !== REAPER_ORD)) delete R.rooms[k]
@@ -280,6 +283,7 @@ export function enterRoom(S: S, ord: number, scripted = false) {
     if (f >= 0) G.profile.bestFloor = Math.max(G.profile.bestFloor, f + 1)
   }
   if (first) raiseShade(S)
+  C.x?.entered(S, first)
   refresh(S)
   emit(S, 'room', S.geo.room.id, 0, S.geo.top, first ? 1 : 0)
 }
@@ -287,7 +291,7 @@ export function enterRoom(S: S, ord: number, scripted = false) {
 /** Re-centres world coordinates near zero while absolute depth stays separate. */
 export function shiftOrigin(S: S, force = false) {
   const { R, P, C } = S
-  if (R.mode !== 'quantum' || R.ord === REAPER_ORD) return
+  if (R.mode !== 'quantum' || R.ord >= REAPER_ORD) return
   const floors = 64 * (LOOP_HEIGHT / 5)
   if (!force && S.geo.top > -floors) return
   const d = -S.geo.top
@@ -359,7 +363,7 @@ export function collect(S: S) {
       emit(S, 'break', 'cache', q.x, q.y)
       if (typeof q.p === 'string' && !G.profile.solved.includes(S.geo.room.id)) G.profile.solved.push(S.geo.room.id)
     } else {
-      const w = S.geo.room.world
+      const w = S.C.x?.donor(S, S.geo.room.world) ?? S.geo.room.world
       if (!G.profile.memories.includes(w)) G.profile.memories.push(w)
       emit(S, 'journal', w, q.x, q.y)
     }
@@ -407,6 +411,7 @@ export function prompt(S: S): { i: number; kind: string; x: number; y: number; p
 
 export function transitions(S: S) {
   const { R, P } = S
+  if (S.C.x?.transit(S)) return
   const b = R.boss
   if (b && b.mode === 'dead' && b.t >= 150 && !R.over && !R.ask) {
     if (b.id === 'reaper') {
@@ -441,6 +446,11 @@ export function camera(S: S) {
   const { R, P, geo } = S
   R.pcam = R.cam
   let to: number
+  const own = S.C.x?.camera(S)
+  if (own !== undefined) {
+    R.cam = own
+    return
+  }
   if (geo.room.role === 'boss') to = geo.top - 10
   else if (geo.room.role === 'sanctuary') to = geo.top - 8
   else {

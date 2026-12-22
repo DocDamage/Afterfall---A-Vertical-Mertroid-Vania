@@ -89,7 +89,9 @@ export function refresh(S: S) {
   }
   S.half = R.boss && R.boss.ord === R.ord ? R.boss.half : WALL
   S.pull = S.geo.pull * (R.boss && R.boss.mass > 0 ? 2 : 1)
+  C.x?.refresh(S)
   S.sups = supports(S)
+  C.x?.supports(S, S.sups)
 }
 
 export const isGate = (m: string) => m === 'gate' || m === 'iceGate'
@@ -116,7 +118,7 @@ function supports(S: S): Sup[] {
         if (p.x1 > 3) out.push({ key: p.key, y: p.y, x0: Math.max(3, p.x0), x1: p.x1, mat: p.mat, ord: s.ord, i: p.i })
       } else {
         // Nadir grates open beyond six units on every fourth beat.
-        const cut = S.R.boss?.grate === 1 && S.R.boss.ord === s.ord ? 6 : WALL
+        const cut = S.R.boss?.grate === 1 && S.R.boss.ord === s.ord ? 6 : Math.max(WALL, S.half)
         out.push({
           key: p.key,
           y: p.y,
@@ -151,6 +153,8 @@ function supports(S: S): Sup[] {
 /** Upper limit of travel in the current room, or Infinity when climbing back is allowed. */
 export function ceiling(S: S): number {
   const { R, geo, room } = S
+  const x = S.C.x?.ceiling(S)
+  if (x !== undefined) return x
   const role = geo.room.role
   if (role === 'boss') return geo.top - 1
   if (geo.room.id === 'bridge') return Infinity
@@ -217,6 +221,7 @@ export function addReso(S: S, n: number) {
 export function addSoul(S: S, n: number) {
   const { R } = S
   const was = R.soul
+  if (S.C.x) n = S.C.x.soul(S, n)
   R.soul = Math.min(100, R.soul + n)
   if (was < 100 && R.soul >= 100) emit(S, 'full')
 }

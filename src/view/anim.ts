@@ -9,7 +9,7 @@ export function courierPose(R: Run, C: Content, clock: number): Pose {
   const rise = p.vy * p.g
   if (R.over === 'dead') return { clip: 'death', k: Math.min(1, clock / 0.9) }
   if (p.sup2) {
-    const len = { scythe: 60, fangs: 48, cleaver: 0, whip: 72 }[p.sup2.w]
+    const len = ({ scythe: 60, fangs: 48, cleaver: 0, whip: 72 } as Record<string, number>)[p.sup2.w] ?? 0
     return {
       clip: `${p.sup2.w}.super`,
       k: len ? p.sup2.t / len : p.sup2.land < 0 ? Math.min(0.5, p.sup2.t / 40) : 0.5 + (p.sup2.t - p.sup2.land) / 48,

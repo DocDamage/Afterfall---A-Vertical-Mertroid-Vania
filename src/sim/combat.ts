@@ -37,6 +37,7 @@ export function pickMove(S: S, I: Intent): string {
 export function tryStrike(S: S, I: Intent) {
   const { P, R } = S
   if (P.sup2 || P.ledge || P.stun > 0) return
+  if (S.C.x?.strike(S, I)) return
   const w = R.weapon
   if (P.atk) {
     const m = S.C.moves[P.atk.key]!
@@ -118,6 +119,8 @@ function begin(S: S, I: Intent, key: string, chained: boolean) {
 export function strikeBox(S: S, m: Move): Box {
   const { P } = S
   const a = P.atk!
+  const more = S.C.x?.reach(S, m) ?? 0
+  if (more) m = { ...m, reach: m.reach + more }
   if (m.effect === 'trip') {
     const y = P.y - P.g * HY + P.g * 0.45
     return box(P.x + a.ax * (HX + m.reach / 2), y, m.reach, m.width)
@@ -140,6 +143,7 @@ export function stepAttack(S: S) {
   const m = C.moves[a.key]!
   const w = C.weapons[R.weapon]
   const end = m.windup + m.active + m.recovery
+  if (S.C.x?.swing(S, a, m)) return
   if (a.t < m.windup && m.effect === 'riposte' && P.sup !== null)
     P.x = clamp(P.x + (a.ax * 1.5) / Math.max(1, m.windup), -S.half + HX, S.half - HX)
   if (a.t >= m.windup && a.t < m.windup + m.active) {
@@ -212,6 +216,7 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
       soul: c.first ? (pogo ? S.C.catalog.controller.pogoSoul : S.C.catalog.controller.hitSoul) : 0,
       reso: true,
     })
+    S.C.x?.struck(S, f, m, c.first)
     if (f.hp > 0) affect(S, f, m)
     if (P.needle > 0 && P.sup === null && !pogo && c.first) {
       P.needleHit = { id: f.id, at: R.act + 6, dmg: Math.max(1, round(dmg * 0.5)) }
@@ -227,6 +232,7 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
       if (pogo && !a.bounced) springReso(S)
       const did = hurtBoss(S, dmg, P.x + a.ax * 1.5, clamp(P.y, area.y0, area.y1))
       if (did && c.first) addSoul(S, round((pogo ? 14 : 8) * S.st.soul))
+      if (did) S.C.x?.struck(S, 'boss', m, c.first)
       if (did && P.needle > 0 && P.sup === null && !pogo && c.first) {
         P.needleHit = { id: 'boss', at: R.act + 6, dmg: Math.max(1, round(dmg * 0.5)) }
         P.needle = 0
@@ -282,6 +288,7 @@ export function springs(S: S): { x: number; y: number; use: () => void }[] {
       out.push({ x: q.x, y: q.y, use: () => void (q.kind === 'lantern' && (s.propT[q.i] = 30)) })
     }
   for (const p of S.R.posts) if (p.t <= 0) out.push({ x: p.x, y: p.y + 1.2, use: () => void (p.t = 30) })
+  if (S.C.x) out.push(...S.C.x.springs(S))
   const b = S.R.boss
   if (b)
     b.flies.forEach((f, i) => {
@@ -326,6 +333,7 @@ export function bounce(S: S) {
   if (st.rel(11)) P.hookCd = Math.max(0, P.hookCd - 90)
   R.stats.bounces++
   emit(S, 'bounce', '', P.x, P.y - P.g * HY)
+  S.C.x?.bounced(S)
 }
 
 function chase(S: S, m: Move) {
@@ -446,17 +454,17 @@ export function needle(S: S) {
 
 // Supers
 
-const LAST: Record<WeaponId, number> = { scythe: 48, fangs: 42, cleaver: 200, whip: 68 }
-const LEN: Record<WeaponId, number> = { scythe: 60, fangs: 48, cleaver: 200, whip: 72 }
+const LAST: Partial<Record<WeaponId, number>> = { scythe: 48, fangs: 42, cleaver: 200, whip: 68 }
+const LEN: Partial<Record<WeaponId, number>> = { scythe: 60, fangs: 48, cleaver: 200, whip: 72 }
 export function immune(S: S): boolean {
   const u = S.P.sup2
   if (!u) return false
   if (u.w === 'cleaver') return u.land < 0 || u.t - u.land < 6
-  return u.t <= LAST[u.w]
+  return u.t <= (LAST[u.w] ?? 0)
 }
 export function trySuper(S: S): boolean {
   const { P, R } = S
-  if (R.soul < 100 || P.sup2 || P.stun > 0 || P.ledge) return false
+  if (R.soul < 100 || P.sup2 || P.stun > 0 || P.ledge || !LEN[R.weapon]) return false
   const role = S.geo.room.role
   if (role === 'sanctuary' || (R.boss && ['intro', 'phase', 'dead'].includes(R.boss.mode))) return false
   R.soul = 0
@@ -532,7 +540,7 @@ export function stepSuper(S: S) {
     }
   }
   u.t++
-  if (u.t >= LEN[u.w] || (u.land >= 0 && u.t - u.land >= 24)) {
+  if (u.t >= (LEN[u.w] ?? 0) || (u.land >= 0 && u.t - u.land >= 24)) {
     P.sup2 = null
     P.inv = Math.max(P.inv, 0)
   }
@@ -569,12 +577,16 @@ export interface Contact {
   guard?: boolean
   onParry?: () => void
   onHit?: () => void
+  /** The body itself overlaps, not only the wider guard. */
+  real?: boolean
+  /** The projectile behind this contact, for reflection. */
+  shot?: Shot
 }
 export function threaten(S: S, list: Contact[], test: (b: Box) => boolean, c: Contact) {
   const b = body(S.P)
   if (c.parry && c.kind !== 'world' && (S.P.parryT > 0 || S.P.suture) && test(grow(b, S.P.parryT > 0 ? 0.45 : 0)))
-    list.push({ ...c, guard: true })
-  else if (test(b)) list.push(c)
+    list.push({ ...c, guard: true, real: test(b) })
+  else if (test(b)) list.push({ ...c, real: true })
 }
 
 export function defend(S: S, list: Contact[]) {
@@ -629,6 +641,7 @@ function hurt(S: S, c: Contact) {
   }
   let dmg = Math.max(1, round(c.dmg))
   if (R.assist) dmg = Math.max(1, Math.ceil(dmg / 2))
+  if (S.C.x) dmg = S.C.x.wound(S, c, dmg)
   R.hp = Math.max(0, R.hp - dmg)
   const pre = R.reso
   R.reso = Math.max(st.resoMin, 1 + 0.45 * (R.reso - 1))
@@ -656,7 +669,9 @@ function hurt(S: S, c: Contact) {
   P.inv = st.inv
   R.freeze = Math.max(R.freeze, 6)
   emit(S, 'hurt', c.id, P.x, P.y, dmg)
+  S.C.x?.hurt(S, c, dmg)
   if (R.hp <= 0) {
+    if (S.C.x?.death(S)) return
     R.over = 'dead'
     emit(S, 'death', c.id)
   }

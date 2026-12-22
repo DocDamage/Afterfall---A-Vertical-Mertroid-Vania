@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { baseContent } from '../src/content/base.ts'
 import type { Content } from '../src/content/load.ts'
-import type { WeaponId } from '../src/content/schema.ts'
+import type { BaseWeapon } from '../src/content/schema.ts'
 import { BIT, frameFrom, idle } from '../src/input/frame.ts'
 import { newProfile, startRun } from '../src/meta/profile.ts'
 import { spawnFoe } from '../src/sim/foes.ts'
@@ -21,7 +21,7 @@ import { clone } from '../src/world/prover.ts'
 
 export const FILE = fileURLToPath(new URL('./fixtures/chains/', import.meta.url))
 export type Seg = [number, number]
-export interface Stored { weapon: WeaponId; name: string; layout: number; items: Seg[] } // prettier-ignore
+export interface Stored { weapon: BaseWeapon; name: string; layout: number; items: Seg[] } // prettier-ignore
 const { left: L, right: R, up: U, down: D, jump: J, strike: X, dash: H, hook: K } = BIT
 
 type Spot = [kind: string, x: number, lift: number]
@@ -39,7 +39,7 @@ const LAYOUTS: Lab[] = [
   { ...VAULT, spots: [['gargoyle', -4, 0], ['acolyte', -10.5, 2.6], ['acolyte', -7, 3]] },
 ] // prettier-ignore
 
-export function lab(C: Content, weapon: WeaponId, first: string, layout: number): GameState {
+export function lab(C: Content, weapon: BaseWeapon, first: string, layout: number): GameState {
   const { ord, y, spots } = LAYOUTS[layout]!
   const G: GameState = { profile: newProfile(), run: null }
   G.profile.weapons = ['scythe', 'fangs', 'cleaver', 'whip']
@@ -125,7 +125,7 @@ function followUps(id: string, fine: boolean): Seg[][] {
 /** Furthest step reached by the last search, for its report. */
 export let reached = 0
 
-export function perform(C: Content, weapon: WeaponId, steps: string[], layout: number, fine = false): Seg[] | null {
+export function perform(C: Content, weapon: BaseWeapon, steps: string[], layout: number, fine = false): Seg[] | null {
   const first = steps[0]!.split('.')[1]!
   let seed = 99
   let budget = fine ? 60000 : 12000
@@ -203,7 +203,7 @@ if (process.argv[1]?.endsWith('chains.ts')) {
     )
     process.exit(codes.some(Boolean) ? 1 : 0)
   }
-  const weapon = process.argv[at + 1] as WeaponId
+  const weapon = process.argv[at + 1] as BaseWeapon
   const only = process.argv.includes('--chain') ? process.argv[process.argv.indexOf('--chain') + 1] : ''
   const out: Stored[] = []
   let bad = 0
