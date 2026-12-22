@@ -197,7 +197,7 @@ export const DECOR: Record<string, string> = { linen: 'Linen', moss: 'Moss', mid
 
 /** Messages for events that carry no page of their own. */
 export const NEWS: Record<string, string> = {
-  desk: 'A letter desk waits in the Last Station', 'form.end': 'The form lets go', 'power.fail': 'Not yet', 'power.none': 'Nothing here answers to that',
+  desk: 'A letter desk waits in the Last Station', 'form.end': 'The form lets go', 'form.safe': 'Forms rest in safe rooms', 'power.fail': 'Not yet', 'power.none': 'Nothing here answers to that',
   'puzzle.reset': 'It begins again', 'puzzle.end': 'The effect fades', 'floor.reset': 'The room begins again', 'door.wrong': 'That door was ink',
   'annex.fall': 'The water carries you back', 'room.again': 'The room begins again', 'silence.alarm': 'Something heard you', 'feather.down': 'Grounded',
   'weight.pick': 'Choose a side', 'page.blank': 'The page is blank without ink', 'armor.break': 'The armor breaks', 'gravity.back': 'Down is down again',

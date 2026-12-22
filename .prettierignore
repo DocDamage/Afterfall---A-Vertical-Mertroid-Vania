@@ -16,3 +16,4 @@ src/afterfall/kit
 src/audio/afterfall.js
 src/view/story.js
 src/view/animation.js
+tools/room-pack.schema.json

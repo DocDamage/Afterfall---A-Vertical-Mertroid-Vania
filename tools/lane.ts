@@ -163,8 +163,8 @@ export class Lane {
     }
   }
   /** Feeds a recording through the live loop, answering its menu commands through the app. */
-  async auto(id: string, from = 0, speed = 600) {
-    const t = trace(id)
+  async auto(id: string | Trace, from = 0, speed = 600) {
+    const t = typeof id === 'string' ? trace(id) : id
     await this.page.evaluate(
       ([items, speed]) => {
         const app = (window as any).app

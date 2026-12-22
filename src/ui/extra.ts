@@ -16,10 +16,6 @@ const MOVES: Record<string, string> = {
   wall: 'Wall cut', sweep: 'Sweep', counter: 'Counter', hook: 'Hook', pogo: 'Plunge', skill: 'Skill', super: 'Super', parry: 'Parry', bounce: 'Bounce', kill: 'Finish',
 } // prettier-ignore
 const EVENT = Object.fromEntries(D.events.map((e) => [e.id, e]))
-const TASK: Record<string, string> = {
-  blood: 'Fell the marked enemy', toll: 'Hook two moving ropes', flood: 'Save two caches', hunt: 'Strike the hunter as it lands', caravan: 'Bring the caravan home',
-  invasion: 'Ground both wings', silence: 'Pass without waking anyone',
-} // prettier-ignore
 /** Minutes, seconds and tenths of simulated or real time. */
 export const clockText = (ms: number) => {
   const t = Math.floor(ms / 100)
@@ -135,7 +131,7 @@ export class Extra {
       if (ev) {
         const d = EVENT[ev.id]!
         const done = ev.state === 'done'
-        const line = done ? 'Done' : `${TASK[ev.id] ?? d.goal}${ev.need > 1 ? ` ${ev.n}/${ev.need}` : ''}`
+        const line = done ? 'Done' : `${d.goal}${ev.need > 1 ? ` ${ev.n}/${ev.need}` : ''}`
         e.task.replaceChildren(h('b', { class: 'brass' }, d.name), h('span', null, line))
         if (done || ev.n > 0) this.say(`${d.name}. ${line}`)
       } else if (soon) e.task.replaceChildren(h('b', { class: 'brass' }, `Ahead: ${soon.name}`), h('span', null, soon.warning)) // prettier-ignore

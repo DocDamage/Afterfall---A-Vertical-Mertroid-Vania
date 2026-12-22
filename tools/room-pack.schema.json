@@ -31,7 +31,13 @@
           },
           "role": {
             "type": "string",
-            "enum": ["shaft", "combat", "boss", "sanctuary", "quantum"]
+            "enum": [
+              "shaft",
+              "combat",
+              "boss",
+              "sanctuary",
+              "quantum"
+            ]
           },
           "height": {
             "type": "number",
@@ -61,7 +67,14 @@
                 },
                 {
                   "type": "string",
-                  "enum": ["stone", "gate", "rest", "iceGate", "crumble", "ice"]
+                  "enum": [
+                    "stone",
+                    "gate",
+                    "rest",
+                    "iceGate",
+                    "crumble",
+                    "ice"
+                  ]
                 }
               ],
               "items": false,
@@ -250,7 +263,12 @@
                   "prefixItems": [
                     {
                       "type": "string",
-                      "enum": ["wind", "flame", "current", "replay"]
+                      "enum": [
+                        "wind",
+                        "flame",
+                        "current",
+                        "replay"
+                      ]
                     },
                     {
                       "type": "number"
@@ -276,7 +294,10 @@
                   "prefixItems": [
                     {
                       "type": "string",
-                      "enum": ["wind", "flame"]
+                      "enum": [
+                        "wind",
+                        "flame"
+                      ]
                     },
                     {
                       "type": "number"
@@ -304,11 +325,26 @@
             }
           }
         },
-        "required": ["id", "world", "role", "height", "shaftHalfWidth", "platforms", "props", "spawns", "hazards"],
+        "required": [
+          "id",
+          "world",
+          "role",
+          "height",
+          "shaftHalfWidth",
+          "platforms",
+          "props",
+          "spawns",
+          "hazards"
+        ],
         "additionalProperties": false
       }
     }
   },
-  "required": ["schema", "id", "version", "rooms"],
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "rooms"
+  ],
   "additionalProperties": false
 }

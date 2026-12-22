@@ -41,7 +41,12 @@ await Promise.all([
   run('assets', ['tools/assets.ts', ...(release ? ['--release'] : [])]),
 ])
 await run('unit tests', [bin('vitest/vitest.mjs'), 'run', '--reporter=dot'])
-await run('recordings', ['tools/replay.ts'])
+await Promise.all([
+  run('recordings', ['tools/replay.ts']),
+  run('new recordings', ['tools/after-witness.ts', '--check']),
+  run('random play', ['tools/after-fuzz.ts', release ? '900' : '300']),
+  run('texts', ['tools/strings.ts']),
+])
 const built =
   (await run('web build', [bin('vite/bin/vite.js'), 'build'])) && (await run('media copy', ['tools/media.mjs']))
 // Browser checks measure real time, so they never share the machine with the work above.

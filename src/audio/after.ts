@@ -20,7 +20,7 @@ const ABILITY: Record<string, string> = { frost: 'ice', draft: 'moth', drain: 's
 /** First words of an expansion event and the cue that answers it. */
 const CUE: Record<string, string> = {
   swap: 'swap', 'parry.perfect': 'parry', 'parry.good': 'parry', brace: 'parry', perfect: 'perfect', execute: 'grapple', 'execute.strike': 'execute',
-  reel: 'grapple', 'reel.none': 'power.fail', 'power.fail': 'power.fail', 'power.none': 'power.fail', 'form.fail': 'power.fail', rescue: 'rescue',
+  reel: 'grapple', 'reel.none': 'power.fail', 'power.fail': 'power.fail', 'power.none': 'power.fail', 'form.fail': 'power.fail', 'form.safe': 'power.fail', rescue: 'rescue',
   seal: 'stamp', latch: 'stamp', garden: 'stamp', trophy: 'stamp', 'event.win': 'stamp', 'event.stamp': 'stamp', lift: 'lift', hidden: 'window', note: 'page',
   weight: 'swap', page: 'page', law: 'page', 'puzzle.reset': 'power.fail', 'puzzle.end': 'power.fail', 'floor.reset': 'power.fail', flood: 'splash', hunt: 'parry', feather: 'moth',
   'boss.parried': 'parry', 'dummy.parry': 'parry', 'spine.hit': 'page', 'spine.break': 'rail', cocoon: 'ice', plate: 'lift', spring: 'lift', wrap: 'window', loom: 'moth',

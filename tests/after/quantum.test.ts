@@ -118,7 +118,10 @@ describe('hidden guardians', () => {
         }
         was = h.mode
         // The next phase shows the rest of the book.
-        if (h.mode === 'recover' && h.turn > 6 && r.R.boss!.pend === false && h.phase < 2) r.R.boss!.hp = thresholds(b.hp)[h.phase as 0 | 1]!, r.R.boss!.pend = true
+        if (h.mode === 'recover' && h.turn > 6 && r.R.boss!.pend === false && h.phase < 2) {
+          r.R.boss!.hp = thresholds(b.hp)[h.phase as 0 | 1]!
+          r.R.boss!.pend = true
+        }
         return h.phase === 2 && h.turn > 6
       })
       expect(L.a.hb!.phase, b.id).toBe(2)

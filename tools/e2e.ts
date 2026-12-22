@@ -6,9 +6,11 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { digest } from '../src/content/hash.ts'
-import { openTrace, play, type Trace } from '../src/input/trace.ts'
+import { fullContent } from '../src/afterfall/registry.ts'
+import { contentOf, openTrace, play, type Trace } from '../src/input/trace.ts'
 import { geoFor } from '../src/sim/kit.ts'
 import type { GameState } from '../src/sim/types.ts'
+import { AFTER } from './e2e.after.ts'
 import { C, Lane, launch, role, trace, when } from './lane.ts'
 
 const args = process.argv.slice(2)
@@ -18,6 +20,7 @@ const OUT = 'reports/e2e'
 const run = `(({hint,...r})=>r)(app.G.run)`
 
 const LANES: Record<string, (t: Lane) => Promise<void>> = {
+  ...AFTER,
   /** Fresh slot, opening, movement, pause pages, remapping, focus loss, suspend, reload and resume. */
   async first(t) {
     await t.open()
@@ -62,6 +65,10 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     if (t.ok(dash, `a dash control exists among ${keys.join(' ')}`)) {
       await t.press(dash!)
       await t.key('KeyV')
+      // The key already belongs to the skill of the expansion. Nothing changes until the player decides.
+      await t.until(`app.nav.top?.id === 'clash'`, 'the question about a used key')
+      await t.press('swap')
+      await t.until(`app.nav.top?.id === 'settings'`, 'settings after the choice')
       await t.press('save')
       await t.until(`app.settings.game.dash[0] === 'KeyV'`, 'the new dash key')
       await t.until(`!app.busy`, 'the save')
@@ -83,7 +90,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.key('Escape')
     await t.until(`app.nav.top?.id === 'pause'`, 'pause')
     const rec = await t.ev<{ tr: Trace; d: GameState }>(`({tr: app.trace(), d: app.G})`)
-    const again = play(C, rec.tr)
+    const again = play(contentOf({ plain: C, full: fullContent() }, rec.tr), rec.tr)
     t.same(digest(again.run), digest(rec.d.run), 'the session recording replays to the same descent')
     t.ok(rec.tr.ticks > 100, `the recording holds ${rec.tr.ticks} ticks`)
     // Suspend, restart and continue.

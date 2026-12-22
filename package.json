@@ -28,7 +28,12 @@
     "pack": "node tools/pack.ts",
     "perf": "node tools/perf.ts",
     "chains": "node tools/chains.ts",
-    "desktop:play": "node tools/desktop.ts"
+    "desktop:play": "node tools/desktop.ts",
+    "after:witness": "node tools/after-witness.ts --check",
+    "after:fuzz": "node tools/after-fuzz.ts",
+    "after:pages": "node tools/after-pages.ts",
+    "after:capture": "node tools/after-capture.ts",
+    "strings": "node tools/strings.ts"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.13.1",

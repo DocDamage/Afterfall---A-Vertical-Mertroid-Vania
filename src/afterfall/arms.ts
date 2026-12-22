@@ -532,7 +532,7 @@ export function act(S: S, I: Intent): boolean {
       a.marked = false
       say(S, `form.${a.s.active}`)
     } else say(S, 'form.fail', P.x, P.y, a.s.charge)
-  }
+  } else if (safe && I.pressed & bits.transform && G.af!.form) say(S, 'form.safe')
   stepGuard(S)
   tryGuard(S, I)
   stepTech(S)
