@@ -888,6 +888,15 @@ dd {
   align-items: center;
   gap: 12px;
 }
+/* Pale skies and marble lie behind these lines, so each has its own dark ground. */
+.extra .arms span:not(:empty),
+.extra .form,
+.extra .law:not(:empty) {
+  margin-inline-start: -10px;
+  padding: 1px 10px 3px;
+  border-radius: 6px;
+  background: rgb(6 13 20 / 0.58);
+}
 .extra .form .bar {
   width: 132px;
   height: 10px;
