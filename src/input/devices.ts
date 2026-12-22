@@ -69,6 +69,8 @@ export class Sampler {
     this.device = 'key'
     const m = this.maskOf(code, [0, 1])
     this.latch |= m
+    // Let go and pressed again before the next tick is a fresh press, although no tick saw the release.
+    this.stale &= ~m
     return m
   }
   keyUp(code: string) {
@@ -93,7 +95,11 @@ export class Sampler {
       if (down.length || Math.hypot(this.ax, this.ay) > 0.3) this.device = 'pad'
     } else this.ax = this.ay = 0
     this.pads = now
-    for (const d of down) this.latch |= this.maskOf(d, [2, 3])
+    for (const d of down) {
+      const m = this.maskOf(d, [2, 3])
+      this.latch |= m
+      this.stale &= ~m
+    }
     return down
   }
   /** True while one physical control is down. */

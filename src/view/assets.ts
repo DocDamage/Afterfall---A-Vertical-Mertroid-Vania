@@ -209,12 +209,15 @@ export class Assets {
     void this.actor(id).catch(() => this.missing.add(path))
   }
   private called = new Set<string>()
-  async bundle(worlds: string[], actors: string[]): Promise<boolean> {
+  /** Rooms further on may fail quietly. They are asked for again when their turn comes, and only then stop play. */
+  async bundle(worlds: string[], actors: string[], ahead = false): Promise<boolean> {
+    // What began before the player asked for another try no longer counts.
+    const turn = this.turn
     try {
       await Promise.all([this.shared(), ...worlds.map((w) => this.world(w)), ...actors.map((a) => this.actor(a))])
-      this.failed = ''
+      if (!ahead) this.failed = ''
     } catch (e) {
-      this.failed = e instanceof Error ? e.message : String(e)
+      if (!ahead && turn === this.turn) this.failed = e instanceof Error ? e.message : String(e)
       return false
     }
     return true
@@ -251,7 +254,9 @@ export class Assets {
     freeTex(this.kit)
     this.kit = makeKit()
   }
+  private turn = 0
   retry() {
+    this.turn++
     this.failed = ''
     this.called.clear()
     for (const [k, e] of this.tex) if (e.error) this.tex.delete(k)

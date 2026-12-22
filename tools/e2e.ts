@@ -48,8 +48,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
       await t.key('Escape')
       await t.until(`!app.nav.open`, `play after the ${id}`)
     }
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+    await t.pause()
     await t.press('journal')
     await t.until(`app.nav.top?.id === 'journal'`, 'the journal')
     await t.key('PageDown')
@@ -76,8 +75,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     for (let i = 0; i < 3 && (await t.ev(`app.nav.open`)); i++) await t.key('Escape')
     await t.until(`!app.nav.open`, 'play')
     await t.page.waitForTimeout(150)
-    await t.key('KeyV')
-    await t.until(`app.G.run.p.dash > 0 || app.G.run.p.dashCd > 0`, 'a dash on the new key', 3000)
+    await t.tap('KeyV', `app.G.run.p.dash > 0 || app.G.run.p.dashCd > 0`, 'a dash on the new key', 3000)
     // Losing focus pauses and releases every key.
     await t.page.keyboard.down('KeyD')
     await t.ev(`dispatchEvent(new Event('blur'))`)
@@ -87,8 +85,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.until(`!app.nav.open`, 'play')
     await t.until(`app.G.run.p.vx === 0`, 'the courier to stop, with nothing held after focus returns', 3000)
     // The session recording reproduces the exact state outside the browser.
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+    await t.pause()
     const rec = await t.ev<{ tr: Trace; d: GameState }>(`({tr: app.trace(), d: app.G})`)
     const again = play(contentOf({ plain: C, full: fullContent() }, rec.tr), rec.tr)
     t.same(digest(again.run), digest(rec.d.run), 'the session recording replays to the same descent')
@@ -132,8 +129,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
       'the bell prompt',
     )
     await t.shot('bell')
-    await t.key('KeyE')
-    await t.until(`app.nav.top?.id === 'bell'`, 'the bell page')
+    await t.tap('KeyE', `app.nav.top?.id === 'bell'`, 'the bell page')
     await t.press('ring')
     await t.until(`!app.nav.open && !app.busy`, 'the bell to ring')
     t.same(
@@ -142,8 +138,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
       '101 shards split into carried and secured',
     )
     // A second visit cannot charge again.
-    await t.key('KeyE')
-    await t.until(`app.nav.top?.id === 'map'`, 'the map at a rung bell')
+    await t.tap('KeyE', `app.nav.top?.id === 'map'`, 'the map at a rung bell')
     await t.key('Escape')
     await t.until(`!app.nav.open`, 'play')
     // Stand before a guardian with one health.
@@ -188,11 +183,11 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.load(openTrace(C, tr), false)
     await t.auto('limbo')
     await t.until(
-      `C = app.C, app.G.run && app.C.rooms[app.G.run.rooms[app.G.run.ord].tid].role === 'sanctuary'`,
+      // Stopped in the same moment, or a busy machine plays on into the next circle.
+      `C = app.C, app.G.run && app.C.rooms[app.G.run.rooms[app.G.run.ord].tid].role === 'sanctuary' && (stopAuto(), true)`,
       'the Sanctuary',
       60000,
     )
-    await t.ev(`stopAuto()`)
     t.ok(await t.ev(`app.G.profile.bossClears.includes('limbo')`), 'the Bellwarden is recorded as defeated')
     await t.until(`app.G.run.p.sup !== null && !app.busy`, 'solid ground')
     await t.ev(`app.G.profile.secured = 900; app.G.run.pouch = 300`)
@@ -208,8 +203,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
         `walking to the ${id}`,
       )
       await t.until(prompt, `the ${id} prompt`, 3000)
-      await t.key('KeyE')
-      await t.until(`app.nav.top?.id === '${id}'`, `the ${id} page`, 4000)
+      await t.tap('KeyE', `app.nav.top?.id === '${id}'`, `the ${id} page`, 4000)
     }
     await visit('broker', 'broker')
     const rows = await t.ev<string[]>(`[...document.querySelectorAll('.s-broker [data-key]')].map(e => e.dataset.key)`)
@@ -261,8 +255,8 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     // On a slow machine the courier can run past the seed before the key is released.
     for (let i = 0; i < 4 && !(await t.ev(near)); i++)
       await t.hold([i % 2 ? 'KeyD' : 'KeyA'], near, 'the way down again')
-    if ((await t.ev(`app.G.run.ord`)) < 6) await t.key('KeyE')
-    await t.until(`app.G.run.ord >= 6 && app.phase === 'playing' && !app.busy`, 'Lust', 20000)
+    if ((await t.ev(`app.G.run.ord`)) < 6)
+      await t.tap('KeyE', `app.G.run.ord >= 6 && app.phase === 'playing' && !app.busy`, 'Lust', 20000)
     await t.until(`app.view.ready(app.G) && app.G.run.tick > 0`, 'the next circle')
     await t.page.waitForTimeout(700)
     await t.shot('lust')
@@ -307,8 +301,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     )
     await t.page.waitForTimeout(600)
     await t.shot('quantum')
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+    await t.pause()
     await t.press('retire')
     await t.until(`app.nav.top?.id === 'confirm'`, 'the warning')
     t.same(await t.focus(), 'no', 'the safe answer has focus')
@@ -689,8 +682,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.ev(`app.begin({ mode: 'campaign', start: 6 })`)
     await t.until(`app.phase === 'playing' && !app.nav.open && !app.busy`, 'the descent', 30000)
     t.same(await t.ev(`app.G.run.rooms[6].tid`), 'side-streets/lust.lesson', 'the first room comes from the pack')
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'pause'`, 'the pause menu')
+    await t.pause()
     await page()
     await t.press('pack-side-streets')
     await t.press('yes')

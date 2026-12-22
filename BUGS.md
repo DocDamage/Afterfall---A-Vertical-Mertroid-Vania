@@ -24,6 +24,9 @@ None recorded.
 ### Found and fixed while adding Afterfall
 - The Station kept the title music after a quick resume, because its sounds opened after the place was announced. Found by playing the packaged program.
 - Leaving the music room left the Station silent.
+- After a pause, a key that was let go and pressed again within one frame stayed dead until it was let go once more.
+- One failed read of a picture left it missing until its room was loaded again. Every supplied file is now asked for twice.
+- When the artwork of the room after next could not be read, the error page could return right after a successful retry.
 - Walking onto a lift did not board it.
 - An invader of Heavenfall that had been brought down did not stay down, because the ordinary stagger overwrote its timer.
 - Saves with expansion progress were refused when read.

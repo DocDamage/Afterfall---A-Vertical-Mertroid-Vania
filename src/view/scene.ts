@@ -275,7 +275,7 @@ export class View {
     if (w.whip) await this.assets.load('actors/courier/page-1.webp')
     const ok = await this.assets.bundle(w.now.worlds, w.now.actors)
     if (ok)
-      void this.assets.bundle(w.next.worlds, w.next.actors).then(() => {
+      void this.assets.bundle(w.next.worlds, w.next.actors, true).then(() => {
         for (const a of w.next.packs) this.after.packs.want(a)
       })
     return ok

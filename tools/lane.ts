@@ -1,6 +1,6 @@
 /** Drives the real application in the installed Edge with real key presses. Shared by the play test and the performance run. */
 import { mkdirSync, readFileSync } from 'node:fs'
-import { chromium, type BrowserContext, type Page } from 'playwright-core'
+import { chromium, type ConsoleMessage, type BrowserContext, type Page } from 'playwright-core'
 import { createServer, preview } from 'vite'
 import { baseContent } from '../src/content/base.ts'
 import { play, type Trace } from '../src/input/trace.ts'
@@ -42,6 +42,9 @@ export async function launch(url: string, headed: boolean) {
   return { browser, close, url: built?.resolvedUrls!.local[0] ?? (url || server!.resolvedUrls!.local[0]!) }
 }
 
+/** The browser's own file cache may fail on a busy machine. The game asks again, and says so itself if that fails too. */
+const lost = (m: ConsoleMessage) =>
+  m.text().includes('ERR_CACHE_WRITE_FAILURE') && /\.(webp|json)$/.test(new URL(m.location().url).pathname)
 export class Lane {
   checks = 0
   out = 'reports/e2e'
@@ -60,7 +63,7 @@ export class Lane {
     this.url = url
     mkdirSync(this.out, { recursive: true })
     page.on('pageerror', (e) => this.problem(String(e)))
-    page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && this.problem(m.text()))
+    page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !lost(m) && this.problem(m.text()))
   }
   private problem(t: string) {
     if (!this.expected?.test(t)) this.problems.push(t)
@@ -109,12 +112,28 @@ export class Lane {
   async open(query = '') {
     await this.page.goto(`${this.url}?test${query}`)
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
-    // Screenshots and a busy test machine can cause gaps that pause play by design. Those pauses are counted and closed.
+    await this.watch()
+  }
+  /**
+   * Screenshots and a busy test machine can cause gaps that pause play by design. Those pauses are counted and closed.
+   * While `holding` is set the test itself is about to pause, and that pause must stay. Needed again after a reload.
+   */
+  async watch() {
     await this.ev(
-      `(() => { let n = app.stalls; setInterval(() => { if (app.stalls > n && ['pause', 'practice'].includes(app.nav.top?.id)) { n = app.stalls; app.unpause() } }, 10) })()`,
+      `(() => { let n = app.stalls; window.holding = false; setInterval(() => { if (window.holding) n = app.stalls; else if (app.stalls > n && ['pause', 'practice'].includes(app.nav.top?.id)) { n = app.stalls; app.unpause() } }, 10) })()`,
     )
   }
   key(k: string) { return this.page.keyboard.press(k, { delay: 20 }) } // prettier-ignore
+  /** Pauses play. A pause that a gap has just opened counts, because one more press would close it. */
+  async pause(id = 'pause') {
+    await this.ev(`(window.holding = true)`)
+    for (let i = 0; i < 5 && (await this.screen()) !== id; i++) {
+      await this.key('Escape')
+      await this.page.waitForTimeout(100)
+    }
+    await this.until(`app.nav.top?.id === '${id}'`, `the ${id} page`)
+    await this.ev(`(window.holding = false)`)
+  }
   screen() { return this.ev<string>(`app.nav.top?.id ?? ''`) } // prettier-ignore
   focus() { return this.ev<string>(`document.activeElement?.dataset?.key ?? ''`) } // prettier-ignore
   /** Reaches a control with arrow keys only, sweeping each row it passes. */
@@ -153,10 +172,13 @@ export class Lane {
   async load(G: GameState, live = true) {
     await this.page.evaluate((G) => {
       const app = (window as any).app
+      ;(window as any).holding = true
       app.G = G
       app.resume()
     }, G)
     await this.until(`app.view.ready(app.G) && app.nav.top?.id === 'pause'`, 'the pause menu after resuming', 30000)
+    await this.page.waitForTimeout(20)
+    await this.ev(`(window.holding = false)`)
     if (live) {
       await this.key('Enter')
       await this.until(`!app.nav.open`, 'play to continue')
@@ -188,6 +210,8 @@ export class Lane {
           if (++used >= n) {
             q.shift()
             used = 0
+            // Stops the world right after the last recorded press when the end state is compared.
+            if (!q.length && w.exact) app.clock.rate = 0
           }
           const f = {
             tick,
@@ -236,6 +260,19 @@ export class Lane {
     await this.page.screenshot({ path: `${this.out}/${this.name}-${n}.jpg`, type: 'jpeg', quality: 80 })
     await this.page.waitForTimeout(80)
   }
+  /** Presses a key once during play. Only when a counted gap has swallowed the press is it made again. */
+  async tap(k: string, js: string, what: string, ms = 8000) {
+    const end = Date.now() + ms
+    const left = () => Math.max(1, end - Date.now())
+    for (;;) {
+      const seen = await this.ev<number>(`app.stalls`)
+      await this.until(`(window.hit = !!(${js})) || !app.nav.open`, `play before ${what}`, left())
+      if (await this.ev<boolean>(`window.hit`)) return
+      await this.key(k)
+      await this.until(`(window.hit = !!(${js})) || app.stalls > ${seen}`, what, left())
+      if (await this.ev<boolean>(`window.hit`)) return
+    }
+  }
   /** Holds keys until a condition is true. */
   async hold(keys: string[], js: string, what: string, ms = 8000) {
     const all = async (way: 'down' | 'up') => {
@@ -244,6 +281,8 @@ export class Lane {
     const stalls = () => this.ev<number>(`app.stalls`)
     const end = Date.now() + ms
     let seen = await stalls()
+    // A pause that is just being closed would swallow the keys without being counted again.
+    await this.until(`!app.nav.open`, 'play before ' + what)
     await all('down')
     try {
       // A pause after a stall lets go of every key by design, so the keys are pressed again as a player would.

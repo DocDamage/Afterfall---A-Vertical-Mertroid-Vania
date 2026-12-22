@@ -227,7 +227,7 @@ export class App {
     await this.after.start()
     this.toTitle()
     if (notes.length) this.nav.push(this.screens.note('About your saves', notes))
-    void this.view.assets.bundle(['surface', 'limbo'], ['courier', 'gargoyle'])
+    void this.view.assets.bundle(['surface', 'limbo'], ['courier', 'gargoyle'], true)
   }
   playVolatile() {
     return this.useStorage(volatile())
@@ -951,7 +951,8 @@ export class App {
     this.preparing = true
     const ok = await this.view.prepare(this.G)
     this.preparing = false
-    if (!ok && !this.nav.has('artError')) this.nav.push(this.screens.artError(this.view.assets.failed))
+    if (!ok && this.view.assets.failed && !this.nav.has('artError'))
+      this.nav.push(this.screens.artError(this.view.assets.failed))
   }
   private live(now: number, dt: number) {
     const R = this.G.run

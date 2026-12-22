@@ -35,16 +35,20 @@ async function practice(t: Lane, id: string, o: object) {
   await t.until(`app.where === 'drill' && app.view.ready(app.G)`, `${id} artwork`, 30000)
   await t.page.evaluate((G) => {
     const app = (window as any).app
+    ;(window as any).holding = (window as any).exact = true
     app.apart = G
     app.redraw()
     // Paused, so that the first recorded press meets the first tick.
     app.play(true)
   }, tr.state)
   await t.until(`app.nav.top?.id === 'practice'`, `${id} on hold`)
+  await t.page.waitForTimeout(20)
+  await t.ev(`(window.holding = false)`)
   await t.auto(tr, 0, 300)
   await t.until(`left() === 0`, `the end of ${id}`, 60000)
-  await t.ev(`stopAuto()`)
-  return t.ev<GameState>(`app.G`)
+  return t.ev<GameState>(
+    `(() => { const g = JSON.parse(JSON.stringify(app.G)); stopAuto(); window.exact = false; return g })()`,
+  )
 }
 
 /** Every hidden guardian is fought to its end by recorded presses in the live game. Two lanes share the eight. */
@@ -59,7 +63,7 @@ const arenas = (list: typeof D.bosses) => async (t: Lane) => {
     const tr = read(`arena-${b.id}`)
     const end = await practice(t, `arena-${b.id}`, { kind: 'boss', id: `hidden.${b.id}` })
     t.same(end.run!.boss?.mode, 'dead', `${b.name} falls`)
-    // The live loop runs on for a few ticks after the last recorded press.
+    // One displayed frame may hold a few more ticks than the recording needs.
     const want = play(F, tr).run!
     t.same(end.run!.hp, want.hp, `${b.name} leaves the recorded health`)
     t.ok(end.run!.act - want.act < 60, `${b.name} takes the recorded time`)
@@ -76,6 +80,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     await plant(t, text)
     await t.page.reload()
     await t.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
+    await t.watch()
     await t.until(`app.nav.top?.id === 'note' && /before Afterfall/.test(document.querySelector('#menu').innerText)`, 'the note about the older save')
     await t.shot('note')
     await t.key('Enter')
@@ -112,8 +117,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     const end = play(F, tr)
     t.same(await t.ev(`app.G.run.af.puz?.done ?? null`), end.run!.af!.puz?.done ?? null, 'the puzzle')
     if (!(await t.ev(`app.G.af.p.letters.includes('bellspring')`))) {
-      if (!(await t.ev(`app.nav.open`))) await t.key('KeyE')
-      await t.until(`app.nav.top?.id === 'talk'`, 'Mira')
+      if (!(await t.ev(`app.nav.open`))) await t.tap('KeyE', `app.nav.top?.id === 'talk'`, 'Mira')
       await t.page.waitForTimeout(500)
       await t.shot('talk')
       await t.key('Enter')
@@ -145,17 +149,13 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     G.run!.af!.s.charge = 100
     await t.load(G)
     await t.until(`app.G.run.p.sup !== null && app.G.run.hold === 0`, 'solid ground')
-    await t.key(await t.ev(`app.settings.game.swap[0]`))
-    await t.until(`app.G.run.weapon === 'razor'`, 'the second weapon')
-    await t.key(await t.ev(`app.settings.game.strike[0]`))
-    await t.until(`app.G.run.p.atk?.key.startsWith('razor')`, 'a cut with it')
+    await t.tap(await t.ev(`app.settings.game.swap[0]`), `app.G.run.weapon === 'razor'`, 'the second weapon')
+    await t.tap(await t.ev(`app.settings.game.strike[0]`), `app.G.run.p.atk?.key.startsWith('razor')`, 'a cut with it')
     await t.until(`!app.G.run.p.atk`, 'its end')
-    await t.key(await t.ev(`app.settings.game.transform[0]`))
-    await t.until(`app.G.run.af.s.until > app.G.run.act`, 'Wrath')
+    await t.tap(await t.ev(`app.settings.game.transform[0]`), `app.G.run.af.s.until > app.G.run.act`, 'Wrath')
     await t.page.waitForTimeout(400)
     await t.shot('form')
-    await t.key('Tab')
-    await t.until(`app.nav.top?.id === 'loadout'`, 'the loadout')
+    await t.tap('Tab', `app.nav.top?.id === 'loadout'`, 'the loadout')
     await t.press('arsenal')
     await t.until(`app.nav.top?.id === 'arsenal'`, 'weapons and forms')
     await t.shot('arsenal')
@@ -211,8 +211,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     await t.until(`app.where === 'rush' && app.phase === 'playing' && !app.waited`, 'the rush', 30000)
     await t.until(`app.G.run.act > 60`, 'its clock', 30000)
     await t.shot('rush')
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+    await t.pause()
     await t.press('suspend')
     await t.until(`app.phase === 'title'`, 'the title')
     t.same(await t.ev(`JSON.stringify(app.main.run)`), story, 'the story descent is untouched')
@@ -232,8 +231,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     await t.load(into(8, 'station', 0))
     await t.until(`app.view.ready(app.G) && app.G.run.tick > 30`, 'the Station')
     await t.until(`app.audio.after.bank?.current?.cue.id === 'station'`, 'the Station has its music at once', 20000)
-    await t.key('F8')
-    await t.until(`app.nav.top?.id === 'photo'`, 'photo mode')
+    await t.tap('F8', `app.nav.top?.id === 'photo'`, 'photo mode')
     const tick = await t.ev<number>(`app.G.run.tick`)
     for (let i = 0; i < 4; i++) await t.key('ArrowRight')
     t.ok((await t.ev<string>(`document.querySelector('#menu .photo .num').textContent`)).includes('1.50'), 'the zoom answers the arrow keys')
@@ -260,8 +258,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     // Practice stands still between single steps and hands over other weapons.
     await t.ev(`app.after.startDrill({ kind: 'boss', id: 'hidden.courier' })`)
     await t.until(`app.where === 'drill' && app.view.ready(app.G) && app.G.run.act > 60`, 'a practice fight', 30000)
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'practice'`, 'the practice page')
+    await t.pause('practice')
     const from = await t.ev<number>(`app.G.run.act`)
     await t.press('step')
     await t.press('step')
@@ -274,16 +271,13 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     await t.shot('routes')
     await t.press('r-0')
     await t.until(`!app.nav.open && app.G.run.p.sup !== null`, 'play with a route')
-    await t.key('KeyJ')
-    await t.until(`app.after.guide.at === 1`, 'the first step of the route')
+    await t.tap('KeyJ', `app.after.guide.at === 1`, 'the first step of the route')
     await t.shot('route')
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'practice'`, 'the practice page after the route')
+    await t.pause('practice')
     const first = await t.ev<string>(`app.G.run.weapon`)
     await t.press('first')
     await t.until(`app.G.run.weapon !== '${first}' && !app.nav.open && app.view.ready(app.G)`, 'the fight again with another weapon', 30000)
-    await t.key('Escape')
-    await t.until(`app.nav.top?.id === 'practice'`, 'the practice page again')
+    await t.pause('practice')
     await t.press('leave')
     await t.until(`app.where === '' && app.G.run.rooms[app.G.run.ord].tid === 'station'`, 'the Station after practice', 30000)
     // A language that is written from right to left turns the pages around, and back again.
@@ -324,8 +318,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
       standAt(S, desk.x, S.geo.top + desk.y)
       await t.load(G)
       await t.until(`app.G.run.p.sup !== null && app.G.run.hold === 0`, 'the desk')
-      await t.key('KeyE')
-      await t.until(`app.nav.top?.id === 'desk'`, 'the pages on the desk')
+      await t.tap('KeyE', `app.nav.top?.id === 'desk'`, 'the pages on the desk')
       if (id === 'letter') await t.shot('desk')
       await t.press(id)
       await t.until(`app.phase === 'cinema'`, `${id} begins`)
