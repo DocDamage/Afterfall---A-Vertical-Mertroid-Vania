@@ -19,6 +19,7 @@ import { courierPose, type Pose } from './anim.ts'
 import { secondary } from './animation.js'
 import { Atlases, socket, sprite, type Ask, type Pack, type Time } from './atlas.ts'
 import type { Sheet } from './assets.ts'
+import { Furniture } from './furniture.ts'
 import { freeTex, makeTex, type Look, type Tex } from './batch.ts'
 import { BORROW, lookOf } from './looks.ts'
 import type { View } from './scene.ts'
@@ -61,6 +62,7 @@ export class AfterView {
   private racer: GameState | null = null
   private wings = { x: 0, y: 0, vx: 0, face: 1, ready: false }
   private words = new Map<string, Tex>()
+  private wood = new Furniture()
   private stage: Record<string, Sheet> = {}
   private traces = new Traces()
   /** Hair, scarf and coat of the courier, in model pixels. */
@@ -86,6 +88,7 @@ export class AfterView {
     this.packs.mips = this.v.assets.quality === 'high'
     for (const t of this.words.values()) freeTex(t)
     this.words.clear()
+    this.wood.clear()
     this.pops = []
     this.traces.clear()
   }
@@ -589,13 +592,12 @@ export class AfterView {
   /** Brass doors for the lifts on the main route and the way to the Station. */
   private door(x: number, fy: number, branch: string, open: boolean) {
     const { v } = this
-    v.fill(x - 1.15, fy, x + 1.15, fy + 3, 0x9a6f3c, 1)
-    v.fill(x - 1, fy, x + 1, fy + 2.85, open ? 0x1c3350 : 0x15202e, 1)
+    this.wood.put(v.b, 'lift', x, fy, open ? {} : { tint: 0xb9c0c8 })
     if (open) {
       v.kit('glow', x, fy + 1.5, 4.6, 4.6, { tint: AMBER, a: 0.3, add: 1 })
       const bob = v.o.calm ? 0 : (v.time % 1) * 0.3
       for (const i of [0, 1]) v.kit('arrow', x, fy + 0.9 - i * 0.4 - bob, 0.6, 0.45, { tint: AMBER, a: 0.9 - i * 0.4 })
-    } else v.line(x, fy, x, fy + 2.85, 0.07, 0x9a6f3c, 1)
+    } else this.wood.put(v.b, 'grille', x, fy)
     this.obj(`lift.${branch}`, x, fy + 1.9, 3.1, { t: 0 }, open ? {} : { gray: 0.7, tint: 0xb9c0c8 })
   }
   private route(S: S) {
@@ -639,13 +641,12 @@ export class AfterView {
     })
     // Lamps, then market tables, answer the third and the sixth letter.
     if (n.tier >= 2) for (const x of [-14, -2, 6, 13]) {
-      v.line(x, floor, x, floor + 3, 0.12, 0x9a6f3c, 1)
+      this.wood.put(v.b, 'post', x, floor)
       v.object('lantern', x, floor + 3.2, 1.3)
       v.kit('glow', x, floor + 3.2, 4, 4, { tint: AMBER, a: 0.35, add: 1 })
     }
     if (n.tier >= 3) for (const x of [-12.4, 12.2]) {
-      v.fill(x - 1.4, floor + 0.7, x + 1.4, floor + 0.95, 0x9a6f3c, 1)
-      for (const s of [-1.2, 1.2]) v.line(x + s, floor, x + s, floor + 0.7, 0.12, 0x9a6f3c, 1)
+      this.wood.put(v.b, 'market', x, floor)
       v.object('shard', x - 0.7, floor + 1.25, 0.6)
       v.object('memory', x + 0.5, floor + 0.95, 0.8)
     }
@@ -669,13 +670,10 @@ export class AfterView {
         v.kit('glow', s.x, y + 1.7, 5.6, 5.6, { tint: AMBER, a: 0.4, add: 1 })
         v.object('bell', s.x, y, p.letters.length === 9 ? 4.4 : 3.1, { rot: v.o.calm ? 0 : Math.sin(v.time * 1.3) * 0.04 })
       } else if (s.id === 'lever') {
-        const a = k.lever ? -0.6 : 0.6
-        v.fill(s.x - 0.4, y, s.x + 0.4, y + 0.5, 0x6a5136, 1)
-        v.line(s.x, y + 0.4, s.x + a, y + 1.7, 0.16, 0x9a6f3c, 1)
-        v.kit('dot', s.x + a, y + 1.75, 0.7, 0.7, { tint: open ? 0xd9484f : 0x80706c })
+        this.wood.put(v.b, 'arm', s.x, y + 0.25, { rot: k.lever ? 0.45 : -0.45, gray: open ? 0 : 0.85 })
+        this.wood.put(v.b, 'quadrant', s.x, y)
       } else if (s.id === 'desk') {
-        v.fill(s.x - 1.1, y + 0.75, s.x + 1.1, y + 1, 0x7a5532, 1)
-        for (const q of [-0.9, 0.9]) v.line(s.x + q, y, s.x + q, y + 0.75, 0.16, 0x7a5532, 1)
+        this.wood.put(v.b, 'desk', s.x, y)
         this.obj('station.letter', s.x, y + 1.45, 2.3, { t: 0 }, open ? {} : { gray: 0.9, a: 0.6 })
       } else {
         // The clock hides a door with nine pins, and its drawing number is the number of letters.
@@ -692,22 +690,18 @@ export class AfterView {
     const k = S.G.af!
     switch (id) {
       case 'workshop':
-        v.fill(x - 1.4, y + 0.75, x + 0.8, y + 1, 0x7a5532, 1)
-        for (const q of [-1.2, 0.6]) v.line(x + q, y, x + q, y + 0.75, 0.16, 0x7a5532, 1)
+        this.wood.put(v.b, 'table', x - 0.3, y)
         this.mid('signals', 'world.spark', x - 0.3, y + 1.3, 2, { t: v.time * 120 })
         break
       case 'training':
-        v.line(x - 0.8, y, x - 0.8, y + 1.9, 0.16, 0x7a5532, 1)
-        v.kit('ring', x - 0.8, y + 1.5, 1.4, 1.4, { tint: CORAL, a: 0.9 })
-        v.kit('dot', x - 0.8, y + 1.5, 0.5, 0.5, { tint: CORAL })
+        this.wood.put(v.b, 'target', x - 0.8, y)
         break
       case 'portal':
         this.stand('station.gate', x - 0.6, y, 5)
         break
       case 'map':
-        v.fill(x - 1.9, y + 0.9, x + 0.3, y + 2.6, 0x9a6f3c, 1)
-        v.fill(x - 1.8, y + 1, x + 0.2, y + 2.5, 0xe9d8b0, 1)
-        D.branches.forEach((b, i) => v.kit('dot', x - 1.6 + (i % 5) * 0.4, y + 2.1 - (i > 4 ? 0.7 : 0) + (i & 1) * 0.2, 0.2, 0.2, { tint: k.p.doors.includes(b.id) ? 0x2d8c86 : 0x8a7a58 }))
+        this.wood.put(v.b, 'board', x - 0.8, y)
+        D.branches.forEach((b, i) => v.kit('dot', x - 0.8 + (i & 1 ? 1 : -1) * (0.72 - i * 0.066), y + 2.4 - i * 0.15, 0.26, 0.26, { tint: k.p.doors.includes(b.id) ? 0x2d8c86 : 0x8a7a58 }))
         break
       case 'garden':
         k.garden.forEach((b, i) => {
@@ -716,22 +710,20 @@ export class AfterView {
         })
         break
       case 'residence':
-        v.fill(x - 1.8, y, x + 0.2, y + 0.55, 0x7d4a5a, 1)
-        v.fill(x - 1.8, y + 0.55, x - 1.2, y + 0.85, IVORY, 1)
+        this.wood.put(v.b, 'bed', x - 0.8, y)
         break
       case 'museum':
         k.p.seals.forEach((b, i) => {
           const at = x - 3.4 + i * 0.95
-          v.fill(at - 0.3, y, at + 0.3, y + 0.8, 0x6f7f86, 1)
-          this.obj(`seal.${b}`, at, y + 1.35, 2.1, { t: 0 })
+          this.wood.put(v.b, 'plinth', at, y)
+          this.obj(`seal.${b}`, at, y + 1.5, 2.1, { t: 0 })
         })
         break
       case 'research':
-        v.fill(x - 1.7, y, x + 0.2, y + 2.4, 0x5b4632, 1)
-        for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) v.fill(x - 1.6 + j * 0.35, y + 0.15 + i * 0.75, x - 1.32 + j * 0.35, y + 0.7 + i * 0.75, [0xb8514a, 0x2d8c86, 0xd79345, 0x6f7fb1][(i * 5 + j) % 4]!, 1)
+        this.wood.put(v.b, 'shelf', x - 0.8, y)
         break
       case 'music':
-        for (let i = 0; i < 6; i++) v.fill(x - 1.8 + i * 0.32, y, x - 1.56 + i * 0.32, y + 1.3 + i * 0.24, 0xd2a75c, 1)
+        this.wood.put(v.b, 'organ', x - 0.9, y)
         break
     }
   } // prettier-ignore
@@ -764,7 +756,7 @@ export class AfterView {
       switch (id) {
         case 'bellspring':
           v.line(m.x, m.y - 0.8, m.x, m.y + 0.6, 0.14, 0x9a6f3c, 1)
-          v.fill(m.x - 0.9, m.y + 0.5, m.x + 0.9, m.y + 1.3, on ? 0x2d8c86 : 0x9a6f3c, 1)
+          this.wood.put(v.b, 'plaque', m.x, m.y + 0.38, { tint: on ? 0x3fa59d : 0xc08f43 })
           this.text(ROMAN[i]!, m.x, m.y + 0.9, 0.75)
           break
         case 'balcony':
@@ -773,16 +765,15 @@ export class AfterView {
           break
         case 'kitchen': {
           const low = 1 - q.low[i]! / 60
-          v.fill(m.x - 1.2, m.y - 0.8, m.x + 1.2, m.y + 0.3, 0xb06a3a, 1)
-          v.fill(m.x - 1.05, m.y - 0.65, m.x + 1.05, m.y + 0.18, 0x1b2430, 1)
-          if (low > 0) v.fill(m.x - 1.05, m.y - 0.65, m.x + 1.05, m.y - 0.65 + 0.8 * low, 0x7fc8a0, 0.95)
+          this.wood.put(v.b, 'pot', m.x, m.y - 0.9)
+          if (low > 0) v.fill(m.x - 0.95, m.y - 0.6, m.x + 0.95, m.y - 0.6 + 0.72 * low, 0x7fc8a0, 0.95)
           this.text(ROMAN[i]!, m.x, m.y + 0.8, 0.7, tint)
           break
         }
         case 'mint': {
           const at = q.pan[i]!
           if (at && q.sel !== i + 1) break
-          v.fill(m.x - 0.3 - i * 0.12, m.y - 0.7, m.x + 0.3 + i * 0.12, m.y - 0.1 + i * 0.2, 0xd2a75c, 1)
+          this.wood.put(v.b, 'weight', m.x, m.y - 0.75, {}, 0.8 + i * 0.2)
           this.text(String(i + 1), m.x, m.y + 0.5 + i * 0.2, 0.7)
           if (q.sel === i + 1) for (const s of [-1, 1]) v.kit('arrow', m.x + s * 1.3, m.y, 0.7, 0.7, { rot: (s * Math.PI) / 2, tint: at === s ? AMBER : IVORY, a: at === s ? 1 : 0.5 })
           break
@@ -793,7 +784,7 @@ export class AfterView {
           if (on && i && pick(i - 1)) v.cable(m.x, m.y, mark(S, id, i - 1).x, mark(S, id, i - 1).y)
           break
         case 'ash': {
-          v.fill(m.x - 0.55, m.y - 0.7, m.x + 0.55, m.y + 0.7, on ? 0xf3e2b8 : 0xd8c69c, 1)
+          this.wood.put(v.b, 'page', m.x, m.y - 0.75, { tint: on ? 0xffffff : 0xe2d5b5 })
           const n = [1, 0, 2].indexOf(i)
           if (q.t > 0 || q.done) this.text(ROMAN[n]!, m.x, m.y, 0.85, on ? 0x2d8c86 : 0x8a4a2a)
           else for (let j = 0; j < 3; j++) v.fill(m.x - 0.36, m.y + 0.3 - j * 0.3, m.x + 0.36, m.y + 0.24 - j * 0.3, 0xb7a477, 0.7)
@@ -841,7 +832,7 @@ export class AfterView {
       const held = a.use.t > 0 && S.P.sup === p.key
       const [l, r] = [sum(-1), sum(1)]
       const tilt = clamp((r + (held && l > r ? 3 : 0) - l - (held && l <= r ? 3 : 0)) * 0.1, -0.35, 0.35)
-      v.line(x, p.y, x, p.y + 2.6, 0.2, 0xd2a75c, 1)
+      this.wood.put(v.b, 'fulcrum', x, p.y)
       v.line(x - 2.6, p.y + 2.6 + tilt * 2.6, x + 2.6, p.y + 2.6 - tilt * 2.6, 0.16, 0xd2a75c, 1)
       for (const s of [-1, 1]) {
         const y = p.y + 2.6 - s * tilt * 2.6
@@ -850,7 +841,7 @@ export class AfterView {
         let n = 0
         q.pan.forEach((w, i) => {
           if (w !== s) return
-          v.fill(x + s * 2.6 - 0.65 + n * 0.45, y - 1.2, x + s * 2.6 - 0.28 + n * 0.45, y - 0.75 + i * 0.12, 0xffe08a, 1)
+          this.wood.put(v.b, 'weight', x + s * 2.6 - 0.5 + n * 0.48, y - 1.2, {}, 0.45 + i * 0.12)
           n++
         })
       }
