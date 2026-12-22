@@ -104,7 +104,7 @@ export class Cinema {
   }
   show(on: boolean) {
     this.el.hidden = !on
-    if (!on) this.el.getContext('2d')!.clearRect(0, 0, this.el.width, this.el.height)
+    if (!on) this.el.getContext('2d')?.clearRect(0, 0, this.el.width, this.el.height)
   }
   /** Decoded panels are large, so they are dropped as soon as a scene is over. */
   release() {

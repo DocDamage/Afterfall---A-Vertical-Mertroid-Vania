@@ -3,22 +3,26 @@ import { currents, HUNT, live, stallAt } from '../afterfall/events.ts'
 import { blossom, cocoon, floorDoor, HAND, hands, realDoor, reefSolid, springPad, target } from '../afterfall/floors.ts'
 import { rail } from '../afterfall/hooks.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
-import { annexOf, latchAt, latchOpen, liftAt, sideId } from '../afterfall/pocket.ts'
+import { annexOf, latchAt, latchOpen, liftAt } from '../afterfall/pocket.ts'
 import { annexLifts, decoy, exposed, mark, RESIDENT, wearer } from '../afterfall/powers.ts'
+import { placeOf } from '../afterfall/looks.ts'
 import type { Painting, Release } from '../afterfall/release.ts'
 import { BOSS, BRANCH, inSide, isExtra } from '../afterfall/state.ts'
 import { doorAt, HALF, openStall, STALLS, LOFT } from '../afterfall/station.ts'
 import type { Bolt, FloorX, Hidden } from '../afterfall/types.ts'
 import type { Content } from '../content/load.ts'
-import { HY, type S, type Sup } from '../sim/kit.ts'
+import { context, HY, type S, type Sup } from '../sim/kit.ts'
+import { idle } from '../input/frame.ts'
 import type { Boss, Foe, GameEvent, GameState } from '../sim/types.ts'
 import type { Geo } from '../world/geo.ts'
 import { courierPose, type Pose } from './anim.ts'
+import { secondary } from './animation.js'
 import { Atlases, socket, sprite, type Ask, type Pack, type Time } from './atlas.ts'
 import type { Sheet } from './assets.ts'
 import { freeTex, makeTex, type Look, type Tex } from './batch.ts'
-import { BORROW } from './looks.ts'
+import { BORROW, lookOf } from './looks.ts'
 import type { View } from './scene.ts'
+import { Traces, WET } from './traces.ts'
 
 /** World units per model pixel. It gives every supplied figure the height of the original courier. */
 const K = 0.016
@@ -58,6 +62,13 @@ export class AfterView {
   private wings = { x: 0, y: 0, vx: 0, face: 1, ready: false }
   private words = new Map<string, Tex>()
   private stage: Record<string, Sheet> = {}
+  private traces = new Traces()
+  /** Hair, scarf and coat of the courier, in model pixels. */
+  private cloth = secondary(1)
+  private lived = 0
+  private beat = 0
+  /** Scenery of the present room. */
+  private here = ''
   constructor(v: View) {
     this.v = v
     this.packs = new Atlases(v.assets.base, () => v.assets.fresh)
@@ -76,6 +87,7 @@ export class AfterView {
     for (const t of this.words.values()) freeTex(t)
     this.words.clear()
     this.pops = []
+    this.traces.clear()
   }
 
   // What has to be loaded
@@ -173,7 +185,15 @@ export class AfterView {
   private pack(rig: string, clip: string): Pack | null {
     return this.packs.find(rig, clip)
   }
-  private obj(clip: string, x: number, y: number, size: number, q: Time = { t: this.v.time * 120 }, o: Look = {}, face = 1) {
+  private obj(
+    clip: string,
+    x: number,
+    y: number,
+    size: number,
+    q: Time = { t: this.v.time * 120 },
+    o: Look = {},
+    face = 1,
+  ) {
     return this.mid('objects', clip, x, y, size, q, o, face)
   }
   /** Draws a frame with the middle of its visible part on a point. */
@@ -264,11 +284,12 @@ export class AfterView {
 
   // Events
 
-  react(events: readonly GameEvent[], G: GameState, _C: Content) {
+  react(events: readonly GameEvent[], G: GameState, C: Content) {
     const R = G.run
     if (!this.on || !R?.af) return
     const w = R.weapon
     const v = this.v
+    this.traces.react(events, context(C, G, idle()), this.here)
     for (const e of events) {
       if (e.kind === 'hit' && e.n > 0 && isExtra(w)) this.pop(`${w}.hit`, e.x, e.y, { size: 4.2, face: R.p.face })
       else if (e.kind === 'land' && e.n > 24) this.pop('world.landing', e.x, e.y - R.p.g * 0.7, { size: 3 })
@@ -689,7 +710,10 @@ export class AfterView {
         D.branches.forEach((b, i) => v.kit('dot', x - 1.6 + (i % 5) * 0.4, y + 2.1 - (i > 4 ? 0.7 : 0) + (i & 1) * 0.2, 0.2, 0.2, { tint: k.p.doors.includes(b.id) ? 0x2d8c86 : 0x8a7a58 }))
         break
       case 'garden':
-        k.garden.forEach((b, i) => this.stand(`garden.${b}`, x - 3.6 + i * 0.86 + (i > 4 ? 0.5 : 0), y, 2.9))
+        k.garden.forEach((b, i) => {
+          const at = x - 3.6 + i * 0.86 + (i > 4 ? 0.5 : 0)
+          this.stand(`garden.${b}`, at, y, 2.9, undefined, { rot: this.traces.lean(S, b, at, y) })
+        })
         break
       case 'residence':
         v.fill(x - 1.8, y, x + 0.2, y + 0.55, 0x7d4a5a, 1)
@@ -727,7 +751,7 @@ export class AfterView {
     const ry = g.top + RESIDENT.y
     const near = Math.hypot(S.P.x - rx, S.P.y - ry - HY) < 3.2
     this.npc(id, near ? (done ? 'relief' : q?.done ? 'surprise' : 'talk') : done ? 'work' : 'idle', rx, ry, S.P.x < rx ? -1 : 1)
-    if (done && k.garden.includes(id)) this.stand(`garden.${id}`, rx + 2.4, ry, 3.4)
+    if (done && k.garden.includes(id)) this.stand(`garden.${id}`, rx + 2.4, ry, 3.4, undefined, { rot: this.traces.lean(S, id, rx + 2.4, ry) })
     else if (q?.done && !done) this.obj('station.letter', rx, ry + 2.8 + (v.o.calm ? 0 : Math.sin(v.time * 2) * 0.08), 2.2)
     if (!q) return
     const c = v.time
@@ -1165,7 +1189,8 @@ export class AfterView {
     if (!this.on || !a) return {}
     if (f.tag === 'copy') return { tint: 0x8a7fb0, gray: 0.9 }
     if (a.charm?.id === f.id) return { tint: 0xffc6d6 }
-    if (live(S, 'silence') && !a.ev!.ids.includes(f.id) && !f.summon && f.ord === S.R.ord) return { tint: 0x9fb6d8, gray: 0.4 }
+    if (live(S, 'silence') && !a.ev!.ids.includes(f.id) && !f.summon && f.ord === S.R.ord)
+      return { tint: 0x9fb6d8, gray: 0.4 }
     return {}
   }
 
@@ -1318,6 +1343,11 @@ export class AfterView {
     this.now = R.act
     this.special = null
     if (!this.on || !a) return
+    this.here = lookOf(placeOf(S.C, R, R.ord))
+    this.beat = clamp((R.act - this.lived) / 120, 0, 0.1)
+    this.lived = R.act
+    this.traces.walk(S, this.here)
+    this.wind = S.half
     if (this.act && (this.now - this.act.at >= this.act.n || this.now < this.act.at)) this.act = null
     if (R.over === 'dead') return
     if (a.exec) this.special = { clip: 'execute', q: { k: a.exec.t / 36 } }
@@ -1366,6 +1396,7 @@ export class AfterView {
     const own = form ? (form.cell / form.ppu) * K : 0
     const t = { t: v.time * 120 }
     if (form) sprite(v.b, form, 'mantle', t, ...at('scarf'), own, face, g, o, 'attach')
+    if (main) this.trail(at('head'), at('scarf'), at('hip'), face, g, o.a ?? 1)
     sprite(v.b, u.p, u.clip, u.q, x, feet, size, face, g, o)
     if (form) {
       const [ax, ay] = at('hip')
@@ -1392,10 +1423,56 @@ export class AfterView {
     const i = Math.floor(((q.t ?? 0) * c.fps) / 120)
     return c.loop ? ((i % n) + n) % n : clamp(i, 0, n - 1)
   }
+  private wind = 14
+  /** Loose hair, scarf end and coat tail behind the body. */
+  private trail(head: [number, number], neck: [number, number], hip: [number, number], face: number, g: number, a: number) {
+    const { v } = this
+    const wall = this.wind / K
+    const at = [[head[0] - face * 0.1, head[1]], neck, [hip[0] - face * 0.08, hip[1]]] as const
+    const look = [[0.07, 0x5a3626], [0.15, 0xba3e2e], [0.2, 0x33415d]] as const
+    this.cloth.forEach((c, i) => {
+      const [x, y] = at[i]!
+      c.update(this.beat, x / K, (-g * y) / K, face, (p, q) => [clamp(p, -wall, wall), q], v.o.calm)
+      const [w, tint] = look[i]!
+      for (let j = 1; j < c.nodes.length; j++) {
+        const [p, q] = [c.nodes[j - 1]!, c.nodes[j]!]
+        const wide = w * (1 - (0.7 * j) / c.nodes.length)
+        v.line(p[0]! * K, -g * p[1]! * K, q[0]! * K, -g * q[1]! * K, wide, tint, a)
+        v.kit('dot', q[0]! * K, -g * q[1]! * K, wide * 1.15, wide * 1.15, { tint, a })
+      }
+    })
+  } // prettier-ignore
+  /** Shadow on the nearest shelf below. It narrows with the stance and is gone at a height of six units. */
+  ground(S: S, x: number, feet: number): boolean {
+    if (!this.on || !S.R.af) return false
+    const { P } = S
+    let best = Infinity
+    for (const p of S.sups) {
+      const h = (feet - p.y) * P.g
+      if (x > p.x0 && x < p.x1 && h > -0.1 && h < best) best = h
+    }
+    if (best >= 6) return true
+    const k = 1 - Math.max(0, best) / 6
+    const wide = P.slide || P.dash ? 2.3 : 1.5
+    this.v.kit('glow', x, feet - P.g * (best + 0.02), wide * (0.55 + 0.45 * k), 0.3, { tint: 0, a: 0.56 * k })
+    return true
+  }
+  /** Faint inverted figure where the shelf is wet. */
+  mirror(S: S, draw: () => void) {
+    if (!this.on || !S.R.af || S.P.sup === null || this.v.o.calm) return
+    const e = S.R.af.ev
+    if (WET.has(this.here) || (e?.id === 'flood' && live(S) && Math.abs(e.y - S.P.y) < 6)) draw()
+  }
+  /** Settled dust, prints and scars on a shelf that has just been drawn. */
+  settle(S: S, p: Sup, top: number, look: string) {
+    if (this.on && S.R.af) this.traces.shelf(this.v, S, p, look, top)
+  }
   /** Form overlay on the original rig, whose drawings only mark the scarf. */
   over(S: S, front: boolean, x: number, feet: number, face: number, g: number, scarf: [number, number] | null) {
     const form = this.on ? this.packs.get(`form.${S.R.af?.s.active ?? ''}`) : null
-    if (!form || !scarf) return
+    if (!scarf || !S.R.af || !this.on) return
+    if (!front) this.trail([scarf[0] - face * 0.05, scarf[1] + g * 0.2], scarf, [x, feet + g * 0.62], face, g, 1)
+    if (!form) return
     const { v } = this
     const own = (form.cell / form.ppu) * K
     const t = { t: v.time * 120 }

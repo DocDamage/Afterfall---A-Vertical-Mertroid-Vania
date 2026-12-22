@@ -157,6 +157,15 @@ export const PROMPT: Record<string, string> = {
   'af.hidden': 'Open the hidden door', 'af.stall': 'Look at the stall', 'af.weight': 'Take this weight', 'af.page': 'Read this page',
 } // prettier-ignore
 
+/** Short warnings of the hidden guardians: what comes, then what helps. */
+export const CAPTIONS: Record<string, string> = {
+  needle: 'Spear. Roll or parry', retrace: 'Your steps return. Leave the footprints', shear: 'Low blade. Jump', stomp: 'Two waves. Hop',
+  rain: 'Falling glass. Stand under an arch', toll: 'Bell pulse. Parry on the ring', edict: 'Falling seal. Leave its column', pull: 'It breathes in. Hold away',
+  bite: 'Bite in front. Cross behind', seam: 'The sides vanish. Stand in the middle', egg: 'Three eggs. Stand between the shadows', age: 'Growing ring. Dash through the rim',
+  summon: 'Ink copies. Break the spine', ink: 'Ink pool. Use the hook', read: 'It has read you. Change height', counter: 'Silver line. Wait, then parry',
+  orbit: 'Circling stars. Stay inside', silence: 'Silence. Do not attack',
+} // prettier-ignore
+
 /** Law, power and danger of each small world, shown on arrival and in the journal. */
 export const LAWS: Record<string, [string, string]> = {
   mobius: ['Falling out of the bottom brings you back to the top, turned over. The third pass is real.', 'Anchor seam keeps one side through the next pass.'],

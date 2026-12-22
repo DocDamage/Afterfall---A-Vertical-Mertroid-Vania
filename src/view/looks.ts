@@ -19,7 +19,8 @@ export const BORROW: Record<string, Borrow> = {
   observer: row('heresy', 'observer', 'world.star', 0.3),
 }
 /** The original circles with the cutouts that chapter 05 adds to their annexes. */
-for (const b of D.branches) BORROW[`${b.from}+`] = { kit: b.from, paint: '', layers: b.from, gray: 0, tint: 0xffffff, mote: '', drift: 0 }
+for (const b of D.branches)
+  BORROW[`${b.from}+`] = { kit: b.from, paint: '', layers: b.from, gray: 0, tint: 0xffffff, mote: '', drift: 0 }
 /** Name of the scenery that a place uses. Original rooms keep their own world. */
 export const lookOf = (p: Place | null): string =>
   !p ? '' : p.annex ? (p.annex === 'bellspring' ? 'cistern' : `${p.world}+`) : p.world

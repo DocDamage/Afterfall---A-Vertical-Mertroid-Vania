@@ -14,9 +14,21 @@ const boss = known('seal', Object.keys(BOSS))
 const form = known('form', FORMS)
 const weapon = known('weapon', weapons)
 const node = z.enum(['edge', 'flow', 'guard', 'depth', 'legend'])
-const TROPHIES = ['post', 'station', 'seals', 'forms', 'armory', 'style', 'observer', 'omens', 'rest', 'archive'] as const
+const TROPHIES = [
+  'post',
+  'station',
+  'seals',
+  'forms',
+  'armory',
+  'style',
+  'observer',
+  'omens',
+  'rest',
+  'archive',
+] as const
 
 const progress = z.strictObject({
+  version: z.literal(1),
   wins: list(known('guardian', [...D.branches.map((b) => b.from), 'nadir']), 10), letters: list(branch, 9), doors: list(branch, 9),
   choices: z.partialRecord(branch, z.union([z.literal(0), z.literal(1)])), forms: list(form, 7), seals: list(boss, 8),
   xp: z.partialRecord(weapon, count), skills: z.partialRecord(weapon, list(node, 5)), unlocked: list(weapon, 12),
@@ -24,7 +36,14 @@ const progress = z.strictObject({
   modeClears: list(known('challenge', Object.keys(MODE)), 10), daily: z.string().max(10), cosmetics: list(known('event', D.events.map((e) => e.id)), 7),
   endings: list(z.enum(['letter', 'chorus', 'rest']), 3), decor: z.enum(['linen', 'moss', 'midnight']),
 }) // prettier-ignore
-const best = z.strictObject({ runs: count, clears: count, ticks: count, hits: count, score: count, assisted: z.boolean() })
+const best = z.strictObject({
+  runs: count,
+  clears: count,
+  ticks: count,
+  hits: count,
+  score: count,
+  assisted: z.boolean(),
+})
 const tally = z.strictObject({
   runs: count, ticks: count, deaths: count, falls: count, parries: count, dodges: count, given: count, taken: count, kills: count,
   rescues: count, combo: count, style: count, loop: count, by: z.record(name, count),
@@ -61,7 +80,29 @@ export function readKeep(raw: unknown): { keep?: Keep; why: string } {
 }
 
 const box = z.record(z.string(), z.unknown())
-const loose = ['s', 'puz', 'tack', 'guard', 'exec', 'reel', 'pull', 'charm', 'ammo', 'pile', 'fx', 'ev', 'ch', 'hb', 'stack', 'bolts', 'visits', 'uniq', 'keys', 'safe', 'paid']
+const loose = [
+  's',
+  'puz',
+  'tack',
+  'guard',
+  'exec',
+  'reel',
+  'pull',
+  'charm',
+  'ammo',
+  'pile',
+  'fx',
+  'ev',
+  'ch',
+  'hb',
+  'stack',
+  'bolts',
+  'visits',
+  'uniq',
+  'keys',
+  'safe',
+  'paid',
+]
 /** Structural check of a live expansion session. The caller proves the rest by advancing a copy. */
 export function checkSess(raw: unknown): string[] {
   const o = box.safeParse(raw)

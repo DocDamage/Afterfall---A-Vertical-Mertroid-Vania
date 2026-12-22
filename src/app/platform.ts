@@ -7,12 +7,24 @@ export interface Platform {
   storage(): Promise<Backend>
   saveText(name: string, text: string): Promise<boolean>
   pickText(): Promise<string | null>
+  /** Writes a PNG picture where the player asks for it. */
+  saveImage(name: string, image: Blob): Promise<boolean>
   fullscreen(on: boolean): Promise<void>
   isFull(): boolean
   quit(): Promise<void>
   onClose(f: () => Promise<void>): void
 }
-type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>
+type Invoke = <T>(cmd: string, args?: Record<string, unknown> | Uint8Array, options?: { headers: Record<string, string> }) => Promise<T> // prettier-ignore
+/** Hands a file to the browser's own download. */
+function download(name: string, file: Blob) {
+  const url = URL.createObjectURL(file)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 5000)
+  return true
+}
 
 const web: Platform = {
   desktop: false,
@@ -29,14 +41,9 @@ const web: Platform = {
     }
   },
   async saveText(name, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = name
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 5000)
-    return true
+    return download(name, new Blob([text], { type: 'application/json' }))
   },
+  saveImage: async (name, image) => download(name, image),
   pickText() {
     return new Promise((ok, no) => {
       const i = document.createElement('input')
@@ -79,6 +86,9 @@ async function native(): Promise<Platform> {
     media: core.convertFileSrc('', 'media'),
     storage: async () => new DesktopBackend(invoke),
     saveText: (name, text) => invoke<boolean>('export_text', { name, text }),
+    // Raw bytes avoid a copy of the whole picture as text. The name travels as a header.
+    saveImage: async (name, image) =>
+      invoke<boolean>('export_image', new Uint8Array(await image.arrayBuffer()), { headers: { 'x-name': name } }),
     pickText: () => invoke<string | null>('import_text'),
     async fullscreen(on) {
       full = on

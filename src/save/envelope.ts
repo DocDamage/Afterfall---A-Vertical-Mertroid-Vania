@@ -33,7 +33,10 @@ export interface After {
 /** Identity and ancestry of a save, used only to compare two devices. */
 export interface Lineage { profile: string; id: string; ancestors: string[] } // prettier-ignore
 /** Both rule sets. A build without the expansion passes the plain content alone. */
-export interface Library { plain: Content; full: Content }
+export interface Library {
+  plain: Content
+  full: Content
+}
 export const library = (c: Content | Library): { plain: Content; full: Content | null } =>
   'plain' in c ? c : { plain: c, full: null }
 /** Content that a stored descent needs, or null when it is not active here. */

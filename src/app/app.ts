@@ -140,7 +140,8 @@ export class App {
       if (!this.settings.captions || (key === 'music' && !this.settings.musicCues)) return
       this.hud.caption(text, x)
     }
-    this.audio.onError = () => this.hud.toast('Sound is unavailable')
+    this.audio.onError = (why) => this.hud.toast(why.startsWith('The expansion') ? why : 'Sound is unavailable')
+    this.audio.onRumble = (s, ms) => this.shakePad(s, ms)
     this.screens = new Screens(this)
     this.hints.onDone = (id) => {
       applyCommand(this.G, { type: 'hint', id }, this.C)
@@ -249,7 +250,9 @@ export class App {
       x = this.slots[slot] = await this.store.load(slot)
     }
     const p = x?.status === 'ok' ? x.env.payload : null
-    this.main = p ? { profile: p.profile, run: x?.status === 'ok' && x.stranded ? null : p.run } : { profile: newProfile(), run: null }
+    this.main = p
+      ? { profile: p.profile, run: x?.status === 'ok' && x.stranded ? null : p.run }
+      : { profile: newProfile(), run: null }
     if (this.full) this.main.af = p?.after?.keep ?? newKeep(this.main.profile)
     this.sides = p?.after?.slots ?? {}
     this.legacy = x?.status === 'ok' ? x.env.payload.legacy : undefined
@@ -291,7 +294,8 @@ export class App {
   }
   payload(): Payload {
     // A walk through the Station shares the durable progress, and a restored phase may have replaced its objects.
-    if (this.where === 'visit' && this.apart) Object.assign(this.main, { profile: this.apart.profile, af: this.apart.af })
+    if (this.where === 'visit' && this.apart)
+      Object.assign(this.main, { profile: this.apart.profile, af: this.apart.af })
     const p: Payload = { profile: this.main.profile, settings: this.settings, run: this.main.run }
     if (this.main.af) p.after = { keep: this.main.af, slots: this.sides }
     const x = this.slots[this.slot]
@@ -505,7 +509,10 @@ export class App {
   /** Writes the present picture without the interface. */
   async savePicture(vignette: number): Promise<boolean> {
     const blob = await this.view.snapshot(this.G, vignette)
-    return this.platform.saveImage(`vertical-vania-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}.png`, blob)
+    return this.platform.saveImage(
+      `vertical-vania-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}.png`,
+      blob,
+    )
   }
   /** Enters or returns to live play. */
   play(paused = false) {
@@ -970,6 +977,7 @@ export class App {
     }
     if (this.phase !== 'playing' || !this.G.run) return
     this.view.hitboxes = this.debug
+    this.view.lens = this.after.camera
     this.view.render(this.G, this.nav.open || R.freeze || R.hold ? 1 : alpha, dt, active)
     this.after.draw(dt, active)
     this.hud.hint = this.nav.open ? '' : this.hints.text
@@ -1143,6 +1151,7 @@ export class App {
     })
     const away = () => {
       this.sampler.clear()
+      this.still()
       this.pause()
       this.audio.pause()
     }
@@ -1206,6 +1215,29 @@ export class App {
       this.hud.toast('Menu controls restored')
       this.nav.refresh()
     }
+  }
+  /** Short controller vibration. Its strength follows the setting, and one effect is felt at a time. */
+  shakePad(strength: number, ms: number) {
+    const v = this.shaker()
+    if (!v || !strength || this.sampler.device === 'key' || document.hidden) return
+    const now = performance.now()
+    if (now < this.shaking) return
+    this.shaking = now + ms
+    const s = Math.min(1, strength)
+    void v
+      .playEffect('dual-rumble', { duration: Math.min(150, ms), strongMagnitude: s, weakMagnitude: s * 0.7 })
+      .catch(() => {})
+  }
+  private shaking = 0
+  private shaker(): GamepadHapticActuator | null {
+    const p = this.padIndex >= 0 ? navigator.getGamepads?.()[this.padIndex] : null
+    return p?.connected ? (p.vibrationActuator ?? null) : null
+  }
+  private still() {
+    this.shaking = 0
+    void this.shaker()
+      ?.reset()
+      .catch(() => {})
   }
   private pollPad(now: number) {
     this.rescue(now)

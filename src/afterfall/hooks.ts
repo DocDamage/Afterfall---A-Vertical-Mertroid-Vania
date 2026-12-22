@@ -56,7 +56,21 @@ import {
 } from './modes.ts'
 import { annexOf, enterSide, entryOf, leaveSide, sideCam, sideId, sideRef, standAt } from './pocket.ts'
 import { annexHooks, annexPrompt, annexSups, routePrompt, selecting, stepAnnex, useAbility } from './powers.ts'
-import { able, armory, award, isExtra, newKeep, newSess, plain, push, say, SIDE, story, syncKeep, tally } from './state.ts'
+import {
+  able,
+  armory,
+  award,
+  isExtra,
+  newKeep,
+  newSess,
+  plain,
+  push,
+  say,
+  SIDE,
+  story,
+  syncKeep,
+  tally,
+} from './state.ts'
 import { doorPrompt, grow, stationPrompt, stationSups, stepLifts } from './station.ts'
 
 const SLOTS = ['0', '1', '2', '3', 'boss', 'draft']

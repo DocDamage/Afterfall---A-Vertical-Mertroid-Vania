@@ -109,13 +109,18 @@ export class Store {
     return { status: 'ok', env, notes, stranded: best.r.stranded }
   }
 
-  private async put(slot: SlotId, payload: Payload, generation?: number): Promise<Receipt> {
+  private async put(slot: SlotId, payload: Payload, check = false): Promise<Receipt> {
     const was = this.stamps.get(slot) ?? { generation: 1, commit: 0 }
-    const stamp: Stamp = { generation: generation ?? was.generation, commit: was.commit + 1 }
+    const stamp: Stamp = { generation: was.generation, commit: was.commit + 1 }
     const at = new Date().toISOString()
     await this.keepOriginal(slot)
     const lineage = this.next(slot)
     const text = await this.wrap(slot, payload, stamp, at, lineage)
+    if (check) {
+      // A file that this build could not read again must never replace one that it can.
+      const r = await open(text, this.lib, slot)
+      if (!r.ok) throw new Error(`The new save did not pass its own check. The last good one is untouched. ${r.why}`)
+    }
     await this.backend.write(slot, text, stamp)
     this.stamps.set(slot, stamp)
     if (lineage) this.lines.set(slot, lineage)
@@ -123,6 +128,8 @@ export class Store {
     return { commit: stamp.commit, at }
   }
   private wrap(slot: SlotId, payload: Payload, stamp: Stamp, at: string, lineage: Lineage | null, rev = this.rev(payload)) {
+    // The expansion part is never missing from format 3, whoever asks for the save.
+    if (lineage && !payload.after) payload = { ...payload, after: { keep: newKeep(payload.profile), slots: {} } }
     const e = {
       schema: 2 as const, gameVersion: this.version, contentRevision: rev, slot, slotGeneration: stamp.generation, commitNumber: stamp.commit,
       savedAtUtc: at, payload,
@@ -191,7 +198,7 @@ export class Store {
   /** Resolves only after the write is durable. The payload is copied before this returns. */
   commit(slot: SlotId, payload: Payload): Promise<Receipt> {
     const copy = JSON.parse(JSON.stringify(payload)) as Payload
-    return this.queue(() => this.put(slot, copy))
+    return this.queue(() => this.put(slot, copy, true))
   }
   /** Low-priority save. A newer autosave replaces one that has not started. */
   autosave(slot: SlotId, payload: Payload): Promise<Receipt> {

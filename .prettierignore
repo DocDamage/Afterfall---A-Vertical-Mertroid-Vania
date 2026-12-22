@@ -13,3 +13,6 @@ dist-shell
 reports
 src-tauri/icons
 src/afterfall/kit
+src/audio/afterfall.js
+src/view/story.js
+src/view/animation.js

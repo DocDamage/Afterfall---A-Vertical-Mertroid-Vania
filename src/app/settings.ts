@@ -102,6 +102,7 @@ export const settingsSchema = z.strictObject({
   flash: level,
   glideToggle: z.boolean(),
   autoAim: z.boolean(),
+  /** Older steps stay valid so a saved choice never changes by itself. */
   rate: z.union([z.literal(100), z.literal(85), z.literal(80), z.literal(70), z.literal(60)]),
   half: z.boolean(),
   packs: z.array(z.string().max(80)).max(32),

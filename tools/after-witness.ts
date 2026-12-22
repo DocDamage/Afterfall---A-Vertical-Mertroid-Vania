@@ -30,7 +30,10 @@ const C = fullContent()
 const DIR = fileURLToPath(new URL('./fixtures/after/', import.meta.url))
 const ABILITY = 32768
 const { left: L, right: R, up: U, down: DN, jump: J, strike: X, hook: K, interact: E, dash: H } = BIT
-const ground = (m: number, a: number, N: number): Seg[] => [[m, 1], [m | a, N - 1]]
+const ground = (m: number, a: number, N: number): Seg[] => [
+  [m, 1],
+  [m | a, N - 1],
+]
 
 /** What a player owns when the branch first opens: every guardian down to its key, starter weapon, no upgrades. */
 function start(i: number): GameState {
@@ -351,12 +354,16 @@ export function jobs(): Job[] {
           if (v.G.run!.ord === n) {
             const far = field(C, v.G, n)
             v.go({
-              name: 'way out', fight: false, limit: 260, done: (G) => G.run!.ord > n,
+              name: 'way out',
+              fight: false,
+              limit: 260,
+              done: (G) => G.run!.ord > n,
               score: (G) => far(pos(G).x, pos(G).y) + (2 - (w.id === 'mobius' ? G.run!.af!.fx!.q.wraps : 2)) * 70,
               more: (_k, N) => [ground(0, ABILITY, N)],
             })
           }
-          if (v.G.run!.ord !== n + 1 || !v.G.af!.notes.includes(`${w.id}.${n}`)) throw new Error('left without the discovery')
+          if (v.G.run!.ord !== n + 1 || !v.G.af!.notes.includes(`${w.id}.${n}`))
+            throw new Error('left without the discovery')
         },
       })
   })

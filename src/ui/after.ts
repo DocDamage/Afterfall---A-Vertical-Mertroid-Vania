@@ -9,7 +9,19 @@ import { modeLock, readCode, shareCode, STYLE_GOAL } from '../afterfall/modes.ts
 import { armory, able, BOSS, BRANCH, MODE, WORLD } from '../afterfall/state.ts'
 import { openStall, STALLS } from '../afterfall/station.ts'
 import type { Best, Tally } from '../afterfall/types.ts'
-import { ABILITIES, BRANCHES, CLUES, DECOR, ENDING_NAMES, FACILITY, GUIDE, LAWS, RECORD, TALE, TROPHIES } from '../afterfall/words.ts'
+import {
+  ABILITIES,
+  BRANCHES,
+  CLUES,
+  DECOR,
+  ENDING_NAMES,
+  FACILITY,
+  GUIDE,
+  LAWS,
+  RECORD,
+  TALE,
+  TROPHIES,
+} from '../afterfall/words.ts'
 import { idle, type Control } from '../input/frame.ts'
 import { equipCost, placeName } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
@@ -30,7 +42,8 @@ const MARKS = ['D', 'C', 'B', 'A', 'S', 'SS', 'SSS']
 const GRADES = [0, 120, 300, 550, 900, 1400, 2200]
 export const gradeOf = (n: number) => MARKS[GRADES.findLastIndex((g) => n >= g)] ?? 'D'
 /** Time with hundredths, taken from simulation ticks. */
-export const SPLIT = (ticks: number) => `${DURATION(ticks)}.${String(Math.floor(((ticks % 120) * 100) / 120)).padStart(2, '0')}`
+export const SPLIT = (ticks: number) =>
+  `${DURATION(ticks)}.${String(Math.floor(((ticks % 120) * 100) / 120)).padStart(2, '0')}`
 const WALL = (ms: number) => SPLIT((ms * 120) / 1000)
 
 /** Every page of the expansion. Like the original pages they only build elements and send commands. */
@@ -63,7 +76,13 @@ export class AfterScreens {
   }
   private btn: App['screens']['btn'] = (o, act) => this.s.btn(o, act)
   private pic(path: string, cls = '') {
-    return h('img', { class: `shot ${cls}`, src: `${this.app.platform.media}afterfall/${path}`, alt: '', loading: 'lazy', decoding: 'async' })
+    return h('img', {
+      class: `shot ${cls}`,
+      src: `${this.app.platform.media}afterfall/${path}`,
+      alt: '',
+      loading: 'lazy',
+      decoding: 'async',
+    })
   }
   private weaponLine(w: string) {
     const d = this.app.full!.weapons[w as 'scythe']
@@ -195,7 +214,12 @@ export class AfterScreens {
     const book = this.app.after.cinema.book
     let page = 0
     const show = () => {
-      this.app.after.talking = { id, mood: page === 0 ? 'neutral' : page === 1 ? 'doubt' : 'relief', mine: page === 1, at: this.app.after.talking?.at ?? 0 }
+      this.app.after.talking = {
+        id,
+        mood: page === 0 ? 'neutral' : page === 1 ? 'doubt' : 'relief',
+        mine: page === 1,
+        at: this.app.after.talking?.at ?? 0,
+      }
     }
     this.app.after.talking = null
     show()
@@ -210,7 +234,15 @@ export class AfterScreens {
       this.nav.refocus()
     }
     const pick = (n: 0 | 1) =>
-      this.nav.push(this.s.confirm(n ? b.right : b.left, [w.after[n], 'This answer cannot be changed later in this story.'], 'Give this answer', () => void this.app.after.answer(id, n), false))
+      this.nav.push(
+        this.s.confirm(
+          n ? b.right : b.left,
+          [w.after[n], 'This answer cannot be changed later in this story.'],
+          'Give this answer',
+          () => void this.app.after.answer(id, n),
+          false,
+        ),
+      )
     return {
       id: 'talk', clear: true, first: 'next', back: () => {
         if (page === 0) return close()
@@ -247,14 +279,23 @@ export class AfterScreens {
     const R = app.G.run!
     const S = context(app.C, app.G, idle())
     const room = S.geo.room.id.split('/').pop()!
-    const b = here ? BRANCH[here]! : D.branches.find((v) => (i === 904 ? `${v.to}.lesson` : `${v.from}.vault`) === room)!
+    const b = here
+      ? BRANCH[here]!
+      : D.branches.find((v) => (i === 904 ? `${v.to}.lesson` : `${v.from}.vault`) === room)!
     const free = this.P.doors.includes(b.id)
     const name = (w: string) => app.C.worlds[w]!.name
     const go = async (to: 'annex' | 'onward' | 'return', force = false) => {
       const r = await app.actQuiet({ type: 'af', do: 'lift', to, branch: b.id, ...(force ? { force } : {}) })
       if (r.ok) return app.unpause()
       if (r.why === 'event')
-        return this.nav.push(this.s.confirm('Leave this event behind?', [`${this.app.after.event(R.af!.ev!.id)?.name} is not finished. It will come again in a later descent.`], 'Leave it', () => void go(to, true)))
+        return this.nav.push(
+          this.s.confirm(
+            'Leave this event behind?',
+            [`${this.app.after.event(R.af!.ev!.id)?.name} is not finished. It will come again in a later descent.`],
+            'Leave it',
+            () => void go(to, true),
+          ),
+        )
       app.hud.toast(r.why)
     }
     const known = (w: string) => (this.K.found.includes(w) ? undefined : 'Find the way there once on foot.')
@@ -323,7 +364,14 @@ export class AfterScreens {
   private shut(id: string, close: () => void): Screen {
     const f = FACILITY[id]!
     const b = BRANCH[STALLS.find((s) => s.id === id)?.branch ?? '']
-    const why = id === 'lever' ? 'The lever is cold. The first answered letter warms it.' : id === 'desk' ? 'The desk is locked until the last bell below has rung.' : id === 'clock' ? 'Nine small pins hold the clock shut. Every answered letter turns one.' : `${b?.rescue}, the ${b?.job}, used to work here. ${b?.name} is reached from the vault of ${this.app.C.worlds[b!.from]!.name}.`
+    const why =
+      id === 'lever'
+        ? 'The lever is cold. The first answered letter warms it.'
+        : id === 'desk'
+          ? 'The desk is locked until the last bell below has rung.'
+          : id === 'clock'
+            ? 'Nine small pins hold the clock shut. Every answered letter turns one.'
+            : `${b?.rescue}, the ${b?.job}, used to work here. ${b?.name} is reached from the vault of ${this.app.C.worlds[b!.from]!.name}.`
     return {
       id: 'shut', clear: true, first: 'ok', back: close,
       build: () => this.s.panel(f.name, 'slim', art('lock', 84), [h('p', null, why)], [this.btn({ key: 'ok', label: 'Close' }, close)]),
@@ -677,11 +725,25 @@ export class AfterScreens {
     const used = k.daily.find((d) => d.day === day)
     const go = () => void app.after.startMode(id, { ...(seed === undefined ? {} : { seed }), marathon, weapon })
     const start = () => {
-      if (live) return this.nav.push(this.s.confirm('Replace the open attempt?', ['Its progress ends without a record.'], 'Start again', ask))
+      if (live)
+        return this.nav.push(
+          this.s.confirm('Replace the open attempt?', ['Its progress ends without a record.'], 'Start again', ask),
+        )
       ask()
     }
     const ask = () => {
-      if (id === 'hardcore') this.nav.push(this.s.confirm('One thread only', ['Death ends this attempt for good. There is no Echo and no second try at a guardian.', 'It can be put down once and picked up again.'], 'Begin', go))
+      if (id === 'hardcore')
+        this.nav.push(
+          this.s.confirm(
+            'One thread only',
+            [
+              'Death ends this attempt for good. There is no Echo and no second try at a guardian.',
+              'It can be put down once and picked up again.',
+            ],
+            'Begin',
+            go,
+          ),
+        )
       else go()
     }
     return {
@@ -711,11 +773,18 @@ export class AfterScreens {
   private code(): Screen {
     const { app } = this
     const pop = () => this.nav.pop('code')
-    const input = h('input', { class: 'seed', maxlength: '48', 'data-key': 'text', 'aria-label': 'Shared code', placeholder: 'AF1-…' })
+    const input = h('input', {
+      class: 'seed',
+      maxlength: '48',
+      'data-key': 'text',
+      'aria-label': 'Shared code',
+      placeholder: 'AF1-…',
+    })
     const use = () => {
       const c = readCode(input.value)
       if (!c) return app.hud.toast('This is not a code of this game.')
-      if (c.rev !== app.full!.revision.slice(0, 8)) return app.hud.toast('This code belongs to another version of the game.')
+      if (c.rev !== app.full!.revision.slice(0, 8))
+        return app.hud.toast('This code belongs to another version of the game.')
       if (c.mode === 'daily') return app.hud.toast('The daily seed comes from the date.')
       const why = modeLock(app.main, c.mode)
       if (why) return app.hud.toast(why)
@@ -880,27 +949,71 @@ export class AfterScreens {
     let by: 'circle' | 'name' = 'circle'
     let at = ''
     let clip = 0
-    type Beast = { id: string; name: string; seen: boolean; won: boolean; home: string; text: string; tip: string; order: number; boss: string }
+    type Beast = {
+      id: string
+      name: string
+      seen: boolean
+      won: boolean
+      home: string
+      text: string
+      tip: string
+      order: number
+      boss: string
+    }
     const list = (): Beast[] => {
       const p = app.G.profile
       const rooms = Object.values(app.plain.rooms)
-      const home = (kind: string) => [...new Set(rooms.filter((r) => r.spawns.some((s) => s.kind === kind)).map((r) => app.C.worlds[r.world]?.name ?? r.world))].slice(0, 4).join(', ')
+      const home = (kind: string) =>
+        [
+          ...new Set(
+            rooms
+              .filter((r) => r.spawns.some((s) => s.kind === kind))
+              .map((r) => app.C.worlds[r.world]?.name ?? r.world),
+          ),
+        ]
+          .slice(0, 4)
+          .join(', ')
       const order = ['surface', ...D.branches.map((b) => b.from), 'nadir', 'refraction', 'tidal', 'echo', 'reaper']
       const all: Beast[] = [
         ...Object.values(app.C.enemies).map((e) => ({
-          id: e.id, name: ENEMY[e.id]?.name ?? e.id, seen: p.bestiary.includes(e.id) || this.K.sight.includes(e.id), won: p.bestiary.includes(e.id), home: home(e.id), text: ENEMY[e.id]?.tell ?? '',
-          tip: `${ENEMY[e.id]?.safe ?? ''} ${e.hp} health, ${e.damage} damage.`, order: order.findIndex((w) => rooms.some((r) => r.world === w && r.spawns.some((s) => s.kind === e.id))), boss: '',
+          id: e.id,
+          name: ENEMY[e.id]?.name ?? e.id,
+          seen: p.bestiary.includes(e.id) || this.K.sight.includes(e.id),
+          won: p.bestiary.includes(e.id),
+          home: home(e.id),
+          text: ENEMY[e.id]?.tell ?? '',
+          tip: `${ENEMY[e.id]?.safe ?? ''} ${e.hp} health, ${e.damage} damage.`,
+          order: order.findIndex((w) => rooms.some((r) => r.world === w && r.spawns.some((s) => s.kind === e.id))),
+          boss: '',
         })),
-        ...Object.values(app.C.bosses).filter((b) => !b.id.startsWith('hidden.')).map((b) => ({
-          id: b.id, name: b.name, seen: p.bestiary.includes(b.id), won: p.bossClears.includes(b.id), home: app.C.worlds[b.id]?.name ?? '', text: `Phases: ${(STORY[b.id]?.phases ?? []).join(', ')}.`,
-          tip: `${b.hp} health.`, order: 50 + order.indexOf(b.id), boss: `${b.id}.boss`,
-        })),
+        ...Object.values(app.C.bosses)
+          .filter((b) => !b.id.startsWith('hidden.'))
+          .map((b) => ({
+            id: b.id,
+            name: b.name,
+            seen: p.bestiary.includes(b.id),
+            won: p.bossClears.includes(b.id),
+            home: app.C.worlds[b.id]?.name ?? '',
+            text: `Phases: ${(STORY[b.id]?.phases ?? []).join(', ')}.`,
+            tip: `${b.hp} health.`,
+            order: 50 + order.indexOf(b.id),
+            boss: `${b.id}.boss`,
+          })),
         ...D.bosses.map((b, i) => ({
-          id: `boss_${b.id}`, name: b.name, seen: this.K.hidden.includes(b.id) || this.P.seals.includes(b.id), won: this.P.seals.includes(b.id), home: app.C.worlds[b.world]?.name ?? b.world,
-          text: `Phases: ${b.phases.join(', ')}.`, tip: b.moves.map((m) => D.patterns.find((x) => x.id === m)?.response).join(' '), order: 100 + i, boss: `hidden.${b.id}`,
+          id: `boss_${b.id}`,
+          name: b.name,
+          seen: this.K.hidden.includes(b.id) || this.P.seals.includes(b.id),
+          won: this.P.seals.includes(b.id),
+          home: app.C.worlds[b.world]?.name ?? b.world,
+          text: `Phases: ${b.phases.join(', ')}.`,
+          tip: b.moves.map((m) => D.patterns.find((x) => x.id === m)?.response).join(' '),
+          order: 100 + i,
+          boss: `hidden.${b.id}`,
         })),
       ]
-      return all.sort((a, b) => (by === 'name' ? (a.seen === b.seen ? a.name.localeCompare(b.name) : a.seen ? -1 : 1) : a.order - b.order))
+      return all.sort((a, b) =>
+        by === 'name' ? (a.seen === b.seen ? a.name.localeCompare(b.name) : a.seen ? -1 : 1) : a.order - b.order,
+      )
     }
     return {
       id: 'bestiary', first: 'e-0', back: close, tab: () => { by = by === 'name' ? 'circle' : 'name'; this.nav.refresh() },

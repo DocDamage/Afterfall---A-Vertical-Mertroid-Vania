@@ -1,9 +1,9 @@
 import type { App } from '../app/app.ts'
-import { assign, clash, defaults, type Context, type Settings } from '../app/settings.ts'
+import { assign, clash, defaults, type Bind, type Context, type Settings } from '../app/settings.ts'
 import { checkPack } from '../content/load.ts'
 import type { Pack, BaseWeapon } from '../content/schema.ts'
 import { baseContent } from '../content/base.ts'
-import type { Action } from '../input/frame.ts'
+import { EXTRA_ACTIONS, type Control } from '../input/frame.ts'
 import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
 import { CIRCLES, tetherOrd } from '../meta/profile.ts'
 import { SLOTS, type SlotId } from '../save/envelope.ts'
@@ -577,11 +577,11 @@ export class Screens {
         const p = this.P
         const body =
           at === 0
-            ? Object.values(this.C.worlds).map((w) => p.memories.includes(w.id)
+            ? Object.values(this.C.worlds).filter((w) => STORY[w.id]).map((w) => p.memories.includes(w.id)
               ? h('div', null, h('h3', null, w.name), h('p', { class: 'quiet' }, STORY[w.id]?.memory ?? ''))
               : h('div', { class: 'quiet' }, h('h3', null, w.id === 'reaper' ? '???' : w.name), h('p', null, w.id === 'reaper' ? 'A sealed door hides this one.' : w.id === 'nadir' ? 'It rests with the last guardian.' : 'Not found yet.')))
             : at === 1
-              ? [...Object.values(this.C.enemies).map((e) => this.foe(e.id, p.bestiary.includes(e.id))), ...Object.values(this.C.bosses).map((b) => p.bestiary.includes(b.id)
+              ? [...Object.values(this.C.enemies).map((e) => this.foe(e.id, p.bestiary.includes(e.id))), ...Object.values(this.C.bosses).filter((b) => this.C.worlds[b.id]).map((b) => p.bestiary.includes(b.id)
                 ? h('div', null, h('h3', null, b.name), h('p', { class: 'quiet' }, `Guardian of ${this.C.worlds[b.id]?.name}. ${b.hp} health in ${b.phases.length} phases: ${(STORY[b.id]?.phases ?? []).join(', ')}.`))
                 : h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, b.id === 'reaper' ? 'Unknown.' : `Waits in ${this.C.worlds[b.id]?.name}.`)))]
               : LESSONS.map((l) => h('div', null, h('h3', null, l.title), h('p', { class: 'quiet' }, ...app.hud.rich(l.text), p.hints.includes(l.id) ? '  ✓' : '')))
@@ -624,6 +624,23 @@ export class Screens {
       nav.refresh()
       nav.refocus()
     }
+    /** Expansion settings appear only while the expansion is part of this game. */
+    const more = !!app.full
+    let first = ''
+    const take = (put: string) => {
+      const { a, slot } = wait!
+      wait = null
+      first = ''
+      const hit = clash(s, ctx, a, slot, put)
+      const set = (how: boolean | 'swap' | 'replace') => {
+        if (!assign(s, ctx, a, slot, put, how)) app.hud.toast('This action needs at least one control')
+        change()
+      }
+      if (!hit) return set(false)
+      const other = ctx === 'game' ? ACTION[hit.action as Control] : MENUS[hit.action as keyof typeof MENUS]
+      nav.push(app.after.ui.clash(keyName(put), other, set))
+      nav.refresh()
+    }
     const dirty = () => JSON.stringify(s) !== JSON.stringify(before)
     const keep = async () => {
       nav.pop('settings')
@@ -632,8 +649,7 @@ export class Screens {
       if (nav.top?.id === 'title') nav.refresh()
     }
     const undo = () => {
-      if (String(s.packs) !== String(before.packs))
-        app.useLibrary(app.packs.filter((q) => before.packs.includes(q.id)))
+      if (String(s.packs) !== String(before.packs)) app.useLibrary(app.packs.filter((q) => before.packs.includes(q.id)))
       app.apply(before)
       nav.pop('settings')
       if (nav.top) nav.refresh()
@@ -647,17 +663,36 @@ export class Screens {
         { key: 'save', label: 'Save settings', why: dirty() ? undefined : 'Nothing has changed.' },
         () => void keep(),
       )
-    const slider = (key: 'master' | 'music' | 'effects' | 'ambience' | 'shake' | 'flash', label: string) => {
-      const el = h('div', { class: 'btn slide', tabindex: '0', role: 'slider', 'data-key': key, 'data-adjust': '', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(s[key]) },
-        h('i', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 'lab' }, label), h('span', { class: 'bar' }, h('i', { style: { width: `${s[key]}%` } })), h('span', { class: 'val' }, String(s[key]))) // prettier-ignore
+    const slider = (
+      key:
+        | 'master'
+        | 'music'
+        | 'effects'
+        | 'ambience'
+        | 'shake'
+        | 'flash'
+        | 'parallax'
+        | 'particles'
+        | 'rumble'
+        | 'hud'
+        | 'capSize'
+        | 'dead',
+      label: string,
+      lo = 0,
+      hi = 100,
+      why = '',
+    ) => {
+      const pct = (v: number) => `${(100 * (v - lo)) / (hi - lo)}%`
+      const el = h('div', { class: 'btn slide', tabindex: '0', role: 'slider', 'data-key': key, 'data-adjust': '', 'aria-label': label, 'aria-valuemin': String(lo), 'aria-valuemax': String(hi), 'aria-valuenow': String(s[key]) },
+        h('i', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 'lab' }, label, why ? h('small', { class: 'why' }, why) : null), h('span', { class: 'bar' }, h('i', { style: { width: pct(s[key]) } })), h('span', { class: 'val' }, String(s[key]))) // prettier-ignore
       const set = (v: number) => {
-        const n = Math.max(0, Math.min(100, Math.round(v / 5) * 5))
+        const n = Math.max(lo, Math.min(hi, Math.round(v / 5) * 5))
         if (n === s[key]) return
         s[key] = n
         app.apply(s)
         app.audio.ui('Move')
         el.setAttribute('aria-valuenow', String(n))
-        ;(el.querySelector('.bar i') as HTMLElement).style.width = `${n}%`
+        ;(el.querySelector('.bar i') as HTMLElement).style.width = pct(n)
         el.querySelector('.val')!.textContent = String(n)
         // The page is not rebuilt while a slider is dragged, so the Save row is brought up to date by itself.
         el.closest('.panel')?.querySelector('[data-key=save]')?.replaceWith(save())
@@ -665,7 +700,7 @@ export class Screens {
       el.addEventListener('adjust', (e) => set(s[key] + 5 * (e as CustomEvent<number>).detail))
       el.addEventListener('pointerdown', (e) => {
         const bar = el.querySelector('.bar')!.getBoundingClientRect()
-        const at = (x: number) => set((100 * (x - bar.left)) / bar.width)
+        const at = (x: number) => set(lo + ((hi - lo) * (x - bar.left)) / bar.width)
         if (e.clientX < bar.left - 12) return
         at(e.clientX)
         const mv = (m: PointerEvent) => at(m.clientX)
@@ -697,7 +732,7 @@ export class Screens {
       return b
     }
     const onOff: [boolean, string][] = [[false, 'Off'], [true, 'On']] // prettier-ignore
-    const pages: (() => HTMLElement[])[] = [
+    const pages: (() => (HTMLElement | null)[])[] = [
       () => [
         slider('master', 'Master volume'),
         slider('music', 'Music'),
@@ -706,10 +741,17 @@ export class Screens {
         pick('mute', 'Mute', onOff),
         pick('captions', 'Captions', onOff),
         pick('musicCues', 'Caption music changes', onOff),
+        slider('capSize', 'Caption size', 100, 200),
+        pick('capBox', 'Solid caption background', onOff),
+        more ? pick('speaker', 'Name the speaker', onOff, 'Shown above every line of a conversation') : null,
       ],
       () => [
         pick('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Warnings and collision edges are identical at every level'),
         pick('fps', 'Frame rate', [[0, 'Display rate'], [60, '60'], [30, '30']]), pick('fullscreen', 'Fullscreen', onOff, 'F11 also switches at any time'),
+        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), slider('hud', 'Display size', 80, 160),
+        slider('parallax', 'Background depth'), slider('particles', 'Particles'),
+        ...(more ? [pick('timer', 'Speedrun timer', onOff, 'Active time, pauses and splits during a challenge'), pick('ghost', 'Best attempt as a ghost', onOff, 'Only in challenges that you have finished before')] : []),
+        pick('locale', 'Text', [['en', 'English'], ['pseudo', 'Test: long text'], ['mirror', 'Test: right to left']], 'The two tests show how translations will fit'),
       ], // prettier-ignore
       () => [
         pick('text', 'Text size', [[100, '100%'], [125, '125%'], [150, '150%']], 'At 150% the detailed ledger moves to the pause menu'), pick('contrast', 'High contrast', onOff),
@@ -718,18 +760,23 @@ export class Screens {
       ], // prettier-ignore
       () => [
         h('p', { class: 'quiet' }, 'Assists never lock progress, unlocks or story.'),
-        pick('rate', 'Action speed', [[100, '100%'], [85, '85%'], [70, '70%']]), pick('half', 'Halve incoming damage', onOff, 'Rounded up, at least 1'),
+        pick('rate', 'Action speed', [[100, '100%'], [80, '80%'], [60, '60%']]),
+        pick('dmg', 'Damage taken', more ? [[100, '100%'], [75, '75%'], [50, '50%'], [0, 'None'], [125, '125%']] : [[100, '100%'], [50, '50%']], more ? 'Fractions add up, so small hits still count' : 'Rounded up, at least 1'),
+        ...(more ? [pick('guard', 'Parry window', [[1, 'Normal'], [1.5, '1.5×'], [2, '2×']]), pick('ledge', 'Ledge help', [[0, 'Off'], [6, 'Some'], [12, 'More']], 'Longer grace after a ledge')] : []),
+        pick('repeat', 'Hold to repeat Slash', onOff),
+        h('p', { class: 'quiet' }, more ? 'Speed, damage, parry and ledge help mark a challenge result as assisted. Official attempts need the normal values.' : ''),
       ], // prettier-ignore
       () => [
         h('div', { class: 'row' }, this.btn({ key: 'ctx-game', label: 'Gameplay', on: ctx === 'game' }, () => { ctx = 'game'; nav.refresh() }), this.btn({ key: 'ctx-menu', label: 'Menus', on: ctx === 'menu' }, () => { ctx = 'menu'; nav.refresh() }),
           this.btn({ key: 'ctx-reset', label: 'Restore defaults' }, () => { Object.assign(s, ctx === 'game' ? { game: defaults().game } : { menu: defaults().menu }); change() })),
-        ...Object.keys(s[ctx]).map((a) => h('div', { class: 'row' }, h('span', { class: 'what' }, ctx === 'game' ? ACTION[a as Action] : MENUS[a as keyof typeof MENUS]),
-          ...[0, 1, 2].map((slot) => {
-            const code = (s[ctx] as Record<string, [string, string, string]>)[a]![slot]!
+        ...Object.keys(s[ctx]).filter((a) => more || ctx === 'menu' || !(EXTRA_ACTIONS as readonly string[]).concat('skill').includes(a)).map((a) => h('div', { class: 'row' }, h('span', { class: 'what' }, ctx === 'game' ? ACTION[a as Control] : MENUS[a as keyof typeof MENUS]),
+          ...[0, 1, 2, 3].map((slot) => {
+            const code = (s[ctx] as Record<string, Bind>)[a]![slot]!
             const on = wait?.a === a && wait.slot === slot
-            return this.btn({ key: `b-${a}-${slot}`, label: on ? (slot === 2 ? 'Press a button…' : 'Press a key…') : keyName(code) }, () => { wait = { a, slot }; nav.refresh() })
+            return this.btn({ key: `b-${a}-${slot}`, label: on ? (slot > 1 ? 'Press a button…' : 'Press a key…') : keyName(code) }, () => { wait = { a, slot }; nav.refresh() })
           }))),
-        h('p', { class: 'quiet' }, 'Two keys and one controller button per action. Delete clears a control. Hold Escape for two seconds to restore the menu controls.'),
+        h('p', { class: 'quiet' }, 'Two keys and two controller buttons per action. Hold LT or RT while pressing another button to bind both together. Delete clears a control. Hold Escape for two seconds to restore the menu controls.'),
+        slider('dead', 'Stick dead zone', 5, 40), pick('flipX', 'Mirror the stick sideways', onOff), pick('flipY', 'Turn the stick upside down', onOff), slider('rumble', 'Vibration'),
       ], // prettier-ignore
       () => this.packs(s, before, (n) => {
         packNote = n
@@ -753,30 +800,31 @@ export class Screens {
       raw: (code, pad) => {
         if (!wait) return false
         const { a, slot } = wait
-        if (pad !== (slot === 2)) return code === 'Escape' ? ((wait = null), nav.refresh(), true) : pad
+        if (pad !== slot > 1) return code === 'Escape' ? ((wait = null), nav.refresh(), true) : pad
         if (code === 'Escape' && !['pause', 'back'].includes(a)) {
           wait = null
           nav.refresh()
           return true
         }
-        const put = code === 'Delete' ? '' : code
-        const hit = clash(s, ctx, a, slot, put)
-        wait = null
-        if (hit) {
-          const other = ctx === 'game' ? ACTION[hit.action as Action] : MENUS[hit.action as keyof typeof MENUS]
-          nav.push(this.confirm(`${keyName(put)} is already used`, [`It belongs to “${other}”. Swapping gives that action the old control.`], 'Swap', () => { assign(s, ctx, a, slot, put, true); change() }, false))
-        } else {
-          if (!assign(s, ctx, a, slot, put, false)) app.hud.toast('This action needs at least one control')
-          change()
+        // A trigger may be the first half of a pair, so it is only taken alone once nothing else follows.
+        if (pad && ctx === 'game' && (code === 'LT' || code === 'RT') && !first) {
+          first = code
+          const mine = wait
+          setTimeout(() => {
+            if (first !== code || wait !== mine) return
+            take(code)
+          }, 500)
+          return true
         }
+        const pair = pad && first && first !== code && app.sampler.isDown(first) ? `${first}+${code}` : code
+        take(code === 'Delete' ? '' : pair)
         return true
       },
-      build: () => this.panel(T.settings, 'wide', null, [this.tabs(names, at, go), this.list(...pages[at]!())], [
+      build: () => this.panel(T.settings, 'wide', null, [this.tabs(names, at, go), this.list(...pages[at]!().filter((x) => x !== null))], [
         save(), this.btn({ key: 'cancel', label: T.cancel }, undo),
       ]),
     } // prettier-ignore
   }
-
   // Content packs
 
   async readPacks(raw: string | null): Promise<Pack[]> {

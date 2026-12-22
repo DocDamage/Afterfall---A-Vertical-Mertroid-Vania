@@ -1,9 +1,12 @@
 import type { GameEvent, GameState } from '../sim/types.ts'
 import type { Content } from '../content/load.ts'
 import { geoFor } from '../sim/kit.ts'
+import { WORLD } from '../afterfall/state.ts'
+import { AfterAudio, spotOf } from './after.ts'
+import { Jukebox } from './jukebox.ts'
 import { createAudio, type Mode, type VerticalAudio, type Voice } from './verticalAudio.js'
 
-export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean } // prettier-ignore
+export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean; rumble?: number } // prettier-ignore
 export type Caption = { key: string; text: string; x: number }
 const WARM = ['fx/warning0', 'fx/shortWarning', 'fx/parry0', 'fx/impact0', 'fx/impact1', 'fx/impact2', 'fx/impact3', 'fx/damage0', 'fx/pogo0', 'fx/uiMove0', 'fx/uiConfirm0', 'fx/uiBack0'] // prettier-ignore
 
@@ -26,6 +29,10 @@ export class Director {
   rate = 100
   onCaption: (c: Caption) => void = () => {}
   onError: (why: string) => void = () => {}
+  /** Music, ambience and effects of the expansion. Present once its files are known. */
+  after: AfterAudio | null = null
+  jukebox: Jukebox | null = null
+  onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
     this.base = base
     this.mix = mix
@@ -41,7 +48,10 @@ export class Director {
         })
         this.audio = a
         a.volumes(this.mix)
+        await this.join()
         if (this.want) void this.enter(this.want, this.mode)
+        else if (this.late) this.late()
+        this.late = null
         await a.warm(WARM)
       } catch (e) {
         this.onError(e instanceof Error ? e.message : String(e))
@@ -49,9 +59,28 @@ export class Director {
     })()
     return this.starting
   }
+  /** Work that was asked for before a gesture allowed any sound. */
+  private late: (() => void) | null = null
+  /** Announces the expansion. Its files are opened with the first gesture and decoded only when needed. */
+  async extend(media: string) {
+    if (this.after) return
+    this.after = new AfterAudio(media + 'afterfall/audio/', (c) => this.onCaption(c))
+    this.after.rumble = (s, ms) => this.onRumble(s, ms)
+    if (this.audio) await this.join()
+  }
+  private async join() {
+    if (!this.after || !this.audio || this.after.bank) return
+    try {
+      await this.after.attach(this.audio, this.mix)
+      this.jukebox = new Jukebox(this.audio, this.after)
+    } catch {
+      this.onError('The expansion has no sound')
+    }
+  }
   volumes(m: Mix) {
     this.mix = m
     this.audio?.volumes(m)
+    this.after?.volumes(m)
   }
   /** A missing, refused or premature cue never interrupts play. The transport may throw before it returns. */
   private guard(f: () => Promise<unknown> | undefined) {
@@ -90,15 +119,18 @@ export class Director {
         x: 0,
       })
     this.mode = mode
+    this.after?.set(mode, this.G)
     try {
-      if (this.audio?.status().world === this.world) this.audio.setMode(mode)
+      if (this.world && this.audio?.status().world === this.world) this.audio.setMode(mode)
     } catch {
       // The world is still loading. enter() applies the latest mode when it arrives.
     }
   }
   leave(seconds = 0.25) {
     this.world = this.want = ''
+    this.late = null
     this.audio?.leave(seconds)
+    this.after?.leave(seconds)
   }
   phase() {
     return this.audio?.status().phase ?? 0
@@ -119,7 +151,15 @@ export class Director {
       this.held = undefined
     }
   }
+  /** Music of an illustrated scene of the expansion. */
+  async scene(id: string) {
+    this.hush()
+    this.leave(0.4)
+    if (!this.audio) this.late = () => void this.after?.scene(id)
+    else await this.after?.scene(id)
+  }
   hush() {
+    this.after?.release()
     try {
       this.held?.stop()
     } catch {
@@ -137,6 +177,7 @@ export class Director {
   /** Chooses the location and mix for the current state after a load or room change. */
   place(G: GameState, C: Content, offset = 0) {
     const R = G.run!
+    this.G = G
     const g = geoFor(C, R, R.ord)!
     const w = g.room.world
     const role = g.room.role
@@ -149,12 +190,27 @@ export class Director {
             ? 'combat'
             : 'explore'
     if (w === 'reaper' && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
+    const spot = this.after?.bank ? spotOf(C, G) : null
+    this.after?.warm(G, C)
+    if (spot?.id) {
+      // The original score pauses politely and resumes at the same bar when the courier returns.
+      if (this.world && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
+      this.mode = mode
+      if (this.world) this.audio?.leave(0.38)
+      this.world = this.want = ''
+      void this.after!.enter(spot, mode, G)
+      return
+    }
+    if (spot) void this.after!.enter(spot, mode, G)
+    if (WORLD[w] || w === 'station') return
     const back = this.saved && this.saved.world === w ? this.saved.phase : offset
     if (w !== 'reaper' && this.saved?.world === w) this.saved = null
     void this.enter(w, mode, back)
   }
 
+  private G: GameState | null = null
   react(events: readonly GameEvent[], G: GameState, C: Content) {
+    this.G = G
     const R = G.run
     const done = new Set<string>()
     const once = (event: string, id = '', x = 0, ticks?: number) => {
@@ -165,13 +221,25 @@ export class Director {
     }
     const technique = events.some((e) => e.kind === 'strike')
     for (const e of events) {
+      if (
+        this.after?.react(
+          e,
+          G,
+          (x, n) => once('warning', '', x, n),
+          (x) => once('altar', '', x),
+        )
+      )
+        continue
       switch (e.kind) {
         case 'jump':
           once('move', 'jump', e.x)
           break
         case 'land':
           once('step', e.id === 'ice' || e.id === 'iceGate' ? 'Ice' : R && this.planks(R, C) ? 'Wood' : 'Stone', e.x)
-          if (e.n > 20) once('move', 'land', e.x)
+          if (e.n > 20) {
+            once('move', 'land', e.x)
+            this.buzz(35)
+          }
           break
         case 'move':
           if (e.id !== 'land' && e.id !== 'fall' && e.id !== 'grab' && e.id !== 'current') once('move', e.id, e.x)
@@ -190,18 +258,23 @@ export class Director {
           once('combat', e.id, e.x)
           break
         case 'hit':
-          if (e.n > 0) once('impact', '', e.x)
-          else if (!technique) once('strike', '', e.x)
+          if (e.n > 0) {
+            once('impact', '', e.x)
+            this.buzz(30)
+          } else if (!technique) once('strike', '', e.x)
           break
         case 'bounce':
           once('pogo', '', e.x)
           break
         case 'parry':
           once('parry', '', e.x)
+          this.buzz(55)
           break
         case 'hurt':
-          if (e.n) once('damage', '', e.x)
-          else once('parry', '', e.x)
+          if (e.n) {
+            once('damage', '', e.x)
+            this.buzz(85)
+          } else once('parry', '', e.x)
           break
         case 'death':
           once('death', '', e.x)
@@ -271,6 +344,9 @@ export class Director {
       }
     }
   }
+  private buzz(ms: number) {
+    this.onRumble((this.mix.rumble ?? 0) / 100, ms)
+  }
   private planks(R: NonNullable<GameState['run']>, C: Content) {
     return C.rooms[R.rooms[R.ord]?.tid ?? '']?.world === 'wrath'
   }
@@ -278,6 +354,8 @@ export class Director {
   tick(G: GameState, C: Content) {
     const R = G.run!
     const p = R.p
+    this.G = G
+    this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
     if (p.sup !== null && Math.abs(p.vx) > 1) {
       this.stride += Math.abs(p.vx) / 120
       if (this.stride > 1.75) {

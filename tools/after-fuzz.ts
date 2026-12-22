@@ -7,7 +7,7 @@ import { fullContent } from '../src/afterfall/registry.ts'
 import { D } from '../src/afterfall/kit/rules.ts'
 import { newAttempt, newDrill } from '../src/afterfall/modes.ts'
 import { newKeep } from '../src/afterfall/state.ts'
-import { digest } from '../src/content/hash.ts'
+import { baseContent } from '../src/content/base.ts'
 import { BIT, frameFrom, idle } from '../src/input/frame.ts'
 import { applyCommand } from '../src/meta/commands.ts'
 import { newProfile, startRun } from '../src/meta/profile.ts'
@@ -35,6 +35,7 @@ export function rich(): GameState {
   k.p.wins = [...new Set(['nadir', 'limbo', ...D.branches.map((b) => b.source)])] as typeof k.p.wins
   k.p.letters = D.branches.map((b) => b.id)
   k.p.doors = [...k.p.letters]
+  k.p.choices = Object.fromEntries(k.p.letters.map((id, i) => [id, (i % 2) as 0 | 1]))
   k.p.forms = D.forms.map((f) => f.id)
   k.p.seals = D.bosses.map((b) => b.id)
   k.p.modeClears = ['plus']
@@ -66,6 +67,8 @@ function fuzz(name: string, G: GameState, seed: number) {
   let prior = 0
   let held = 0
   const inputs: number[] = []
+  const tops = new Set<number>()
+  let fed = 0
   let half = ''
   let from = 0
   const cmds: [number, unknown][] = []
@@ -78,8 +81,9 @@ function fuzz(name: string, G: GameState, seed: number) {
       const R = G.run
       if (!R || R.over) break
       if (i === TICKS >> 1) {
-        half = JSON.stringify({ G, prior, held })
+        half = JSON.stringify({ G, prior })
         from = i
+        fed = inputs.length
       }
       if (R.ask) {
         const cmd = R.ask === 'draft' ? { type: 'draft', i: 0 } : R.ask === 'af.next' ? { type: 'af', do: 'next' } : R.ask === 'af.drill' ? { type: 'af', do: 'again' } : R.ask === 'af.arena' ? { type: 'af', do: 'round', i: 1 } : { type: 'close' }
@@ -107,6 +111,7 @@ function fuzz(name: string, G: GameState, seed: number) {
       }
       R.hp = Math.max(R.hp, 6)
       if (r() < 0.01) {
+        tops.add(i)
         R.soul = 100
         if (R.af) R.af.s.charge = 100
       }
@@ -128,8 +133,72 @@ function fuzz(name: string, G: GameState, seed: number) {
   } catch (e) {
     return fail((e as Error).stack!.split('\n').slice(0, 5).join('\n   '))
   }
-  void half
-  void from
+  if (half) texts.push([name, half])
+  // The same inputs from the saved half must lead to the same state.
+  if (half && G.run) {
+    const s = JSON.parse(half) as { G: GameState; prior: number }
+    const end = JSON.stringify(G)
+    let p = s.prior
+    for (let i = from; i < from + inputs.length - fed; i++) {
+      for (const [t, c] of cmds) if (t === i) {
+        const x = applyCommand(s.G, c as never, C)
+        if (!x.ok) s.G.run!.ask = ''
+      } // prettier-ignore
+      if (!s.G.run || s.G.run.over) break
+      const [h, soul] = [inputs[i - from + fed]!, tops.has(i)]
+      s.G.run.hp = Math.max(s.G.run.hp, 6)
+      if (soul) {
+        s.G.run.soul = 100
+        if (s.G.run.af) s.G.run.af.s.charge = 100
+      }
+      step(s.G, frameFrom(s.G.run.tick + 1, h, p), C)
+      p = h
+    }
+    if (JSON.stringify(s.G) !== end) {
+      const a = JSON.parse(end) as Record<string, unknown>
+      fail(`a restored copy went another way at ${where(a, s.G, '').slice(0, 3).join(', ')}`)
+    }
+  }
+}
+function where(a: unknown, b: unknown, at: string): string[] {
+  if (JSON.stringify(a) === JSON.stringify(b)) return []
+  if (a && b && typeof a === 'object' && typeof b === 'object')
+    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => where((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], `${at}.${k}`))
+  return [`${at} ${JSON.stringify(a)?.slice(0, 40)} / ${JSON.stringify(b)?.slice(0, 40)}`]
+} // prettier-ignore
+/** Half-way states, each of which must survive the save file. */
+const texts: [string, string][] = []
+async function files() {
+  const { open, seal } = await import('../src/save/envelope.ts')
+  const { defaults } = await import('../src/app/settings.ts')
+  const plain = baseContent()
+  let n = 0
+  let worst = 0
+  for (const [name, t] of texts) {
+    const { G } = JSON.parse(t) as { G: GameState }
+    const R = G.run!
+    const mode = R.af?.ch?.mode
+    if (R.over || (R.af?.ch?.practice ?? '')) continue
+    n++
+    const base = { schema: 3 as const, gameVersion: 'fuzz', contentRevision: C.revision, slot: 1 as const, slotGeneration: 1, commitNumber: 1, savedAtUtc: '', lineage: { profile: 'p', id: 'i', ancestors: [] } } // prettier-ignore
+    const side = !!mode
+    const payload = side
+      ? { profile: rich().profile, settings: defaults(), run: null, after: { keep: rich().af!, slots: { [mode]: G } } }
+      : { profile: G.profile, settings: defaults(), run: R, after: { keep: G.af!, slots: {} } }
+    const text = await seal({ ...base, payload })
+    const t0 = performance.now()
+    const r = await open(text, { plain, full: C }, 1)
+    worst = Math.max(worst, performance.now() - t0)
+    const got = r.ok ? (side ? r.env.payload.after!.slots[mode] : { profile: r.env.payload.profile, run: r.env.payload.run, af: r.env.payload.after!.keep }) : null // prettier-ignore
+    const lost = got ? where(JSON.parse(JSON.stringify(G)), JSON.parse(JSON.stringify(got)), '') : ['']
+    if (!r.ok || lost.length) {
+      bad++
+      console.log(
+        `FAIL ${name}: the save file ${r.ok ? `lost ${lost.slice(0, 3).join(', ')} ${r.notes.join(' ')}` : `was refused: ${r.why}`}`,
+      )
+    }
+  }
+  console.log(`${n} saves written and read, slowest read ${worst.toFixed(1)} ms`)
 }
 
 const jobs: [string, () => GameState | string][] = []
@@ -168,7 +237,7 @@ for (const q of D.quantum) for (const s of [1, 2, 3, 4]) jobs.push([`world ${q.i
 for (const m of D.modes) for (const s of [1, 2]) jobs.push([`mode ${m.id} ${s}`, () => newAttempt(C, rich(), { mode: m.id, id: `m${s}`, seed: 40 + s, day: '2026-12-22', marathon: s === 2 })]) // prettier-ignore
 for (const s of [0, 1, 6, 11, 16, 21, 26, 31, 36, 41, 45, 46]) jobs.push([`campaign ${s}`, () => {
   const G = rich()
-  G.profile.tethers = C.campaign.slice()
+  G.profile.tethers = D.branches.map((b) => b.from)
   startRun(C, G, { id: `c${s}`, seed: 9 + s, mode: 'campaign', start: s })
   return G
 }]) // prettier-ignore
@@ -185,6 +254,6 @@ if (process.argv[1]?.endsWith('after-fuzz.ts')) {
     fuzz(n, G, 1000 + i)
   })
   console.log(`${jobs.length} descents, ${total} ticks in ${((performance.now() - t0) / 1000).toFixed(1)} s, ${seen.size} different rooms, ${bad} problems`)
-  void digest
+  await files()
   process.exit(bad ? 1 : 0)
 } // prettier-ignore

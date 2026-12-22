@@ -3,11 +3,15 @@ import story from '../content/story.json' with { type: 'json' }
 import type { Action } from '../input/frame.ts'
 import { context, geoFor } from '../sim/kit.ts'
 import { idle } from '../input/frame.ts'
+import { peek } from '../afterfall/hooks.ts'
+import { BOSS, SIDE } from '../afterfall/state.ts'
+import { FACILITY, PROMPT } from '../afterfall/words.ts'
 import { prompt } from '../sim/rooms.ts'
 import { depthOf } from '../sim/shade.ts'
 import type { GameState } from '../sim/types.ts'
 import { floorOf, REAPER_ORD } from '../world/route.ts'
 import { art, h } from './dom.ts'
+import { Extra, placeName, type Beside, type Show } from './extra.ts'
 import { ASK, METRES, NUM } from './text.ts'
 
 type Story = Record<string, { arrival: string; memory: string; transition: string; phases: string[] }>
@@ -41,6 +45,8 @@ export class Hud {
     diag: h('div', { class: 'diag', hidden: true }),
   }
   private was: Record<string, unknown> = {}
+  private more: Extra
+  private device = 'key'
   private arriveLeft = 0
   private caps: { text: string; until: number; el: HTMLElement }[] = []
   private shard = { n: 0, at: 0, el: null as HTMLElement | null, until: 0 }
@@ -65,6 +71,11 @@ export class Hud {
         h('div', { class: 'reso' }, e.sweep, h('span', { class: 'quiet' }, 'Resonance'), e.reso)),
       e.boss, e.arrive, e.line, e.caption, e.diag,
     ) // prettier-ignore
+    this.more = new Extra(
+      (a) => this.glyph(a),
+      (t) => this.announce(t),
+    )
+    root.append(this.more.el)
     this.notices.append(e.toasts, e.badge)
   }
   private set(k: string, v: unknown, f: () => void) {
@@ -135,6 +146,14 @@ export class Hud {
     this.shard.el = null
     this.hint = ''
     this.was = { badge: this.was.badge }
+    this.more.clear()
+  }
+  /** Expansion display. Without a state it disappears. */
+  extra(G: null): void
+  extra(G: GameState, C: Content, s: Show, by: Beside): void
+  extra(G: GameState | null, C?: Content, s?: Show, by?: Beside) {
+    if (!G?.run?.af || !C || !s || !by) this.more.hide()
+    else this.more.update(G, C, s, by, this.device)
   }
   /** Text with {action} markers replaced by the current device's glyphs. */
   rich(text: string): (Node | string)[] {
@@ -154,6 +173,7 @@ export class Hud {
   update(G: GameState, C: Content, dt: number, device: string) {
     const R = G.run
     if (!R) return
+    this.device = device
     const e = this.el
     const S = context(C, G, idle())
     const { P, st } = S
@@ -195,20 +215,22 @@ export class Hud {
       e.grav.textContent = odd ? `${P.g < 0 ? '▲' : '▼'} Gravity ×${Math.abs(world.gravity).toFixed(2)}` : ''
     })
     const f = R.mode === 'quantum' ? floorOf(R.ord) : -1
-    const where = R.ord === REAPER_ORD ? world.title : world.name
+    const own = placeName(C, G)
+    const where = own || (R.ord === REAPER_ORD ? world.title : world.name)
+    const side = R.ord >= SIDE
     this.set('place', `${where}${f}${R.ord}`, () => {
       e.place.textContent = where
     })
     const deep = depthOf(R)
     const loop = 1 + Math.floor(R.ord / 6)
     const extra =
-      R.mode !== 'quantum' || R.ord === REAPER_ORD
+      R.mode !== 'quantum' || R.ord === REAPER_ORD || side
         ? ''
         : f < 0
           ? `Loop +${loop} · Rest`
           : `Loop +${loop} · Floor ${(f % 5) + 1}/5`
-    this.set('deep', `${Math.round(deep)}${extra}`, () => {
-      e.deep.replaceChildren(METRES(deep), ...(extra ? [h('br'), extra] : []))
+    this.set('deep', `${side}${Math.round(deep)}${extra}`, () => {
+      e.deep.replaceChildren(side ? '' : METRES(deep), ...(extra ? [h('br'), extra] : []))
     })
     this.set('pouch', R.pouch, () => (e.pouch.textContent = NUM(R.pouch)))
     this.set('bank', G.profile.secured, () => (e.bank.textContent = NUM(G.profile.secured)))
@@ -225,7 +247,7 @@ export class Hud {
       this.arriveLeft = Math.max(-1, this.arriveLeft - dt)
       e.arrive.style.opacity = '0'
     }
-    const q = P.sup !== null && !R.over && !R.ask ? prompt(S) : null
+    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? peek(S, () => prompt(S)) : prompt(S)) : null
     const near = q ? this.promptText(G, C, q.kind, q.i) : ''
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
       if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), ` ${near}`))
@@ -235,6 +257,7 @@ export class Hud {
   }
   private promptText(G: GameState, C: Content, kind: string, i: number): string {
     const R = G.run!
+    if (kind.startsWith('af.')) return PROMPT[kind] ?? FACILITY[kind.slice(3)]?.use ?? ''
     if (kind === 'bell' && R.banked.includes(`${R.mode}:${R.ord}:${i}`)) return 'Open the tether map'
     if (kind === 'altar') {
       if (R.rooms[R.ord]!.prop[i]) return ''
@@ -259,7 +282,7 @@ export class Hud {
     })
     if (!b) return
     this.set('bossPhase', b.phase, () => {
-      e.querySelector('.phase')!.textContent = STORY[b.id]?.phases[b.phase] ?? ''
+      e.querySelector('.phase')!.textContent = (STORY[b.id]?.phases ?? BOSS[b.id.slice(7)]?.phases)?.[b.phase] ?? ''
     })
     this.set('bossHp', b.hp, () => {
       ;(e.querySelector('.bar i') as HTMLElement).style.width = `${(100 * Math.max(0, b.hp)) / b.max}%`

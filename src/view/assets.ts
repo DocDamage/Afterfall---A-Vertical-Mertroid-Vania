@@ -1,14 +1,18 @@
 import type { Content } from '../content/load.ts'
 import { freeTex, makeTex, type Tex } from './batch.ts'
 import { makeKit } from './kit.ts'
+import { BORROW } from './looks.ts'
 
 export type Rect = [number, number, number, number]
 export interface FrameDef { page: number; rect: Rect; pivot: [number, number]; sockets?: Record<string, [number, number]> } // prettier-ignore
 export interface ClipDef { frames: string[]; fps: number; loop: boolean; exposures?: number[]; durationTicks?: number } // prettier-ignore
 export interface Sheet { cell: number; pages: string[]; frames: Record<string, FrameDef>; clips: Record<string, ClipDef>; facing?: string } // prettier-ignore
 export interface SceneDef {
+  /** Folder that supplies the pictures. */
   world: string
   palette: string[]
+  gray: number
+  tint: number
   layers: { file: string; rate: number; repeatY: boolean }[]
   trim: { file: string; supportY: number; caps: Rect[]; faces: Rect[] }
   props: { file: string; frames: Record<'local' | 'hanging' | 'arch' | 'landmark', Rect> }
@@ -46,6 +50,10 @@ export class Assets {
   missing = new Set<string>()
   /** Decoded pictures that have not reached the graphics card yet. */
   fresh: Tex[] = []
+  /** Painted files that the expansion adds to a place. */
+  extra: (look: string) => string[] = () => []
+  private scenes = new Map<string, SceneDef>()
+  private palettes: Record<string, { palette: readonly string[] }> = {}
   /** Set when a required file failed, so the game can stop at a safe place. */
   failed = ''
   constructor(base: string, quality: Quality) {
@@ -64,8 +72,21 @@ export class Assets {
   sheet(path: string) {
     return this.json.get(path) as Sheet | undefined
   }
-  scene(world: string) {
-    return this.json.get(`art/${world}/scene.json`) as SceneDef | undefined
+  setWorlds(C: Content) {
+    this.palettes = C.worlds
+    this.scenes.clear()
+  }
+  /** Scenery by name. Places of the expansion borrow the walls and shelves of an original circle. */
+  scene(look: string): SceneDef | undefined {
+    const had = this.scenes.get(look)
+    if (had) return had
+    const b = BORROW[look]
+    const def = this.json.get(`art/${b?.kit ?? look}/scene.json`) as SceneDef | undefined
+    if (!def) return undefined
+    const palette = (b && this.palettes[look]?.palette) || def.palette
+    const s: SceneDef = { ...def, palette: [...palette], gray: b?.gray ?? 0, tint: b?.tint ?? 0xffffff }
+    this.scenes.set(look, s)
+    return s
   }
 
   /** Returns a texture when ready and starts loading it otherwise. */
@@ -153,7 +174,9 @@ export class Assets {
   worldFiles(world: string): string[] {
     const s = this.scene(world)
     if (!s) return []
-    return [...s.layers.map((l) => l.file), s.trim.file, s.props.file].map((f) => `art/${world}/${f}`)
+    // A painted plate replaces the distant layers, so only the walls of the borrowed circle are needed.
+    const layers = s.layers.map((l) => l.file).filter((f) => !BORROW[world]?.paint || f.startsWith('wall'))
+    return [...[...layers, s.trim.file, s.props.file].map((f) => `art/${s.world}/${f}`), ...this.extra(world)]
   }
   actorFiles(id: string): string[] {
     const s = this.sheet(`actors/${id}/rig.json`)
@@ -170,13 +193,21 @@ export class Assets {
     )
   }
   async world(id: string) {
-    await this.data(`art/${id}/scene.json`)
+    await this.data(`art/${BORROW[id]?.kit ?? id}/scene.json`)
     await Promise.all(this.worldFiles(id).map((f) => this.load(f)))
   }
   async actor(id: string) {
     await this.data(`actors/${id}/rig.json`)
     await Promise.all(this.actorFiles(id).map((f) => this.load(f)))
   }
+  /** Loads a figure that turned up unannounced. */
+  summon(id: string) {
+    const path = `actors/${id}/rig.json`
+    if (this.called.has(path)) return
+    this.called.add(path)
+    void this.actor(id).catch(() => this.missing.add(path))
+  }
+  private called = new Set<string>()
   async bundle(worlds: string[], actors: string[]): Promise<boolean> {
     try {
       await Promise.all([this.shared(), ...worlds.map((w) => this.world(w)), ...actors.map((a) => this.actor(a))])
@@ -221,6 +252,7 @@ export class Assets {
   }
   retry() {
     this.failed = ''
+    this.called.clear()
     for (const [k, e] of this.tex) if (e.error) this.tex.delete(k)
   }
   get bytes() {
@@ -233,31 +265,29 @@ export class Assets {
   }
 }
 
-/** Worlds and actors a room can show, including its guardian and helpers. */
-export function needs(C: Content, tids: string[], whip: boolean): { worlds: string[]; actors: string[] } {
-  const worlds = new Set<string>()
+const HELP: Record<string, string> = { brood: 'leech', imps: 'imp', choir: 'acolyte', twins: 'duelist', wings: 'valkyrie' } // prettier-ignore
+/** Figures a room can show, including its guardian and helpers. `swap` applies the changes of a mode. */
+export function needs(
+  C: Content,
+  tid: string,
+  swap?: { kind(kind: string, i: number): string; boss(world: string): string },
+): string[] {
   const actors = new Set<string>(['courier'])
-  void whip
-  for (const t of tids) {
-    const r = C.rooms[t]
-    if (!r) continue
-    worlds.add(r.world)
-    for (const s of r.spawns) actors.add(s.kind === 'boss' ? r.world : s.kind)
-    for (const p of r.props) {
-      if (p.kind === 'broker' || p.kind === 'forge') actors.add(p.kind)
-      if (p.kind === 'flyPoint') actors.add('fly')
-    }
-    if (r.role === 'boss')
-      for (const ph of C.bosses[r.world]?.phases ?? [])
-        for (const k of ph) {
-          const sm = (
-            { brood: 'leech', imps: 'imp', choir: 'acolyte', twins: 'duelist', wings: 'valkyrie' } as Record<
-              string,
-              string
-            >
-          )[k]
-          if (sm) actors.add(sm)
-        }
+  const r = C.rooms[tid]
+  if (!r) return []
+  const id = tid.slice(tid.indexOf('/') + 1)
+  // Hidden guardians have their own artwork. Their books can call any original creature.
+  const hidden = id.startsWith('hidden.')
+  const boss = r.role === 'boss' && !hidden ? (swap?.boss(r.world) ?? r.world) : ''
+  if (boss) actors.add(boss)
+  r.spawns.forEach((s, i) => {
+    if (s.kind !== 'boss') actors.add(swap?.kind(s.kind, i) ?? s.kind)
+  })
+  for (const p of r.props) {
+    if (p.kind === 'broker' || p.kind === 'forge') actors.add(p.kind)
+    if (p.kind === 'flyPoint') actors.add('fly')
   }
-  return { worlds: [...worlds], actors: [...actors] }
+  if (id === 'annex.root') actors.add('imp')
+  for (const ph of C.bosses[boss]?.phases ?? []) for (const k of ph) if (HELP[k]) actors.add(HELP[k])
+  return [...actors]
 }

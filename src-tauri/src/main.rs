@@ -60,6 +60,43 @@ fn export_text(window: Window, name: String, text: String) -> Result<bool, Strin
     fs::write(path, text).map_err(|e| format!("The file could not be written ({}).", e.kind()))?;
     Ok(true)
 }
+/// Largest picture the photo mode can produce, with room to spare.
+const IMAGE_LIMIT: usize = 64 * 1024 * 1024;
+/// True for a PNG file of an acceptable size.
+fn is_png(bytes: &[u8]) -> bool {
+    bytes.len() <= IMAGE_LIMIT && bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+}
+/// Writes a photo to a file the player picks. Returns false when the player closes the dialog.
+#[tauri::command(async)]
+fn export_image(window: Window, request: tauri::ipc::Request<'_>) -> Result<bool, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("The picture did not arrive.".into());
+    };
+    if !is_png(bytes) {
+        return Err("This is not a picture the game can save.".into());
+    }
+    let name: String = request
+        .headers()
+        .get("x-name")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("vertical-vania.png")
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+        .take(80)
+        .collect();
+    let pick = window
+        .dialog()
+        .file()
+        .set_parent(&window)
+        .add_filter("PNG", &["png"])
+        .set_file_name(name)
+        .blocking_save_file();
+    let Some(path) = pick.and_then(|p| p.into_path().ok()) else {
+        return Ok(false);
+    };
+    fs::write(path, bytes).map_err(|e| format!("The file could not be written ({}).", e.kind()))?;
+    Ok(true)
+}
 /// Reads a file the player picks.
 #[tauri::command(async)]
 fn import_text(window: Window) -> Result<Option<String>, String> {
@@ -133,6 +170,7 @@ fn main() {
             meta_get,
             meta_set,
             export_text,
+            export_image,
             import_text,
             quit
         ])

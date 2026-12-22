@@ -73,7 +73,21 @@ export function checkRun(C: Content, profile: Profile, raw: unknown, keep?: Keep
   const ex = JSON.parse(JSON.stringify(G.run)) as Record<string, unknown>
   const rooms = Object.values(ex.rooms as object)
   // Optional records are checked by their own examples when present.
-  const free = ['rooms', 'boss', 'shade', 'gift', 'boon', 'offer', 'check', 'reaperGate', 'p', 'foes', 'shots', 'route', 'af']
+  const free = [
+    'rooms',
+    'boss',
+    'shade',
+    'gift',
+    'boon',
+    'offer',
+    'check',
+    'reaperGate',
+    'p',
+    'foes',
+    'shots',
+    'route',
+    'af',
+  ]
   const flat = Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, free.includes(k) ? null : v]))
   like(flat, o, 'run', {
     equip: { id: 0, taint: false }, posts: { id: '', x: 0, y: 0, t: 0 }, decoys: { x: 0, y: 0, t: 0 },

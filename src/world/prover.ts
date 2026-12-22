@@ -57,7 +57,14 @@ function macros(n: Node, fight: boolean, N: number): Seg[][] {
 export interface Goal { name: string; done: (G: GameState) => boolean; score: (G: GameState) => number; fight: boolean; limit: number; more?: (n: Node, N: number) => Seg[][] } // prettier-ignore
 
 /** Runs one goal from a node to its first success. */
-export function solve(C: Content, root: Node, goal: Goal, width: number, N = 10, near?: (n: Node) => void): Node | null {
+export function solve(
+  C: Content,
+  root: Node,
+  goal: Goal,
+  width: number,
+  N = 10,
+  near?: (n: Node) => void,
+): Node | null {
   let beam = [root]
   const hp0 = root.G.run!.hp
   for (let depth = 0; depth < goal.limit; depth++) {

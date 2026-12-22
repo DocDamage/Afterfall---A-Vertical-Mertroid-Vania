@@ -11,15 +11,7 @@ import type { AfCommand } from '../afterfall/commands.ts'
 import { forecast } from '../afterfall/events.ts'
 import { floorDoor } from '../afterfall/floors.ts'
 import { cast } from '../afterfall/release.ts'
-import {
-  claimDaily,
-  modeLock,
-  newAttempt,
-  newDrill,
-  reportBack,
-  STYLE_GOAL,
-  type Drill,
-} from '../afterfall/modes.ts'
+import { claimDaily, modeLock, newAttempt, newDrill, reportBack, STYLE_GOAL, type Drill } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
 import { BRANCH, MODE } from '../afterfall/state.ts'
 import type { Challenge } from '../afterfall/types.ts'
@@ -91,7 +83,8 @@ export class After {
 
   async start() {
     if (!this.on) return
-    document.body.insertBefore(this.cinema.el, document.querySelector('#frame'))
+    const frame = document.querySelector('#frame')
+    ;(frame?.parentNode ?? document.body).insertBefore(this.cinema.el, frame)
     await Promise.all([this.cinema.start(), this.app.view.after?.start(), this.app.audio.extend(this.app.platform.media)]).catch(
       () => this.app.hud.toast('Part of the expansion could not be loaded'),
     )

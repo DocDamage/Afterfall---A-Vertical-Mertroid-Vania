@@ -27,7 +27,10 @@ export interface Trace {
 }
 
 /** Content that a recording was made with. A different revision is refused, never approximated. */
-export function contentOf(lib: { plain: Content; full: Content | null }, t: Pick<Trace, 'v' | 'rev' | 'state'>): Content {
+export function contentOf(
+  lib: { plain: Content; full: Content | null },
+  t: Pick<Trace, 'v' | 'rev' | 'state'>,
+): Content {
   const C = t.v === 1 ? lib.plain : lib.full
   if (!C) throw new Error('This recording needs the expansion.')
   if (t.v === 2 && !t.state) throw new Error('This recording has no starting state.')
