@@ -2,6 +2,7 @@
 //! Desktop shell: a window, durable saves, and read-only media. It opens no network connection.
 mod media;
 mod saves;
+mod wave;
 
 use std::fs::{self, File};
 use std::path::PathBuf;

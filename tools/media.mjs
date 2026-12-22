@@ -12,7 +12,9 @@ const list = (dir) =>
         .filter((d) => d.isFile())
         .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice(dir.length))
     : []
-const src = list(from)
+// The early studies are reference artwork, and the modules are compiled into the game (Afterfall/docs/07).
+const IDLE = /^afterfall\/(actors\/|manifest\.json$|[^/]+\.mjs$)/
+const src = list(from).filter((f) => !IDLE.test(f))
 const tops = new Set(src.map((f) => f.split('/')[0]))
 const want = new Set(src)
 let copied = 0

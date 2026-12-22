@@ -7,7 +7,7 @@ import { C } from './lane.ts'
 
 const mb = (n: number) => (n / 1048576).toFixed(1)
 /** Private memory of the page's own process, which includes decoded sound and driver copies of textures. */
-async function weigh(root: CDPSession): Promise<number> {
+export async function weigh(root: CDPSession): Promise<number> {
   const { processInfo } = await root.send('SystemInfo.getProcessInfo')
   const ids = processInfo.filter((p) => p.type === 'renderer').map((p) => p.id)
   if (!ids.length) return 0

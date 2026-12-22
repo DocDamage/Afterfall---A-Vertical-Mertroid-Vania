@@ -1,0 +1,9 @@
+[package]
+name = "packer"
+version = "1.0.0"
+description = "Packs the sound files of Vertical Vania without loss for the desktop package."
+edition = "2024"
+publish = false
+
+[profile.release]
+opt-level = 3

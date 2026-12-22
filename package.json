@@ -1,7 +1,7 @@
 {
   "name": "vertical-vania",
   "productName": "Vertical Vania",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "A courier descends a bell-haunted well with one beat of silence.",
@@ -23,7 +23,8 @@
     "preview": "vite preview",
     "verify": "node tools/verify.mjs",
     "desktop:build": "tauri build",
-    "desktop:test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "desktop:pack": "node tools/packed.mjs",
+    "desktop:test": "node tools/packed.mjs --test && cargo test --manifest-path src-tauri/Cargo.toml",
     "release:check": "node tools/verify.mjs --release",
     "pack": "node tools/pack.ts",
     "perf": "node tools/perf.ts",

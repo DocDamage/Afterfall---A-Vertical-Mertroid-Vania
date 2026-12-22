@@ -14,5 +14,9 @@
   "audio": {
     "origin": "Original synthesized score and effects with no external sample pack or voice recording (AUDIO HANDOFF.md).",
     "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "afterfall": {
+    "origin": "The Afterfall production package: rigs, paintings, portraits, story pictures, music, ambience and effects made for this expansion (Afterfall/docs 05 and 07, Asset index.csv).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
   }
 }

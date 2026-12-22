@@ -1,12 +1,12 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Vertical Vania",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.verticalvania.game",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://127.0.0.1:5188",
-    "beforeBuildCommand": "npm run build:shell",
+    "beforeBuildCommand": "npm run build:shell && node tools/packed.mjs",
     "frontendDist": "../dist-shell"
   },
   "app": {
@@ -50,8 +50,18 @@
     "resources": {
       "../public/actors": "media/actors",
       "../public/art": "media/art",
-      "../public/audio": "media/audio",
+      "packed/audio": "media/audio",
       "../public/ui": "media/ui",
+      "packed/afterfall-audio": "media/afterfall/audio",
+      "../public/afterfall/cinema": "media/afterfall/cinema",
+      "../public/afterfall/layers": "media/afterfall/layers",
+      "../public/afterfall/motion": "media/afterfall/motion",
+      "../public/afterfall/portraits": "media/afterfall/portraits",
+      "../public/afterfall/scenes": "media/afterfall/scenes",
+      "../public/afterfall/release.json": "media/afterfall/release.json",
+      "../public/afterfall/paintings.json": "media/afterfall/paintings.json",
+      "../public/afterfall/cinema.json": "media/afterfall/cinema.json",
+      "../public/afterfall/motion.json": "media/afterfall/motion.json",
       "../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
     },
     "windows": {

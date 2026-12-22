@@ -402,6 +402,4554 @@
     "sha256": "4c04df8976986b684a6dc2893f4ba3c7f615ab375818fc6d13eedac81ec5d637"
   },
   {
+    "path": "afterfall/actors/boss_angel/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1576802,
+    "sha256": "43c6238f653c7f84cb3d573391d1edbf8da7ada06eeb1ed313d2c47b2fa32396"
+  },
+  {
+    "path": "afterfall/actors/boss_angel/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_archivist/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1726746,
+    "sha256": "a71999f78729a9c7f784d67af876b52ea1724184cdb4009f17522d1bb4a4df6f"
+  },
+  {
+    "path": "afterfall/actors/boss_archivist/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_cathedral/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1787326,
+    "sha256": "2e6b6b76a676df5b165923c5b8d363e9258c90aadf2496bffd983fbaca10b1bd"
+  },
+  {
+    "path": "afterfall/actors/boss_cathedral/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_courier/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1413600,
+    "sha256": "881ec14b9913d9aa5451eb5ddf79021154aedb019d49aaec131d2313378bf863"
+  },
+  {
+    "path": "afterfall/actors/boss_courier/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_distance/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1755014,
+    "sha256": "51c7d483bf0bbb1f9959a3dc018d941fac2cb0ce6d438d26eddb98f17493860e"
+  },
+  {
+    "path": "afterfall/actors/boss_distance/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_god/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1355448,
+    "sha256": "345c59d37960f237af0398137133eeee3580e0c43892ec673bd02e0bca3e76dd"
+  },
+  {
+    "path": "afterfall/actors/boss_god/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_ninth/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1226124,
+    "sha256": "51bc9d8fdfa2e9cd43fe721004bfba1dd23378439e93eb579879efd38505c5fd"
+  },
+  {
+    "path": "afterfall/actors/boss_ninth/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/boss_unborn/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1797036,
+    "sha256": "a5c962f299c1020802af8bd46ee4ed2f1ac531b534171b5bbc45608b129a0836"
+  },
+  {
+    "path": "afterfall/actors/boss_unborn/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/moth/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1740766,
+    "sha256": "a68b646a8ca66c9b9fa37fe83835f2a5a446ee99fa060f63631608d8cc12afc5"
+  },
+  {
+    "path": "afterfall/actors/moth/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_envy/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1479448,
+    "sha256": "631712cadbecba46aa354ec274e74b2bdf3c726e00934167229423b0f7a72528"
+  },
+  {
+    "path": "afterfall/actors/sin_envy/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_gluttony/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1532560,
+    "sha256": "426aaf47dd259a6b0edd7c62c991d6d6f25b02203575ace9bd942d4dce145d02"
+  },
+  {
+    "path": "afterfall/actors/sin_gluttony/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_greed/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1728194,
+    "sha256": "8bdb0849140c7ecafc799b6b93c6aa48d8f71f73fe071c5ba80d64b6d25d1d4a"
+  },
+  {
+    "path": "afterfall/actors/sin_greed/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_lust/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1627618,
+    "sha256": "d8fb0f97a2abcaa40aa5b66dc8e73ec59faccdfeb482111d6177046a7f09dd9c"
+  },
+  {
+    "path": "afterfall/actors/sin_lust/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_pride/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1605688,
+    "sha256": "9fb8aac6bc953f4077d4edaf9f292ddacc5b691b64ccc011b49ebe358def62f7"
+  },
+  {
+    "path": "afterfall/actors/sin_pride/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_sloth/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1611158,
+    "sha256": "11443410e6b65a5df7f694a72599ec5e16119e9233f374500c5bbd9e57d89e4a"
+  },
+  {
+    "path": "afterfall/actors/sin_sloth/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/sin_wrath/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1548522,
+    "sha256": "8f7cf3d6aa2481091fc58965333bc03b4f0c89c157720ca5e0ca485e17563c56"
+  },
+  {
+    "path": "afterfall/actors/sin_wrath/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_bells/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1409842,
+    "sha256": "7de2a7c711da55ab2c265f6eefb373274df8f9e333050405427451c6a0ffb5ac"
+  },
+  {
+    "path": "afterfall/actors/weapon_bells/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_gauntlets/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1439132,
+    "sha256": "5ef87a76f67872e6727d47236e0d4ea56850f7fe8306925641830f48b2d11fb4"
+  },
+  {
+    "path": "afterfall/actors/weapon_gauntlets/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_greatsword/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1376938,
+    "sha256": "df8db70ce37ec9d5862f83283a1c64b244313010221cc4cfa2cf3807de55f667"
+  },
+  {
+    "path": "afterfall/actors/weapon_greatsword/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_grimoire/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1594534,
+    "sha256": "9f0513f5dfbdbbe12e2f8135dea7fe96987bd1c093150c3130ebc36db78457d7"
+  },
+  {
+    "path": "afterfall/actors/weapon_grimoire/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_hourglass/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1349530,
+    "sha256": "09f0223d1b314c79932698e29b7ef2fd1dc252656678b66117cea9c04a5d38d6"
+  },
+  {
+    "path": "afterfall/actors/weapon_hourglass/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_razor/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1429006,
+    "sha256": "fba33251297ea15d11093b9888f59e30d1157bc0162411f9c2f414870b3f69ef"
+  },
+  {
+    "path": "afterfall/actors/weapon_razor/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_spear/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1155060,
+    "sha256": "82e09ccc01f842f0d11ad8ae4697625ac9eeeae58df32deb5b05dfca68ab6506"
+  },
+  {
+    "path": "afterfall/actors/weapon_spear/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/actors/weapon_thread/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 1281756,
+    "sha256": "e152287aa62b8ce951151900712aa9bf968a302d60a3e0407680293777194856"
+  },
+  {
+    "path": "afterfall/actors/weapon_thread/rig.json",
+    "spec": "data",
+    "bytes": 1191,
+    "sha256": "c9f27dc96d9f63e44283da4f397fa833848924654e76d8b22951fa1f86dd934c"
+  },
+  {
+    "path": "afterfall/animation.mjs",
+    "spec": "script",
+    "bytes": 5983,
+    "sha256": "4be5c21fa019f79bf3bce581bc3629b9b08c034a4b52e2e1a702ee1b0f0d653f"
+  },
+  {
+    "path": "afterfall/audio.mjs",
+    "spec": "script",
+    "bytes": 6933,
+    "sha256": "fad5421d88961432bec7fc08f36cee8e5bbfbeaa9985f9786114a2f8b53109f1"
+  },
+  {
+    "path": "afterfall/audio/ambience.json",
+    "spec": "data",
+    "bytes": 1239,
+    "sha256": "2175dac18474d9011d56ca0672a36e78ac79363a7eb66c9c7d18c2947c4df394"
+  },
+  {
+    "path": "afterfall/audio/ambience/cistern.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "df2faf7fd7a7e36d7ae9415409396cec8ca04db7fe4a03f156559f4d047a0001"
+  },
+  {
+    "path": "afterfall/audio/ambience/clock.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "00fc44f3e934e4954165c935602d27bf5821d936341b9dff31ffc06722ae55a0"
+  },
+  {
+    "path": "afterfall/audio/ambience/color.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "f4eb9965af26b3990e9a69d5cc92735d08c7b3d612b868e03f9729c3b7b2e317"
+  },
+  {
+    "path": "afterfall/audio/ambience/dream.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "656647e9959aef24837e48a2f95e204ea833ef4d00b57c182445c836b095bea0"
+  },
+  {
+    "path": "afterfall/audio/ambience/fractal.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "3287d53c0dc5698e777beb83ecda7f02b8d388b09446009b2986a33f4b54ae5b"
+  },
+  {
+    "path": "afterfall/audio/ambience/garden.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "208e0e24bca0fcbbc045e562dbf4a36019cb57c77d32fd3850f6d92c8864feaa"
+  },
+  {
+    "path": "afterfall/audio/ambience/library.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "85e59fbc2d084adefbe695ae2836c61cefc469913e24c106805cb4ca433bb8c0"
+  },
+  {
+    "path": "afterfall/audio/ambience/mobius.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "080a96d3cd550f831aa71b1e4dfb196c38ad9ba3cf37cc6c7f0aca0b74109bc9"
+  },
+  {
+    "path": "afterfall/audio/ambience/negative.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "f1109d808c30f3c447bbac1766223db71ec8da963afb6b4328af0fc1cc97a9af"
+  },
+  {
+    "path": "afterfall/audio/ambience/nursery.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "a5e57443eb44f2b388588b8706cda424992828b61e34e2c024d1246e1447c504"
+  },
+  {
+    "path": "afterfall/audio/ambience/observer.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "455f0d5b5b0f2a0f7c0b65979208dada9ab4f69d4fcb325e8b040613b38ca698"
+  },
+  {
+    "path": "afterfall/audio/ambience/station.wav",
+    "spec": "48000 stereo PCM16 1152000 frames",
+    "bytes": 4608044,
+    "sha256": "a776fb586225499815791beae129eddfcc3340996a889a8713144f2dcd6b3fc8"
+  },
+  {
+    "path": "afterfall/audio/fx.json",
+    "spec": "data",
+    "bytes": 38684,
+    "sha256": "48ee6990cd5dfa648e2b2311a6660275f32f361fc37fc22d113e27d45ff9bd2f"
+  },
+  {
+    "path": "afterfall/audio/fx/event.blood.wav",
+    "spec": "48000 mono PCM16 86160 frames",
+    "bytes": 172364,
+    "sha256": "a4c074010f63fe4c34e44aa6b1a5b33820507f91039391c8617355f8e66ac487"
+  },
+  {
+    "path": "afterfall/audio/fx/event.caravan.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "5115ab7d01d42e8d6ed42f62b45ff4061e2872508b6b850bc4295d62eb182544"
+  },
+  {
+    "path": "afterfall/audio/fx/event.flood.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "49fe77192b560ea124654272f5679fa7f05ef12da7b9d2b3530fc62588884f54"
+  },
+  {
+    "path": "afterfall/audio/fx/event.hunt.wav",
+    "spec": "48000 mono PCM16 78240 frames",
+    "bytes": 156524,
+    "sha256": "23f11b2ded0bab91220125552da9c4e76d50024343bc2fd9ec098bd6dec784b4"
+  },
+  {
+    "path": "afterfall/audio/fx/event.invasion.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "00af57f1a646d51ced7141968e3e60162f7259bf6360c37bc97b85f26f615de3"
+  },
+  {
+    "path": "afterfall/audio/fx/event.silence.wav",
+    "spec": "48000 mono PCM16 78240 frames",
+    "bytes": 156524,
+    "sha256": "bc1458e10e5bf5b1b4b9bb6e83678b12466ee6814bc7a205aec025ec5775640b"
+  },
+  {
+    "path": "afterfall/audio/fx/event.toll.wav",
+    "spec": "48000 mono PCM16 86160 frames",
+    "bytes": 172364,
+    "sha256": "88ee1593b6e61ae482df1f9ce599ceeab3adf043c1d5f7dcd8a7c99bdefbf6a1"
+  },
+  {
+    "path": "afterfall/audio/fx/execute.wav",
+    "spec": "48000 mono PCM16 52320 frames",
+    "bytes": 104684,
+    "sha256": "af29f90f130fb725c64b27784def7e4d01140d3bd5afaca64ba62eeda4963a81"
+  },
+  {
+    "path": "afterfall/audio/fx/form.envy.enter.wav",
+    "spec": "48000 mono PCM16 46560 frames",
+    "bytes": 93164,
+    "sha256": "21b8cf1b8c03966867715c9855bc5a2e9dfd822d1ebb19eff5b7ab5e79093bfe"
+  },
+  {
+    "path": "afterfall/audio/fx/form.envy.exit.wav",
+    "spec": "48000 mono PCM16 46560 frames",
+    "bytes": 93164,
+    "sha256": "cf422bf88577f2273bedbaa9364664a136e5574b769544137d023e4d4d7eee75"
+  },
+  {
+    "path": "afterfall/audio/fx/form.gluttony.enter.wav",
+    "spec": "48000 mono PCM16 27840 frames",
+    "bytes": 55724,
+    "sha256": "3fed541c6e45ebcaea79004a46f3ccffdcb611405a3cef5c4b828018204d2af9"
+  },
+  {
+    "path": "afterfall/audio/fx/form.gluttony.exit.wav",
+    "spec": "48000 mono PCM16 27840 frames",
+    "bytes": 55724,
+    "sha256": "f5942af7ee9c08d427d9baa67f93a058f64250709f1bea5b4f3523297973abcd"
+  },
+  {
+    "path": "afterfall/audio/fx/form.greed.enter.wav",
+    "spec": "48000 mono PCM16 25440 frames",
+    "bytes": 50924,
+    "sha256": "4c0728b90b3737bcec4d3edcac19ec29013c4e5d5837e48f350a7357d84e6203"
+  },
+  {
+    "path": "afterfall/audio/fx/form.greed.exit.wav",
+    "spec": "48000 mono PCM16 26400 frames",
+    "bytes": 52844,
+    "sha256": "aeba1bc0bb0cc734bdd7acfd427c776abf35e400c0b991373284408c757a668d"
+  },
+  {
+    "path": "afterfall/audio/fx/form.lust.enter.wav",
+    "spec": "48000 mono PCM16 48960 frames",
+    "bytes": 97964,
+    "sha256": "95bb54cb27bf7444ca5d0e5c2e558219b26da73ba77ee9305df0087dc592bc0b"
+  },
+  {
+    "path": "afterfall/audio/fx/form.lust.exit.wav",
+    "spec": "48000 mono PCM16 48960 frames",
+    "bytes": 97964,
+    "sha256": "b59a7f585708899c087032aa8bf91dd9d61c33194de4191c60be4a8ea5466663"
+  },
+  {
+    "path": "afterfall/audio/fx/form.pride.enter.wav",
+    "spec": "48000 mono PCM16 57600 frames",
+    "bytes": 115244,
+    "sha256": "19c771015838358f1e0f123d1ca7a8000ab9b9b70c0d7632a1f1aa459106fad6"
+  },
+  {
+    "path": "afterfall/audio/fx/form.pride.exit.wav",
+    "spec": "48000 mono PCM16 57600 frames",
+    "bytes": 115244,
+    "sha256": "af2714feb83b8777946baf9fe6880ad9ee024d88cd73efae26d15672ba3bbf16"
+  },
+  {
+    "path": "afterfall/audio/fx/form.sloth.enter.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "e944fc9a49695cf044f05a8e46cf3287a781f205c4487dfde2c543fa1719ff66"
+  },
+  {
+    "path": "afterfall/audio/fx/form.sloth.exit.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "0eefd7c713b120d7730a141eee75135f654543080d4e5d9332176fadc78766d5"
+  },
+  {
+    "path": "afterfall/audio/fx/form.wrath.enter.wav",
+    "spec": "48000 mono PCM16 41280 frames",
+    "bytes": 82604,
+    "sha256": "cc8ab0be14f6d4b1ad4c7494b0cedf46e79936865ddfb13d25aa4c37fe5875dc"
+  },
+  {
+    "path": "afterfall/audio/fx/form.wrath.exit.wav",
+    "spec": "48000 mono PCM16 41280 frames",
+    "bytes": 82604,
+    "sha256": "4011dd319951bbf4837c6c998fd6f94672f5f87e8c685e91a75e59dca4b53fca"
+  },
+  {
+    "path": "afterfall/audio/fx/grapple.wav",
+    "spec": "48000 mono PCM16 17664 frames",
+    "bytes": 35372,
+    "sha256": "6d24462478b08d75f452b9ad2a7cdc5976a3f0c3f92928a606d1d5b7b696b363"
+  },
+  {
+    "path": "afterfall/audio/fx/ice.wav",
+    "spec": "48000 mono PCM16 32448 frames",
+    "bytes": 64940,
+    "sha256": "d9e438ba6c698c79a842c7e6e6af6a068562e1eeecb0da9321bcbf02d4119591"
+  },
+  {
+    "path": "afterfall/audio/fx/lift.wav",
+    "spec": "48000 mono PCM16 90240 frames",
+    "bytes": 180524,
+    "sha256": "6089e460729f345dd6ac183b88a69bbf947a2cec0e4554557cf2684fddc39408"
+  },
+  {
+    "path": "afterfall/audio/fx/moth.wav",
+    "spec": "48000 mono PCM16 18720 frames",
+    "bytes": 37484,
+    "sha256": "ade759fab74ae231d4f1179234a581e2e94d210ee9e5dcfd507104ad9a72224c"
+  },
+  {
+    "path": "afterfall/audio/fx/page.wav",
+    "spec": "48000 mono PCM16 25440 frames",
+    "bytes": 50924,
+    "sha256": "e1ae646e2937b64083489b3722c4debe9e038afad4c0dc2e06738d9cd2975302"
+  },
+  {
+    "path": "afterfall/audio/fx/parry.wav",
+    "spec": "48000 mono PCM16 48000 frames",
+    "bytes": 96044,
+    "sha256": "7735385c35d1cd10278e3ccbf8f96aa069483b2fe50efbab3bf9a4b2a0f8001b"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.age.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "9a11457d6f673111e3988e31b1d355d44301afd5e8e648cc20e49981a578e317"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.age.warn.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "03597b55e67d1269f7ee15470a17a733a4dace2ecdece8316ad4315999c94df9"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.bite.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "8e8e2a6e6158592523bd0260d8f1f9e629bebfdf5be4970f42c439105b933ec2"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.bite.warn.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "3c8dcb4887d09eed3a73472a5cae83902c44bed2e8a5b2a04bd5e80275cf412e"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.counter.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "30ecb66ccd5d639babf621d10ef33b2fcaa170c7e62b47738e332bbbf40e1e65"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.counter.warn.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "15c4b5e2a60a20b4eaf637f1f143a045e762f8190fc85a7c7f4a54f2759a67ea"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.edict.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "81dd341540131b71325f34b02d0e9f88a73c701a0c6898d17d18b453a9503738"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.edict.warn.wav",
+    "spec": "48000 mono PCM16 43200 frames",
+    "bytes": 86444,
+    "sha256": "4e3d8b178ae2d425c51112b11bb287585ad38b3d888b11600e8f692e7d1698f4"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.egg.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "8a3dc06180c231ab85e7e45be40709d505677790bbbb201a04226ab7d9e78df8"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.egg.warn.wav",
+    "spec": "48000 mono PCM16 28800 frames",
+    "bytes": 57644,
+    "sha256": "cf135349b7f75a0b3c11dec31bd5b794eb51fb6405e2ecf6fdeae97488e003b7"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.ink.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "484c6f3d5bfdfd8605e20b06950896eca27eed46dfd05afadaa4936daf9167a6"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.ink.warn.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "287605f5628bb3a203da9ed0f5d59287af6364fba9d6d30bc9936d44feaf8156"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.needle.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "f8a6acf8ebe4413bac2f629d7e173e24a5dc0abb101a4749fb665130bbb61475"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.needle.warn.wav",
+    "spec": "48000 mono PCM16 24800 frames",
+    "bytes": 49644,
+    "sha256": "5c3c92cfd23c1cf05ef87fb3c7d776e2bc6929ce94072bb7ed8c51b8c4d23496"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.orbit.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "c22f0802fd336c7d7ca6bc02a25851ab9057eb2420bf7fa8f49ded7bffaae10a"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.orbit.warn.wav",
+    "spec": "48000 mono PCM16 48000 frames",
+    "bytes": 96044,
+    "sha256": "d7526d59f810f454af920dbc138cde61c142d7f718fc6e613b3f1d8f65debf82"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.pull.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "628e530cdbfb42098243280f81767d298d8b1874a44999e758709fec17446ad3"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.pull.warn.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "af72984033fd99d86a7f9388221293b52c1d3ea8b3645186f27ca4224cdf53a1"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.rain.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "37eb914f921f7bd510cd0341f68940f9f4aa67f4c2fe3d2ba9c748c5cd9f477a"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.rain.warn.wav",
+    "spec": "48000 mono PCM16 36000 frames",
+    "bytes": 72044,
+    "sha256": "3d8391469da73aae53529403857ceb5abfedc0f65ca9edfbbce2304dbbee14eb"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.read.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "d54648ce83b6ea196da42b9ef5bf040859f19b09ae8c353d6fb5b16d45c1c7fc"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.read.warn.wav",
+    "spec": "48000 mono PCM16 36000 frames",
+    "bytes": 72044,
+    "sha256": "e2afd348c00f0648bc67c02e2d2e4b3406cd2add48bed83c39a163d6858a234f"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.retrace.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "645e6a3e755d896a3bf676a903d06bf7065449dedaff3ef51d3709d7d37b4d17"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.retrace.warn.wav",
+    "spec": "48000 mono PCM16 48000 frames",
+    "bytes": 96044,
+    "sha256": "5a0372661848beda2e7f144b9541a9a00739573ce35010032daf746d427691f7"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.seam.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "3f3bcea8795c098f24460575bb7b56c699b107bfabe95aca5b9ba8f6bf52d366"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.seam.warn.wav",
+    "spec": "48000 mono PCM16 48000 frames",
+    "bytes": 96044,
+    "sha256": "4d507ee89638449231c8960d539c9c80b9680766381267178bfa1a90c05b54ad"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.shear.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "bb722b70f5cd0d164a8ddc78c32052e378a81678a40c59a9a519154f6f633038"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.shear.warn.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "645107520b362fa184f9d1b173b105507f354c849bdb4e4f9dee09c7a68bd215"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.silence.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "d6c400b5352524a961ad914530530584caab5d01c9326307ab23def745f45ee1"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.silence.warn.wav",
+    "spec": "48000 mono PCM16 48000 frames",
+    "bytes": 96044,
+    "sha256": "0334ea5d35ab11b550f54ca71834daef4b2286f6eb5a7bd99fbfeee0645556a3"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.stomp.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "0ecf58cace775a8ca9d0e29c1ae5d1a0e9b0dc2d3e3485cc7ef1d6b3955dac38"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.stomp.warn.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "44790d34d927595718c253367a596e2fbdfd90dd8af3154dd6864fb6a98f01cf"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.summon.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "0d4f0a1a1ed6e01ed86da68fd03643aef9ea0315cff46a9d98d3f0e2d915a83e"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.summon.warn.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "fdbd432d776f94d60c64cfccbbe9be9ed35ddfa8824168cbdce56f5e5dbc1aec"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.toll.contact.wav",
+    "spec": "48000 mono PCM16 27216 frames",
+    "bytes": 54476,
+    "sha256": "25227b7861fd7346893b39aaa45fb48d460408d67eca9b2fc475bfd444c5a3c2"
+  },
+  {
+    "path": "afterfall/audio/fx/pattern.toll.warn.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "8807a1f2646505e284bacae03b8842f6745122cec7e093c7d0e2c8475352c26f"
+  },
+  {
+    "path": "afterfall/audio/fx/perfect.wav",
+    "spec": "48000 mono PCM16 24480 frames",
+    "bytes": 49004,
+    "sha256": "1539ce377c88706f7a9e00af5a7bc9824cedf4a82b0087bb5f4ebe2bec2682d2"
+  },
+  {
+    "path": "afterfall/audio/fx/power.clock.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "0e7b8ff5fdaf82167289348b7de6e188d1ff628367e6ee28056f6fa63cf6d82a"
+  },
+  {
+    "path": "afterfall/audio/fx/power.color.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "24ee3f971c66fbc56f2fac4345fafef1d0911d84a449abf54fb080f8868cbd60"
+  },
+  {
+    "path": "afterfall/audio/fx/power.dream.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "2ff7ae4bf8453bacee8076b9ec8d2d887a9ef792be57a52f62f81ddc3f38919d"
+  },
+  {
+    "path": "afterfall/audio/fx/power.fail.wav",
+    "spec": "48000 mono PCM16 31680 frames",
+    "bytes": 63404,
+    "sha256": "271ef6c8e69706d9854daba334f0f1d5233c4fdd0f8115f2562b7298ea57419d"
+  },
+  {
+    "path": "afterfall/audio/fx/power.fractal.wav",
+    "spec": "48000 mono PCM16 42240 frames",
+    "bytes": 84524,
+    "sha256": "99fb12f02681dbbf08769733be7900c84e73b5bef629cf780a4865743c15fc7f"
+  },
+  {
+    "path": "afterfall/audio/fx/power.garden.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "c0c48823f3d9b17690e9f8de0f7c065c344c5cc818860c0e17536153f1848208"
+  },
+  {
+    "path": "afterfall/audio/fx/power.library.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "aec5b03356625a88db7b0fadda7813ad4fd72a065eb5bc7c4d10c1947bb19650"
+  },
+  {
+    "path": "afterfall/audio/fx/power.mobius.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "4a76aec94bd7952a3fc17d4f473093f4b3650975bed1f6062cfd65787b0a5abc"
+  },
+  {
+    "path": "afterfall/audio/fx/power.negative.wav",
+    "spec": "48000 mono PCM16 36960 frames",
+    "bytes": 73964,
+    "sha256": "e4012dd922dae71f7e9c02beb66b6c70b5f02018d118e6f6c6d9c0df156727ad"
+  },
+  {
+    "path": "afterfall/audio/fx/power.nursery.wav",
+    "spec": "48000 mono PCM16 42240 frames",
+    "bytes": 84524,
+    "sha256": "c5dbe26b3aa2c125ca999cc459f6b15e9e62b3478c22fd72caa2e12083248662"
+  },
+  {
+    "path": "afterfall/audio/fx/power.observer.wav",
+    "spec": "48000 mono PCM16 31680 frames",
+    "bytes": 63404,
+    "sha256": "d577ff697d10ee29c73959d57422e12941588e62884348257d5bab297bc5b1b5"
+  },
+  {
+    "path": "afterfall/audio/fx/rail.wav",
+    "spec": "48000 mono PCM16 31008 frames",
+    "bytes": 62060,
+    "sha256": "60b7fd90816e10594314516eafe9ee2b5b1e7dd674c1ae7304de1d073230b1ac"
+  },
+  {
+    "path": "afterfall/audio/fx/rescue.wav",
+    "spec": "48000 mono PCM16 101760 frames",
+    "bytes": 203564,
+    "sha256": "d34303c8571a25cdc46dc83de22e185bd3a49ccb72b3a12ca02cccece3b9b0d0"
+  },
+  {
+    "path": "afterfall/audio/fx/splash.wav",
+    "spec": "48000 mono PCM16 32640 frames",
+    "bytes": 65324,
+    "sha256": "308b02dd4dd95d62644087e3715f12184ed1dd449d3db2068b713aee9d514fc1"
+  },
+  {
+    "path": "afterfall/audio/fx/stamp.wav",
+    "spec": "48000 mono PCM16 16320 frames",
+    "bytes": 32684,
+    "sha256": "2cd10faa3dffd19bba1d4fdf78e5b4e53f2e986d95828708d4da1d3b5ce5a34e"
+  },
+  {
+    "path": "afterfall/audio/fx/swap.wav",
+    "spec": "48000 mono PCM16 10320 frames",
+    "bytes": 20684,
+    "sha256": "c2155b2633511e6acf91beddc51349a2c5a029df94acf0bcea0c9ca57c20b862"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.contact.1.wav",
+    "spec": "48000 mono PCM16 59856 frames",
+    "bytes": 119756,
+    "sha256": "c180274517dc188296df226939ff8b339e0462012fba466206d2ad977efe51d5"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.contact.2.wav",
+    "spec": "48000 mono PCM16 59856 frames",
+    "bytes": 119756,
+    "sha256": "f1415943f5a2ac6a4d877733976f4ae3b5f9594dae0a8bdcb7b5356a251cb886"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.contact.3.wav",
+    "spec": "48000 mono PCM16 59856 frames",
+    "bytes": 119756,
+    "sha256": "1c9befd151f4cce4f6df1a1de99c869ad4faa3db747ee62e7a2f50bfc1fc1bc4"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.miss.1.wav",
+    "spec": "48000 mono PCM16 63840 frames",
+    "bytes": 127724,
+    "sha256": "46b920db2aaa0a063a24030ff1303fbd2d9a116ce2ede3214a7f9c44c414896b"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.miss.2.wav",
+    "spec": "48000 mono PCM16 63840 frames",
+    "bytes": 127724,
+    "sha256": "2cf845fb2a01adde378c2b1b078dde9ae53d71bb3c3b2c807c0e2df55732fc5a"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.miss.3.wav",
+    "spec": "48000 mono PCM16 63840 frames",
+    "bytes": 127724,
+    "sha256": "2cf04d38cb69b34c32301ffb4ed8d1210dfacf6eb1f6d7beda5ccaa29c59a48c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.swing.1.wav",
+    "spec": "48000 mono PCM16 65280 frames",
+    "bytes": 130604,
+    "sha256": "9ff32b297e45d3ea76466dfcd279a110372ab9c993ff537695aa532161157ecd"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.swing.2.wav",
+    "spec": "48000 mono PCM16 65280 frames",
+    "bytes": 130604,
+    "sha256": "a13715f0bc708d47aaa790bc22c404c4e3b3d1ae3371e8bd25977afc2737a107"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.bells.swing.3.wav",
+    "spec": "48000 mono PCM16 65280 frames",
+    "bytes": 130604,
+    "sha256": "4b0940cb50447465c6f8e2b6dd77c87b763e9f40480c187852695dc708e7fbad"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "fedaa3e8875737f95f1c04d4eb96455ec583fecc3227d23f3ac700b165e954b3"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "9082cec1058b41dacbf86069ce07ce1d9a4d27b3f9ef96be6457c5cee031db33"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "7448ff39125a3c722d98cf52ea2066c81e82a3067630fd7859dae96bbabe3396"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.miss.1.wav",
+    "spec": "48000 mono PCM16 23520 frames",
+    "bytes": 47084,
+    "sha256": "f4f648438a18b0fc157095dab49c6d780144c2c33cd8793fba47e70ced7c161f"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.miss.2.wav",
+    "spec": "48000 mono PCM16 21360 frames",
+    "bytes": 42764,
+    "sha256": "d6dac34f5b28ccb608e95add592efb2829ebf7a1e7b1452b7a411c69d6f98a02"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.miss.3.wav",
+    "spec": "48000 mono PCM16 25896 frames",
+    "bytes": 51836,
+    "sha256": "53ef6b798e678db8c5ebd72428d21ba7e9b45c44058b28a015737b66163d4f2b"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.swing.1.wav",
+    "spec": "48000 mono PCM16 22560 frames",
+    "bytes": 45164,
+    "sha256": "46c7f71d857c65ddb550576d4f6214c381f04a2747a934ee77dde1f896be6a6f"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.swing.2.wav",
+    "spec": "48000 mono PCM16 22560 frames",
+    "bytes": 45164,
+    "sha256": "96b69b558fc0f9de278f684957006fd19128e51bb4e20e550350c6d9215cbe5c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.cleaver.swing.3.wav",
+    "spec": "48000 mono PCM16 24456 frames",
+    "bytes": 48956,
+    "sha256": "6c476814cc85974f6084a74cf8922220edda0af4903b17a6b7599c22f5f7c763"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.contact.1.wav",
+    "spec": "48000 mono PCM16 29856 frames",
+    "bytes": 59756,
+    "sha256": "4926f8fe17b0fa767dec92ab5a4924b06714960282239a89fcdd2a2b710119ed"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.contact.2.wav",
+    "spec": "48000 mono PCM16 29856 frames",
+    "bytes": 59756,
+    "sha256": "8b079f33468a7ab79a4a1a805ea9f2e35d04b2b90fbb9c9825005679ba18fc74"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.contact.3.wav",
+    "spec": "48000 mono PCM16 29856 frames",
+    "bytes": 59756,
+    "sha256": "ca5dafde789d8af4551dc990dd58dd9874ce970bb04dc087c8add826da8db17c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.miss.1.wav",
+    "spec": "48000 mono PCM16 33840 frames",
+    "bytes": 67724,
+    "sha256": "1a0fddde6fca413699696ec3666965cd12332a6abcc409d6c10d03272edf7373"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.miss.2.wav",
+    "spec": "48000 mono PCM16 33840 frames",
+    "bytes": 67724,
+    "sha256": "e5943b7e45fcf49005ce52972c52727facfca7b27bd0857e02d0c36c30bd0504"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.miss.3.wav",
+    "spec": "48000 mono PCM16 33840 frames",
+    "bytes": 67724,
+    "sha256": "6705d9a76b9368da2d90d2901e8e8226ad527d0d9cafc6edb6d1f186cad853e7"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.swing.1.wav",
+    "spec": "48000 mono PCM16 35280 frames",
+    "bytes": 70604,
+    "sha256": "cafd2c77b9fbe7126c25bc342d3d2ae106b871550d3087afab30bdf84a2a33ef"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.swing.2.wav",
+    "spec": "48000 mono PCM16 35280 frames",
+    "bytes": 70604,
+    "sha256": "a53bc9bd54a0a451b424b35ee3515cef3718c6680007d4d9c2f96e5cec46e74d"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.fangs.swing.3.wav",
+    "spec": "48000 mono PCM16 35280 frames",
+    "bytes": 70604,
+    "sha256": "23b830e16259c65d6cfbb819904c366107adc0b4164226e9cd83ba5c6bac941a"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "ff4097157527952750d33dd0217e208453e48e769ae1a18803dff6b4c0276e58"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "61ddf585cdab730a985b82ba8eb5cb125af1487f436c2ec7857ff3ce8539c5b0"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "2f0c9e9007986952081d920bb8896ef890598441281dc468a14b5256fed7fcf4"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.miss.1.wav",
+    "spec": "48000 mono PCM16 19200 frames",
+    "bytes": 38444,
+    "sha256": "ba3b03c4ed29e0910496f7393e483b370c460231cf7d5e5a307d57f0b93ca4e4"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.miss.2.wav",
+    "spec": "48000 mono PCM16 19200 frames",
+    "bytes": 38444,
+    "sha256": "42b5abc5544316fa92f3b41b87158fed73f4dce5bfd58deb89c1db0d629c1674"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.miss.3.wav",
+    "spec": "48000 mono PCM16 19200 frames",
+    "bytes": 38444,
+    "sha256": "da3f84d74189d6bb18d9959f99c83a512bfdfee29373549fe3e3e295f3e4d887"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.swing.1.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "750775bc5c46dab0328b7ff0e4c679b5b8a4afd99304a3bb5438a80cc9b1c660"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.swing.2.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "1563655c3858b3db1a7c551b0ff1993e0215b03bd9e9be749e57e37a275c3281"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.gauntlets.swing.3.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "10d3caa2153b5d50f25e87ff28a1dc11fa4de4c27bf3f0a7ea2e5af0521396aa"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "012c89ab480ead12e9c33b3eaeb91d389e928f3ded5a292986039c9b6a40ceeb"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "bfa60b3333d60667f922505c5123e426e2b923e82a2d56b8774efce248afa7bc"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "efe3e286ea5a5e934773649b980c8b88079b53830a7f4010384de59c93217b10"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.miss.1.wav",
+    "spec": "48000 mono PCM16 23520 frames",
+    "bytes": 47084,
+    "sha256": "cc5a7933500e3ea1906604f2538af77274e570b02471e70e309c1ef82cd5c6f8"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.miss.2.wav",
+    "spec": "48000 mono PCM16 21840 frames",
+    "bytes": 43724,
+    "sha256": "610b84a9c6ae6f9a5ef3a962161b79bff1ffda37419c24e008227c3c2cc08188"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.miss.3.wav",
+    "spec": "48000 mono PCM16 25896 frames",
+    "bytes": 51836,
+    "sha256": "688da4ab7aa8494996febb2ac826966ac120a5db0fd678b7cb4cd7fdcc79cdab"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.swing.1.wav",
+    "spec": "48000 mono PCM16 23280 frames",
+    "bytes": 46604,
+    "sha256": "40c844451d3cbbb4fe0b7525860314984ef20aaa70414c7c35c1f3e5006dd03d"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.swing.2.wav",
+    "spec": "48000 mono PCM16 23280 frames",
+    "bytes": 46604,
+    "sha256": "7e39674eac7af6f2b932603eca4a29aac2b282510a505dfe7ca597f6c40a1697"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.greatsword.swing.3.wav",
+    "spec": "48000 mono PCM16 24456 frames",
+    "bytes": 48956,
+    "sha256": "6d34fa4efe858b0a89c2a8ae09cdcf87e7d41d4ff59014f55135b8cd37dec1aa"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "ecb42391cc05996161056a2c0625077e8cf4c9aee07ad4def739b47bfda353f7"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "3f6a36ac2b722333ad0421b41aa0ea115b24e317308b5817843566aeb88f8d08"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "9617fe697b7ad90a03ef47b2001f261e57500d0f637b7a31fc76d0d723d571cf"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.miss.1.wav",
+    "spec": "48000 mono PCM16 24960 frames",
+    "bytes": 49964,
+    "sha256": "fedeab1b510ca950e104c11431725d41c1e842fbfbc782c3247390c3fb010432"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.miss.2.wav",
+    "spec": "48000 mono PCM16 24960 frames",
+    "bytes": 49964,
+    "sha256": "7ab492c72f41fb9b8b61cf57f4db31aa0b449859e1e44aee263d039cb9ee988e"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.miss.3.wav",
+    "spec": "48000 mono PCM16 24960 frames",
+    "bytes": 49964,
+    "sha256": "b044a543667a05e72875761cd3fc1ca0a10cc38fa1e6bf00aabd4994b2018a79"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.swing.1.wav",
+    "spec": "48000 mono PCM16 26400 frames",
+    "bytes": 52844,
+    "sha256": "8c1c3703671496bb0acd2ef69df573786cdbb0bfb10031dac2add5ececa7ccf1"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.swing.2.wav",
+    "spec": "48000 mono PCM16 26400 frames",
+    "bytes": 52844,
+    "sha256": "33bc69a61a44829534a321dc19d6749084a3f444215add1e091467418a4fe4c2"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.grimoire.swing.3.wav",
+    "spec": "48000 mono PCM16 26400 frames",
+    "bytes": 52844,
+    "sha256": "b286d76a93d2fd454150d8cd5b4ba81a309880f1342e6726dcf0cf766db06b83"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "14e9331128b684673d387176756868c61c75fec9ad6ea45ab0954445a8e49d82"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "599555328f543f72a5c67638d785c1fc39a3d3ff7d7aa11ed8f835412acb78bd"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "f249b430215bfa64914c6332965ee5d64b7418580646fa9ab40d3326d8f8398c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.miss.1.wav",
+    "spec": "48000 mono PCM16 17760 frames",
+    "bytes": 35564,
+    "sha256": "dd06386bebb590476066bac1416b646505ee1b37429871ed83def571dd76f207"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.miss.2.wav",
+    "spec": "48000 mono PCM16 16176 frames",
+    "bytes": 32396,
+    "sha256": "c55652efccfaafedfae7a33f6ee577d0355aee581e5dc2bf9fdcaf4126e199d5"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.miss.3.wav",
+    "spec": "48000 mono PCM16 19502 frames",
+    "bytes": 39048,
+    "sha256": "194dade332aa8f5cb6bd99ed487a456eaa339dd5595814d3189cb1381e21c0ca"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.swing.1.wav",
+    "spec": "48000 mono PCM16 16464 frames",
+    "bytes": 32972,
+    "sha256": "d54c9b3d70e9ed28c8ecf4692a691d2c180830d4cc518ed8d62ef611f73d57cf"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.swing.2.wav",
+    "spec": "48000 mono PCM16 16464 frames",
+    "bytes": 32972,
+    "sha256": "f86078d066d9cca5588bf7147ccf0d11c781bbedf8c40fd58b81470465ca7842"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.hourglass.swing.3.wav",
+    "spec": "48000 mono PCM16 18062 frames",
+    "bytes": 36168,
+    "sha256": "4fd4dec999d41d33eddc43025bd841a8bd040781b403cd45e694ded06f5d644f"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.contact.1.wav",
+    "spec": "48000 mono PCM16 29616 frames",
+    "bytes": 59276,
+    "sha256": "7938bcdd932f204af23cac32bebe59eb12a50b1503eef14095cae6f9b564980f"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.contact.2.wav",
+    "spec": "48000 mono PCM16 29616 frames",
+    "bytes": 59276,
+    "sha256": "fa41a42c2f52f20448e7163cb735a7e954e8bb61bfcef671460183b5baccc717"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.contact.3.wav",
+    "spec": "48000 mono PCM16 29616 frames",
+    "bytes": 59276,
+    "sha256": "bd24d32ba2473c7f423b334dbe488a5d5d0d1db61ad53b6e1cd18c11465821a9"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.miss.1.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "49befd2a573894813eb66b81f11b42665e08cb074e6d09664420b639a40759a4"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.miss.2.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "1b8e83b3ce960a9fdf3abb42ab25d559631cbf275c758ccbb778d3b4a2767080"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.miss.3.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "94f7f0db13ca8b872802886babf8257d29be03f1b95c864b56956738f1b518f3"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.swing.1.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "ede92f23a0a68844dcd6f40ece1ed18c6db42d908c316343726bbeef9b7f49d8"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.swing.2.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "06cc4aecc28f5bc02d92b5de797360754bb27dd851aa793d3b501e2a449fdce2"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.razor.swing.3.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "b7b9e2be5ecf775f1c2fe134fca8877c3a3aa62b8ab0e2a33331e7da06ef3b1c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.contact.1.wav",
+    "spec": "48000 mono PCM16 29136 frames",
+    "bytes": 58316,
+    "sha256": "0a1aabd4c5e672adf490064422e9c1b73e3bcf7831773a95aeadac62ee304afc"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.contact.2.wav",
+    "spec": "48000 mono PCM16 29136 frames",
+    "bytes": 58316,
+    "sha256": "c0bd7fe58cb05def5b71162f96f7ea64e1ed61276a68bf3aadb770060df0d902"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.contact.3.wav",
+    "spec": "48000 mono PCM16 29136 frames",
+    "bytes": 58316,
+    "sha256": "606303e12dd57c09d2aef3c8945d6847721e170ec80c5554fb6c1418f023f780"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.miss.1.wav",
+    "spec": "48000 mono PCM16 33120 frames",
+    "bytes": 66284,
+    "sha256": "2a18dd04ee3ec4ca7c42d1105564fcc91a906127308a2e3f5077eaf104da9b78"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.miss.2.wav",
+    "spec": "48000 mono PCM16 33120 frames",
+    "bytes": 66284,
+    "sha256": "81d33b822b654196a2eb57e950b47147a53375d9e6ae746500ce2626a09ed10e"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.miss.3.wav",
+    "spec": "48000 mono PCM16 33120 frames",
+    "bytes": 66284,
+    "sha256": "d914bcd168bd2f66d763a5ef17fc191d366f9d78197bf10b4be201a7f5f1472a"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.swing.1.wav",
+    "spec": "48000 mono PCM16 34560 frames",
+    "bytes": 69164,
+    "sha256": "2c30afe65a70f92ae2c129c8e69178b14adad8d427fb997a545119d0f90ec0b9"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.swing.2.wav",
+    "spec": "48000 mono PCM16 34560 frames",
+    "bytes": 69164,
+    "sha256": "2ae337c77c0153d3e3b8ae8d3a170a3b84a27442aed1ee9d21a0e5fceecd7963"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.scythe.swing.3.wav",
+    "spec": "48000 mono PCM16 34560 frames",
+    "bytes": 69164,
+    "sha256": "5c38c732fbb9dd7ae826a20297dbb3184faf675b4eba7958929f3f76d0406490"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "7815f57688c7ac9484d8424a934a7ae32a8b0955c7858a6d047b503961799421"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "fa7e2d267a5c87a35ed91ea0fdd2f96773bfeb8b24009117d4ec7d4fe05f440b"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "c780abd619ed1078ee2543538860bddbefd9bff74fad9bdd0f9939e6f3c28a34"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.miss.1.wav",
+    "spec": "48000 mono PCM16 20160 frames",
+    "bytes": 40364,
+    "sha256": "a1e44e1d0fa3f76336d408ffeced2affc355614c0b8f0ae79c3922cc9f15414e"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.miss.2.wav",
+    "spec": "48000 mono PCM16 18576 frames",
+    "bytes": 37196,
+    "sha256": "cb1643d028c2c7462fb6c592ab5f6288ce344ec319dab3ad4b5e532e1d6f208f"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.miss.3.wav",
+    "spec": "48000 mono PCM16 21902 frames",
+    "bytes": 43848,
+    "sha256": "1a876f7f9b0d0ff162994b7dc6c7e66da434ae04b568aee13bd88636991b9d81"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.swing.1.wav",
+    "spec": "48000 mono PCM16 21600 frames",
+    "bytes": 43244,
+    "sha256": "71a59f89ec90eacaf6d2e2c667b41fb8a789a2cb87b277a4e931dd499c09905c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.swing.2.wav",
+    "spec": "48000 mono PCM16 20016 frames",
+    "bytes": 40076,
+    "sha256": "b9ec4305a38c23b828362f13a6d2498eaad3d81f41a0053b2f6819e4f36b37ac"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.spear.swing.3.wav",
+    "spec": "48000 mono PCM16 23342 frames",
+    "bytes": 46728,
+    "sha256": "c58268e35f27cab39887b0ea65215c11f345eca32478563f5822a5786f67e28c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "b84bcdb18363ff4d0824009080e55959268d4cd8145791d811d107d313c9f499"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "778723e1aefca540dde193cb98bd60bc83ab41728a99b2c81ab7ff8dd17a64ca"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "58e38753e25df6cd4e1104c5819054769f10fc455c4dc31b438c4db78d7b4644"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.miss.1.wav",
+    "spec": "48000 mono PCM16 23040 frames",
+    "bytes": 46124,
+    "sha256": "e8b951b09044d21b85140a1591f40c56a3a456427dc4bd11e50a0307258ddb7d"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.miss.2.wav",
+    "spec": "48000 mono PCM16 23040 frames",
+    "bytes": 46124,
+    "sha256": "aa17666af46282399d8e83b7e2aa9534164b27f7608f94ffc5f847f16fe3bcbd"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.miss.3.wav",
+    "spec": "48000 mono PCM16 23040 frames",
+    "bytes": 46124,
+    "sha256": "24f6e6e22f4d629aa6f04ec25cc3dc19368c671628f9397175b420db11843dad"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.swing.1.wav",
+    "spec": "48000 mono PCM16 24480 frames",
+    "bytes": 49004,
+    "sha256": "0e28a9aac91b5255d808ed7822aaa9333721299faf8dd83c0877ab98a7190368"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.swing.2.wav",
+    "spec": "48000 mono PCM16 24480 frames",
+    "bytes": 49004,
+    "sha256": "ee22ad6ee76e5f0e0d99722b20a400b17fcc312d29c59c184b23abca79b932cb"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.thread.swing.3.wav",
+    "spec": "48000 mono PCM16 24480 frames",
+    "bytes": 49004,
+    "sha256": "f919dfe33a4b9e7185c188298105979d902ea59aa79c91e62d19b20490e840b3"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.contact.1.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "749b9c93bb781b8569a831187bcb2f6ad0a38f3f390948775716c1199f852b5c"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.contact.2.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "1856f165cb98a4629c84a47ab34c4757a72303d0d2ea9c82acbf7106bed50105"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.contact.3.wav",
+    "spec": "48000 mono PCM16 23904 frames",
+    "bytes": 47852,
+    "sha256": "f2592d9dc96c3cc044b2206086941c5f85c6396eb94b095fcbf496fb5d7e0aac"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.miss.1.wav",
+    "spec": "48000 mono PCM16 17760 frames",
+    "bytes": 35564,
+    "sha256": "4847923f522e2abc34404a4ae58b5b179582cc61b8de4867b0c52c166755c2d0"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.miss.2.wav",
+    "spec": "48000 mono PCM16 16176 frames",
+    "bytes": 32396,
+    "sha256": "f8eeca56871083587387ac3c5e6d8178a16109105cd92f82d8bf975524cb94bd"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.miss.3.wav",
+    "spec": "48000 mono PCM16 19502 frames",
+    "bytes": 39048,
+    "sha256": "5883fbff57f4a926028f63f0ffbc8067b0854ba5970a62c27041b0e0cdce7d00"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.swing.1.wav",
+    "spec": "48000 mono PCM16 16320 frames",
+    "bytes": 32684,
+    "sha256": "15ecb6bd3d8533781a6a7a56b809bb089001ce918af1a6c5babb00f0874400ff"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.swing.2.wav",
+    "spec": "48000 mono PCM16 14736 frames",
+    "bytes": 29516,
+    "sha256": "01f38caef7cfc3d2a8c15756da7a59ce103082e8ef6e9b67ea6a20fad8743899"
+  },
+  {
+    "path": "afterfall/audio/fx/weapon.whip.swing.3.wav",
+    "spec": "48000 mono PCM16 18062 frames",
+    "bytes": 36168,
+    "sha256": "11917f3ef2e7e7374cd8019cd110a0858ee9784365f02639350f7b647453f063"
+  },
+  {
+    "path": "afterfall/audio/fx/window.wav",
+    "spec": "48000 mono PCM16 64800 frames",
+    "bytes": 129644,
+    "sha256": "343124bb08ffc01e64584b595b9683b5dfe611f8479bc6e769e9859673b97ddf"
+  },
+  {
+    "path": "afterfall/audio/music.json",
+    "spec": "data",
+    "bytes": 11053,
+    "sha256": "8516a38317194aa87ecb15c21a217f8052bb1e3101af832e70c3f9a40bb37cb8"
+  },
+  {
+    "path": "afterfall/audio/music/angel/air.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "282d81e35499861c215550cbca989a1865080843f40809e1b4ac4cbf0872143e"
+  },
+  {
+    "path": "afterfall/audio/music/angel/cue.json",
+    "spec": "data",
+    "bytes": 403,
+    "sha256": "a574855b763579f87798686776a2849422ded53935c46c1c7b6fce88e1f48984"
+  },
+  {
+    "path": "afterfall/audio/music/angel/danger.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "aaac5b889a990f310b50b950507bd5c62818a8454d59e8f11f126a9f3e10d1c2"
+  },
+  {
+    "path": "afterfall/audio/music/angel/motif.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "22515a3ded245c0380e18c60a174187104319919aad1c4f97c8d86ef163001a6"
+  },
+  {
+    "path": "afterfall/audio/music/angel/pulse.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "d6497faa841c972f73be0de014a87faec48637085b6fda506d84c0dda57e4fce"
+  },
+  {
+    "path": "afterfall/audio/music/archivist/air.wav",
+    "spec": "48000 stereo PCM16 2346667 frames",
+    "bytes": 9386712,
+    "sha256": "3bbffc99888fe1d47fb3ef86767fd587a5d460ac217fbee02150de4bec22e9e5"
+  },
+  {
+    "path": "afterfall/audio/music/archivist/cue.json",
+    "spec": "data",
+    "bytes": 427,
+    "sha256": "f403d5cab8a604b44279509a905f2e3b6dc4d31b0705f0d40bd2b212ed471ca0"
+  },
+  {
+    "path": "afterfall/audio/music/archivist/danger.wav",
+    "spec": "48000 stereo PCM16 2346667 frames",
+    "bytes": 9386712,
+    "sha256": "798db24c8ee5f5a0e21ac753f36971ef66bff38a814b95edf2f7b874a2ac1a27"
+  },
+  {
+    "path": "afterfall/audio/music/archivist/motif.wav",
+    "spec": "48000 stereo PCM16 2346667 frames",
+    "bytes": 9386712,
+    "sha256": "5c8ccabced4a54a3f68a4c3da569c58ea46a744ba693828c11eed05ae321fb2f"
+  },
+  {
+    "path": "afterfall/audio/music/archivist/pulse.wav",
+    "spec": "48000 stereo PCM16 2346667 frames",
+    "bytes": 9386712,
+    "sha256": "7854ec4523bf89648877bea081d6793b3762e5a8308fe115940ab8c3e86ef0a9"
+  },
+  {
+    "path": "afterfall/audio/music/cathedral/air.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "1cbd74fd214466f9b9f95fac23ca183e5901f6d35e1ca3d75c558c5fa08b31d2"
+  },
+  {
+    "path": "afterfall/audio/music/cathedral/cue.json",
+    "spec": "data",
+    "bytes": 417,
+    "sha256": "368b5ebeaa9cb01640ee74e05c9c1a40aa2fc90602171c9ce19908eb3fc42607"
+  },
+  {
+    "path": "afterfall/audio/music/cathedral/danger.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "8c6769db55a1ceb0d81052af80baaae5ceb2c465bf3e810d451aba36f1bec90c"
+  },
+  {
+    "path": "afterfall/audio/music/cathedral/motif.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "13002288551f23612ce76ca020129a3ae59da136601d274b63ee16220e0a3036"
+  },
+  {
+    "path": "afterfall/audio/music/cathedral/pulse.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "275db7683a3b6c6a16f3cd4452158075c3867c0fbd253c32baeb6dd48d559322"
+  },
+  {
+    "path": "afterfall/audio/music/chorus/air.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "0a1199692535cf3793e12687c35981df9c6593367ab7314b03088e9d3c4d8650"
+  },
+  {
+    "path": "afterfall/audio/music/chorus/cue.json",
+    "spec": "data",
+    "bytes": 401,
+    "sha256": "5b3e1c08ebc0716b1fa85ff12401f5c5e5ffaa7b6c04e6c8761ac9cff8028ea6"
+  },
+  {
+    "path": "afterfall/audio/music/chorus/danger.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "080c7829363d0ac59484b52cbc264c3a52d71c2be7303e540a3c2c2345bb813e"
+  },
+  {
+    "path": "afterfall/audio/music/chorus/motif.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "ce0e34ce0981c0e5bba84fd20d5a524334c975d9826e8c1ebd77472d92302252"
+  },
+  {
+    "path": "afterfall/audio/music/chorus/pulse.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "e1a261630dd050ce14131675d302c8779a07210d3c9424f0122b0179193f1dab"
+  },
+  {
+    "path": "afterfall/audio/music/clock/air.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "dfc7dcbb05c46dbb3ec23327891aa4a923a27f830a5064c8a38380348325f2ec"
+  },
+  {
+    "path": "afterfall/audio/music/clock/cue.json",
+    "spec": "data",
+    "bytes": 419,
+    "sha256": "672fe1e6dbf4d9651e135057b6c0a6d287f3874997cd134cd294343f479a51b2"
+  },
+  {
+    "path": "afterfall/audio/music/clock/danger.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "ef0833b931283e23df426bf94c1d645e81aa8cca3cc448476328474e183d65e6"
+  },
+  {
+    "path": "afterfall/audio/music/clock/motif.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "7ddfde15cb157bf81ff8688e008dece789f7a7fd244dd7a1116078d77086a176"
+  },
+  {
+    "path": "afterfall/audio/music/clock/pulse.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "ff3e6e7bd4f775bdd891f218d9f6edd1196fe08ac5a9c126c52f5ccea9d05a87"
+  },
+  {
+    "path": "afterfall/audio/music/color/air.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "312ee11ee8d542f65380fb7d20a830ff95a35b41369ee6d63877dbd56976bb9c"
+  },
+  {
+    "path": "afterfall/audio/music/color/cue.json",
+    "spec": "data",
+    "bytes": 422,
+    "sha256": "701720062189e32b2c278640ac91c4a0e38c03ff510ee204e9a3e968d76d3f26"
+  },
+  {
+    "path": "afterfall/audio/music/color/danger.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "4d80df5454c418b68e69c22cc8f11c4fe06cbbbc218ea35fdf7c3b42d8ccf2db"
+  },
+  {
+    "path": "afterfall/audio/music/color/motif.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "606474a03b925be38409c33450e0499286e7719b992c1bae79d11680d2da12b3"
+  },
+  {
+    "path": "afterfall/audio/music/color/pulse.wav",
+    "spec": "48000 stereo PCM16 2640000 frames",
+    "bytes": 10560044,
+    "sha256": "e0db0c83dcb9b0e7d75432852e2ac82ea93ab6ced25c1b380822e2f951b3822e"
+  },
+  {
+    "path": "afterfall/audio/music/courier/air.wav",
+    "spec": "48000 stereo PCM16 3017143 frames",
+    "bytes": 12068616,
+    "sha256": "6ca861a736ea52f58402c2c430add863f8c4103a36ca732f3b42d920bcd6888c"
+  },
+  {
+    "path": "afterfall/audio/music/courier/cue.json",
+    "spec": "data",
+    "bytes": 403,
+    "sha256": "ec0a8b46f19c49e454ec78f157089595ee8a6ca7a8acb03957326481a3ec21e4"
+  },
+  {
+    "path": "afterfall/audio/music/courier/danger.wav",
+    "spec": "48000 stereo PCM16 3017143 frames",
+    "bytes": 12068616,
+    "sha256": "709bcd105315733f23c7dbbfa5f0bb540ace12409309842de25ecf1b7fa52cfe"
+  },
+  {
+    "path": "afterfall/audio/music/courier/motif.wav",
+    "spec": "48000 stereo PCM16 3017143 frames",
+    "bytes": 12068616,
+    "sha256": "ba7843d7ec9477f7d70f36fbe77542225924a317702fc7aae7c2946ace6cf5b0"
+  },
+  {
+    "path": "afterfall/audio/music/courier/pulse.wav",
+    "spec": "48000 stereo PCM16 3017143 frames",
+    "bytes": 12068616,
+    "sha256": "6bb4d26a9bab51a96d3236a48bad42f22cff0bde86e245a9e5460b4c4f5194b5"
+  },
+  {
+    "path": "afterfall/audio/music/distance/air.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "ada14a3564c474bbbf56c361a2730575cbd9071cd70b4095a7f73df1a0048718"
+  },
+  {
+    "path": "afterfall/audio/music/distance/cue.json",
+    "spec": "data",
+    "bytes": 417,
+    "sha256": "9cb4afb5f14d20d444e87dfc9e49d8ed4de5d91cca073dc6b6ac58fdf134d0a1"
+  },
+  {
+    "path": "afterfall/audio/music/distance/danger.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "310160a1d06171ebcc36614d2f8c931035e59590fbb6eabc6c1d162bc9070d04"
+  },
+  {
+    "path": "afterfall/audio/music/distance/motif.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "19877dc072578910b9659b7d3bb3c423f93306affa6a351fd96c2809d07d3ba1"
+  },
+  {
+    "path": "afterfall/audio/music/distance/pulse.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "284a4742ea737ef8e4dd480f00cc58c2b89443e75bde385c6429f0dfcc68d7b1"
+  },
+  {
+    "path": "afterfall/audio/music/dream/air.wav",
+    "spec": "48000 stereo PCM16 2534400 frames",
+    "bytes": 10137644,
+    "sha256": "68169bb4e03274ea67b3df9c2c954d85a4bbadf1351a25c057aba7f758f21134"
+  },
+  {
+    "path": "afterfall/audio/music/dream/cue.json",
+    "spec": "data",
+    "bytes": 416,
+    "sha256": "eb2e03f7c104fb6dc594be0c6bb7dec3d838a5daa068ae818aad7efc4ca4d0d1"
+  },
+  {
+    "path": "afterfall/audio/music/dream/danger.wav",
+    "spec": "48000 stereo PCM16 2534400 frames",
+    "bytes": 10137644,
+    "sha256": "c85b27d026efba911a7b70a4c57ab21fe4de46900a2057173109a9696c576ced"
+  },
+  {
+    "path": "afterfall/audio/music/dream/motif.wav",
+    "spec": "48000 stereo PCM16 2534400 frames",
+    "bytes": 10137644,
+    "sha256": "74a83a3be4a9c08a0627116bf21ab4e0b59c89a357784ef56f1aebaee1852957"
+  },
+  {
+    "path": "afterfall/audio/music/dream/pulse.wav",
+    "spec": "48000 stereo PCM16 2534400 frames",
+    "bytes": 10137644,
+    "sha256": "4011dbca3b1affd8bb0bc521a64dd0e530baac836bc635f957774f3371249e20"
+  },
+  {
+    "path": "afterfall/audio/music/fractal/air.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "8e04aebd548e9dc635b0ea8dae2120d95742bca3a54643f57148c0b1d07f6a63"
+  },
+  {
+    "path": "afterfall/audio/music/fractal/cue.json",
+    "spec": "data",
+    "bytes": 420,
+    "sha256": "69cef00775732416fbaa01fe2fa7f227931524db376c1d644d5da3546ff274a7"
+  },
+  {
+    "path": "afterfall/audio/music/fractal/danger.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "4547d911d25e4e187ee74b4d4e28ebcc9a0fcb87cd2a069005985405fc245ec5"
+  },
+  {
+    "path": "afterfall/audio/music/fractal/motif.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "9ef8e987851febd45ac99998d8b6e0b4f7aeeb7c902972253e5a849e70ddf674"
+  },
+  {
+    "path": "afterfall/audio/music/fractal/pulse.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "780e1ba9c0e5a15ea94f88badb4e191e68b83376d6ff2523dd4e56494b38b78e"
+  },
+  {
+    "path": "afterfall/audio/music/garden/air.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "f24ef33a048a3520f20a66c2482adccb8f79192eee6fc8cc55466c41e7bcf5d0"
+  },
+  {
+    "path": "afterfall/audio/music/garden/cue.json",
+    "spec": "data",
+    "bytes": 424,
+    "sha256": "e43a6eab910f4cc8e59d686f3ae3841039627c0749418381912baaa539e029be"
+  },
+  {
+    "path": "afterfall/audio/music/garden/danger.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "29cf94691e266af5c80e1447cb2096877e4b3dd0bafaa832e87799bfa3de3d37"
+  },
+  {
+    "path": "afterfall/audio/music/garden/motif.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "574769af9f33ac48f4a6ac07728090d735786379f2fff0d28679749661e6775a"
+  },
+  {
+    "path": "afterfall/audio/music/garden/pulse.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "a7aa33f2f8e5b9bfb982d42d08de9dd9c1a03f1a9a8686a685764efe14119956"
+  },
+  {
+    "path": "afterfall/audio/music/god/air.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "096eeaa37cfa3f788f91a0e85312d5fdae5b449a0989eeecf584e77ffab0c65e"
+  },
+  {
+    "path": "afterfall/audio/music/god/cue.json",
+    "spec": "data",
+    "bytes": 391,
+    "sha256": "94da2e83d318321907db0550c8f4c40fbd12f16ee4692952b319aedbe161f2fe"
+  },
+  {
+    "path": "afterfall/audio/music/god/danger.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "42eb8f86c00894cccdd021333c60a14dec91db3bbaab65a53142bcd250e55a0b"
+  },
+  {
+    "path": "afterfall/audio/music/god/motif.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "cf2c9572fa2bb65527fd9ed4fcfee9d673ca1cd25817ccb85771a08c9523c400"
+  },
+  {
+    "path": "afterfall/audio/music/god/pulse.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "856a8d0a0abd7491f51817e253e1e2dc5f56c2eff25c9019914613702a7a0d5d"
+  },
+  {
+    "path": "afterfall/audio/music/letter/air.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "efca38e4b03f92b9b5afe7a4d3e29149cc7d7c4c0e9e32149905b91aa775d786"
+  },
+  {
+    "path": "afterfall/audio/music/letter/cue.json",
+    "spec": "data",
+    "bytes": 412,
+    "sha256": "9d451c94b527ea3d16664f21ff7b4546625a982806ad8eb531faf00ba1d9c762"
+  },
+  {
+    "path": "afterfall/audio/music/letter/danger.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "57c1a39dedbe40d19364a7cc5c5e064f12ba2823e49d8fc311a9e0025bfea78b"
+  },
+  {
+    "path": "afterfall/audio/music/letter/motif.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "73a70aaa434b585715e31f2bd121e0dca83563cce643355d6504ab71bdfc9b6f"
+  },
+  {
+    "path": "afterfall/audio/music/letter/pulse.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "103edddbf178bd67f593d32ac3511dd6bf27f033f186168ecdf6369649cc0475"
+  },
+  {
+    "path": "afterfall/audio/music/library/air.wav",
+    "spec": "48000 stereo PCM16 3379200 frames",
+    "bytes": 13516844,
+    "sha256": "312777de392fdde071432bb247aa62e9930751fbb9b8cb8d58dc1c2d5d6d9c0e"
+  },
+  {
+    "path": "afterfall/audio/music/library/cue.json",
+    "spec": "data",
+    "bytes": 420,
+    "sha256": "186c7a86bbb2e7772fa074ec86e96d1b2429461db8c4b36fb19bd2b15517679a"
+  },
+  {
+    "path": "afterfall/audio/music/library/danger.wav",
+    "spec": "48000 stereo PCM16 3379200 frames",
+    "bytes": 13516844,
+    "sha256": "cbc5ea1d12c1f97504d2fc3ffa74680c43913e885ac03a6a9da2d5bd008e3391"
+  },
+  {
+    "path": "afterfall/audio/music/library/motif.wav",
+    "spec": "48000 stereo PCM16 3379200 frames",
+    "bytes": 13516844,
+    "sha256": "1803c1009c387fe3cc580097af3f6787c1c354f0146e8e90796bf7d9a97d1579"
+  },
+  {
+    "path": "afterfall/audio/music/library/pulse.wav",
+    "spec": "48000 stereo PCM16 3379200 frames",
+    "bytes": 13516844,
+    "sha256": "1a27130df5c5ff4f0d97ac3d8c5a503f18099a80c41c02aa632d79ffe58e2092"
+  },
+  {
+    "path": "afterfall/audio/music/mobius/air.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "05e9888d3689ffcda07998914d398fd65488611da044d2344540cf31329b41b5"
+  },
+  {
+    "path": "afterfall/audio/music/mobius/cue.json",
+    "spec": "data",
+    "bytes": 432,
+    "sha256": "0eb60bd19312b1c72281ba8857ab9bb1f9f3f3766a437657a60af0ce6afe194c"
+  },
+  {
+    "path": "afterfall/audio/music/mobius/danger.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "17a02478b611ec868e8880eb2cef3abd2b744c3b21a539584b6b889d4cae293c"
+  },
+  {
+    "path": "afterfall/audio/music/mobius/motif.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "235eed471cfd48221ca1536f14bfd8a88c9c06f086c54d3606f04a5b02e34779"
+  },
+  {
+    "path": "afterfall/audio/music/mobius/pulse.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "6d0f632090f4eea7f8919404c5aaf3a294d1ae28f814c71765dbff592d5a179f"
+  },
+  {
+    "path": "afterfall/audio/music/negative/air.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "d46fd93c4cdb482adc5b382cf3e06d600ea8e49596884091c8509101bc12d30b"
+  },
+  {
+    "path": "afterfall/audio/music/negative/cue.json",
+    "spec": "data",
+    "bytes": 424,
+    "sha256": "9017e324f37ddfaec7f0595018ab0448fbaef8d4be5abbc2efe6ea5e9fc50ce8"
+  },
+  {
+    "path": "afterfall/audio/music/negative/danger.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "fc8cc6879bf361069376a637664c8b41079d239a61810b81ef2e1482ae33a6e5"
+  },
+  {
+    "path": "afterfall/audio/music/negative/motif.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "ab84cc8673ea4673f79ef39618a43cbff444cf97e140fb2306063db1a68346e7"
+  },
+  {
+    "path": "afterfall/audio/music/negative/pulse.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "f2913ce210f81dd0eaac96d0a2118aa5c259a55f11e04053ef4c62560562a1d6"
+  },
+  {
+    "path": "afterfall/audio/music/ninth/air.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "17481782a6b5f2254e2da4d9b21166c6f8fa41c798737f85feb7adb3f9881656"
+  },
+  {
+    "path": "afterfall/audio/music/ninth/cue.json",
+    "spec": "data",
+    "bytes": 408,
+    "sha256": "c4485ddc90b2a6c393cb54d1750bf90c4da96dddf1405c5af7db697d7efadfff"
+  },
+  {
+    "path": "afterfall/audio/music/ninth/danger.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "9dcb77e03e51c72c0e079684a74659b1c1c2128a562768b69d35ead0080bbeec"
+  },
+  {
+    "path": "afterfall/audio/music/ninth/motif.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "b174ae04049fb09162e0eef47ad99e9ca48aa13deb30a481e6b012eb3a899cbc"
+  },
+  {
+    "path": "afterfall/audio/music/ninth/pulse.wav",
+    "spec": "48000 stereo PCM16 2112000 frames",
+    "bytes": 8448044,
+    "sha256": "8777450831eb3ef82646a640e09f1d4b8f95627b5333061710434615af1c4c0c"
+  },
+  {
+    "path": "afterfall/audio/music/nursery/air.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "7318cb548ea437d6f81265c4b067f743da0ba1f3148b374d9bc07a76a1935a48"
+  },
+  {
+    "path": "afterfall/audio/music/nursery/cue.json",
+    "spec": "data",
+    "bytes": 419,
+    "sha256": "27a50a2e36116d2acd69250f6af5dac80b3a36ded215d9267035ab868ec67a8f"
+  },
+  {
+    "path": "afterfall/audio/music/nursery/danger.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "48f8e83475022c92294a01d5291e6093559d00ab1b36a6547689bd4532fc7eb8"
+  },
+  {
+    "path": "afterfall/audio/music/nursery/motif.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "9c6e9c82d3feda850d806211bbc1c0156a9d54f05411e1e04f431af73a713226"
+  },
+  {
+    "path": "afterfall/audio/music/nursery/pulse.wav",
+    "spec": "48000 stereo PCM16 3520000 frames",
+    "bytes": 14080044,
+    "sha256": "819772f699cfa4053effcdb9e550def88d6c1bd4868d926fdf6e5a8197ed060c"
+  },
+  {
+    "path": "afterfall/audio/music/observer/air.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "23d25feb428e1925d3e988ee8942b30607ffc4479a07321f7de4062c80952cc2"
+  },
+  {
+    "path": "afterfall/audio/music/observer/cue.json",
+    "spec": "data",
+    "bytes": 420,
+    "sha256": "964b2d79eb2b6c1ac0ce4837a11bb2fc27d64d1f4daa830eaa69dc8cc6aa874e"
+  },
+  {
+    "path": "afterfall/audio/music/observer/danger.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "e807b6a870a51f22d730ee5eb786f2d93aa96693be0d438cee3742ff4cbbb533"
+  },
+  {
+    "path": "afterfall/audio/music/observer/motif.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "eef46a25930fd4ee44eede9fb07d1bbb2327e4244778be808aa89a9a2543ca99"
+  },
+  {
+    "path": "afterfall/audio/music/observer/pulse.wav",
+    "spec": "48000 stereo PCM16 4224000 frames",
+    "bytes": 16896044,
+    "sha256": "b682211cb6f2a3c26790f3281eb6d38f09f3c9a82520507cff0f00aa7c7c16cc"
+  },
+  {
+    "path": "afterfall/audio/music/rest/air.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "c5b73172c32f520fa9f2bfa2b0deec8a67db98b779b1b4ec5f659dc3fe6ab3be"
+  },
+  {
+    "path": "afterfall/audio/music/rest/cue.json",
+    "spec": "data",
+    "bytes": 391,
+    "sha256": "202b6e5c6b56abc5b843b95d8836f3a7fa82928147794d304f09d9610aefa1d6"
+  },
+  {
+    "path": "afterfall/audio/music/rest/danger.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "21619076033deb37ef838c40b6a7d2432ae972cc7289fb14e51bbc62644b7895"
+  },
+  {
+    "path": "afterfall/audio/music/rest/motif.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "957b289e6ce496ac5bcd4d478468984dc8f7b47d59c00d76981950f58293d040"
+  },
+  {
+    "path": "afterfall/audio/music/rest/pulse.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "ee2f84d6ca1089053eeeed7f0bbc0d054eeda21a1cd69559db39e71430730c47"
+  },
+  {
+    "path": "afterfall/audio/music/station/air.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "3352481b59ca5dd56ff937d1c00c03e3a9f6dfb9bcc6aabb60c0f0dc2e232d14"
+  },
+  {
+    "path": "afterfall/audio/music/station/cue.json",
+    "spec": "data",
+    "bytes": 408,
+    "sha256": "8c3cc062712e22b17a48cb273e944220fd734e830b004c5a2da2757f8bbcab5f"
+  },
+  {
+    "path": "afterfall/audio/music/station/danger.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "4b8b5edd5426b02d6fcb7ab7a8229d061e7d79f000d71296a4a4523eb174a216"
+  },
+  {
+    "path": "afterfall/audio/music/station/motif.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "92ca5f7166229f295d6c56ba5e93a53d1426cafae897e03db0f7fdb01710f6fd"
+  },
+  {
+    "path": "afterfall/audio/music/station/pulse.wav",
+    "spec": "48000 stereo PCM16 3168000 frames",
+    "bytes": 12672044,
+    "sha256": "46064edd3b1767258066497f61e64df242dbc708adae9869d49b697ecf5f17d6"
+  },
+  {
+    "path": "afterfall/audio/music/unborn/air.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "d6e556b6961f1e8b5ed9a7bf0f37895ee527c9ae1e97d1c35b5350dfbe6ee41e"
+  },
+  {
+    "path": "afterfall/audio/music/unborn/cue.json",
+    "spec": "data",
+    "bytes": 406,
+    "sha256": "56f66a0e4548fe61333ef4ea0fdfe224c75056c52c967d121012494e7232aade"
+  },
+  {
+    "path": "afterfall/audio/music/unborn/danger.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "be9bd21b796f22217f219640724ca3cc6b0056854a8175cf1b4ba339c659c80a"
+  },
+  {
+    "path": "afterfall/audio/music/unborn/motif.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "e6d7b656bd452affdf6dea7b5b422a14ecb55ebad9439e725778e07520083d07"
+  },
+  {
+    "path": "afterfall/audio/music/unborn/pulse.wav",
+    "spec": "48000 stereo PCM16 2816000 frames",
+    "bytes": 11264044,
+    "sha256": "94c0905f5d0213c1e91f8d614d712ee5a7db88b8e29681af801d7b94afb881bc"
+  },
+  {
+    "path": "afterfall/cinema.json",
+    "spec": "data",
+    "bytes": 2203,
+    "sha256": "133cf7705e05907da1341d050a5bd149e53acfbaeaf0c1cde73e834f6f1c7b24"
+  },
+  {
+    "path": "afterfall/cinema/ash-0.webp",
+    "spec": "1774x411",
+    "bytes": 360032,
+    "sha256": "6a8ce8ba05595db3af450be5632b02f8d84382689b6a79024818bfbeee326c6f"
+  },
+  {
+    "path": "afterfall/cinema/ash-1.webp",
+    "spec": "1774x411",
+    "bytes": 321748,
+    "sha256": "bc120ca5f513e61a69c5d06e3cef97d68bd211bad2e6f5f8a865b9e9ccbb2336"
+  },
+  {
+    "path": "afterfall/cinema/balcony-0.webp",
+    "spec": "1254x581",
+    "bytes": 290234,
+    "sha256": "b7c1eecf65ad4e85d270ff3a1e6e6d1f87010d7a35df27978dc383c30d555a6b"
+  },
+  {
+    "path": "afterfall/cinema/balcony-1.webp",
+    "spec": "1254x581",
+    "bytes": 308526,
+    "sha256": "9254cede07bfe90d3a04643d69a0f527963c0d12284d36f34d2a90c409bd6ee6"
+  },
+  {
+    "path": "afterfall/cinema/bellspring-0.webp",
+    "spec": "1774x411",
+    "bytes": 320854,
+    "sha256": "d7bdf326ea9f3d25b5d3bc1924e1bc65cfb00c6a8c064598b7aa67a7ab3dacc4"
+  },
+  {
+    "path": "afterfall/cinema/bellspring-1.webp",
+    "spec": "1774x411",
+    "bytes": 331850,
+    "sha256": "66cef4a310eced1e722e7edc31da8a0eeba8922104ec97f6ae6bf30be7457841"
+  },
+  {
+    "path": "afterfall/cinema/chorus.webp",
+    "spec": "1672x941",
+    "bytes": 762230,
+    "sha256": "37ca1d64d56fb2cb96a043646cb4adef5b80fc61b1c2bdfd5649c6ddae9db480"
+  },
+  {
+    "path": "afterfall/cinema/ferry-0.webp",
+    "spec": "1774x411",
+    "bytes": 266556,
+    "sha256": "10259a93110c7852ea0527b8db5315b1d39c51a2c567e06d09026bbe8488c8df"
+  },
+  {
+    "path": "afterfall/cinema/ferry-1.webp",
+    "spec": "1774x411",
+    "bytes": 296036,
+    "sha256": "456f48e33b3ede89ffda06aa7ed2309d12d8f83819e357f4168061c3432c2e80"
+  },
+  {
+    "path": "afterfall/cinema/glass-0.webp",
+    "spec": "1774x411",
+    "bytes": 328062,
+    "sha256": "2fec61da07df5169590e3be33e44a7b73fe0b4d4377cb8f3d45991efa2ca733b"
+  },
+  {
+    "path": "afterfall/cinema/glass-1.webp",
+    "spec": "1774x411",
+    "bytes": 287466,
+    "sha256": "36649929933c89704290000ce86de7f08de248b556ecf10ff57365b75913e4f7"
+  },
+  {
+    "path": "afterfall/cinema/kitchen-0.webp",
+    "spec": "1254x581",
+    "bytes": 349266,
+    "sha256": "2e45171d9b7cb5f38b85787ee2dd2bd5c95d4c628f9c17de402ab4faedd67a6d"
+  },
+  {
+    "path": "afterfall/cinema/kitchen-1.webp",
+    "spec": "1254x581",
+    "bytes": 323760,
+    "sha256": "6b3b110231b1bf02c81bae6784ecd752d083005b8be889a564c99eaa8cc8a793"
+  },
+  {
+    "path": "afterfall/cinema/lake-0.webp",
+    "spec": "1254x581",
+    "bytes": 311332,
+    "sha256": "752dbf3e4fe09ea98d40f037b95b302cb9f48bff4bd4ea7c8a4cd94c3595c438"
+  },
+  {
+    "path": "afterfall/cinema/lake-1.webp",
+    "spec": "1254x581",
+    "bytes": 238800,
+    "sha256": "a3d39a187dc325812599a66a7dbdb2f0081c1f87d281bb4f61c47cafb6d1a3de"
+  },
+  {
+    "path": "afterfall/cinema/letter.webp",
+    "spec": "1672x941",
+    "bytes": 597982,
+    "sha256": "0844f7da0c42ce89855d759faff6e2d66487ea4f9cb7f9603b47caa65a7dcda6"
+  },
+  {
+    "path": "afterfall/cinema/mint-0.webp",
+    "spec": "1774x411",
+    "bytes": 298106,
+    "sha256": "b6fad17ea962199ec16898c9232948221e0fb1b598a9d58a981f286a26040bd1"
+  },
+  {
+    "path": "afterfall/cinema/mint-1.webp",
+    "spec": "1774x411",
+    "bytes": 307890,
+    "sha256": "cd3cea569eb5782f28cdf6866c7f111e23f8256b88b25b1df5d45691247efc50"
+  },
+  {
+    "path": "afterfall/cinema/moth.webp",
+    "spec": "1672x941",
+    "bytes": 630910,
+    "sha256": "9ac669244363b44cbe5ae5a3b496eb588d4d1bc3ef8376b0614c7836e7cfee88"
+  },
+  {
+    "path": "afterfall/cinema/open.webp",
+    "spec": "1672x941",
+    "bytes": 609758,
+    "sha256": "2478876bb22fa445a62c14e2d8676bd524276d3bba6b23852c9c7af5b95295ef"
+  },
+  {
+    "path": "afterfall/cinema/rest.webp",
+    "spec": "1672x941",
+    "bytes": 649118,
+    "sha256": "e8079b4e354a7ac9cd8bb96128ba36c992f39054c0d706020b4d4fd7748cb395"
+  },
+  {
+    "path": "afterfall/cinema/root-0.webp",
+    "spec": "1774x411",
+    "bytes": 310282,
+    "sha256": "b64fdcf97101698c7a291ef0480bc526e8abaf6b404342507b5e9b62737de33c"
+  },
+  {
+    "path": "afterfall/cinema/root-1.webp",
+    "spec": "1774x411",
+    "bytes": 276142,
+    "sha256": "72efa5d7b671351c72d342309853989fd6c8bffd900ed920cf057009d08f4ce1"
+  },
+  {
+    "path": "afterfall/cinema/seal.webp",
+    "spec": "1672x941",
+    "bytes": 618520,
+    "sha256": "56ae9bdafdd8aa6b2e3731f1c0564cb9791671273c55b5f574746f22e6a17ddd"
+  },
+  {
+    "path": "afterfall/layers/cistern-mid.webp",
+    "spec": "887x887",
+    "bytes": 389574,
+    "sha256": "7689d799aaa95765b8a7b697a8b3b230cbd5be4e15593166ff08d7596bee24e0"
+  },
+  {
+    "path": "afterfall/layers/cistern-near.webp",
+    "spec": "887x887",
+    "bytes": 392734,
+    "sha256": "b65589fcfb4539f72ee03da185fe3a73dc64570fa95ddd6a30cb7415ee5f3a3a"
+  },
+  {
+    "path": "afterfall/layers/clock-mid.webp",
+    "spec": "1086x724",
+    "bytes": 385038,
+    "sha256": "88ed6b3835e747d7667671e8c15c1ca083a1d53aa360bc86da6494439e1d1713"
+  },
+  {
+    "path": "afterfall/layers/clock-near.webp",
+    "spec": "1086x724",
+    "bytes": 428992,
+    "sha256": "74cde96b8e6a0d85874983f8b563ec6ba7a8c64d4de88d1433137bdb483549b7"
+  },
+  {
+    "path": "afterfall/layers/color-mid.webp",
+    "spec": "887x887",
+    "bytes": 362620,
+    "sha256": "fd0f395de2a1eda3dba58c5058d78541c09d532aadd14af15f79529269829d88"
+  },
+  {
+    "path": "afterfall/layers/color-near.webp",
+    "spec": "887x887",
+    "bytes": 256450,
+    "sha256": "2b587ac92db85bf7c0f66276c1935db639b18ab380ea07f9353ed0c29916b35b"
+  },
+  {
+    "path": "afterfall/layers/dream-mid.webp",
+    "spec": "876x897",
+    "bytes": 432602,
+    "sha256": "60ca0128dfa0436bc4dd5841cbe14a8085e97188fdd5d8d4a223c809ee5c96f4"
+  },
+  {
+    "path": "afterfall/layers/dream-near.webp",
+    "spec": "876x897",
+    "bytes": 316622,
+    "sha256": "623f566a3a2bffb8aa14109e006babc622882c8f9140c121a0013249e78407f4"
+  },
+  {
+    "path": "afterfall/layers/fractal-mid.webp",
+    "spec": "887x887",
+    "bytes": 324594,
+    "sha256": "43e6fbe3b58f629f01d9f301729510bd22affc3444a41f950213fb0f315a1821"
+  },
+  {
+    "path": "afterfall/layers/fractal-near.webp",
+    "spec": "887x887",
+    "bytes": 309984,
+    "sha256": "1c55d26a3d3ccfdfc4e015041393f86a00675c962209539edbc8f301b0392508"
+  },
+  {
+    "path": "afterfall/layers/fraud-mid.webp",
+    "spec": "1086x724",
+    "bytes": 204104,
+    "sha256": "ff5656ceb56c76c2664f49ac2dc2c5da25e53544fc4ccc3e738da652eb71b7f2"
+  },
+  {
+    "path": "afterfall/layers/fraud-near.webp",
+    "spec": "1086x724",
+    "bytes": 112200,
+    "sha256": "d4d8b651b0e51fb1edf84c5d4e125a3fedfe22714dbc2be7e4ec3201fb530ac3"
+  },
+  {
+    "path": "afterfall/layers/garden-mid.webp",
+    "spec": "887x887",
+    "bytes": 504606,
+    "sha256": "69313e075649c945335f733403521628153fd4b83565f33baaa53ebbd8bcb231"
+  },
+  {
+    "path": "afterfall/layers/garden-near.webp",
+    "spec": "887x887",
+    "bytes": 382924,
+    "sha256": "a539d65c1a37af3195f47af194fd25669fed9fb67d0d85df8dc34d5353571bee"
+  },
+  {
+    "path": "afterfall/layers/gluttony-mid.webp",
+    "spec": "1086x724",
+    "bytes": 195390,
+    "sha256": "bb3a5a687273e3e147a5e29c871e69675a49b3b9c121fd95044459b3e46608c1"
+  },
+  {
+    "path": "afterfall/layers/gluttony-near.webp",
+    "spec": "1086x724",
+    "bytes": 165976,
+    "sha256": "d98e2ac1e10588760bf0ece01df9c64f60cc9860c835067a46e68089662149da"
+  },
+  {
+    "path": "afterfall/layers/greed-mid.webp",
+    "spec": "1086x724",
+    "bytes": 254494,
+    "sha256": "f909ac663f3d4d2706b151c593ddb36f14a8f895a2b8325b1f67b01db61bbf0c"
+  },
+  {
+    "path": "afterfall/layers/greed-near.webp",
+    "spec": "1086x724",
+    "bytes": 202498,
+    "sha256": "c143ec0058fc4c945dabdb5acc89854cb4892937e91d018aff90d7d476cacd3a"
+  },
+  {
+    "path": "afterfall/layers/heresy-mid.webp",
+    "spec": "1086x724",
+    "bytes": 321598,
+    "sha256": "8e867582601b3f17eccf03aed71a3045e48c7382042236ca1cfa4e6155847886"
+  },
+  {
+    "path": "afterfall/layers/heresy-near.webp",
+    "spec": "1086x724",
+    "bytes": 279934,
+    "sha256": "150ca8a21f51383d08fddb45a504a6e86b4a241dcf8f557825d4656440b87a4d"
+  },
+  {
+    "path": "afterfall/layers/library-mid.webp",
+    "spec": "887x887",
+    "bytes": 384992,
+    "sha256": "fefc82875c93848cf7d9460e64791eea29e454d641242898f59fdf00786bf938"
+  },
+  {
+    "path": "afterfall/layers/library-near.webp",
+    "spec": "887x887",
+    "bytes": 280650,
+    "sha256": "de226dc79f108fa64d3e069c1f8dedbfbcc73a7c7435f46de7b74bf8a354e81e"
+  },
+  {
+    "path": "afterfall/layers/limbo-mid.webp",
+    "spec": "887x887",
+    "bytes": 282534,
+    "sha256": "b9e5d524efc531e3541bff955e9e19c0d364c60132eb62cced6c6f94209457c7"
+  },
+  {
+    "path": "afterfall/layers/limbo-near.webp",
+    "spec": "887x887",
+    "bytes": 236180,
+    "sha256": "747f0bfafd02cb7a87aad21f94c3437eb97354af07b891bcba042815259bda4b"
+  },
+  {
+    "path": "afterfall/layers/lust-mid.webp",
+    "spec": "1086x724",
+    "bytes": 220966,
+    "sha256": "f7cf3f94c3ce029529be9d9261d8d109c41c285e1bf8b79e6d3e28cdfbe36443"
+  },
+  {
+    "path": "afterfall/layers/lust-near.webp",
+    "spec": "1086x724",
+    "bytes": 197386,
+    "sha256": "d4b57f7256e5a9dc2355827b177d84b7cba62dd9212a27dd14576f78a834aee5"
+  },
+  {
+    "path": "afterfall/layers/mobius-mid.webp",
+    "spec": "887x887",
+    "bytes": 249676,
+    "sha256": "46bd1503433ea30772a42e77fcee6f1bd02c31ec500d18e8f02c80762f367c27"
+  },
+  {
+    "path": "afterfall/layers/mobius-near.webp",
+    "spec": "887x887",
+    "bytes": 179204,
+    "sha256": "98e42503f4ce0ba70b11c0a75de874f8796c52cb83c5af4bba0deeeafb619f01"
+  },
+  {
+    "path": "afterfall/layers/negative-mid.webp",
+    "spec": "887x887",
+    "bytes": 414282,
+    "sha256": "a536d97f93621a2b327dadf49486a202791c6461e195562afbff5e8113f3f547"
+  },
+  {
+    "path": "afterfall/layers/negative-near.webp",
+    "spec": "887x887",
+    "bytes": 301950,
+    "sha256": "24883f7dbcfe596006939db24f971157e211fd3e6098fae325a5237623fc1e59"
+  },
+  {
+    "path": "afterfall/layers/nursery-mid.webp",
+    "spec": "887x887",
+    "bytes": 422114,
+    "sha256": "c4d8deef3d43ebc78f8c4621a95a9e0a284856b225c2d32b8e1ec8d676b301c1"
+  },
+  {
+    "path": "afterfall/layers/nursery-near.webp",
+    "spec": "887x887",
+    "bytes": 365666,
+    "sha256": "8379474da3200915848d12c8dc28e85acbc018394c7c8e3b62dc8305aa8c0ee4"
+  },
+  {
+    "path": "afterfall/layers/observer-mid.webp",
+    "spec": "887x887",
+    "bytes": 240898,
+    "sha256": "5eb9211979ea6e2b089454ac185868732af71ecb270a86c0883f7f0fcba713fa"
+  },
+  {
+    "path": "afterfall/layers/observer-near.webp",
+    "spec": "887x887",
+    "bytes": 288892,
+    "sha256": "cdf9beee1a34ef774a08f231e48258613b8afd096a6e06c1ce430cd6625646ac"
+  },
+  {
+    "path": "afterfall/layers/station-mid.webp",
+    "spec": "887x887",
+    "bytes": 399892,
+    "sha256": "9d32f0479bba6cb22cccbefd3c33e7bb8320098e66d791e5045eaf6c338552db"
+  },
+  {
+    "path": "afterfall/layers/station-near.webp",
+    "spec": "887x887",
+    "bytes": 432944,
+    "sha256": "33febe898cc87ac328f7809d5368bd3b994b8bb453f5cba07c47ea672b0133d8"
+  },
+  {
+    "path": "afterfall/layers/treachery-mid.webp",
+    "spec": "1086x724",
+    "bytes": 275106,
+    "sha256": "92bce42065705e2007133688830631c5ca848705fdc29cd23242f9c3d557dd57"
+  },
+  {
+    "path": "afterfall/layers/treachery-near.webp",
+    "spec": "1086x724",
+    "bytes": 374844,
+    "sha256": "3f3bba29e46a99a81eade2a77e43480f4081e2f4b3a1ddeb38b910070ecc46d4"
+  },
+  {
+    "path": "afterfall/layers/violence-mid.webp",
+    "spec": "1086x724",
+    "bytes": 315680,
+    "sha256": "14131eb18ad796ae17abf14a5dd2b6693fb124930d0fa819a4b3da670eeef314"
+  },
+  {
+    "path": "afterfall/layers/violence-near.webp",
+    "spec": "1086x724",
+    "bytes": 166686,
+    "sha256": "5d39e235f0993d56c8bddf799b24815784c329cc2ea076332739bfd8f61b65aa"
+  },
+  {
+    "path": "afterfall/layers/wrath-mid.webp",
+    "spec": "1086x724",
+    "bytes": 362510,
+    "sha256": "2d229ef7af5f6a99dd27cf6b72113244052cee2d0defe89ac76df85677180d77"
+  },
+  {
+    "path": "afterfall/layers/wrath-near.webp",
+    "spec": "1086x724",
+    "bytes": 232128,
+    "sha256": "7041d4c7f7cd2bc2001fe96bb4410aede9d6dee1f9b430c12971a54ec354df6b"
+  },
+  {
+    "path": "afterfall/manifest.json",
+    "spec": "data",
+    "bytes": 1556,
+    "sha256": "d62ccf1200e03cb98609375415be95d47b9e02b369039e6d75415784710b890a"
+  },
+  {
+    "path": "afterfall/motion.json",
+    "spec": "data",
+    "bytes": 14955,
+    "sha256": "f2459ef3591f0d0035fca550024499f496887e0052153172844df1719c8fef50"
+  },
+  {
+    "path": "afterfall/motion/boss_angel/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 377148,
+    "sha256": "ca34fbccad80c848faed99d589a7df37cae4046faff87146f806a7f27648e0c3"
+  },
+  {
+    "path": "afterfall/motion/boss_angel/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 561362,
+    "sha256": "f4fa942daa11fc1b5752981a1b9cd0a97bdb19e42947f13046c34edf2c99d1a8"
+  },
+  {
+    "path": "afterfall/motion/boss_angel/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 397246,
+    "sha256": "016a3572aac796d84eaff266bd8217985d176486a4e695fbbc3ad03c7e930e0c"
+  },
+  {
+    "path": "afterfall/motion/boss_angel/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 270016,
+    "sha256": "c97b514493b7b1b3f2780cc129a904345e78b4c545034fbe595dc62fee9e4ad1"
+  },
+  {
+    "path": "afterfall/motion/boss_angel/rig.json",
+    "spec": "data",
+    "bytes": 19634,
+    "sha256": "13b0d67b6893dfd7430b478783700c5f524090a2ec2a9f37427c103154bca671"
+  },
+  {
+    "path": "afterfall/motion/boss_archivist/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 210036,
+    "sha256": "95d915185c6fe58940e70213294dec3185a20cd340179c13ad0f0cf829bfffc2"
+  },
+  {
+    "path": "afterfall/motion/boss_archivist/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 351486,
+    "sha256": "4223e923a7576075401188775c26a29ef71778c3eb09e2076dd9002c73875126"
+  },
+  {
+    "path": "afterfall/motion/boss_archivist/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 245360,
+    "sha256": "abe3fae6797f2380e4af26ceb18e382b6435217fbed52029729c31feb9a1f78d"
+  },
+  {
+    "path": "afterfall/motion/boss_archivist/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 175256,
+    "sha256": "b1f1c0ac8ccf17ad2bcfa4befbc46d65df04c3a2ab1aa6ea92f9d9b513851a9f"
+  },
+  {
+    "path": "afterfall/motion/boss_archivist/rig.json",
+    "spec": "data",
+    "bytes": 19638,
+    "sha256": "cf5050ae7a36726348b671e9ed8a93da0a2554a8e2efd153557e439904152226"
+  },
+  {
+    "path": "afterfall/motion/boss_cathedral/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 311806,
+    "sha256": "ca864bad9251c4b9ca60ca58f9b74190c21d8472e1ed4dc90238eff53b44bd31"
+  },
+  {
+    "path": "afterfall/motion/boss_cathedral/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 474634,
+    "sha256": "763be58d31f10a9e9709fe53a61cfb9ca9e3bcac2764703116dff7c9c5bf52e0"
+  },
+  {
+    "path": "afterfall/motion/boss_cathedral/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 362010,
+    "sha256": "0cfdeedb1058b78571e790e3a6f85c4765a3db4feed92e12369443589990d0b0"
+  },
+  {
+    "path": "afterfall/motion/boss_cathedral/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 253144,
+    "sha256": "547a662b317b4ffbbd4ce7b3c2edc85ca46d4e09bfbf3534121387668ce0c9e4"
+  },
+  {
+    "path": "afterfall/motion/boss_cathedral/rig.json",
+    "spec": "data",
+    "bytes": 19615,
+    "sha256": "fc91b1c5f0a52347f322d457abd19d26fa7725fddb074014e425f3d2f4799497"
+  },
+  {
+    "path": "afterfall/motion/boss_courier/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 225040,
+    "sha256": "92974e34ac79f39b35f3cde0c1852202697ae05ace178803d5512c255debb3b4"
+  },
+  {
+    "path": "afterfall/motion/boss_courier/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 334750,
+    "sha256": "72b32ee190df70305da5538da46c855fc4f3597136fa78ba6235973774cc9768"
+  },
+  {
+    "path": "afterfall/motion/boss_courier/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 256454,
+    "sha256": "c9f8749a9a039a629fd0c1d92d55249e1318ebe1f32312770b4d969e89a5661d"
+  },
+  {
+    "path": "afterfall/motion/boss_courier/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 183108,
+    "sha256": "bf35a45be922e8f88c84021238f9e2b9edff235e8c6ad15d638e38143664ee60"
+  },
+  {
+    "path": "afterfall/motion/boss_courier/rig.json",
+    "spec": "data",
+    "bytes": 19733,
+    "sha256": "cf598f8ffde0a2270d70cac23135c3904f524594f18139c8053ed267f41a9780"
+  },
+  {
+    "path": "afterfall/motion/boss_distance/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 342588,
+    "sha256": "5ad85177127abad996364df4154a118d5b73602ec410f5a59f9c1b0ac9198357"
+  },
+  {
+    "path": "afterfall/motion/boss_distance/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 479572,
+    "sha256": "afc2a35680df409a4929561d1142039099fe91172064fde71803477032c7a233"
+  },
+  {
+    "path": "afterfall/motion/boss_distance/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 361874,
+    "sha256": "f3e116efc50e5435f9817460aa088ff5fce585097b8f0b04ea865ab8b193b756"
+  },
+  {
+    "path": "afterfall/motion/boss_distance/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 250510,
+    "sha256": "77f70782497484ad3716179033f6db55dc241cff16b38df3099afb03ffb4e191"
+  },
+  {
+    "path": "afterfall/motion/boss_distance/rig.json",
+    "spec": "data",
+    "bytes": 19592,
+    "sha256": "ec51883ceefd153f535bdd92ef2142b35a430218ea2e63ddd0d468e7f62cb28f"
+  },
+  {
+    "path": "afterfall/motion/boss_god/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 345762,
+    "sha256": "bff1a31cd842010b70bc2e7719fa429e8ed5281734a88c47eb9f9413b00bbf4d"
+  },
+  {
+    "path": "afterfall/motion/boss_god/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 521088,
+    "sha256": "c375acb80f6894c7495681ef7d7293fce75f7d6474dc32b69902ebac70a08ff4"
+  },
+  {
+    "path": "afterfall/motion/boss_god/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 396530,
+    "sha256": "b12286ba2a606fd981872310ce50e165f5aa071e028555789f12711fb9bbb87b"
+  },
+  {
+    "path": "afterfall/motion/boss_god/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 273246,
+    "sha256": "f79443a0e8bd8057da1a580b7f7aac58561b79e249c8abcb78696e52b17b3e69"
+  },
+  {
+    "path": "afterfall/motion/boss_god/rig.json",
+    "spec": "data",
+    "bytes": 19683,
+    "sha256": "82fca68289244c76ce3dcc0c1c518afab65a46a552227cb19df5d22cb8c34843"
+  },
+  {
+    "path": "afterfall/motion/boss_ninth/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 275514,
+    "sha256": "9b471de8b676e9f83cb10726ab10ee53968572f4285a5b9569d34c01ac0990b3"
+  },
+  {
+    "path": "afterfall/motion/boss_ninth/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 381260,
+    "sha256": "564b4c67e3e2546da1b2827770f8b2c66c7ec06e6024a0fbce765863ea94c5d4"
+  },
+  {
+    "path": "afterfall/motion/boss_ninth/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 293412,
+    "sha256": "e0d48016265835339acc94bbcb1a5a3ed9cb48ac4ac8aabb587b2b81cae83f86"
+  },
+  {
+    "path": "afterfall/motion/boss_ninth/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 205180,
+    "sha256": "1f09f5d7036f8141a0ed42e71add5b0fc54982bb3b10befae6b9bd0f1c399834"
+  },
+  {
+    "path": "afterfall/motion/boss_ninth/rig.json",
+    "spec": "data",
+    "bytes": 19732,
+    "sha256": "d6cb064caac96bc4238a40864c04c781fc660271c664cc54c555bbc47bb9f026"
+  },
+  {
+    "path": "afterfall/motion/boss_unborn/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 315802,
+    "sha256": "757740baac5ae6fd0ca17597f9cc502f088e9688f62a2f64013c246427ba6bfb"
+  },
+  {
+    "path": "afterfall/motion/boss_unborn/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 475306,
+    "sha256": "f24129bd83607f7060dc830e3020a8bf63fe30d093ff237314600b0fc911ddb6"
+  },
+  {
+    "path": "afterfall/motion/boss_unborn/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 359428,
+    "sha256": "877a14ef130816d71dd1181b9108edf716b7203f71cfb023837dd3d3208bd4c1"
+  },
+  {
+    "path": "afterfall/motion/boss_unborn/page-3.webp",
+    "spec": "2048x2048",
+    "bytes": 255600,
+    "sha256": "c5a70c4f4ccd414c2fca70d5883ad8510a462468b19843087fe35cec470815b0"
+  },
+  {
+    "path": "afterfall/motion/boss_unborn/rig.json",
+    "spec": "data",
+    "bytes": 19565,
+    "sha256": "abab30124e74fc18b9a9c3b7a42918b4cd2ddfec191bd2c6ef212af0866761b7"
+  },
+  {
+    "path": "afterfall/motion/event_ghost/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 140838,
+    "sha256": "fba7d00fd897e2c1c8ce9ea2c608faf7cb6a69eeffd3af4bfe42552e10ebdf01"
+  },
+  {
+    "path": "afterfall/motion/event_ghost/page-1.webp",
+    "spec": "1600x1600",
+    "bytes": 99196,
+    "sha256": "ee41d92b6b7e6d022fa005ab6af7ee5f240709c8045ac15ed2d13f0e249c1b16"
+  },
+  {
+    "path": "afterfall/motion/event_ghost/rig.json",
+    "spec": "data",
+    "bytes": 11365,
+    "sha256": "bb9c53824cd96b331d8b99b685e519190c0af5d77352896f3bfdc83f20af8b0b"
+  },
+  {
+    "path": "afterfall/motion/event_hunter/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 128900,
+    "sha256": "40972833e3e4700b60951d5170e782b8b2f3617437df9c2ed601c1ae6b32b013"
+  },
+  {
+    "path": "afterfall/motion/event_hunter/page-1.webp",
+    "spec": "1600x1600",
+    "bytes": 91224,
+    "sha256": "c3cdb6d09d549698078586f95d4015598858caf7d87c86e52d7799ff6d9f982f"
+  },
+  {
+    "path": "afterfall/motion/event_hunter/rig.json",
+    "spec": "data",
+    "bytes": 11366,
+    "sha256": "b609538ffdac49d4af86b668cc27caa0692ae5ef24219d3c508cbbb67e39ba90"
+  },
+  {
+    "path": "afterfall/motion/event_invader/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 294344,
+    "sha256": "9d4ff06fdcd23642ba822163d7ae676c033a687f57e6109b3d6fe683a566b0dd"
+  },
+  {
+    "path": "afterfall/motion/event_invader/page-1.webp",
+    "spec": "1600x1600",
+    "bytes": 219218,
+    "sha256": "80d133838977f8776fb22a8ab220b2c6d0f85219761be927705def8a890524cc"
+  },
+  {
+    "path": "afterfall/motion/event_invader/rig.json",
+    "spec": "data",
+    "bytes": 11364,
+    "sha256": "c43a0b8ea04a4fb620164378ce6f7e4e9b717b562c72859b5cc7cf45e42abcf5"
+  },
+  {
+    "path": "afterfall/motion/event_traveler/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 86188,
+    "sha256": "6c2dbbc6df8e5f19a1072ec357e7e31eb3e49c1aa3dee9c5facbc5d7ee246222"
+  },
+  {
+    "path": "afterfall/motion/event_traveler/rig.json",
+    "spec": "data",
+    "bytes": 5279,
+    "sha256": "aeced5c809f9ff11471203089cceac8032c30af9f6945672c8437c8c2800cef8"
+  },
+  {
+    "path": "afterfall/motion/form_envy/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 29010,
+    "sha256": "83f97c3aaea01ac00708eacea6a413c97b0d9acf82d73dbc89573f3672cfde08"
+  },
+  {
+    "path": "afterfall/motion/form_envy/rig.json",
+    "spec": "data",
+    "bytes": 4474,
+    "sha256": "b323ad6ef4c6715e01a718eaedec03fa250a695e13cde3ba45160447fd0cc290"
+  },
+  {
+    "path": "afterfall/motion/form_gluttony/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 27834,
+    "sha256": "a39bb7a72d4a49156a008f3d7ca9289a7d34ad68bce73678ab85cba0eede85fc"
+  },
+  {
+    "path": "afterfall/motion/form_gluttony/rig.json",
+    "spec": "data",
+    "bytes": 4478,
+    "sha256": "39a9892071a57df5b5c71b911e535c1aa2d34800e557cfbee85dc181f10bb57a"
+  },
+  {
+    "path": "afterfall/motion/form_greed/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 28828,
+    "sha256": "0b32bd5f524dd1e9677e859dc7d5ce13fcd7c2682de80529c9ef18ac989304e5"
+  },
+  {
+    "path": "afterfall/motion/form_greed/rig.json",
+    "spec": "data",
+    "bytes": 4475,
+    "sha256": "e4cf0bc1d0111dfc4cd1de876dbf5ec2f0f5736da0e6bd72ec78e5340d86bac6"
+  },
+  {
+    "path": "afterfall/motion/form_lust/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 26286,
+    "sha256": "739abcb0287849598f3feccc21e77919ccf5a65b2f6554d6ca48efe9dd2e24bb"
+  },
+  {
+    "path": "afterfall/motion/form_lust/rig.json",
+    "spec": "data",
+    "bytes": 4474,
+    "sha256": "9d83f5eb0b5011f5db3ce12f5c00d125d332da869bdac5ad4669d5152f041e3b"
+  },
+  {
+    "path": "afterfall/motion/form_pride/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 28268,
+    "sha256": "8744bf78a9421b76578f52d5061b8dad19a0b9951c1b0c920f6d2d98720f8d58"
+  },
+  {
+    "path": "afterfall/motion/form_pride/rig.json",
+    "spec": "data",
+    "bytes": 4475,
+    "sha256": "8d1dde432df49832b1f50213e3561be98ecd5f0869759ea685a3ca949d70d76b"
+  },
+  {
+    "path": "afterfall/motion/form_sloth/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 25912,
+    "sha256": "9dfa2efa2407e7027cd4847c65329aa68de42b535ced4112c5de43282707d906"
+  },
+  {
+    "path": "afterfall/motion/form_sloth/rig.json",
+    "spec": "data",
+    "bytes": 4475,
+    "sha256": "1ecf34faf496d7cd23549eae5f84a114c1d764fcb31fd960f7f40ffd9a143429"
+  },
+  {
+    "path": "afterfall/motion/form_wrath/page-0.webp",
+    "spec": "1280x1280",
+    "bytes": 30706,
+    "sha256": "2652b7409b3e7a8ec5d6b7b6efdb8f7b29b6c4daad1ffe5375370413d233e2b2"
+  },
+  {
+    "path": "afterfall/motion/form_wrath/rig.json",
+    "spec": "data",
+    "bytes": 4475,
+    "sha256": "56407bb3a3f00e9c4b63275d75ebd7714b6ed1b23b4ccf0cb5646eca44df7c01"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 162118,
+    "sha256": "3db88753fa3a0e39c2f4eb1a3d3647ce379e64d04a0aba701b9ebd5b1d55089c"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 158206,
+    "sha256": "f3efd19cfb77fd2815a07589530957f5de8e6408bb0b094d8ca45a28f236d1cd"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 197590,
+    "sha256": "a8706a03ada06d7ff012ec93bcbb854c3f2a8c7938eeac8fb9480feb00566dfb"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 248100,
+    "sha256": "9d7c351d7fc3c49b619a27c570618cbe6de20cd6081f4615eb47b1faf9528014"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 450040,
+    "sha256": "782cf8907f9b56a619d64de9b9866335957a119e54040474c1d5f2af913d8539"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-13.webp",
+    "spec": "1920x1920",
+    "bytes": 347150,
+    "sha256": "d3dd6adb61d3496e7bdea6125baa4129dded95b3aa5b9d072af84065c731c7ff"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 209790,
+    "sha256": "017708457e0ec625b5b8fb37fe413c4b8b9db9e0a784877a47e9ed77382d4d70"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 193332,
+    "sha256": "5461a6ba8642b31d27b6353d0900a20df349ecabbf9264ec2b758076c80ed386"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 231052,
+    "sha256": "cac8eae903dba3d2ec21f6a5ba5374b5f80852eb2ff2beef3fb1ee09b4bd48b2"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 243656,
+    "sha256": "bc72d76bd4b77e00a28e75772112e0b9e117451c54ee13aa421550cdf180ddec"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 206998,
+    "sha256": "4ba4a8bc130fd0a3f198bc4a599bc98fdb8e3856185fbf558657147bd63c5c68"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 204120,
+    "sha256": "ea77da13dbf2b6dadd32feea63feb59f71cbf5c60cbf67611e159669a44495df"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 210120,
+    "sha256": "e865dd7deebbeb9c9b1023ff9c561654caa1e83a5006a7a04b05e730231367ce"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 191920,
+    "sha256": "f623c4de81101d1a06fdff3684a5d096168f1bcd7348811a676c0a404c008664"
+  },
+  {
+    "path": "afterfall/motion/iri_bells/rig.json",
+    "spec": "data",
+    "bytes": 227071,
+    "sha256": "0316e580dc6ada437372106329ddabc613149fbbcd3f54040bb70ac6e2324d4e"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 160722,
+    "sha256": "640a8b936a9ceccf7389a82de252eddd7a7b160f6cdb435e8ba4c38ab4f4e6f2"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 167628,
+    "sha256": "e016d430ba3eb894b5fa6a56ef2f640b63e7ae2ac6a027767e1c6fa0cfab1a1f"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 208970,
+    "sha256": "3d2b0869be7b1fdc8df89746debab433c5a6a3fe8daffb0c18b50d89ece345e1"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 191608,
+    "sha256": "c107adce4fed0d737d7a0525c3c4c83b2b544bdcb9d61dcf82d419f7e31aa05e"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 228418,
+    "sha256": "7987e54bd60a692d13564e076a504a9a4c0f4576cbcc7c51daff2e43b887cf31"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 243068,
+    "sha256": "8fa89a5d051e0ca292ab844abd2ffa984c1e246ef3624f6c92d244363a28f40d"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 70354,
+    "sha256": "855b0d3d21a93985ba40385dafd4ef6ed95ed37f32b9d1b053774ab89415a945"
+  },
+  {
+    "path": "afterfall/motion/iri_cleaver/rig.json",
+    "spec": "data",
+    "bytes": 102213,
+    "sha256": "e1e5ed809ad1aef3742baf5904d5eb11ac76df33086a8b97a54798fd7f81b4a5"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 167816,
+    "sha256": "e2ad3dac378799295c60e8d4a306e39a4f6067a876713c33b4af6f19ad44f53f"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 163954,
+    "sha256": "cad1c214a877bbb3f835a5288adac12758cd7f3aab9b38de7c6d35e864accbfe"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 211402,
+    "sha256": "b198e01f67a9c3295f11864d055488936b91aa5e8fd0e4441a31467e5f2fbd8f"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 192848,
+    "sha256": "6929797b356f5efea283b6a82a10cb4689520c9403107cad1ad4c8dafaa85ac5"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 229898,
+    "sha256": "3124cd8f6edc3de202e925412e367c53589b865c5ec4491adf95cff26ddef939"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 241458,
+    "sha256": "f1b24bfba0adac3fd288e9feb94aea2447e0b11cdf0e97fae461653e5367e724"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 69314,
+    "sha256": "245a510ca07ec45cdbfc6a66d5f079276fae208366483d3edebd7957f991d9de"
+  },
+  {
+    "path": "afterfall/motion/iri_fangs/rig.json",
+    "spec": "data",
+    "bytes": 102200,
+    "sha256": "641d704acc2604d71847751a8a80273724d2fd8d73ddb15859dda41bcfeec8ba"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 156212,
+    "sha256": "a538c8564ba6abfdfd3d0ee02507588e61d09a700cd8cd8694f7fb6da0950db9"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 157520,
+    "sha256": "b9dbc8753d6d089eca52191f2a5daedf97babaf9ef7852ed6f3d499d444bcebe"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 209126,
+    "sha256": "84c689f1aa0d60ef0ef365c1383f19717b476fae936e6d83546481536541dabd"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 405686,
+    "sha256": "b31979db1b0c759f3026321f55ee442a7baa9b9444945ef59249daefc581f46c"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 455260,
+    "sha256": "030ac5914e308079d1b4751f45bbe23c9c564058939dbf5754e84c717980f17e"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-13.webp",
+    "spec": "1920x1920",
+    "bytes": 24702,
+    "sha256": "0d84f0e70364d690b6f677d13e10735f1b79067fc3098a900e6cd91908790400"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 200130,
+    "sha256": "a707f4ddec32218b253748834b79915bc4e9714bef911d546e39f00bea77a9ca"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 180542,
+    "sha256": "d0d58da671db15b0b6dcaa8642e441a6af26ba397140c4555643e03d3c6a962c"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 221224,
+    "sha256": "751736e5a1d19789ef628472b5cc9b3a4c429aebedc7e237670a76acc7a6e81b"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 233370,
+    "sha256": "1a5056dc16d8abc145ce5c0a20b4847c2bbf807589bf01540615823883a10d8c"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 216340,
+    "sha256": "b8b33c1efcf77617b3d90f39405aac3b58c4d409efaa6fc8b6f5ce83187f0ee5"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 188090,
+    "sha256": "43abe0a8619051ae4cfd344927f10de0980ad1ff176e557c64d1b2b0d46b8037"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 202896,
+    "sha256": "c6284b9d320231806861a86ab288d658c336e94eec3314002be0ea697e05aee1"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 181414,
+    "sha256": "5c2566bc9b12545af6f0214a774a4872c0f8f30588535e9283937ea692e73908"
+  },
+  {
+    "path": "afterfall/motion/iri_gauntlets/rig.json",
+    "spec": "data",
+    "bytes": 215463,
+    "sha256": "587215603f78e748040f8261faf9bc0f6fece29fe653b15f6830ab669785f7ed"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 170680,
+    "sha256": "8c7fcf8a1a0054e72c990e137d96b9fa267de32113d9ed1472cf8594b98d9870"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 181510,
+    "sha256": "321bb722cfe41b55299a0bae76ae5f03038d332fd3ad83cb0760aa00ba9a40cf"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 238386,
+    "sha256": "19c3b02d5bc2a14a40d1e4cb2a0322f9f64cf26c98fc0f0df208c1aa675d7a0a"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 220512,
+    "sha256": "09848834e4d53869c817d2769416746b8ca2e26fc5acc1ce5bfacdd85da63aa4"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 273284,
+    "sha256": "33acac970126cdaeabb13b6226829f09aaf4729678a5c2b5a40ade76ff006639"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-13.webp",
+    "spec": "1920x1920",
+    "bytes": 465036,
+    "sha256": "d4b535752bce2e0eac0b9b0fe8c2a0ea0f262705718ba0ffcea69527f3f130a9"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-14.webp",
+    "spec": "1920x1920",
+    "bytes": 433634,
+    "sha256": "630acb03377dac8f09af9278b9afeb75551c9b37d7adb9a70078112f55f873f9"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-15.webp",
+    "spec": "1920x1920",
+    "bytes": 26688,
+    "sha256": "9c5958470301ae7376f46aed6f13b89c960832efb1188d458114fd0dcc1a53e7"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 226414,
+    "sha256": "b2faa9a473c54b0a8c781ce05e257c6cd05215775eb640b76340441e639e0f4d"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 207534,
+    "sha256": "b9efe4c083ecb0c0e06b31f6a8f94d7faebbb8ea1dd1fe4f91fad41bd6efc13a"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 246572,
+    "sha256": "b5f1278be1890eee9925dcb9809d6ecb91abf4f9864f7b196b5f4cfb151497dc"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 258438,
+    "sha256": "3dbadbdaec3dda737db102ecf855be08d5dcf4c8850b63cff5bf45904db3e643"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 253938,
+    "sha256": "b8536b1b9426270a0658dba885413718a30c3095188ef50d63653af0a94f33f1"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 226194,
+    "sha256": "08d29443a2e33a00d6b99c88b85c69166a10963b02cb7bafc4ea43c5a87b6b65"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 218138,
+    "sha256": "fd3cc2d23d02f102da9eb1a3b70d3af3fcf4c28d699f4e72acc52d8fcbae7788"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 202010,
+    "sha256": "009c0efccc8266579ba2622a420782c43d597f1a9573deab262535ac7caf19b2"
+  },
+  {
+    "path": "afterfall/motion/iri_greatsword/rig.json",
+    "spec": "data",
+    "bytes": 248188,
+    "sha256": "be89070fc0c93af5fc79842f1f1d001e5f0c4bb6672c32ea394c37bb820424a9"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 176198,
+    "sha256": "f76015a8edf0c1a74e82f0b9fde6b7fab5a68d617e8665d74356bcd1fd780951"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 175534,
+    "sha256": "ac95d37122a5b4ad42b4ebfac534b65f186be8609e9593fca6d08fcb7dcf4fef"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 222354,
+    "sha256": "ae56ca1c02de26065f8b7cac0dd1701f90cba21dc91e23fac9490717acfe96a4"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 412136,
+    "sha256": "579d9a7c4def6fe03e22efdab23bbf8b23a401a04c20110657070efad26c9921"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 438762,
+    "sha256": "772741c6a86387777fd6f6664da1ce69c9d73e57e5a590d97ee08e10dec3073b"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 217950,
+    "sha256": "2f6ab845472ab8fa085b34327ca7039db62a2f21b173b6638f3899115f9c1234"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 202156,
+    "sha256": "c043c61dd4ef769881fba197ac41c56c47d5816136f8537894877f31bd1691aa"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 237756,
+    "sha256": "44bef5250b814177aaae83b48a104b708855ea4372bb0a930f0940bac1ba6aec"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 243652,
+    "sha256": "d8c66995eb9bc0fff125cd7503c5345d21a6adc3a34c224b4ff7553a2a1b4276"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 227756,
+    "sha256": "024f8cce1949844051aff824cf7f44e05be675c96437191fa11f60dceff43b88"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 198768,
+    "sha256": "7d919120266f86af065507486329f109e8673427f5a173de5787d94884e88760"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 215016,
+    "sha256": "347c889764a6731fa811c1c4a1335bfef3878083c0c3adfb6fad3ef29c98567e"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 188958,
+    "sha256": "e60ff74ff07070f3c62d1836dc7e18a1b2b201a6d3393afc1e8121b8df78cca2"
+  },
+  {
+    "path": "afterfall/motion/iri_grimoire/rig.json",
+    "spec": "data",
+    "bytes": 214126,
+    "sha256": "f133cc154deef1d9103008fd5f7329717abacfe1b7b243d22dbe2a89e5565757"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 166030,
+    "sha256": "a9fb2f5415e23a24a22be599354468c693e27cf25f102911b3f988c3a5a7c6aa"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 165550,
+    "sha256": "bb52aeb61ffced01fdf26a23d174c30ae7b68c9522267289242fab16928cb166"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 224418,
+    "sha256": "2cfe51f2a07c833262058f861199d2771dcaf1309d7026fe0a98cf9ef07bbf84"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 349844,
+    "sha256": "f5420a71034086823985d03c0286bca6a9078486cd1b748af073aba652d9904d"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 484718,
+    "sha256": "71cf9b567c7cc10aaa7e76605e15763efcdeb5d464f038c9fd9115b5faa34843"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-13.webp",
+    "spec": "1920x1920",
+    "bytes": 118536,
+    "sha256": "f525a0a1d4fe55bcd757a0fc9e13bf69c8e04770e6b3e5c7fa6869ea8cb9643c"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 219040,
+    "sha256": "ca59af63cbd87253ac417bc25838f48ac3fdc92cfffdc439fc5d148461b2f589"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 199028,
+    "sha256": "5918b843df9bf1b0648a724f2b4a7724b5b5ec42cf2ba7d0a7b5042d021911ad"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 236152,
+    "sha256": "7779a4b1f413ecdae51e07878fe1dfef0b43a778f4eb0e8d7233b7bb31415bd2"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 250724,
+    "sha256": "638bc9fc857112696d2ac62e6739f17f2dbc5a58e04854992b0c47df672c666e"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 242156,
+    "sha256": "6968f2d8ba1dd2607f62e215b55deb44eff0fd30a4ab2bd88d25674dc0b15300"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 201234,
+    "sha256": "e5e5c12e6233a255914ec51bbcec7b50247562d92a867849c6c0093fdda9a8dc"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 218074,
+    "sha256": "fbbd15df601b3bbd0590ed0c86b7f65076e34d7b64893021c7d5755888a95cbd"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 202322,
+    "sha256": "9aa312915e9667c44c384e596bbf3ac89ff7c1d1f5dcfbb74d55ee9dd57e854d"
+  },
+  {
+    "path": "afterfall/motion/iri_hourglass/rig.json",
+    "spec": "data",
+    "bytes": 220111,
+    "sha256": "aaf8eff7e1c3f8178b254a7d209157280551701d124f157f3067a355e670a1e7"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 186298,
+    "sha256": "5b4bcf8dd150c7e912eb9adab0001332f5238c6651d35d9c93afc45d9b4f0ad1"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 176588,
+    "sha256": "7fb41a1f0403b864852500c72bacb068c4d3acf75a5ddee6f0f3332f21642d35"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 245206,
+    "sha256": "786bcb26d7e984d4756714b4a825c025520f652ddd4a1d9ba5538e0e1ebf16f2"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 418436,
+    "sha256": "10a31b1d5b8f161f747b006d3512070be6f7b157052937fed5a93add35a4e3ac"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 476916,
+    "sha256": "8bbb6eaf8e6c0e20b5e0093e5d42347847d973bfab945e839fe739c4680d0686"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-13.webp",
+    "spec": "1920x1920",
+    "bytes": 27908,
+    "sha256": "166ec5dafe031ef7d8b5f2d459ce85ff8e88d9ec79b997ab6bbe7a0ac7ab504a"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 231108,
+    "sha256": "265daf6e1b1c7781450c8c65f5f9b1406a294f91fef2d6ff6b553a301eb390d2"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 211114,
+    "sha256": "51b67ba71a84e04c7b1a5b1aeba1bda1e72172e4893716ecdf0adb2c4d49344b"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 250104,
+    "sha256": "f85eb033d57f0d0f96f2782f9f2b8f4a0c85cb56c56743ee0f05c9d7477d03fe"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 263436,
+    "sha256": "d2b16ac7cf5a5d85dd4c72ca25ab9afd1f82fcdbd1e783d4d2ce2a4735de7444"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 242826,
+    "sha256": "445eb6b8f8c9c5454932b8dae588e3bb63f5040f09301488cb4fff15fc84f078"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 213114,
+    "sha256": "f997a91e8277a4a84dea14f959173a4f557f8c0599b83c55cdfd92cf2e410cac"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 233950,
+    "sha256": "5025abb21a6163bd247bc7a62296b7374ed2fbe9a1902d9710739a7d2e438ea6"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 206018,
+    "sha256": "7e659215d87c2be9d6a90f98e795ef5510f80b4165b515bbde0558613ae3085f"
+  },
+  {
+    "path": "afterfall/motion/iri_razor/rig.json",
+    "spec": "data",
+    "bytes": 215439,
+    "sha256": "10275cbf4a2eeb496b3351c462ba915f6bef8dc9953368622a0d61bd8ced5a52"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 172826,
+    "sha256": "7531d95989554051fdfea5ca71671b1e8b3173ebc96b9602cd3dd1449411263c"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 177848,
+    "sha256": "9837c8de5df1bff826b5707d2ed6118b990bd884ed6a2d725ad3992493180cee"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 222978,
+    "sha256": "d69cfa5aeac6d7dd29e0da1ed88dda84790db404d11513f5c50b6ea082fe7ff3"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 204836,
+    "sha256": "1f2f36c5d3ce9b861db77616b7d7bd529d683ff4cc91b05faff38407af26a5f8"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 243412,
+    "sha256": "72024781549c2e77fd0e74f62927e11731edd5cd14df53f3adfebc3b8a9f8556"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 256932,
+    "sha256": "4912bc4214eca03bb9bd64518e92902c5a095067cee4708e5b7162a2b647479c"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 72888,
+    "sha256": "11fdc27f886aaf0b0c051b06c86fbd06d926141d733ae03a101b9b00f1dcab6b"
+  },
+  {
+    "path": "afterfall/motion/iri_scythe/rig.json",
+    "spec": "data",
+    "bytes": 102188,
+    "sha256": "5f949c04cb2d0b58fe549f49976e7a28b1bcf2d9706c1f729988e5174feb3366"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 180706,
+    "sha256": "3b35bda4fc0c25b50eee956d19a677c4db932a8be857792c8143bd51b007a885"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 179234,
+    "sha256": "236f1d8e5e6ba2de4171e851b4fac83d9fbd6c19717d4e90ac413b1c60851e66"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 256918,
+    "sha256": "ec5904407a9728da1faeec0f9623659a3349c58d9fb1f9dbd703337383494cee"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 443870,
+    "sha256": "081845f1792a84085b5ddcf2ddf1d5ad98dd8deda9536e411e0f8914feb84986"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 443102,
+    "sha256": "6a0f490d19b03b591c81adc1e336daf9be8b4f3ffb239ac58080e950da748fe2"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 227494,
+    "sha256": "552de1528865470e76373172055164f176bc153f11113eebfc422e86a9b0e234"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 209634,
+    "sha256": "1c9b594e073394929e5233c466520a0f66338672eecc40989053703ec3324a66"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 251488,
+    "sha256": "49a7d2d240d659bac8730ddd3e2bfee25a7d388a5f48e101ec05d98d35f3d03a"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 260654,
+    "sha256": "e1b0638bb7e825be7d8b1dca4c49e90667fd862efc63d61780d081f41c599ea3"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 239642,
+    "sha256": "8bbe3c7be4678ef8eeeb6195ba9002287de4fe07abd6b2d16651d165f12d2ad6"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 211940,
+    "sha256": "dba17480a7ea93161ff0fbb9d1b5dc72646ad81ae386077729ac6c4242ca1e5f"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 226180,
+    "sha256": "b4a8bd4a047483f45ab2f3fe62ca3a5bd2f43d6115798309e00c2d380f8168ee"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 204776,
+    "sha256": "370a710e3b3abae9d6809d327cf610f7a9e4d31289714b5081b7b250c237c272"
+  },
+  {
+    "path": "afterfall/motion/iri_spear/rig.json",
+    "spec": "data",
+    "bytes": 213458,
+    "sha256": "28654f76d4ccc879bcff8281793cfd6d47a935c2fdb74878548cb4058fbb9b35"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 171518,
+    "sha256": "f79ad3d60c4c8a544a1736daaee9762f1825df649a11181d46743cc79a61e144"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 166772,
+    "sha256": "70d99c8b8323d140da2c69e07f640541f793883b6411506126e960baaae7f98e"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-10.webp",
+    "spec": "1920x1920",
+    "bytes": 252796,
+    "sha256": "07d52b19d80df92f3d6868a014983566be3333a1923e6d446bae653a57a7dab0"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-11.webp",
+    "spec": "1920x1920",
+    "bytes": 444916,
+    "sha256": "479521bef38c7e55408a910635e86d21927984651688224a82918b7c6c897af5"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-12.webp",
+    "spec": "1920x1920",
+    "bytes": 331044,
+    "sha256": "80b803867ca788672ae5690ac978731b9d4159533649ba3d997ab24e2dcc07d6"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 213032,
+    "sha256": "561d42a6db5a92f675f2c9b9767434cfa9160752b739e581a053ea9baeb8988e"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 194858,
+    "sha256": "337a18cc000c48e1f57813f8b97b2cb630cbda689a9b5ff66fd47f66ba09701a"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 237008,
+    "sha256": "3a3876c8d01b5b8e3cb925868a93de6e27dec5ace98d0bf0782c04e083d2791e"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 247290,
+    "sha256": "620b8d66a3a30221153cc52ddd6c298b3089d3116ef02a1e9ba91f31658fd41a"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 222124,
+    "sha256": "75118726461f4d181128f680c91621a8520bdd6306191d46613a5d36c52dc2af"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-7.webp",
+    "spec": "1920x1920",
+    "bytes": 200604,
+    "sha256": "a92566db68069dac5dff4a8455d1b5fd671d50e5ec72bb823c55430054f6e73f"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-8.webp",
+    "spec": "1920x1920",
+    "bytes": 210674,
+    "sha256": "9543db8834decd1f1e843d531b0f9cd4af27adbb82adaaca263958de324eaae7"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/page-9.webp",
+    "spec": "1920x1920",
+    "bytes": 189128,
+    "sha256": "d6132c86ab5e3fb4f9623c651a59e2d069de772e5cafad86561b20b80e63e575"
+  },
+  {
+    "path": "afterfall/motion/iri_thread/rig.json",
+    "spec": "data",
+    "bytes": 210225,
+    "sha256": "187c92d200c6a9aa5666e2742898ed69811e8f9abab488be77f212861088a35b"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-0.webp",
+    "spec": "1920x1920",
+    "bytes": 182294,
+    "sha256": "72549731febec0f8eec233bd01b43483e64e5883ad39fe99f666b4f82cf5b09a"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-1.webp",
+    "spec": "1920x1920",
+    "bytes": 178036,
+    "sha256": "64bac95ae5e52db4b6f09aee087fd89cd0978a86c0d2947563f8b723ea7a224c"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-2.webp",
+    "spec": "1920x1920",
+    "bytes": 228278,
+    "sha256": "d710301438ccc6244c9d91c9213f171e2b13c767ecaa53529d5fd80cf4ba6e58"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-3.webp",
+    "spec": "1920x1920",
+    "bytes": 208430,
+    "sha256": "b46253b3203f5d4658d94c473797c35beafbf11aaed43a1f3b65b8661afd60c4"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-4.webp",
+    "spec": "1920x1920",
+    "bytes": 251844,
+    "sha256": "5fab2ddea3cd749b810bc6dae7fba1038d2a48a32e6ad8a218271c9eaeb0bd92"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-5.webp",
+    "spec": "1920x1920",
+    "bytes": 264576,
+    "sha256": "eeea21d13a7f550f728e460cbb90a376df82840c545cfda977eb4fe4ca6f8800"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/page-6.webp",
+    "spec": "1920x1920",
+    "bytes": 73970,
+    "sha256": "744f5966620eaaadcbaa63c8c160b0b12472831a09fd01f115ad7e805c1fbfd1"
+  },
+  {
+    "path": "afterfall/motion/iri_whip/rig.json",
+    "spec": "data",
+    "bytes": 102177,
+    "sha256": "a5773ba68337ef3809389e9b3b4c789912b3e3bd1d6716e149ba36fbbd15dbcd"
+  },
+  {
+    "path": "afterfall/motion/moth/page-0.webp",
+    "spec": "1024x1024",
+    "bytes": 29800,
+    "sha256": "fc5d27a509f400b9c5dd2521b8027e8ad6bed71fe5995d79a07bdc3161b68bba"
+  },
+  {
+    "path": "afterfall/motion/moth/rig.json",
+    "spec": "data",
+    "bytes": 2200,
+    "sha256": "c94206bafe3f61ff1ba4e5f0f393590afd561de2217269ad6b2d88dedc23666d"
+  },
+  {
+    "path": "afterfall/motion/npc_ash/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 144032,
+    "sha256": "3c39fdf45f6ebc18356f94806b85404cbe8ec75e5c38611e80010d866e83a0c9"
+  },
+  {
+    "path": "afterfall/motion/npc_ash/rig.json",
+    "spec": "data",
+    "bytes": 9356,
+    "sha256": "e6ae1de8e0b421696453d1a816cb347e3e6296a232f9da0d49516a495600a4a4"
+  },
+  {
+    "path": "afterfall/motion/npc_balcony/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 196508,
+    "sha256": "afd6aa18409e8fd198ce99d72e8f347b01586728def3969cca41b9b901399f23"
+  },
+  {
+    "path": "afterfall/motion/npc_balcony/rig.json",
+    "spec": "data",
+    "bytes": 9360,
+    "sha256": "5ff04952d26b0c4d171cc2420b9bf254e957cfeab1259e93d619f2cb4fb08bbb"
+  },
+  {
+    "path": "afterfall/motion/npc_bellspring/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 162896,
+    "sha256": "a37fcaaed8a049b07bdc7b1c12c22a5d316dff8f3e5b4ed8a55ef816e252de9f"
+  },
+  {
+    "path": "afterfall/motion/npc_bellspring/rig.json",
+    "spec": "data",
+    "bytes": 9363,
+    "sha256": "c309fa7cebcac3698a6ac70f082116b648d751a108f44841b6365e8b1050a5ec"
+  },
+  {
+    "path": "afterfall/motion/npc_ferry/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 171946,
+    "sha256": "a86bd6340a50e4d753c8c8a02360505e8c73e2aa872515fe0080650cc55bfec5"
+  },
+  {
+    "path": "afterfall/motion/npc_ferry/rig.json",
+    "spec": "data",
+    "bytes": 9358,
+    "sha256": "5aa0fdeadba31381b034a375ccb3974d72777f0bfb29d0958f9d7f2d3286e47b"
+  },
+  {
+    "path": "afterfall/motion/npc_glass/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 170386,
+    "sha256": "e1610baefbe7af678b40b626292068cbaabac56337d6d02b6cd3c0e0011b4c04"
+  },
+  {
+    "path": "afterfall/motion/npc_glass/rig.json",
+    "spec": "data",
+    "bytes": 9358,
+    "sha256": "b241a8851ad415ea14b86cec0aef89ea55945769e1e26e93a8c0aa04281c5b50"
+  },
+  {
+    "path": "afterfall/motion/npc_kitchen/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 174668,
+    "sha256": "06f314c2b854df1e5fa5410715739e250c12ceca6e08b176d159e1fe75cc5f9f"
+  },
+  {
+    "path": "afterfall/motion/npc_kitchen/rig.json",
+    "spec": "data",
+    "bytes": 9360,
+    "sha256": "77c68b2aba7f75f89b560b6881d7fd9aae07d0a661f53bdcdb44bf51bf347bf2"
+  },
+  {
+    "path": "afterfall/motion/npc_lake/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 160700,
+    "sha256": "1a356c4c957ea8cd846681c0097144cade6ab56ebdd37de8f06187af3800e412"
+  },
+  {
+    "path": "afterfall/motion/npc_lake/rig.json",
+    "spec": "data",
+    "bytes": 9357,
+    "sha256": "dd84e13d1b24b2a55c2f87490ee7d0434e864d7f7fcb4f0cba112d1605d2868a"
+  },
+  {
+    "path": "afterfall/motion/npc_mint/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 158884,
+    "sha256": "da39bb965123aadc391a661e13480823d8ddd6651a2b1d389db0827065602bdb"
+  },
+  {
+    "path": "afterfall/motion/npc_mint/rig.json",
+    "spec": "data",
+    "bytes": 9359,
+    "sha256": "7bf4167d71a31df951935e99b16c05591bbf74cd2b371e8c7fd4190e49827b89"
+  },
+  {
+    "path": "afterfall/motion/npc_root/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 180540,
+    "sha256": "5a91dff27a274f29f94a563ebe18adc3810331754b53397f85e6c1edeacb2bb5"
+  },
+  {
+    "path": "afterfall/motion/npc_root/rig.json",
+    "spec": "data",
+    "bytes": 9357,
+    "sha256": "40153b879bfa23dc558256e83e203048ac90c9efa4315e6a63b04418bc724b9c"
+  },
+  {
+    "path": "afterfall/motion/objects/page-0.webp",
+    "spec": "1600x1600",
+    "bytes": 197180,
+    "sha256": "bd50a8532b7c374083647a3a0973ddb0c85be12fbe7eab4bf28915432dec1b1e"
+  },
+  {
+    "path": "afterfall/motion/objects/page-1.webp",
+    "spec": "1600x1600",
+    "bytes": 203054,
+    "sha256": "ac33df093a5999506af6ee7fc18fcbc09a2b7c697511f086b417f5bd3f9298d0"
+  },
+  {
+    "path": "afterfall/motion/objects/page-2.webp",
+    "spec": "1600x1600",
+    "bytes": 176314,
+    "sha256": "5979fc0edb1f29c56281c5c0787c118acee13217f428b2a5abc92fa0ebdc1d91"
+  },
+  {
+    "path": "afterfall/motion/objects/page-3.webp",
+    "spec": "1600x1600",
+    "bytes": 111356,
+    "sha256": "38a40b19caf9d4538640e9cd56f263891c3d7c33b57d7c0d4c47cac320d2b88b"
+  },
+  {
+    "path": "afterfall/motion/objects/page-4.webp",
+    "spec": "1600x1600",
+    "bytes": 72052,
+    "sha256": "5cf6a8560eb01b1bf94012ea851e72b9bc4d3d98526646690c11b2c88df7d914"
+  },
+  {
+    "path": "afterfall/motion/objects/page-5.webp",
+    "spec": "1600x1600",
+    "bytes": 115854,
+    "sha256": "bb8675e3eb3815a0dc1ba9f306e35e6f5a152b920d0578aa52fa0f8cad2faf36"
+  },
+  {
+    "path": "afterfall/motion/objects/page-6.webp",
+    "spec": "1600x1600",
+    "bytes": 111618,
+    "sha256": "ecbde4a440b9f95da350847717768977232ab6675d02eb49eff20ece6c58de2e"
+  },
+  {
+    "path": "afterfall/motion/objects/page-7.webp",
+    "spec": "1600x1600",
+    "bytes": 35906,
+    "sha256": "e6fbe210777c4c685b7968f154d0ce1540a72709aec38068c101e303dd7e82cf"
+  },
+  {
+    "path": "afterfall/motion/objects/rig.json",
+    "spec": "data",
+    "bytes": 48933,
+    "sha256": "8a92e427e3f30796c06b70cada008d6c1a48694dda944e6799da24947f0cb0d5"
+  },
+  {
+    "path": "afterfall/motion/signals/page-0.webp",
+    "spec": "1536x1536",
+    "bytes": 145274,
+    "sha256": "7dbd75d5ba2290627f9bca3fb4af578f2aed683b8e71364c962a66b6840f15a0"
+  },
+  {
+    "path": "afterfall/motion/signals/page-1.webp",
+    "spec": "1536x1536",
+    "bytes": 139896,
+    "sha256": "5000646db4f848946df4f5337497e69c89f74d8b993b874eb4aa9e324eadf5fa"
+  },
+  {
+    "path": "afterfall/motion/signals/page-10.webp",
+    "spec": "1536x1536",
+    "bytes": 171774,
+    "sha256": "7dfc6841faeccd316671b22455c7cf4996e50f7173b18a3ee1a8a3dbbbdfe06f"
+  },
+  {
+    "path": "afterfall/motion/signals/page-11.webp",
+    "spec": "1536x1536",
+    "bytes": 259020,
+    "sha256": "2daea5bec78aa8040b8da18309b3d8730b0e7eb4a8f8315bd8577517cdc9393e"
+  },
+  {
+    "path": "afterfall/motion/signals/page-12.webp",
+    "spec": "1536x1536",
+    "bytes": 309524,
+    "sha256": "e888572178b203f91477499524ebe907755bd87c05c1b81c20115a10d582815c"
+  },
+  {
+    "path": "afterfall/motion/signals/page-13.webp",
+    "spec": "1536x1536",
+    "bytes": 280406,
+    "sha256": "591e7331b47d8a05c672b3d3d554f615b5a0f211493822694912cfec27f0add6"
+  },
+  {
+    "path": "afterfall/motion/signals/page-14.webp",
+    "spec": "1536x1536",
+    "bytes": 194114,
+    "sha256": "7de22545be650cae552fff8371185891c386fe1720e497826f37686af0384b3e"
+  },
+  {
+    "path": "afterfall/motion/signals/page-15.webp",
+    "spec": "1536x1536",
+    "bytes": 25616,
+    "sha256": "32da17ffb7ef23400eeba5f0c8a5e648a05028e365aee7fbd78f90ad4ceafd73"
+  },
+  {
+    "path": "afterfall/motion/signals/page-16.webp",
+    "spec": "1536x1536",
+    "bytes": 28242,
+    "sha256": "32cec455d5bcf47f4662b1e69c72371d29ef762bff31985f410ab15e1e5a3fc2"
+  },
+  {
+    "path": "afterfall/motion/signals/page-17.webp",
+    "spec": "1536x1536",
+    "bytes": 49850,
+    "sha256": "5eaadce06b380d860a0a77baa6485cab1987656ef95ecb1f5a2f725277ecb244"
+  },
+  {
+    "path": "afterfall/motion/signals/page-18.webp",
+    "spec": "1536x1536",
+    "bytes": 54926,
+    "sha256": "48f646469ed5e5b08302d578f767a980aa8a9153998876ce8eea1a4918612241"
+  },
+  {
+    "path": "afterfall/motion/signals/page-19.webp",
+    "spec": "1536x1536",
+    "bytes": 148612,
+    "sha256": "1b10faaf9f0eae5c92bdf3a3ea49aa99ed84e45c0ca593c91e8740a7b579400f"
+  },
+  {
+    "path": "afterfall/motion/signals/page-2.webp",
+    "spec": "1536x1536",
+    "bytes": 147956,
+    "sha256": "75ee414bc51620bbadc5f3b06ddd68b053d7763cf43b025ae858553da746fa95"
+  },
+  {
+    "path": "afterfall/motion/signals/page-20.webp",
+    "spec": "1536x1536",
+    "bytes": 233646,
+    "sha256": "49f303012f65d9a604b81fbf3e8315cd11652e4a63be144a603e00a938fd40d0"
+  },
+  {
+    "path": "afterfall/motion/signals/page-21.webp",
+    "spec": "1536x1536",
+    "bytes": 255880,
+    "sha256": "e04357e45d6403bd2727127e0a32e1b734850052ff317c334bdbcfd4f851ba86"
+  },
+  {
+    "path": "afterfall/motion/signals/page-22.webp",
+    "spec": "1536x1536",
+    "bytes": 282510,
+    "sha256": "d3f80e8efb095f9b9ae45ae926a0e42517697797d96e552f93acb0767b0a9a3b"
+  },
+  {
+    "path": "afterfall/motion/signals/page-23.webp",
+    "spec": "1536x1536",
+    "bytes": 259028,
+    "sha256": "772b4d6b1514b33ef9925ec5043f08fd61c2c02b9e8d1a68f040b7e2161b40a8"
+  },
+  {
+    "path": "afterfall/motion/signals/page-3.webp",
+    "spec": "1536x1536",
+    "bytes": 148972,
+    "sha256": "8075c4b1753f2d1dc45aa38fa4423d44f085fd1867b8d7b4ab53be11b9e36894"
+  },
+  {
+    "path": "afterfall/motion/signals/page-4.webp",
+    "spec": "1536x1536",
+    "bytes": 163518,
+    "sha256": "00cd2aab1d1a463c623d25d8856a3ecac04d41237f808db9f66d02c9dcc270c0"
+  },
+  {
+    "path": "afterfall/motion/signals/page-5.webp",
+    "spec": "1536x1536",
+    "bytes": 176362,
+    "sha256": "b02ff7d1090a1491bd73c4847dc519eaacd1944052597b627daf0ab794f6b6cb"
+  },
+  {
+    "path": "afterfall/motion/signals/page-6.webp",
+    "spec": "1536x1536",
+    "bytes": 187742,
+    "sha256": "a78d0289037d4876817c13828168726e20c4f88b01ae6a3eb8deed0ff69c4e9b"
+  },
+  {
+    "path": "afterfall/motion/signals/page-7.webp",
+    "spec": "1536x1536",
+    "bytes": 185548,
+    "sha256": "63012a35e793b90998cd6b1985b5446a9062e4609d7f654829548cff4057f968"
+  },
+  {
+    "path": "afterfall/motion/signals/page-8.webp",
+    "spec": "1536x1536",
+    "bytes": 181556,
+    "sha256": "4fd837817da64f43eb9531ea8aee993f99319a03729521ad76da9517b76083b2"
+  },
+  {
+    "path": "afterfall/motion/signals/page-9.webp",
+    "spec": "1536x1536",
+    "bytes": 167610,
+    "sha256": "09ef1b0fb419487bd7eaf77f49cdfd3df673f052f7fd7f786ab7e928ddb50a02"
+  },
+  {
+    "path": "afterfall/motion/signals/rig.json",
+    "spec": "data",
+    "bytes": 216316,
+    "sha256": "a49a06a7017988132e31ba1f869a1caa9d1230f7a65e7135749b09c334ff92ca"
+  },
+  {
+    "path": "afterfall/paintings.json",
+    "spec": "data",
+    "bytes": 8324,
+    "sha256": "0bb8855c7f15c7500c852a35866a1b295ab633cd17e6d67ae68b6193f80af6cd"
+  },
+  {
+    "path": "afterfall/portraits/ash-doubt.webp",
+    "spec": "724x724",
+    "bytes": 171154,
+    "sha256": "7757e67b886bfeae2d39f86fb869d01b55a6e60126d0f184b8a7682b41f84755"
+  },
+  {
+    "path": "afterfall/portraits/ash-neutral.webp",
+    "spec": "724x724",
+    "bytes": 171260,
+    "sha256": "0cbf26f907e4b8a2bf42b7ea1ab37fba421ee64ce61c5f4ed34af35046cc08c2"
+  },
+  {
+    "path": "afterfall/portraits/ash-relief.webp",
+    "spec": "724x724",
+    "bytes": 166876,
+    "sha256": "bede19d968f7aabb608ba0dfa2073a5ac0292a606d33003f2b2c0ef4dc89a92e"
+  },
+  {
+    "path": "afterfall/portraits/balcony-doubt.webp",
+    "spec": "724x724",
+    "bytes": 322948,
+    "sha256": "2fbc9a91ecf7920a01323fb9f518b9cab2584c7c93db3c51acbee5e48de4710b"
+  },
+  {
+    "path": "afterfall/portraits/balcony-neutral.webp",
+    "spec": "724x724",
+    "bytes": 310092,
+    "sha256": "f691df1746fc94ddc5660db6ceb888e937b0a109c8ac6ca0e1dc1c74e1416b6b"
+  },
+  {
+    "path": "afterfall/portraits/balcony-relief.webp",
+    "spec": "724x724",
+    "bytes": 314542,
+    "sha256": "26ab97e103c8483a155763495e010f0a9d78d45a0cc314bfc4961429adf7f01f"
+  },
+  {
+    "path": "afterfall/portraits/bellspring-doubt.webp",
+    "spec": "724x724",
+    "bytes": 328682,
+    "sha256": "b510321251ab3966adca0e6f4880dbbd2ff245a24ffe88bae83eb63b7e4a0042"
+  },
+  {
+    "path": "afterfall/portraits/bellspring-neutral.webp",
+    "spec": "724x724",
+    "bytes": 324408,
+    "sha256": "e328e54c9f7437e1d361d04039fbed014c30e0aabff754891b6ac7b8ec821590"
+  },
+  {
+    "path": "afterfall/portraits/bellspring-relief.webp",
+    "spec": "724x724",
+    "bytes": 323796,
+    "sha256": "9f466e383312313cc1210dbcfebbff0aacb5e116b88b273cc4cfd8287902fa3e"
+  },
+  {
+    "path": "afterfall/portraits/ferry-doubt.webp",
+    "spec": "724x724",
+    "bytes": 200234,
+    "sha256": "3d0355cde8e862826da5f29bc1c256ceddbb3d531acb82814940deeccdfbe630"
+  },
+  {
+    "path": "afterfall/portraits/ferry-neutral.webp",
+    "spec": "724x724",
+    "bytes": 201958,
+    "sha256": "3436927af71983475a22f47ef79da036329ff7ef91e6ce730182af41aa18c4a6"
+  },
+  {
+    "path": "afterfall/portraits/ferry-relief.webp",
+    "spec": "724x724",
+    "bytes": 201284,
+    "sha256": "f03238f444f24884d7f49670600a28d4fffd39f2e741affc7b1ca3334ba71b9d"
+  },
+  {
+    "path": "afterfall/portraits/glass-doubt.webp",
+    "spec": "724x724",
+    "bytes": 223476,
+    "sha256": "488616167f070902fb3341dd95b405fd855017efc7573c4b8e4cefcd98d2b03f"
+  },
+  {
+    "path": "afterfall/portraits/glass-neutral.webp",
+    "spec": "724x724",
+    "bytes": 220892,
+    "sha256": "67a846c4c109ff5c272374d3eb5cdf527d976a2931f6d9e42273a711897bbe17"
+  },
+  {
+    "path": "afterfall/portraits/glass-relief.webp",
+    "spec": "724x724",
+    "bytes": 220264,
+    "sha256": "35b1dd771330bd42be623cb346d915a0ed7366df42562a274495234c1c1e8ea3"
+  },
+  {
+    "path": "afterfall/portraits/kitchen-doubt.webp",
+    "spec": "724x724",
+    "bytes": 366456,
+    "sha256": "482ddf2fc304f015bf571ca2a1e0ee6d482a139ec6c41a5712bc0367891d2e33"
+  },
+  {
+    "path": "afterfall/portraits/kitchen-neutral.webp",
+    "spec": "724x724",
+    "bytes": 355064,
+    "sha256": "a1841e7036fd3c69d771d553182ac6c0b4a6dc08bc3eabb61c73b6cac04b08ce"
+  },
+  {
+    "path": "afterfall/portraits/kitchen-relief.webp",
+    "spec": "724x724",
+    "bytes": 355264,
+    "sha256": "42a80b3d46006703fb546780a3175e42449f9d395ce5991343c2bc5489bc921d"
+  },
+  {
+    "path": "afterfall/portraits/lake-doubt.webp",
+    "spec": "724x724",
+    "bytes": 299794,
+    "sha256": "8785ccc64c22c933066fe2dac98dd237f280e94686731125ce4d11fb8af286d9"
+  },
+  {
+    "path": "afterfall/portraits/lake-neutral.webp",
+    "spec": "724x724",
+    "bytes": 303764,
+    "sha256": "1d4fbb39f4341afcfa9e29569a4150949b4eb50e67ac0812e681ae7d6d5fd3ca"
+  },
+  {
+    "path": "afterfall/portraits/lake-relief.webp",
+    "spec": "724x724",
+    "bytes": 291248,
+    "sha256": "7899d7f778fd9b5905b51d353485b99029adb52b08c117fb9171f580b593d7a7"
+  },
+  {
+    "path": "afterfall/portraits/mint-doubt.webp",
+    "spec": "724x724",
+    "bytes": 205480,
+    "sha256": "d0bcfb1111ba7318f0fcb8ac69e13f42ae016a9b36fccb6c9060d7ef9d49d964"
+  },
+  {
+    "path": "afterfall/portraits/mint-neutral.webp",
+    "spec": "724x724",
+    "bytes": 205514,
+    "sha256": "09b8ca3b39acf7d7e87988fffe787650d3566bf7e55e600693eb7a13b77c1ac5"
+  },
+  {
+    "path": "afterfall/portraits/mint-relief.webp",
+    "spec": "724x724",
+    "bytes": 205620,
+    "sha256": "43b0783b2aaba622f2ff06e75ef23d1f51d1e1ab93f14e2a28ee537b1cb5c712"
+  },
+  {
+    "path": "afterfall/portraits/root-doubt.webp",
+    "spec": "724x724",
+    "bytes": 202598,
+    "sha256": "1e2a85c3bd372d2109bc3c19d438e09406447bc20e0107d315d55c68d8aaded6"
+  },
+  {
+    "path": "afterfall/portraits/root-neutral.webp",
+    "spec": "724x724",
+    "bytes": 202278,
+    "sha256": "2103a99c14dc22ba8da03c26e73f5dcfea4b57e83b16135c39bea3b5f692d395"
+  },
+  {
+    "path": "afterfall/portraits/root-relief.webp",
+    "spec": "724x724",
+    "bytes": 199908,
+    "sha256": "e64473732a72ef89bfb585e344ebbe60efd4596bbd7963c5ffdb2ca65c047f92"
+  },
+  {
+    "path": "afterfall/release.json",
+    "spec": "data",
+    "bytes": 18831,
+    "sha256": "55b8bf47309abcb947dee5574d12838a48847561a542f326f2cb7290765f750c"
+  },
+  {
+    "path": "afterfall/scenes/cistern-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 840100,
+    "sha256": "a7572ee298ba14869ce0dcc64b1e87e17cf31edec64252da1206449b106a6dbe"
+  },
+  {
+    "path": "afterfall/scenes/cistern.webp",
+    "spec": "1672x941",
+    "bytes": 601918,
+    "sha256": "35b18a5371816ff525a86552579310908efb67b5a4c7af1b910784a3c107cb41"
+  },
+  {
+    "path": "afterfall/scenes/clock-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 864638,
+    "sha256": "2a76845092e985407a69364e72e2d3972188b990126a0e8193e2952fb585d33d"
+  },
+  {
+    "path": "afterfall/scenes/clock.webp",
+    "spec": "1672x941",
+    "bytes": 635410,
+    "sha256": "7a4f331859e6f2b544e87d73379d0839543d8ac6e78e2e13609ffe88028049ca"
+  },
+  {
+    "path": "afterfall/scenes/color-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 464926,
+    "sha256": "2666f935b1654336f58b1829bc3597c2e0c658184cd0db7f6b35fdfc467f30e0"
+  },
+  {
+    "path": "afterfall/scenes/color.webp",
+    "spec": "1672x941",
+    "bytes": 307604,
+    "sha256": "179079c043c4458ffb7ac4e36dba79cee095cc6edae92d030e820bd9fccae0c5"
+  },
+  {
+    "path": "afterfall/scenes/dream-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 633020,
+    "sha256": "caf99fe6799aea437e82faee3dc01ee4bffb1138f6c74f0fc220612f5f1b42a3"
+  },
+  {
+    "path": "afterfall/scenes/dream.webp",
+    "spec": "1672x941",
+    "bytes": 464882,
+    "sha256": "fd4dea16ce461e7d3bbd96be1d6f7686def7fae7636bfbad817382581f6cf146"
+  },
+  {
+    "path": "afterfall/scenes/fractal-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 626186,
+    "sha256": "cb0958953eef858933eee4f044cdd6eef606ab62cfc9bb78ed6a2d145a39ef1e"
+  },
+  {
+    "path": "afterfall/scenes/fractal.webp",
+    "spec": "1672x941",
+    "bytes": 440100,
+    "sha256": "01ddea6ae643ab9d5dcca5bdc3dddb10c6c3ae764ee8546a1ee5f1722abf2eaf"
+  },
+  {
+    "path": "afterfall/scenes/garden-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 582386,
+    "sha256": "3d810474802528d3f5e9feea69cd3d788655c6104b7ff55f59ca8d583b23562f"
+  },
+  {
+    "path": "afterfall/scenes/garden.webp",
+    "spec": "1672x941",
+    "bytes": 419836,
+    "sha256": "71f85d6e397f3249e66763a1a29afd935fdd07d0aae7644e86fb4af4ce5cd51c"
+  },
+  {
+    "path": "afterfall/scenes/library-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 537896,
+    "sha256": "86f8c6822db92592ffac9b36a3d047a5d62594c3b621754b09272c017856f65e"
+  },
+  {
+    "path": "afterfall/scenes/library.webp",
+    "spec": "1672x941",
+    "bytes": 360316,
+    "sha256": "82bcb9c0ca1753a1724382f3abf4316f5fddea1210772a31b764b8f050e854be"
+  },
+  {
+    "path": "afterfall/scenes/mobius-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 626042,
+    "sha256": "2b5a8102358df3b63bfab3cbd0be9268fde28ccb06e071f86d487ffcc48cd9d4"
+  },
+  {
+    "path": "afterfall/scenes/mobius.webp",
+    "spec": "1672x941",
+    "bytes": 470734,
+    "sha256": "0a82ade02c479609391e5bf00e981f9d7a38b3862c89ad4997f888a1244f5d5c"
+  },
+  {
+    "path": "afterfall/scenes/negative-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 499426,
+    "sha256": "168e44ec7edaa91bbc92d0824250ac184edf808caea3f3615762afec64bca546"
+  },
+  {
+    "path": "afterfall/scenes/negative.webp",
+    "spec": "1672x941",
+    "bytes": 339094,
+    "sha256": "694b64052e7178b017345cd13274d11f8224d569bcd05ea6c4e052e031da7ff4"
+  },
+  {
+    "path": "afterfall/scenes/nursery-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 705618,
+    "sha256": "a9b771fec91946957fa0942116d14b351e71bdd4785557f69d7e915858cda8b8"
+  },
+  {
+    "path": "afterfall/scenes/nursery.webp",
+    "spec": "1672x941",
+    "bytes": 563914,
+    "sha256": "e866d6d1c0ba990779f3a69521a0487e0f54c81bfbb554110cbe98470c6a664d"
+  },
+  {
+    "path": "afterfall/scenes/observer-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 576844,
+    "sha256": "82e13a69bd1baa55f8fdb5559a3ecead6b566a973bb0504c3f429ad91de5126f"
+  },
+  {
+    "path": "afterfall/scenes/observer.webp",
+    "spec": "1672x941",
+    "bytes": 431976,
+    "sha256": "e510152948aaaadd2c3960cf6f55bf7469323ff21de80d78f407c8cf843805a0"
+  },
+  {
+    "path": "afterfall/scenes/station-wide.webp",
+    "spec": "2520x1080",
+    "bytes": 748498,
+    "sha256": "43550832fae8b05e25070a5c90b7f11bf921f036d66e55dece6f466ac572fa4c"
+  },
+  {
+    "path": "afterfall/scenes/station.webp",
+    "spec": "1672x941",
+    "bytes": 523676,
+    "sha256": "a14deea6d05fc2167e201163ac32f613a495ab4c29ffa29741f40de518e4bb94"
+  },
+  {
+    "path": "afterfall/story.mjs",
+    "spec": "script",
+    "bytes": 2977,
+    "sha256": "da817d29242a731de60c1f6a834fa4a7eed660f4deb9b13688b6e04507647230"
+  },
+  {
     "path": "art/echo/landmark.webp",
     "spec": "2048x2048",
     "bytes": 2741304,

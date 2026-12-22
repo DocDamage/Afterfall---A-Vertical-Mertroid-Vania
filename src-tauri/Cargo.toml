@@ -1,6 +1,6 @@
 [package]
 name = "vertical-vania"
-version = "1.0.0"
+version = "1.1.0"
 description = "A courier descends a bell-haunted well with one beat of silence."
 edition = "2024"
 rust-version = "1.100"

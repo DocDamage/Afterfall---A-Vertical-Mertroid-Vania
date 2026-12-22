@@ -7,6 +7,8 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { D } from '../src/afterfall/kit/rules.ts'
+import { cast, type Painting, type Release } from '../src/afterfall/release.ts'
 import { baseContent } from '../src/content/base.ts'
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
@@ -56,6 +58,7 @@ function measure(f: string): string {
   }
   if (f.endsWith('.svg'))
     return `${/viewBox="0 0 (\d+) (\d+)"/.exec(b.toString('utf8'))?.slice(1).join('x') ?? '?'} viewBox`
+  if (f.endsWith('.mjs')) return 'script'
   JSON.parse(b.toString('utf8'))
   return 'data'
 }
@@ -151,7 +154,49 @@ for (const t of code) {
 const cues = json<Record<string, unknown>>('art/shared/cues.json')
 for (const a of Object.keys(C.attacks)) if (!cues[a]) bad.push(`no drawn warning for ${a}`)
 
-// 4. Provenance and licences of everything shipped.
+// 4. The expansion: the supplied files, unchanged, and everything its bindings lead to.
+const AF = 'afterfall/'
+const sums = here('../../Afterfall/SHA256SUMS.txt')
+if (!existsSync(sums)) note.push('The Afterfall package is not beside this checkout, so its checksums were not compared.')
+else {
+  const given = new Map(readFileSync(sums, 'utf8').trim().split(/\r?\n/).map((l) => [l.slice(66), l.slice(0, 64)] as const))
+  for (const [f, sha] of given) if (f.startsWith('public/afterfall/') && known.get(f.slice(7))?.sha256 !== sha) bad.push(`${f.slice(7)} is not the supplied file`)
+} // prettier-ignore
+const rel = json<Release>(`${AF}release.json`)
+const music = json<{ cues: { id: string; stems: Record<string, string> }[] }>(`${AF}audio/music.json`)
+const fx = json<Record<string, { path: string; frames: number }>>(`${AF}audio/fx.json`)
+for (const c of music.cues) for (const s of Object.values(c.stems)) need(`${AF}audio/${s}`, `the music of ${c.id}`)
+for (const [k, c] of Object.entries(fx)) {
+  need(`${AF}audio/${c.path}`, k)
+  const real = known.get(`${AF}audio/${c.path}`)?.spec
+  if (real && !real.endsWith(` ${c.frames} frames`)) bad.push(`${k} is ${real}, its list says ${c.frames}`)
+}
+for (const [k, c] of Object.entries(json<Record<string, { path: string }>>(`${AF}audio/ambience.json`))) need(`${AF}audio/${c.path}`, `the air of ${k}`) // prettier-ignore
+for (const [k, c] of Object.entries(json<Record<string, { path: string }>>(`${AF}cinema.json`))) need(AF + c.path, `the picture ${k}`) // prettier-ignore
+for (const [k, p] of Object.entries(json<Record<string, Painting>>(`${AF}paintings.json`)))
+  for (const f of [p.plate, p.wide, ...(p.layers ?? []).map((l) => l.file)]) if (f) need(AF + f, `the painting ${k}`)
+for (const id of cast) for (const m of ['neutral', 'doubt', 'relief']) need(`${AF}portraits/${id}-${m}.webp`, id)
+let moving = 0
+const rigs = json<Record<string, { rig: string; clips: string[] }>>(`${AF}motion.json`)
+for (const [k, m] of Object.entries(rigs)) {
+  need(AF + m.rig, k)
+  const s = json<Sheet>(AF + m.rig)
+  const dir = AF + m.rig.slice(0, m.rig.lastIndexOf('/') + 1)
+  for (const p of s.pages) need(dir + p, k)
+  for (const c of m.clips) if (!s.clips?.[c]) bad.push(`${k} has no movement ${c}`)
+  for (const [f, q] of Object.entries(s.frames ?? {})) {
+    moving++
+    const [w, h] = (known.get(dir + s.pages[q.page])?.spec ?? '0x0').split('x').map(Number) as [number, number]
+    if (q.rect[0]! + q.rect[2]! > w || q.rect[1]! + q.rect[3]! > h) bad.push(`${k} drawing ${f} lies outside its page`)
+  }
+}
+for (const [k, c] of Object.entries(rel.combat)) for (const m of Object.values(c.moves)) if (!rigs[c.actor]?.clips.includes(m.clip)) bad.push(`no drawing of ${m.clip} for ${k}`) // prettier-ignore
+for (const b of D.bosses) for (const [k, a] of Object.entries(rel.bosses[b.id]!.actions)) {
+  if (!rigs[rel.bosses[b.id]!.actor]?.clips.includes(a.clip)) bad.push(`no drawing of ${k} for ${b.id}`)
+  for (const s of [a.warn, a.contact]) if (!fx[s]) bad.push(`no sound ${s} for ${b.id}`)
+} // prettier-ignore
+
+// 5. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
   { origin: string; terms: string }
@@ -176,6 +221,9 @@ console.log(
 )
 console.log(
   `${planned} planned entries, ${sheets.length} atlases with ${frames} drawings, ${Object.keys(lib.cues).length} cues`,
+)
+console.log(
+  `Afterfall: ${Object.keys(rigs).length} atlases with ${moving} drawings, ${music.cues.length} pieces of music, ${Object.keys(fx).length} effects`,
 )
 console.log(`fallbacks in use: ${bad.filter((b) => b.startsWith('missing')).length}`)
 for (const [k, o] of Object.entries(origin)) console.log(`origin ${k}: ${o.origin}`)
