@@ -1,0 +1,14 @@
+dist
+public
+node_modules
+src-tauri/target
+src-tauri/gen
+src/audio/verticalAudio.js
+src/audio/verticalAudio.d.ts
+src/content/base/*.json
+tools/fixtures
+package-lock.json
+*.md
+dist-shell
+reports
+src-tauri/icons

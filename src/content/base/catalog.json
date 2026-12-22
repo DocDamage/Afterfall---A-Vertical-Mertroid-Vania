@@ -1,0 +1,1317 @@
+{
+  "schema": 1,
+  "hz": 120,
+  "controls": [
+    [
+      "Move and aim",
+      "WASD or arrows",
+      "Left stick or D-pad"
+    ],
+    [
+      "Jump or kick off a wall",
+      "Space",
+      "A"
+    ],
+    [
+      "Glide while airborne",
+      "Hold Space",
+      "Hold A"
+    ],
+    [
+      "Slash or parry",
+      "J or Z",
+      "X"
+    ],
+    [
+      "Pogo strike",
+      "Down + slash in air",
+      "Down + X in air"
+    ],
+    [
+      "Dash",
+      "Shift or K",
+      "RT or B"
+    ],
+    [
+      "Grapple",
+      "L or C",
+      "RB"
+    ],
+    [
+      "Weapon Super",
+      "Q",
+      "LT"
+    ],
+    [
+      "Interact or ring a bell",
+      "E",
+      "Y"
+    ],
+    [
+      "Inspect relics",
+      "Tab",
+      "View"
+    ],
+    [
+      "Open tether map",
+      "M",
+      "LB"
+    ],
+    [
+      "Pause or open settings",
+      "Esc or F1",
+      "Start, then Settings"
+    ],
+    [
+      "Debug overlay or fullscreen",
+      "F3 or F11",
+      "Keyboard only"
+    ]
+  ],
+  "controller": {
+    "bodyWH": [
+      0.8,
+      1.6
+    ],
+    "hp": 6,
+    "gravity": 38,
+    "runSpeed": 9,
+    "groundAcceleration": 90,
+    "groundBrake": 108,
+    "airAcceleration": 58,
+    "airBrake": 24,
+    "fallMax": 28,
+    "glideMax": 5.5,
+    "wallMax": 4,
+    "jump": 16.5,
+    "pogo": 15.5,
+    "wallKickX": 10,
+    "wallLock": 12,
+    "jumpGrace": 14,
+    "jumpBuffer": 15,
+    "dashBuffer": 12,
+    "dashSpeed": 24,
+    "dashDuration": 17,
+    "dashCooldown": 78,
+    "grappleRadius": 10,
+    "grappleSpeed": 27,
+    "grappleCooldown": 180,
+    "grappleMaxTicks": 54,
+    "dropThroughTicks": 18,
+    "parry": 6,
+    "invulnerable": 96,
+    "damageLock": 18,
+    "hitKnockbackXY": [
+      7,
+      6
+    ],
+    "pogoSoul": 14,
+    "hitSoul": 8,
+    "killSoul": 12
+  },
+  "weapons": [
+    {
+      "id": "scythe",
+      "name": "Ashen Scythe",
+      "cost": 0,
+      "damage": 18,
+      "windActiveRecovery": [
+        6,
+        10,
+        22
+      ],
+      "reach": 2.35,
+      "width": 2.3,
+      "pogoDamage": 1.15,
+      "freeze": 4,
+      "super": "Reaper’s Eclipse"
+    },
+    {
+      "id": "fangs",
+      "name": "Twin Fangs",
+      "cost": 220,
+      "damage": 11,
+      "windActiveRecovery": [
+        3,
+        7,
+        11
+      ],
+      "reach": 1.65,
+      "width": 1.6,
+      "pogoDamage": 1,
+      "freeze": 2,
+      "super": "Phantom Flurry"
+    },
+    {
+      "id": "cleaver",
+      "name": "Obsidian Cleaver",
+      "cost": 340,
+      "damage": 34,
+      "windActiveRecovery": [
+        14,
+        14,
+        36
+      ],
+      "reach": 2.65,
+      "width": 2.5,
+      "pogoDamage": 1.4,
+      "freeze": 8,
+      "super": "Cataclysm Cleave"
+    },
+    {
+      "id": "whip",
+      "name": "Styx Chain-Whip",
+      "cost": 280,
+      "damage": 15,
+      "windActiveRecovery": [
+        8,
+        11,
+        25
+      ],
+      "reach": 4.4,
+      "width": 1.5,
+      "pogoDamage": 0.9,
+      "freeze": 3,
+      "super": "Stygian Tempest"
+    }
+  ],
+  "upgrades": [
+    {
+      "name": "Vitality Vessel",
+      "base": 120,
+      "growth": 1.65,
+      "max": 5,
+      "effect": "+1 maximum HP"
+    },
+    {
+      "name": "Keen Edge",
+      "base": 150,
+      "growth": 1.7,
+      "max": 5,
+      "effect": "+12% weapon damage"
+    },
+    {
+      "name": "Greed Sigil",
+      "base": 100,
+      "growth": 1.6,
+      "max": 5,
+      "effect": "+15% enemy and boss shard drops"
+    },
+    {
+      "name": "Quickstep Seal",
+      "base": 180,
+      "growth": 1.75,
+      "max": 4,
+      "effect": "8% shorter dash cooldown"
+    }
+  ],
+  "relics": [
+    {
+      "id": 1,
+      "name": "Pendulum Ash",
+      "cost": 1,
+      "effect": "A pogo restores a dash, adds 15% bounce speed and deals 10% more damage",
+      "unlock": "start"
+    },
+    {
+      "id": 2,
+      "name": "Phase Spool",
+      "cost": 2,
+      "effect": "Dash through a marked phase barrier and leave a brief afterimage",
+      "unlock": "limbo"
+    },
+    {
+      "id": 3,
+      "name": "Choir Needle",
+      "cost": 2,
+      "effect": "A grapple release primes the next aerial slash for an extra hit",
+      "unlock": "lust"
+    },
+    {
+      "id": 4,
+      "name": "Cinder Spur",
+      "cost": 1,
+      "effect": "A wall kick primes a plunging strike",
+      "unlock": "gluttony"
+    },
+    {
+      "id": 5,
+      "name": "Reverse Draft",
+      "cost": 1,
+      "effect": "A parry creates a short updraft",
+      "unlock": "greed"
+    },
+    {
+      "id": 6,
+      "name": "Glass Rib",
+      "cost": 1,
+      "effect": "Extend late jumps by 65% and gain 25% more Resonance, with greater knockback",
+      "unlock": "wrath"
+    },
+    {
+      "id": 7,
+      "name": "Quicksilver Clapper",
+      "cost": 2,
+      "effect": "Extend the parry window by six ticks",
+      "unlock": "heresy"
+    },
+    {
+      "id": 8,
+      "name": "Mirror-Suture",
+      "cost": 2,
+      "effect": "Automatically parry the first eligible hit after ringing a new bell",
+      "unlock": "violence"
+    },
+    {
+      "id": 9,
+      "name": "Sluice-Weigh",
+      "cost": 1,
+      "effect": "Draw loose shards toward the player",
+      "unlock": "fraud"
+    },
+    {
+      "id": 10,
+      "name": "Tollkeeper’s Thumb",
+      "cost": 2,
+      "effect": "Bank 80% at bells and heal 20% of maximum HP",
+      "unlock": "treachery"
+    },
+    {
+      "id": 11,
+      "name": "Moth-Loom",
+      "cost": 2,
+      "effect": "Halve pogo damage in exchange for a faster grapple recharge",
+      "unlock": "firstAltar"
+    },
+    {
+      "id": 12,
+      "name": "Shade-Anchor",
+      "cost": 1,
+      "effect": "Gain 15% more Resonance while an Echo exists, but take extra damage from it",
+      "unlock": "firstRecovery"
+    }
+  ],
+  "altars": [
+    {
+      "name": "Edge",
+      "hp": 1,
+      "shards": 120,
+      "effect": "+20% weapon damage"
+    },
+    {
+      "name": "Chorus",
+      "hp": 1,
+      "shards": 140,
+      "effect": "+35% Soul gain"
+    },
+    {
+      "name": "Tithe",
+      "hp": 2,
+      "shards": 280,
+      "effect": "+10% weapon damage"
+    }
+  ],
+  "blessings": [
+    [
+      "Aegis Ward",
+      160,
+      "two barrier hits per new sanctuary"
+    ],
+    [
+      "Iron Pogo Spur",
+      140,
+      "+35% pogo damage"
+    ],
+    [
+      "Glass Chalice",
+      200,
+      "+35% all damage, +25% variable shards, -1 max HP"
+    ],
+    [
+      "Soul Tithe",
+      180,
+      "+40% variable shards"
+    ]
+  ],
+  "worlds": [
+    {
+      "id": "surface",
+      "name": "Surface",
+      "title": "The Last Delivery",
+      "palette": [
+        "#142638",
+        "#334E53",
+        "#859F74",
+        "#FFE4AC",
+        "#FFF3C7",
+        "#D28A40"
+      ],
+      "bpm": 72,
+      "gravity": 1
+    },
+    {
+      "id": "limbo",
+      "name": "Limbo",
+      "title": "The Drowned Aqueduct",
+      "palette": [
+        "#0C2330",
+        "#234752",
+        "#5A9894",
+        "#BADCCD",
+        "#FFE5A0",
+        "#C17A35"
+      ],
+      "bpm": 76,
+      "gravity": 1
+    },
+    {
+      "id": "lust",
+      "name": "Lust",
+      "title": "Palace of the Crosswind",
+      "palette": [
+        "#21162E",
+        "#472743",
+        "#895879",
+        "#EAB3A2",
+        "#FFE2BB",
+        "#D6906A"
+      ],
+      "bpm": 108,
+      "gravity": 1
+    },
+    {
+      "id": "gluttony",
+      "name": "Gluttony",
+      "title": "The Porcelain Cistern",
+      "palette": [
+        "#141F24",
+        "#29453D",
+        "#618473",
+        "#BFD49B",
+        "#FFF2BC",
+        "#B97C48"
+      ],
+      "bpm": 66,
+      "gravity": 1
+    },
+    {
+      "id": "greed",
+      "name": "Greed",
+      "title": "The Gilded Foundry",
+      "palette": [
+        "#201B22",
+        "#4D3932",
+        "#9D6840",
+        "#F5C56F",
+        "#FFF1BE",
+        "#DDA443"
+      ],
+      "bpm": 96,
+      "gravity": 1
+    },
+    {
+      "id": "wrath",
+      "name": "Wrath",
+      "title": "The Iron Ferry",
+      "palette": [
+        "#171923",
+        "#39333E",
+        "#804242",
+        "#D98063",
+        "#FFE1A1",
+        "#A56C50"
+      ],
+      "bpm": 112,
+      "gravity": 1
+    },
+    {
+      "id": "heresy",
+      "name": "Heresy",
+      "title": "The Inverted Archive",
+      "palette": [
+        "#18132A",
+        "#35254B",
+        "#73578E",
+        "#CAA4D9",
+        "#FFE4BD",
+        "#D99870"
+      ],
+      "bpm": 84,
+      "gravity": 1
+    },
+    {
+      "id": "violence",
+      "name": "Violence",
+      "title": "The Spearwood",
+      "palette": [
+        "#181826",
+        "#45303A",
+        "#924034",
+        "#F29B5F",
+        "#FFF0BE",
+        "#C68047"
+      ],
+      "bpm": 126,
+      "gravity": 1
+    },
+    {
+      "id": "fraud",
+      "name": "Fraud",
+      "title": "The Gallery of Doubles",
+      "palette": [
+        "#111A2E",
+        "#263854",
+        "#51759C",
+        "#BBD6E9",
+        "#FFF4CD",
+        "#D09D72"
+      ],
+      "bpm": 92,
+      "gravity": 1
+    },
+    {
+      "id": "treachery",
+      "name": "Treachery",
+      "title": "The Silent Lake",
+      "palette": [
+        "#0D1829",
+        "#203951",
+        "#53849F",
+        "#C4E5E6",
+        "#FFFBD9",
+        "#B98057"
+      ],
+      "bpm": 54,
+      "gravity": 1
+    },
+    {
+      "id": "nadir",
+      "name": "Nadir",
+      "title": "The Last Bell",
+      "palette": [
+        "#100E1B",
+        "#342032",
+        "#774637",
+        "#D69356",
+        "#FFF0B0",
+        "#E5AC4C"
+      ],
+      "bpm": 60,
+      "gravity": 1
+    },
+    {
+      "id": "refraction",
+      "name": "Refraction Well",
+      "title": "The Unwatched Garden",
+      "palette": [
+        "#13142F",
+        "#333269",
+        "#7064AF",
+        "#C9B3ED",
+        "#FFF5CC",
+        "#E6AE79"
+      ],
+      "bpm": 78,
+      "gravity": 0.58
+    },
+    {
+      "id": "tidal",
+      "name": "Tidal Singularity",
+      "title": "The Sea Above",
+      "palette": [
+        "#061C29",
+        "#163D4F",
+        "#257778",
+        "#9DE2CE",
+        "#FFF5BE",
+        "#B18F67"
+      ],
+      "bpm": 68,
+      "gravity": 1.25
+    },
+    {
+      "id": "echo",
+      "name": "Echo Precipice",
+      "title": "The Choir in Reverse",
+      "palette": [
+        "#17122B",
+        "#3E275B",
+        "#935789",
+        "#F1AFBA",
+        "#FFE7A6",
+        "#D0AA83"
+      ],
+      "bpm": 90,
+      "gravity": -0.82
+    },
+    {
+      "id": "reaper",
+      "name": "Hidden Sanctuary",
+      "title": "The Unstruck Hour",
+      "palette": [
+        "#0D1220",
+        "#272642",
+        "#684866",
+        "#C5A5BD",
+        "#FFE9BD",
+        "#BD8B59"
+      ],
+      "bpm": 72,
+      "gravity": 1
+    }
+  ],
+  "enemies": [
+    {
+      "id": "gargoyle",
+      "hp": 40,
+      "damage": 1,
+      "drop": 14,
+      "attack": "rush",
+      "tell": 60,
+      "active": 32,
+      "recovery": 80
+    },
+    {
+      "id": "wisp",
+      "hp": 26,
+      "damage": 1,
+      "drop": 12,
+      "attack": "bolt",
+      "tell": 72,
+      "active": 1,
+      "recovery": 132
+    },
+    {
+      "id": "sentinel",
+      "hp": 68,
+      "damage": 2,
+      "drop": 22,
+      "attack": "slam",
+      "tell": 90,
+      "active": 18,
+      "recovery": 108
+    },
+    {
+      "id": "leech",
+      "hp": 18,
+      "damage": 1,
+      "drop": 6,
+      "attack": "leap",
+      "tell": 45,
+      "active": 60,
+      "recovery": 72
+    },
+    {
+      "id": "imp",
+      "hp": 24,
+      "damage": 1,
+      "drop": 10,
+      "attack": "rush",
+      "tell": 48,
+      "active": 22,
+      "recovery": 78
+    },
+    {
+      "id": "acolyte",
+      "hp": 30,
+      "damage": 1,
+      "drop": 14,
+      "attack": "fan",
+      "tell": 84,
+      "active": 1,
+      "recovery": 144
+    },
+    {
+      "id": "duelist",
+      "hp": 46,
+      "damage": 1,
+      "drop": 18,
+      "attack": "rush",
+      "tell": 54,
+      "active": 36,
+      "recovery": 90
+    },
+    {
+      "id": "valkyrie",
+      "hp": 48,
+      "damage": 2,
+      "drop": 20,
+      "attack": "dive",
+      "tell": 84,
+      "active": 36,
+      "recovery": 108
+    },
+    {
+      "id": "fly",
+      "hp": 1,
+      "damage": 0,
+      "drop": 0,
+      "attack": "float",
+      "tell": 0,
+      "active": 0,
+      "recovery": 0
+    }
+  ],
+  "bosses": [
+    {
+      "id": "limbo",
+      "name": "The Bellwarden",
+      "hp": 270,
+      "thresholds": [
+        0.5
+      ],
+      "drop": 80,
+      "phases": [
+        [
+          "rush",
+          "slam"
+        ],
+        [
+          "rush",
+          "rush",
+          "slam"
+        ]
+      ]
+    },
+    {
+      "id": "lust",
+      "name": "Zephyr Matriarch",
+      "hp": 340,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 100,
+      "phases": [
+        [
+          "feathers",
+          "dive"
+        ],
+        [
+          "feathers",
+          "dive",
+          "feathers"
+        ],
+        [
+          "feathers",
+          "feathers",
+          "dive",
+          "rush"
+        ]
+      ]
+    },
+    {
+      "id": "gluttony",
+      "name": "The Bloated Maw",
+      "hp": 420,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 120,
+      "phases": [
+        [
+          "bile",
+          "bite"
+        ],
+        [
+          "bile",
+          "slam",
+          "bite"
+        ],
+        [
+          "brood",
+          "bile",
+          "slam",
+          "bite"
+        ]
+      ]
+    },
+    {
+      "id": "greed",
+      "name": "Arch-Usurer Aurum",
+      "hp": 500,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 140,
+      "phases": [
+        [
+          "coins",
+          "rush"
+        ],
+        [
+          "imps",
+          "coins",
+          "slam"
+        ],
+        [
+          "coins",
+          "reverse",
+          "imps",
+          "rush"
+        ]
+      ]
+    },
+    {
+      "id": "wrath",
+      "name": "Stygian Juggernaut",
+      "hp": 580,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 160,
+      "phases": [
+        [
+          "charge",
+          "slam"
+        ],
+        [
+          "charge",
+          "dive",
+          "slam"
+        ],
+        [
+          "charge",
+          "return",
+          "dive"
+        ]
+      ]
+    },
+    {
+      "id": "heresy",
+      "name": "Cinder Inquisitor",
+      "hp": 660,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 180,
+      "phases": [
+        [
+          "curtain",
+          "fan"
+        ],
+        [
+          "choir",
+          "curtain",
+          "fan"
+        ],
+        [
+          "curtain",
+          "inverse",
+          "choir",
+          "fan"
+        ]
+      ]
+    },
+    {
+      "id": "violence",
+      "name": "Crimson Phalanx",
+      "hp": 750,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 200,
+      "phases": [
+        [
+          "spear",
+          "dive"
+        ],
+        [
+          "spear",
+          "cross",
+          "dive"
+        ],
+        [
+          "cross",
+          "spear",
+          "dive",
+          "slam"
+        ]
+      ]
+    },
+    {
+      "id": "fraud",
+      "name": "The Glass Sovereign",
+      "hp": 840,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 220,
+      "phases": [
+        [
+          "darts",
+          "rush"
+        ],
+        [
+          "twins",
+          "darts",
+          "rush"
+        ],
+        [
+          "twins",
+          "swap",
+          "darts",
+          "rush"
+        ]
+      ]
+    },
+    {
+      "id": "treachery",
+      "name": "Sovereign of Cocytus",
+      "hp": 940,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 240,
+      "phases": [
+        [
+          "rime",
+          "dive"
+        ],
+        [
+          "wings",
+          "rime",
+          "slam"
+        ],
+        [
+          "rime",
+          "wings",
+          "glacier"
+        ]
+      ]
+    },
+    {
+      "id": "nadir",
+      "name": "Beelzebub",
+      "hp": 1250,
+      "thresholds": [
+        0.66,
+        0.33
+      ],
+      "drop": 360,
+      "phases": [
+        [
+          "swarm",
+          "bile",
+          "sweep"
+        ],
+        [
+          "toll",
+          "toll",
+          "toll",
+          "sweep"
+        ],
+        [
+          "ribs",
+          "swarm",
+          "ribs",
+          "dive"
+        ]
+      ]
+    },
+    {
+      "id": "refraction",
+      "name": "Mirror Warden",
+      "hp": 560,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 120,
+      "phases": [
+        [
+          "prism",
+          "rush"
+        ],
+        [
+          "prism",
+          "feathers",
+          "dive"
+        ],
+        [
+          "prism",
+          "mirror",
+          "prism",
+          "rush"
+        ]
+      ]
+    },
+    {
+      "id": "tidal",
+      "name": "Double-Gravity Leviathan",
+      "hp": 620,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 120,
+      "phases": [
+        [
+          "mass",
+          "slam"
+        ],
+        [
+          "mass",
+          "dive",
+          "slam"
+        ],
+        [
+          "mass",
+          "rime",
+          "mass",
+          "dive"
+        ]
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Phase Choir",
+      "hp": 580,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 120,
+      "phases": [
+        [
+          "echo",
+          "fan"
+        ],
+        [
+          "echo",
+          "canon",
+          "dive"
+        ],
+        [
+          "canon",
+          "echo",
+          "canon",
+          "fan"
+        ]
+      ]
+    },
+    {
+      "id": "reaper",
+      "name": "The Abyssal Reaper",
+      "hp": 1150,
+      "thresholds": [
+        0.65,
+        0.3
+      ],
+      "drop": 450,
+      "phases": [
+        [
+          "crescent",
+          "rush"
+        ],
+        [
+          "crescent",
+          "harvest",
+          "slam"
+        ],
+        [
+          "crescent",
+          "harvest",
+          "eclipse"
+        ]
+      ]
+    }
+  ],
+  "attacks": {
+    "rush": {
+      "tell": 60,
+      "active": 48,
+      "recovery": 78,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Lower shoulder. Move along base toward locked X at 27 u/s for 48 ticks. Stop on wall."
+    },
+    "slam": {
+      "tell": 84,
+      "active": 36,
+      "recovery": 108,
+      "damage": 2,
+      "parry": false,
+      "behavior": "Lift 3 units and strike base below self. Two ground waves, 0.65 high, travel out at 12 for 180 ticks. Jump or pogo the head."
+    },
+    "feathers": {
+      "tell": 66,
+      "active": 1,
+      "recovery": 66,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Fan 5 feathers at 14 u/s, 14 degrees apart. Fold wings during recovery."
+    },
+    "dive": {
+      "tell": 78,
+      "active": 48,
+      "recovery": 102,
+      "damage": 2,
+      "parry": false,
+      "behavior": "Rise to 10 above base. Show a 2.4-wide column at target. Plunge along column to base in 36 ticks. Stick for 12."
+    },
+    "bile": {
+      "tell": 90,
+      "active": 48,
+      "recovery": 84,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Lob three drops from 6 high at offsets −4,0,4 from target, spacing 20 ticks. Each follows a 6-high arc for 96 ticks with visible marker, leaving a 2-wide puddle for 120."
+    },
+    "bite": {
+      "tell": 54,
+      "active": 24,
+      "recovery": 96,
+      "damage": 2,
+      "parry": true,
+      "behavior": "Hinge opens. Snap a 5 by 2 box toward facing along base. Expose jaw."
+    },
+    "brood": {
+      "tell": 72,
+      "active": 1,
+      "recovery": 72,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Summon two leeches at x ±7."
+    },
+    "coins": {
+      "tell": 60,
+      "active": 1,
+      "recovery": 72,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Raise left pan. Fire 5 coins at 17 u/s, 12 degrees apart, from left shoulder. Remember aim."
+    },
+    "imps": {
+      "tell": 78,
+      "active": 1,
+      "recovery": 72,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Summon two imps at x ±8."
+    },
+    "reverse": {
+      "tell": 54,
+      "active": 1,
+      "recovery": 84,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Raise right pan. Fire same fan from opposite shoulder at previous aim reflected across vertical. Preview all rays."
+    },
+    "charge": {
+      "tell": 72,
+      "active": 60,
+      "recovery": 42,
+      "damage": 2,
+      "parry": true,
+      "behavior": "Show white floor scrape. Charge at 36 u/s along base. Hit piling at wall for 96 extra recovery ticks unless return follows."
+    },
+    "return": {
+      "tell": 42,
+      "active": 60,
+      "recovery": 120,
+      "damage": 2,
+      "parry": true,
+      "behavior": "Pivot and retrace charge at 36 u/s. Stagger at end."
+    },
+    "curtain": {
+      "tell": 96,
+      "active": 1,
+      "recovery": 84,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Light even lanes. Spawn a downward row of 3 orbs across each lit lane at height 13, falling at 10."
+    },
+    "fan": {
+      "tell": 72,
+      "active": 1,
+      "recovery": 78,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Fire three orbs at 12 u/s spaced 22 degrees."
+    },
+    "choir": {
+      "tell": 84,
+      "active": 1,
+      "recovery": 72,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Summon two acolytes 5 high at x ±7."
+    },
+    "inverse": {
+      "tell": 84,
+      "active": 1,
+      "recovery": 84,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Use curtain in odd lanes. Show safe dark arches."
+    },
+    "spear": {
+      "tell": 72,
+      "active": 42,
+      "recovery": 60,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Mark target X. Send spear straight from 13 high to base in 42 ticks. On landing leave a pogo post for 300 ticks."
+    },
+    "cross": {
+      "tell": 90,
+      "active": 48,
+      "recovery": 90,
+      "damage": 1,
+      "parry": false,
+      "behavior": "From x ±10 at height 11 trace two diagonal spears to x ∓3 on base over 48 ticks. Outer lanes safe."
+    },
+    "darts": {
+      "tell": 72,
+      "active": 25,
+      "recovery": 78,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Fire three indestructible mirrored darts along one locked ray, 12 ticks apart, speed 18."
+    },
+    "twins": {
+      "tell": 84,
+      "active": 1,
+      "recovery": 72,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Summon two cracked duelists at x ±8."
+    },
+    "swap": {
+      "tell": 72,
+      "active": 1,
+      "recovery": 72,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Flash shadow then exchange positions with oldest live duelist. If none, mirror X. No contact hit."
+    },
+    "rime": {
+      "tell": 84,
+      "active": 36,
+      "recovery": 84,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Etch three marked lances at target X and ±5. Rise from ground to height 4 over 12 ticks, hold 24 then vanish. Width 0.8."
+    },
+    "wings": {
+      "tell": 90,
+      "active": 1,
+      "recovery": 78,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Summon two valkyries at x ±8 and height 7."
+    },
+    "glacier": {
+      "tell": 96,
+      "active": 48,
+      "recovery": 132,
+      "damage": 2,
+      "parry": false,
+      "behavior": "Dive onto center. Emit slam waves at tick 36. Reveal ice fracture on impact."
+    },
+    "swarm": {
+      "tell": 120,
+      "active": 90,
+      "recovery": 96,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Mark three horizontal strips centered 1,5,9 high, 1.4 thick. Stream across arena from left edge to right in 90 ticks. Jump through gaps."
+    },
+    "sweep": {
+      "tell": 84,
+      "active": 48,
+      "recovery": 84,
+      "damage": 2,
+      "parry": true,
+      "behavior": "Mark bottom 2 units across arena. Sweep a 2-wide claw left to right along base over 48 ticks."
+    },
+    "toll": {
+      "tell": 60,
+      "active": 12,
+      "recovery": 12,
+      "damage": 1,
+      "parry": true,
+      "behavior": "Contract a bright ring to the courier. Global bell strike on first active tick. Slash parries it, dash avoids it. Each parry adds one Shatter."
+    },
+    "ribs": {
+      "tell": 96,
+      "active": 54,
+      "recovery": 90,
+      "damage": 2,
+      "parry": false,
+      "behavior": "Preview two 3-wide crush columns at ±0.58 times current half-width. Strike from above for 54 ticks. Preserve central path."
+    },
+    "prism": {
+      "tell": 96,
+      "active": 42,
+      "recovery": 90,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Show beam from boss eye toward target at height clamped to 2–9. Reflect off first side wall once. Fixed damaging line 0.65 thick."
+    },
+    "mirror": {
+      "tell": 84,
+      "active": 36,
+      "recovery": 84,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Replay prior prism mirrored about center, using the same visible path before firing."
+    },
+    "mass": {
+      "tell": 96,
+      "active": 144,
+      "recovery": 78,
+      "damage": 0,
+      "parry": false,
+      "behavior": "Lift pebbles, then double local gravity during active window. Snap both arches solid if clear. Preserve terminal cap."
+    },
+    "echo": {
+      "tell": 120,
+      "active": 120,
+      "recovery": 90,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Trace the last 120 ticks of courier movement before tell in cyan. A 0.6-radius amber ghost runs that path once at recorded speed."
+    },
+    "canon": {
+      "tell": 144,
+      "active": 180,
+      "recovery": 108,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Echo twice, with ghosts shifted −3 and +3 on X, second starts 60 ticks later. Clip to bounds and show both paths."
+    },
+    "crescent": {
+      "tell": 84,
+      "active": 144,
+      "recovery": 66,
+      "damage": 1,
+      "parry": false,
+      "behavior": "Send two crescents from left wall along heights 1 and 5. Travel to opposite wall over 72 ticks and back over 72. Reverse spin at apex."
+    },
+    "harvest": {
+      "tell": 72,
+      "active": 54,
+      "recovery": 96,
+      "damage": 2,
+      "parry": true,
+      "behavior": "Draw a 1.2-high sweep across the arena at height 3. Cut right to left in 54 ticks. Stay low."
+    },
+    "eclipse": {
+      "tell": 108,
+      "active": 48,
+      "recovery": 150,
+      "damage": 2,
+      "parry": false,
+      "behavior": "Launch crescent pair on tell tick 1 after outlining paths during preceding recovery. Dive at tell end. Leave blade embedded for recovery."
+    }
+  }
+}

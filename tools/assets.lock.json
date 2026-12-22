@@ -1,0 +1,3212 @@
+[
+  {
+    "path": "actors/acolyte/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2125380,
+    "sha256": "189f9198ce2b55c38053eadd8387865e27d8a2d87d1104ffaee0c401a7720ce1"
+  },
+  {
+    "path": "actors/acolyte/rig.json",
+    "spec": "data",
+    "bytes": 4001,
+    "sha256": "d940a6328d0a85a458e3177cf1981e713bd3a32eb7d50e6ae8bf7dda371d8646"
+  },
+  {
+    "path": "actors/broker/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 732994,
+    "sha256": "9dc5d4ff1946697474cd53f502098dd11e6e980dc1f548094545b066e3531f52"
+  },
+  {
+    "path": "actors/broker/rig.json",
+    "spec": "data",
+    "bytes": 3482,
+    "sha256": "960687b5bf3f00e31c0b7a7940902e34a58f2a5a88197d2b71449d97a6dd13a1"
+  },
+  {
+    "path": "actors/cleaver/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2179770,
+    "sha256": "04a2894529c454e6802855927aaa368c54d9b00fc1f3c2aff1eccf38836c76ae"
+  },
+  {
+    "path": "actors/cleaver/rig.json",
+    "spec": "data",
+    "bytes": 3859,
+    "sha256": "9d21b851941dbbfaccf4df5532cb2f0b3e3f77400c15cb7db5c86018297b5816"
+  },
+  {
+    "path": "actors/courier/actions-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2716146,
+    "sha256": "2b4e1d0e8efa0d102738df2585a742d5dfed541c0f8e89cb0701b7ceb99aa0d8"
+  },
+  {
+    "path": "actors/courier/actions-1.webp",
+    "spec": "2048x2048",
+    "bytes": 2892390,
+    "sha256": "a82acbf3173db892ddd8e2c98087f61ce33e30a266e9d4339f6b9ecfec3cdf54"
+  },
+  {
+    "path": "actors/courier/actions-2.webp",
+    "spec": "2048x2048",
+    "bytes": 2806308,
+    "sha256": "eab00171e74b4ac5b9f0f35906e28cb2c01dc908542c30d3aac9dc57a0bbd1a2"
+  },
+  {
+    "path": "actors/courier/moves.json",
+    "spec": "data",
+    "bytes": 44392,
+    "sha256": "3422ef13a42f79371025eb9bdb24e8809843ace716685869309d23cf4ca28e5c"
+  },
+  {
+    "path": "actors/courier/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2904980,
+    "sha256": "482be84d3c940a01f8210b9bad4a31dfed1131cdcf24d9cc4e44a15f4029db4a"
+  },
+  {
+    "path": "actors/courier/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 2004626,
+    "sha256": "e643d585ec22c8b1141324860653f18d66c1e59be6c6e89d8c8c52adf1e7d6c7"
+  },
+  {
+    "path": "actors/courier/rig.json",
+    "spec": "data",
+    "bytes": 174182,
+    "sha256": "04de25e3752c5a5db71488aefa73e95719c47d38e6e2518e2998380d843181f6"
+  },
+  {
+    "path": "actors/duelist/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 766318,
+    "sha256": "af1b2341ac594b22d552c6e58504524ce4a15a74897c724eb321864805a6ead9"
+  },
+  {
+    "path": "actors/duelist/rig.json",
+    "spec": "data",
+    "bytes": 3975,
+    "sha256": "258117e77be86f250311e7d263b94bb4f15e816c4b684986267f27fa31d054e5"
+  },
+  {
+    "path": "actors/echo/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3285636,
+    "sha256": "076efed67edf5321d6753f9b12b9bc45632141aba12a09bc8ee5afa13accc0d6"
+  },
+  {
+    "path": "actors/echo/rig.json",
+    "spec": "data",
+    "bytes": 9922,
+    "sha256": "da79b01a9a264869602fb150ea81dea49913a9221796ea32532d4440fe5e348b"
+  },
+  {
+    "path": "actors/fangs/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2149948,
+    "sha256": "8df678087854f7afea7d5eb84eddcedfbdd67b2226313204016971cc82dcff2e"
+  },
+  {
+    "path": "actors/fangs/rig.json",
+    "spec": "data",
+    "bytes": 3814,
+    "sha256": "4d963cd771cb167cfb5ed9dc16ae52b44e775548acfa5677bb098659ad5a289b"
+  },
+  {
+    "path": "actors/fly/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 743236,
+    "sha256": "d4cab4c55ba6d06f25a00c1c92cb7737b03e82c0cfca13133a6fbcdd2ac018df"
+  },
+  {
+    "path": "actors/fly/rig.json",
+    "spec": "data",
+    "bytes": 3951,
+    "sha256": "51a8abb9e22ab95776f1e2682f19ef5da980ff133d4ad46a7c89f79ee293e3ff"
+  },
+  {
+    "path": "actors/forge/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2057732,
+    "sha256": "f5d390e0745e4d524be752cc2cf1a5a9c15775a11c2cbc20d75e2e0b57f9542e"
+  },
+  {
+    "path": "actors/forge/rig.json",
+    "spec": "data",
+    "bytes": 3444,
+    "sha256": "0c8a58127aa6103b9b558e09c6f2cb099ada3a7cb513b445215aab3f4d9c6785"
+  },
+  {
+    "path": "actors/fraud/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2999124,
+    "sha256": "3ae2623f5242d817e8ea18e3b907cc1870f2830f1ba9832e4bb04f8f29f39e24"
+  },
+  {
+    "path": "actors/fraud/rig.json",
+    "spec": "data",
+    "bytes": 9894,
+    "sha256": "eb8f487c402ceb20ece16b724c46d81c62b4a47ae296ef05258fab38c67974f0"
+  },
+  {
+    "path": "actors/gargoyle/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2154304,
+    "sha256": "2bdd6377b8a4980c5dd4575d4e129170585dab60f048e9792ad30b14a32570a8"
+  },
+  {
+    "path": "actors/gargoyle/rig.json",
+    "spec": "data",
+    "bytes": 3980,
+    "sha256": "8366507f6a0101ac66e8ce9e8e07de526272d25368266fa794680b6f3747cb12"
+  },
+  {
+    "path": "actors/gluttony/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3319656,
+    "sha256": "e9b3d8974a4dfe8bcc5519f63b4820203a62fd03a44a884a983ed9ae2ce97575"
+  },
+  {
+    "path": "actors/gluttony/rig.json",
+    "spec": "data",
+    "bytes": 9849,
+    "sha256": "6dcf10deebb3d11566cd0a788f19ffa789c6c990a87c6c035e5f2e202788ebe0"
+  },
+  {
+    "path": "actors/greed/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3098618,
+    "sha256": "124358f0e322f8a82d0670650e04718e8efc436092c889398e7cdd5541640e14"
+  },
+  {
+    "path": "actors/greed/rig.json",
+    "spec": "data",
+    "bytes": 10423,
+    "sha256": "559227a2d96b5ee28cf9dc67718d5ead0b62827c21ae1c0d5acfbac7df9bfdff"
+  },
+  {
+    "path": "actors/heresy/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2756344,
+    "sha256": "92590ae3e4bc119045145e494c12df687744149087046144500594e894cc9d96"
+  },
+  {
+    "path": "actors/heresy/rig.json",
+    "spec": "data",
+    "bytes": 9918,
+    "sha256": "0795ae2996d301a74b1e4ad1b3d403e11305ca14a73de6d5dec994df03762b97"
+  },
+  {
+    "path": "actors/imp/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2152956,
+    "sha256": "cf8b4b82abcc4bddde4abe1cbf418e8b0bb7a50d9160fd73deb6b12167033e64"
+  },
+  {
+    "path": "actors/imp/rig.json",
+    "spec": "data",
+    "bytes": 3995,
+    "sha256": "4535482a970940035bec9680d76996a952b6ece7a7b89ca1afe9adf3e338480e"
+  },
+  {
+    "path": "actors/leech/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2110008,
+    "sha256": "ad8227f7eba32eaac446c1286cfdd6e8974f21864147d81d10e8b0aab973feee"
+  },
+  {
+    "path": "actors/leech/rig.json",
+    "spec": "data",
+    "bytes": 3980,
+    "sha256": "16123cfe263a7f843dc3ae36d14f7d55d7d54e705d31cec02632d38b58722801"
+  },
+  {
+    "path": "actors/limbo/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3259942,
+    "sha256": "c7155b163b94a244124be98dc4d87facf1660ceaeb8c09534a552d908b28e75e"
+  },
+  {
+    "path": "actors/limbo/rig.json",
+    "spec": "data",
+    "bytes": 8674,
+    "sha256": "573fd23ddd427c30512206501aa032f1437d61bd46849a2cf763dde24e2cc475"
+  },
+  {
+    "path": "actors/lust/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3356058,
+    "sha256": "deebe480a89d5d143f6941de5f414e8cc0d87819c0e1d52d1999dcdf717a1c5e"
+  },
+  {
+    "path": "actors/lust/rig.json",
+    "spec": "data",
+    "bytes": 9310,
+    "sha256": "ecf45025b48ce5888e246831faa20b1e53c9ed9ae0e1aeee7533e95bae1bf128"
+  },
+  {
+    "path": "actors/nadir/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3057116,
+    "sha256": "6e87f6d8a359364b1ff396acdcb4287f9e5e9bc0ad7954d4a0f3a03f1812bdc7"
+  },
+  {
+    "path": "actors/nadir/page-1.webp",
+    "spec": "2048x2048",
+    "bytes": 2752628,
+    "sha256": "51d9f8a85e59dd13d4389fdcec418a282e4afc0ca00a71ff55dfe5bd7818a82a"
+  },
+  {
+    "path": "actors/nadir/page-2.webp",
+    "spec": "2048x2048",
+    "bytes": 3136014,
+    "sha256": "382c917a32c67b2bc85d779bed09429e04cc63feba282a225b987bdd9ee431e2"
+  },
+  {
+    "path": "actors/nadir/rig.json",
+    "spec": "data",
+    "bytes": 11173,
+    "sha256": "5d9d702ae63c34fa0674eed2c89abc288ddb160d952ea30971ee3263cb86a697"
+  },
+  {
+    "path": "actors/reaper/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2867566,
+    "sha256": "237ed4dab8b6546369eb0accf29d38f6e4bd1bd0811c449d6e891023674b4edd"
+  },
+  {
+    "path": "actors/reaper/rig.json",
+    "spec": "data",
+    "bytes": 10473,
+    "sha256": "7d30fbb7cf751a3075a0d49347bd09f7c1f7a0b0bc9539bf8f6f9b691a95157d"
+  },
+  {
+    "path": "actors/refraction/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2929542,
+    "sha256": "32d5e2d95d9f827d92c3ec4652647d81d921a8e14cc6f64932f3693721c3bc66"
+  },
+  {
+    "path": "actors/refraction/rig.json",
+    "spec": "data",
+    "bytes": 10599,
+    "sha256": "65d639fdf4d9807dd289cb3e3519a98517695531fbca51c2bc24cdd9be605940"
+  },
+  {
+    "path": "actors/scythe/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2084786,
+    "sha256": "df6b34193c0bffa291f6339e3c9cf0a3819d477128da6b4754303d6df81f08ac"
+  },
+  {
+    "path": "actors/scythe/rig.json",
+    "spec": "data",
+    "bytes": 3820,
+    "sha256": "9536a497e27f520bbc3a9c8ba6169cd7aaef1c886c56c00dd005045138e7df9e"
+  },
+  {
+    "path": "actors/sentinel/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 854260,
+    "sha256": "3360bebc3d37f2c19cb6fb77235f8447bc3dd0a965ac68638c3037bd233be33b"
+  },
+  {
+    "path": "actors/sentinel/rig.json",
+    "spec": "data",
+    "bytes": 3951,
+    "sha256": "0270fb2fe1023184c957ba904cafa0c1cda97e2d23a1371355d925e48887b59b"
+  },
+  {
+    "path": "actors/tidal/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3085596,
+    "sha256": "9a34436e42aef9fc5ecb1c674ad6111773279cc73355e9e5603ccc81ccbdd7ff"
+  },
+  {
+    "path": "actors/tidal/rig.json",
+    "spec": "data",
+    "bytes": 9926,
+    "sha256": "ca44da9bb788cb341f48840eefe2f8757660d5555240be379d6f1d7fd67787e4"
+  },
+  {
+    "path": "actors/treachery/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3022216,
+    "sha256": "33c7372f2af78c34eb267783b6d6441d75d732fdf8ba25949b48130855ec666e"
+  },
+  {
+    "path": "actors/treachery/rig.json",
+    "spec": "data",
+    "bytes": 10505,
+    "sha256": "1fa7f71a5d1c59a7bd53d05ab1a49e669e97a2c1ac0f56c6c172f9fe32c83674"
+  },
+  {
+    "path": "actors/valkyrie/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 781580,
+    "sha256": "b82e24330618877144f113303dc97ff4586b7d84ba224a2cf0dca3f1c7c26e7f"
+  },
+  {
+    "path": "actors/valkyrie/rig.json",
+    "spec": "data",
+    "bytes": 4032,
+    "sha256": "bedf40e7483d744b3e64cb78d147d63c02fed88ef035232b2c866fa903f7b60a"
+  },
+  {
+    "path": "actors/violence/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3245296,
+    "sha256": "e5eece405fc55da622c7f12b7659e7465d1f01826506535390f04a6056b9a227"
+  },
+  {
+    "path": "actors/violence/rig.json",
+    "spec": "data",
+    "bytes": 9882,
+    "sha256": "b56bb18b25e4c2c6acd6eef3fcb0beb0ca7e254e2b7a49eddb89c0f9f3f88f6a"
+  },
+  {
+    "path": "actors/whip/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 221532,
+    "sha256": "6f68d57010ca38aa3cfe65fa9aa906126ea17b5c498767919e82df60d6d5b007"
+  },
+  {
+    "path": "actors/whip/rig.json",
+    "spec": "data",
+    "bytes": 3804,
+    "sha256": "d9707ddc7f89c3d16fcbcb3daffdaf3395640abf4009303965d13ae95d093e64"
+  },
+  {
+    "path": "actors/wisp/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 828140,
+    "sha256": "30bb76263a5a399b8b90b3d2b422b746ee9fa8ff470b975d819d118dfb824402"
+  },
+  {
+    "path": "actors/wisp/rig.json",
+    "spec": "data",
+    "bytes": 4027,
+    "sha256": "c38df30195bf0bf53bb23185e26cdb3effb1eb864f3c6d9bcffd9bdf2e90be09"
+  },
+  {
+    "path": "actors/wrath/page-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2911482,
+    "sha256": "55d5a4e69ef2addae4654e32e4bdf2b2832b359f2d017d7aa012db32ca104cf2"
+  },
+  {
+    "path": "actors/wrath/rig.json",
+    "spec": "data",
+    "bytes": 9889,
+    "sha256": "4c04df8976986b684a6dc2893f4ba3c7f615ab375818fc6d13eedac81ec5d637"
+  },
+  {
+    "path": "art/echo/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2741304,
+    "sha256": "c31c9bc3ff649e9b4c8955becdd6b5563fa77d7330116eb7121eecff79378892"
+  },
+  {
+    "path": "art/echo/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1565272,
+    "sha256": "39127c1186efe99b920de13e5505bddfdaa561ac0343ac908eb9bac2f575c9ed"
+  },
+  {
+    "path": "art/echo/props.webp",
+    "spec": "1024x1024",
+    "bytes": 739854,
+    "sha256": "3504de879a01b7428cbfc09df805838ff660435d9efbbd3400878400ae7ab0e3"
+  },
+  {
+    "path": "art/echo/scene.json",
+    "spec": "data",
+    "bytes": 1219,
+    "sha256": "eb2f3ea980950add04bb170291d0165cea936a1cc4adf2f439b3dc6bbdb579a2"
+  },
+  {
+    "path": "art/echo/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 729000,
+    "sha256": "539993c62af2ac0a27a4ccb2a636a1b834c76450536366e9ccb68eb865dacf28"
+  },
+  {
+    "path": "art/echo/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1916978,
+    "sha256": "5e1ce72cb33927d875d6e01e23b43157bd7bfdc6303c60b34aea7d582bbf302c"
+  },
+  {
+    "path": "art/echo/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1652752,
+    "sha256": "fb2b0ef7b47b8ac36e66c8cb283c9eb51cbc14d539971826fff1c1a53b19995d"
+  },
+  {
+    "path": "art/echo/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1630788,
+    "sha256": "b2362195f60ab86bac1bf58a7d791116644e8932cc58820bf31556c684b20089"
+  },
+  {
+    "path": "art/fraud/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2541906,
+    "sha256": "d36b8a8d945e338afbeb4bce98b9d86d6756fcb0ba0df55a9bc0d2479d82d971"
+  },
+  {
+    "path": "art/fraud/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 2059584,
+    "sha256": "fc092f184b0ffd13c7c8bb43b3dc120cfaf171db7d1b267ea45d4a3caffb5ad2"
+  },
+  {
+    "path": "art/fraud/props.webp",
+    "spec": "1024x1024",
+    "bytes": 703004,
+    "sha256": "6eb67fe02f42fbcda211e89a360f49b936b555863a98ce0cd4ff862449d8874a"
+  },
+  {
+    "path": "art/fraud/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "2259ea8620fc67fc23942475551b27988e002ce6633c3ef3323dfe403e5eb11b"
+  },
+  {
+    "path": "art/fraud/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 694390,
+    "sha256": "4638fb8aa9defb5ef63c70f4f7520e7d2245a5794c38e19b3a96a68c0d87a744"
+  },
+  {
+    "path": "art/fraud/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1913950,
+    "sha256": "0615d7ea069c386ad39e67e252b7bc0943c853b208a461db740532589fb767ff"
+  },
+  {
+    "path": "art/fraud/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1630500,
+    "sha256": "c7948fe1b2f605a2b2e570797b62c9f538ea9acb71a9b787d1166cc145e92258"
+  },
+  {
+    "path": "art/fraud/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1727196,
+    "sha256": "060e79d482a64e2c43d9fe63de82e2ee2337dd2722296fdee6e6ea3579b0ccde"
+  },
+  {
+    "path": "art/gluttony/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2827172,
+    "sha256": "25c4e916d4a47da28dde03d809249e4cc0dfbde79eda55cd113cafb7831fe1fe"
+  },
+  {
+    "path": "art/gluttony/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1835484,
+    "sha256": "f3d53cf5349d212fe733eba2e1b512acf9f2dfb440d7cb6917b218612ca86a51"
+  },
+  {
+    "path": "art/gluttony/props.webp",
+    "spec": "1024x1024",
+    "bytes": 992564,
+    "sha256": "a541603831b03f04b107ab8e34fee8f6750d10d499919c75f52e2b4474546f72"
+  },
+  {
+    "path": "art/gluttony/scene.json",
+    "spec": "data",
+    "bytes": 1223,
+    "sha256": "961ff555b6747d0c42a9812ca9f1cab2824f04e57cbe88953f1d6eaf9967028d"
+  },
+  {
+    "path": "art/gluttony/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 987406,
+    "sha256": "de8201269bdc6b439e5a26dc6e17ab6a28b38276e6265ad5d7c17e64686e8dbf"
+  },
+  {
+    "path": "art/gluttony/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 2223748,
+    "sha256": "93f636de3d8343a044e72848e653e80768b3ca6d67704e4833943f0db63a1b65"
+  },
+  {
+    "path": "art/gluttony/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 2143472,
+    "sha256": "f4c996b21280a728b5da17cebb33fe38bbd12dca00668753d9b27af0f5cf0c6f"
+  },
+  {
+    "path": "art/gluttony/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 2086386,
+    "sha256": "b1c8aef40fe70872e1fc9d2a923e0d62dd77233ea633f4e540438000324135ca"
+  },
+  {
+    "path": "art/greed/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2888894,
+    "sha256": "fc0e5de6ea1e32fab1ede47b52550e1b09bbbe309f5ea1ecd19dcfdc020c0ac9"
+  },
+  {
+    "path": "art/greed/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1747836,
+    "sha256": "3308d88e7a138492f3a47099dfbfa32cef9d06c93c7735f3c8b1dfa3215dee04"
+  },
+  {
+    "path": "art/greed/props.webp",
+    "spec": "1024x1024",
+    "bytes": 899590,
+    "sha256": "89b35ee5ddbc5ab28cd0c4e030c0d24251148b4fe44601cf484943bd04e5c60d"
+  },
+  {
+    "path": "art/greed/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "5661f0a4dcd767abf18f3f4a17f827303808ff02a0ce441fa1823f16a23a096b"
+  },
+  {
+    "path": "art/greed/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 811990,
+    "sha256": "7ecbc30deed112f80419968ab9555fd7ea741968f13d5e4dff6de98142c27662"
+  },
+  {
+    "path": "art/greed/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 2005088,
+    "sha256": "cad2a21f6283597f019d57460763dc047cc91ff272403766f121dcbc3b7aa4c0"
+  },
+  {
+    "path": "art/greed/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1691880,
+    "sha256": "58cdfb21a063b115312ee8af05c1c002a83775b0ba66f3e643daf8004728d959"
+  },
+  {
+    "path": "art/greed/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1691316,
+    "sha256": "77c1326f101e3264dfebdfac0e6ff38bfd7fae48277c75c60ef15a5d56c73895"
+  },
+  {
+    "path": "art/heresy/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2736528,
+    "sha256": "1f59f90c59824a4e2bda6d7a9326c45dc69221d818381f703ec1f29fafb96511"
+  },
+  {
+    "path": "art/heresy/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1788074,
+    "sha256": "3547c366763535f7d5d4df93eed2cf24b3f2537802a2c5b3a683a79c57684ccf"
+  },
+  {
+    "path": "art/heresy/props.webp",
+    "spec": "1024x1024",
+    "bytes": 841490,
+    "sha256": "0c0df0882ece984cef9608ce46af681145b7158f10c5047aeb75ca935523f6c2"
+  },
+  {
+    "path": "art/heresy/scene.json",
+    "spec": "data",
+    "bytes": 1221,
+    "sha256": "6746980b8863e0fc44c6e32ad2273689be5ccd12087d12f97f7959848c6730b9"
+  },
+  {
+    "path": "art/heresy/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 682010,
+    "sha256": "3b5907199b20114a34ba621fd47c69705eafadb51ee4bd5cdeedc2ab0f32de55"
+  },
+  {
+    "path": "art/heresy/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 2034796,
+    "sha256": "00d6a0d9f06abd553c0f2fd0e325cb922645523e8fbaf69ab0c38834353cf2e1"
+  },
+  {
+    "path": "art/heresy/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1803320,
+    "sha256": "bd9fabf814e2ee0cd4694578a35229bf1dd9b9a5882a5557ba080d9ad2316c20"
+  },
+  {
+    "path": "art/heresy/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1761078,
+    "sha256": "5b65516b5835148bbb08454c23209901c23ffdd7bbce08aec30ab9b506920c0b"
+  },
+  {
+    "path": "art/limbo/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2565414,
+    "sha256": "0a17725de14292fc091544d1c2faa233239c1d914f5c40c1c4c0911fe7351996"
+  },
+  {
+    "path": "art/limbo/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1640554,
+    "sha256": "c407cd82635a496995b3687d6d62894c054bfc753af68e0ec5c100502132d1c6"
+  },
+  {
+    "path": "art/limbo/props.webp",
+    "spec": "1024x1024",
+    "bytes": 892226,
+    "sha256": "75dcafcb3530ba59922cd1a149d1e400cd66a454e62e7735befb1cc78018629b"
+  },
+  {
+    "path": "art/limbo/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "946d538b42053a51b9b574fb3e60a2fed29e4c79e65bc01b1958c4a40ba745ca"
+  },
+  {
+    "path": "art/limbo/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 540378,
+    "sha256": "10624f488cdf55f11414a4ebe4251a9f2259ccac2df4d8d8ccbfb72179dbf972"
+  },
+  {
+    "path": "art/limbo/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 2021422,
+    "sha256": "855742e20e0c5f1ffcbedc599cb7a106b8e17e970def90d515196fb2e85cc9e3"
+  },
+  {
+    "path": "art/limbo/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1811328,
+    "sha256": "00eb8ac7cb77c3a151803342428be184c41608211ebfae9cc325be698504b2af"
+  },
+  {
+    "path": "art/limbo/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1834598,
+    "sha256": "64fd67aecefbc3d2555e7a5b99e5b4e48bb59c9ceaf08cfc62935ec4abd3984f"
+  },
+  {
+    "path": "art/lust/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2337508,
+    "sha256": "a4721c090f0cd9b68b9eaae83c560ec3c99785b508b6581a5b4f6221b1cfcc15"
+  },
+  {
+    "path": "art/lust/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1677010,
+    "sha256": "66b04a2a8ce5f407ebffa6e7ccb51dbc4f4d9bd67f6c51041c5ae53956bb9323"
+  },
+  {
+    "path": "art/lust/props.webp",
+    "spec": "1024x1024",
+    "bytes": 784514,
+    "sha256": "48604d66fca8597a3e30b01745d2e6287474f8437b4140dcaaea6b7062ed7c91"
+  },
+  {
+    "path": "art/lust/scene.json",
+    "spec": "data",
+    "bytes": 1219,
+    "sha256": "7c87fdc7060b389f43a1bd08e5b28d3d4f75c1871da7c943a6e0cd2fc3daf3bc"
+  },
+  {
+    "path": "art/lust/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 729714,
+    "sha256": "7540cbadaa757a58a8129c1f4e30e67b1c28e902e5b8b4d01583a7661304351d"
+  },
+  {
+    "path": "art/lust/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1985024,
+    "sha256": "a1aca92d9c37e25189315dea03eba653250d573442ee278b610501a11e9a5061"
+  },
+  {
+    "path": "art/lust/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1531718,
+    "sha256": "b17bd74c27f508d76e9ee24c7cebbc0d4eeebb1ecaaa43a9f7ef1b47f99a1a5b"
+  },
+  {
+    "path": "art/lust/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1621170,
+    "sha256": "208449b0bcd34ed45bad8de9b900556cc2c20ed42f011504705e287354332e91"
+  },
+  {
+    "path": "art/nadir/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2566192,
+    "sha256": "ad00a44212364f8feb46da0c8d6b1f4aaef82cf1b232db0b37d56b5dafecc002"
+  },
+  {
+    "path": "art/nadir/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1524998,
+    "sha256": "685eec333948f1ae55c08cfaf0ee340192f974a5fa181089c60ba8a12fdca94d"
+  },
+  {
+    "path": "art/nadir/props.webp",
+    "spec": "1024x1024",
+    "bytes": 786366,
+    "sha256": "27649ffa7613c66812f0d81c77f44c21d792b10992f4992c510b79689ca1b89c"
+  },
+  {
+    "path": "art/nadir/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "2b35186ed6b79370f09b33b85bf4e4e5e01ca9c8dc1d4e13cfe5d4c43c7d0808"
+  },
+  {
+    "path": "art/nadir/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 775894,
+    "sha256": "17b285b0e2838225ea51a84a06a53a38fb0e436f871177d8a3cef111450e4a2b"
+  },
+  {
+    "path": "art/nadir/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1819872,
+    "sha256": "3e5c77e116d19332f55a094e38458e99f44bbe5b9132f176f21049f1c0c30166"
+  },
+  {
+    "path": "art/nadir/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1657764,
+    "sha256": "ab6c1aa582d19174f60134de3cb70fb47cee6d39a6a6457fbfdc008b051ec796"
+  },
+  {
+    "path": "art/nadir/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1625388,
+    "sha256": "c99d55a0ba859e954970e2e9bd19f65383fd248dc35166e55bfd7c5c4958a06b"
+  },
+  {
+    "path": "art/reaper/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2366946,
+    "sha256": "03afb24ae37153dc140cec091a2cccf8ce72b2c7de4beef6c7bc39489fb3b0f8"
+  },
+  {
+    "path": "art/reaper/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1556144,
+    "sha256": "5f447d87aa4cea1c902171e0b9405bf12fd5595095e63ee01a1f530e0ab4c9dc"
+  },
+  {
+    "path": "art/reaper/props.webp",
+    "spec": "1024x1024",
+    "bytes": 676216,
+    "sha256": "c9e49297d1142a14109acb35cbdb4614c1fb7ec61745bc49c37578967da746f4"
+  },
+  {
+    "path": "art/reaper/scene.json",
+    "spec": "data",
+    "bytes": 1221,
+    "sha256": "577dcf7c1141b973bbe6cf66391b46f691db2ed530394a829977aa65e62f47b8"
+  },
+  {
+    "path": "art/reaper/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 589934,
+    "sha256": "7bfa639254760c8f346baeaf80f8af9d4cc2a970e1018ebbc3601c6e4c716f8a"
+  },
+  {
+    "path": "art/reaper/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1928958,
+    "sha256": "4472acf1cc715235ef980414b4c42fbab6b89ade950ed58530eac954961c045a"
+  },
+  {
+    "path": "art/reaper/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1588748,
+    "sha256": "673dd3124378722d90e42d3bea316d209c54ceea799eb7134d4c3f3ebeca5e29"
+  },
+  {
+    "path": "art/reaper/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1724444,
+    "sha256": "2473308ffbaa97c743da4d4ecd5fb340ae7dd5642ce014d27eee11537e2c1ccc"
+  },
+  {
+    "path": "art/refraction/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2740436,
+    "sha256": "e5d6ea850b69b5a6d22450c35e32ee91af88fe2f402468d3e30fa0f76125c168"
+  },
+  {
+    "path": "art/refraction/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1772260,
+    "sha256": "03a106cb3ba46e3f7603897c8fb3ab82d02714b288063f49a38ec0eb90f44526"
+  },
+  {
+    "path": "art/refraction/props.webp",
+    "spec": "1024x1024",
+    "bytes": 862780,
+    "sha256": "b8c328648ada5b3fa647b0026a915b8dade577b2aa9dc1ef8bef1d06e937e02a"
+  },
+  {
+    "path": "art/refraction/scene.json",
+    "spec": "data",
+    "bytes": 1225,
+    "sha256": "b7e023cc350bf427eab8839ca1cce1a1295b5109e08b9f47c5694397bb78c489"
+  },
+  {
+    "path": "art/refraction/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 642834,
+    "sha256": "a580bb786b37c0d711a6d5c5b05c2f81e411d37cb0317524560747dbc0724e8d"
+  },
+  {
+    "path": "art/refraction/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1856786,
+    "sha256": "6834bc92d29c20c4256a0fae2ef635e0188e5c23ba0b1acba640c19240acda36"
+  },
+  {
+    "path": "art/refraction/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1679492,
+    "sha256": "c1199eb25cdb2329e2177bb722b879809498b5e148545a3c9adfd3ed14ef35eb"
+  },
+  {
+    "path": "art/refraction/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1715252,
+    "sha256": "450636add24b040e93b3045e0a45eefa7cca4d6b8c744be94c170237382a6256"
+  },
+  {
+    "path": "art/shared/cues.json",
+    "spec": "data",
+    "bytes": 6832,
+    "sha256": "7f911659206939b3ba9fd276ea90325af798482ff0477ba6eff4c87f1179416a"
+  },
+  {
+    "path": "art/shared/ending-0.webp",
+    "spec": "2560x1440",
+    "bytes": 666874,
+    "sha256": "1a6ab954735f9e56b92e6929e354fcac9ec2c4193ce43ef02347e88c49e00b02"
+  },
+  {
+    "path": "art/shared/ending.json",
+    "spec": "data",
+    "bytes": 631,
+    "sha256": "6359db1b8f17a9a40c9948e1c265fc9aa9f0893f59023317bd568c46d0699b52"
+  },
+  {
+    "path": "art/shared/hud-0.webp",
+    "spec": "2048x2048",
+    "bytes": 2304878,
+    "sha256": "db6a9456158fdaed66e4dea2e4caf7045b4e69beef077f3604d3190a7e0b32ff"
+  },
+  {
+    "path": "art/shared/hud.json",
+    "spec": "data",
+    "bytes": 2049,
+    "sha256": "7537ccbf2b7674cef39707208c171a701965011bb07a145dfafef6a46af605c0"
+  },
+  {
+    "path": "art/shared/materials-0.webp",
+    "spec": "2048x2048",
+    "bytes": 697576,
+    "sha256": "79b8503d6a1e31ec73946bc21b09327b3cc0a1ddc1042984d22be151a5be6622"
+  },
+  {
+    "path": "art/shared/materials.json",
+    "spec": "data",
+    "bytes": 2660,
+    "sha256": "3dd73ecc7e4d16f8dc7b9922405b3a0085a9d8e6ac65b2f20badcac672eaaab3"
+  },
+  {
+    "path": "art/shared/objects-0.webp",
+    "spec": "2048x2048",
+    "bytes": 3931826,
+    "sha256": "4c0962202b7e58c81c2c6f3548058c8cb16b9026778ada5370a3c82b8b933a77"
+  },
+  {
+    "path": "art/shared/objects-1.webp",
+    "spec": "2048x2048",
+    "bytes": 2331538,
+    "sha256": "09d6eb4088706458c9f5327addd56b52e84336ace5af1ab37074f3dfb767b8bc"
+  },
+  {
+    "path": "art/shared/objects.json",
+    "spec": "data",
+    "bytes": 4303,
+    "sha256": "883b7d245569b86669410f6a98a2b51c319f9c74f106d04267bd058b3a2a158f"
+  },
+  {
+    "path": "art/shared/opening-0.webp",
+    "spec": "2560x1440",
+    "bytes": 785804,
+    "sha256": "f01297b79ca8308754f6f14eefda91ead07e44ce7c353a3aadd3af809d4192cc"
+  },
+  {
+    "path": "art/shared/opening.json",
+    "spec": "data",
+    "bytes": 633,
+    "sha256": "33b380a30396b3e04b11f794bef9b20e36b5889d66f94b724b11691a8b66e601"
+  },
+  {
+    "path": "art/shared/particles-0.webp",
+    "spec": "2048x2048",
+    "bytes": 1265750,
+    "sha256": "498761d90bb1b067035aede8df11b0b5b3bcf2d3a088b3836686e3e1fa23548e"
+  },
+  {
+    "path": "art/shared/particles-1.webp",
+    "spec": "2048x2048",
+    "bytes": 1123902,
+    "sha256": "0901f74fed9ed5d77bbe504aef4e50ce4388c08c1c4c8277c18cc5622b8b6acb"
+  },
+  {
+    "path": "art/shared/particles-2.webp",
+    "spec": "2048x2048",
+    "bytes": 1169706,
+    "sha256": "c1daed362d76b291519ad01d317a46bcfd4d4f8161a46fbcd9328165618ad782"
+  },
+  {
+    "path": "art/shared/particles-3.webp",
+    "spec": "2048x2048",
+    "bytes": 2117382,
+    "sha256": "fb10194f41778ac9a7261f0ed3f7d97dcbc9ca391de2ef012f3776f93560d073"
+  },
+  {
+    "path": "art/shared/particles.json",
+    "spec": "data",
+    "bytes": 36485,
+    "sha256": "2bce559146f2bb091d2c8daf14fe9b11246d959bb2f3085149ed0565ee4fe36d"
+  },
+  {
+    "path": "art/shared/title-0.webp",
+    "spec": "2560x1440",
+    "bytes": 852938,
+    "sha256": "d54ec861e558772cdd4034e9db82d758a8082bc1155daf8ac321beaebb5bc73a"
+  },
+  {
+    "path": "art/shared/title.json",
+    "spec": "data",
+    "bytes": 432,
+    "sha256": "bfd45038a2319ae68d0115e44e39aecc191c8b9df445431a5b48a67912947c7b"
+  },
+  {
+    "path": "art/shared/transfer-0.webp",
+    "spec": "2560x1440",
+    "bytes": 745726,
+    "sha256": "10a8cbce29af62e35e9d19cd089e0596b2c533b05c72b7a03a5b5d43fb94a4ac"
+  },
+  {
+    "path": "art/shared/transfer.json",
+    "spec": "data",
+    "bytes": 634,
+    "sha256": "4cbd0cdde9656713c1c4dcb1097f8bfe546ae95483c376627a3c94a088c93e5d"
+  },
+  {
+    "path": "art/surface/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 3163050,
+    "sha256": "71ee0402dedda0f4b596c8d96e06fa60c47fb8b6983f003d6f35f4d52b12e600"
+  },
+  {
+    "path": "art/surface/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 2169930,
+    "sha256": "03e9211f196bd56d64192d44c9844ad5a0160c88f8928e37efe9caa02a9fc8b1"
+  },
+  {
+    "path": "art/surface/props.webp",
+    "spec": "1024x1024",
+    "bytes": 970850,
+    "sha256": "b8a40d7b4d35c07c360379ea776f7af3d88d8ffba68ffd979f5ad28f2eb6ea3a"
+  },
+  {
+    "path": "art/surface/scene.json",
+    "spec": "data",
+    "bytes": 1222,
+    "sha256": "1280ad6870b1f1e05b3c04774e7d87bbb61c575d12c4bc841a27c620c319ba88"
+  },
+  {
+    "path": "art/surface/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 757838,
+    "sha256": "045d42e69a0209e321e0c5a53668335b095cb840dc28743cca10322d4883b677"
+  },
+  {
+    "path": "art/surface/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1877236,
+    "sha256": "3b2ede9f2c90397e1cabd857d4f46f3a9620ef05d2207e739e3905f8f01d76ac"
+  },
+  {
+    "path": "art/surface/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 2076066,
+    "sha256": "8c2bb3606f769c56080df8b736ae03632ba6e9eed3a2ca4334cebb949f10d5b8"
+  },
+  {
+    "path": "art/surface/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 2064532,
+    "sha256": "da7929a9977d7983efaf482f02cdf9b2c4bb988729d59fcbc933a3f950024006"
+  },
+  {
+    "path": "art/tidal/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2632630,
+    "sha256": "f08c8c1097d9f47bb34bcdd0c76df448f0e262cf086b4e3d47d1d4c697b7aaa0"
+  },
+  {
+    "path": "art/tidal/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1797874,
+    "sha256": "b07198449b94228dd1c59a830697ab570f0f053dd94a69c2ed6b46c92b35602e"
+  },
+  {
+    "path": "art/tidal/props.webp",
+    "spec": "1024x1024",
+    "bytes": 894596,
+    "sha256": "e6f4bcd9d6ce85a86ac0809f749760cd750ee10afe78d5fa47a10e908acb5c69"
+  },
+  {
+    "path": "art/tidal/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "396ce096404224002a42bee8d7344265bb5f891c11c80e4e9455a909be1362f8"
+  },
+  {
+    "path": "art/tidal/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 673248,
+    "sha256": "4ac765a929b40a37196859c74badaa5d5587733c0ba777748c7cf351d29060c7"
+  },
+  {
+    "path": "art/tidal/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1969390,
+    "sha256": "f33bb86b38e3b67e5374365a63a0d60b4a0927138bb9cae8c740e4833573959e"
+  },
+  {
+    "path": "art/tidal/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1656302,
+    "sha256": "903c4f7be9227f28d8fda3f63fa95d0dc09d4a0b27ab8d090452028c66f10e30"
+  },
+  {
+    "path": "art/tidal/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1614324,
+    "sha256": "93dd27787bf27c51ebdfbe62b982d5405918c72f74c9f106bb334dc2630eb12a"
+  },
+  {
+    "path": "art/treachery/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2398484,
+    "sha256": "8ab42c7ae4faa2fa088211eb5aeaabe210d0e506e5cf828a06a6bfc03df77440"
+  },
+  {
+    "path": "art/treachery/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1708616,
+    "sha256": "e038c95ba80fa202a54eb3ebdb586b513adce50744ee172c477ac4cd07237da2"
+  },
+  {
+    "path": "art/treachery/props.webp",
+    "spec": "1024x1024",
+    "bytes": 809922,
+    "sha256": "5e9e76eabdc39539715c573a244cf2fd124bc9e36bc819a69a9531500d3da10e"
+  },
+  {
+    "path": "art/treachery/scene.json",
+    "spec": "data",
+    "bytes": 1224,
+    "sha256": "63db327ef38fcddedd98037021ac8697ef197d7e953ee73ddefcb7891661adcf"
+  },
+  {
+    "path": "art/treachery/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 606740,
+    "sha256": "c149903535d79b71ab0dfa9331d0e9bcf264d98f0fffc1eb8d231bb7b694f9ea"
+  },
+  {
+    "path": "art/treachery/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1747268,
+    "sha256": "3bb4a40e576bb24f0a54234a80e53f0a4a0398b21b3459cd842254fb23c43ed8"
+  },
+  {
+    "path": "art/treachery/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1708344,
+    "sha256": "66b07d95d576f49c011af2489e90068f45db4c498b2ca020da3a52054c028aa4"
+  },
+  {
+    "path": "art/treachery/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1628686,
+    "sha256": "6a0f3c5c5dcc122f0aceb6d0435d0a46936a6cd03b3f825f28f9e52ad7dc8654"
+  },
+  {
+    "path": "art/violence/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2624222,
+    "sha256": "094cc71b44d2f25109eae40798a88f0a059539a03e126ffb780c5de49096bf13"
+  },
+  {
+    "path": "art/violence/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1404628,
+    "sha256": "ed6ea69486d46db8be8fe2768085abac8b2a61523430495c284dc964c96306b5"
+  },
+  {
+    "path": "art/violence/props.webp",
+    "spec": "1024x1024",
+    "bytes": 764904,
+    "sha256": "4a2a0e180b752adcbdd8aaa94d25320cc9ee73f1ae5e2989eef40ad53510687b"
+  },
+  {
+    "path": "art/violence/scene.json",
+    "spec": "data",
+    "bytes": 1223,
+    "sha256": "fde3ab707faa61179434b14a0d17ffdef67108aecb6c02087645bb8d1b899d01"
+  },
+  {
+    "path": "art/violence/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 966226,
+    "sha256": "78e963955ff7931809e71c46a475d06714a7405cb4f864b619b6a0d3fd6abaf0"
+  },
+  {
+    "path": "art/violence/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1814978,
+    "sha256": "4cde56ef25d424a789ba575bb22d86937df621e996a3498ea8992953276f8733"
+  },
+  {
+    "path": "art/violence/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1508426,
+    "sha256": "c90eb7ddd6ebcaf1b28417e602c0ecac9d5b21a5e89bf0e582416fba2d74d36e"
+  },
+  {
+    "path": "art/violence/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1559770,
+    "sha256": "ba98f92e2b04573d8be24288687218628e1b484709bba526699046bd4a7630fc"
+  },
+  {
+    "path": "art/wrath/landmark.webp",
+    "spec": "2048x2048",
+    "bytes": 2393320,
+    "sha256": "57ec15e77453aec31021544a1250d431f769394e7d0508783c8778a357a00920"
+  },
+  {
+    "path": "art/wrath/middle.webp",
+    "spec": "2048x2048",
+    "bytes": 1521842,
+    "sha256": "7bf6e3ae06d3d9699059139983fcb93a3d3d06885aed50427c9ad03f3a0f006e"
+  },
+  {
+    "path": "art/wrath/props.webp",
+    "spec": "1024x1024",
+    "bytes": 762172,
+    "sha256": "c50c621d33b0e8a6eb116a49e9b567872ba67c785b838653849b0f54768e1cdc"
+  },
+  {
+    "path": "art/wrath/scene.json",
+    "spec": "data",
+    "bytes": 1220,
+    "sha256": "ccf851d868256c3a7f91bb6de892c225594375a501488f0e8321cd71ec57cd62"
+  },
+  {
+    "path": "art/wrath/sky.webp",
+    "spec": "2560x1440",
+    "bytes": 731092,
+    "sha256": "33090fdc02df04d1ccccd93928ea2d182a974a919bb889cf8ecaf01844385526"
+  },
+  {
+    "path": "art/wrath/trim.webp",
+    "spec": "2048x1024",
+    "bytes": 1816932,
+    "sha256": "4ef13eeb807cb39d937688aa6daae1f597d1277b2750f97744ec389b0252cf74"
+  },
+  {
+    "path": "art/wrath/wallL.webp",
+    "spec": "1024x2048",
+    "bytes": 1631694,
+    "sha256": "946d785ac4ccd435e2fc3250246d1341feb400ef4016ae5bac349ea5df19e899"
+  },
+  {
+    "path": "art/wrath/wallR.webp",
+    "spec": "1024x2048",
+    "bytes": 1688166,
+    "sha256": "9e3d49f1f67efa91a1ff697622bceaf4e2f68ef2f6c9b318c0c9b740db1d0c1d"
+  },
+  {
+    "path": "audio/attacks/bile.wav",
+    "spec": "48000 mono PCM16 23232 frames",
+    "bytes": 46508,
+    "sha256": "ae4d26a9a06f7997ff9081e9b8e87f7ef4fb7c1c8bb718412a6a2ec19aee7c84"
+  },
+  {
+    "path": "audio/attacks/bite.wav",
+    "spec": "48000 mono PCM16 22656 frames",
+    "bytes": 45356,
+    "sha256": "d4276393c1eca690b5e5e9a0958c50d252ed7a9a988d1b93011a2544bce00e89"
+  },
+  {
+    "path": "audio/attacks/brood.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "4d9461f2e52a2c710cc3bd68a51fd7eda477fbbffb56a63370a5f4461d0b9538"
+  },
+  {
+    "path": "audio/attacks/canon.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "b18a976a8fa6162fb17d7180ab9eecd55b70ec309ba4f96e43d376531a96f18d"
+  },
+  {
+    "path": "audio/attacks/charge.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "683f48152841fe8ac9af9867235cfe70ab52b147c07c34d9efd5c47188576efd"
+  },
+  {
+    "path": "audio/attacks/choir.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "5eee1353fb2e598d6012a496ff9a5f0a204b187809a416d87cefd94a2bca155a"
+  },
+  {
+    "path": "audio/attacks/coins.wav",
+    "spec": "48000 mono PCM16 22560 frames",
+    "bytes": 45164,
+    "sha256": "e3ceb9999f9f9aa9875b1459b059ee7b959dc7ef50ea381c1fafbade4291912c"
+  },
+  {
+    "path": "audio/attacks/crescent.wav",
+    "spec": "48000 mono PCM16 42240 frames",
+    "bytes": 84524,
+    "sha256": "c7244f252512f920db60d2479b8c3cbc93f542930924c2c3879766ab34880b8c"
+  },
+  {
+    "path": "audio/attacks/cross.wav",
+    "spec": "48000 mono PCM16 26592 frames",
+    "bytes": 53228,
+    "sha256": "15484e972498b1db1927468bbe57892089f3e59b8b366d870b7d5d4d300723e0"
+  },
+  {
+    "path": "audio/attacks/curtain.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "6adcbf652e6034fe6044f071a11bbb16fdc7ea10a0568762e20088788ac51a75"
+  },
+  {
+    "path": "audio/attacks/darts.wav",
+    "spec": "48000 mono PCM16 22820 frames",
+    "bytes": 45684,
+    "sha256": "3ee1f5c6e300f1ecd7b59198d951e4c6d08f6ff0a79247cb0a70df7829386d3c"
+  },
+  {
+    "path": "audio/attacks/dive.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "f589a0b2c6820582c4c18003cf73e0ea5021291fbea5ed98e93cf3721c69e488"
+  },
+  {
+    "path": "audio/attacks/echo.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "0b2139f5bf4c90653a4f32335451f69fe07b328475a636d7f5090f4960dceca7"
+  },
+  {
+    "path": "audio/attacks/eclipse.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "8e9b9ef8c30da24555a7d49906600122f055aa0053ad58b09a2210130a3c98b5"
+  },
+  {
+    "path": "audio/attacks/fan.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "dabd9e61f857dc13089be694e2c2a3002634d856974eb4b9453a39b0190baba9"
+  },
+  {
+    "path": "audio/attacks/feathers.wav",
+    "spec": "48000 mono PCM16 20393 frames",
+    "bytes": 40830,
+    "sha256": "c75dcb69a8025ee0b2bde5d9414fdc46dbd82ccc7bc99a4a6296f898f46cc40b"
+  },
+  {
+    "path": "audio/attacks/glacier.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "b54a0106db69cc2d6cf41079f89fe7839b360061c1b4b606aca217d38f1ee0cc"
+  },
+  {
+    "path": "audio/attacks/harvest.wav",
+    "spec": "48000 mono PCM16 27576 frames",
+    "bytes": 55196,
+    "sha256": "7a2e415c631ad87511b0f1ab1107fcd17e65672e2ba2cb645a64629b687b8693"
+  },
+  {
+    "path": "audio/attacks/imps.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "14e86ae3ac430e42ff3902c3aa570bce23aa619c4f4764cde4561ad867ebb9f0"
+  },
+  {
+    "path": "audio/attacks/inverse.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "1677b6fffd5679add4f7bef297f0beafa79842c723396fbd566aa3126a3051ad"
+  },
+  {
+    "path": "audio/attacks/mass.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "af4b8c3b3eae83113435ed264f97c6732027057330ce5136eedb510db0e01a68"
+  },
+  {
+    "path": "audio/attacks/mirror.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "5766c731b243b9bff63ce6a1f7b8f2cb6447055c4d21dca6699262827f390da8"
+  },
+  {
+    "path": "audio/attacks/prism.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "dd0fb2191b8dec7ce78ac92e99f225b08c5a0d1e8a340fdcd3f22b7278211036"
+  },
+  {
+    "path": "audio/attacks/return.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "479ebc3916473e457dae255d2e1192ad523fca51acd7e8a88d83e37228eb2722"
+  },
+  {
+    "path": "audio/attacks/reverse.wav",
+    "spec": "48000 mono PCM16 22560 frames",
+    "bytes": 45164,
+    "sha256": "35f61846589fb2547fc824d69e7e59ac938a4a42dcaee49d554fd66ba19bd11d"
+  },
+  {
+    "path": "audio/attacks/ribs.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "535cdc75ada67dd094001bccc6a388bf7192fc5afc061587ac527ec4f04ad87a"
+  },
+  {
+    "path": "audio/attacks/rime.wav",
+    "spec": "48000 mono PCM16 31200 frames",
+    "bytes": 62444,
+    "sha256": "1974fd67b8dbb714b9fdba66a4dfb960e6da3ee4efabaeadc112af4dfe6fe0f5"
+  },
+  {
+    "path": "audio/attacks/rush.wav",
+    "spec": "48000 mono PCM16 26592 frames",
+    "bytes": 53228,
+    "sha256": "42405306d16e9189b094a11357ff07d18324162518ab9931b4adadd8a188844f"
+  },
+  {
+    "path": "audio/attacks/slam.wav",
+    "spec": "48000 mono PCM16 40800 frames",
+    "bytes": 81644,
+    "sha256": "858803ff4dbb9706ebfc532c191722e4771b58626ba6087b54be95d05290ae9a"
+  },
+  {
+    "path": "audio/attacks/spear.wav",
+    "spec": "48000 mono PCM16 25608 frames",
+    "bytes": 51260,
+    "sha256": "b7d0bf3c0d7fec80925bf4b6e0a00d9442f9840ef17394b50ac144af474f0458"
+  },
+  {
+    "path": "audio/attacks/swap.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "fa119d1049441ba294c9a562d23b9aed9587970ef3116074c65f5ba0f0528872"
+  },
+  {
+    "path": "audio/attacks/swarm.wav",
+    "spec": "48000 mono PCM16 39360 frames",
+    "bytes": 78764,
+    "sha256": "11ef5d0b22c60ff433531a1468d9dd0584f8b88d7488142717e12531f22a0075"
+  },
+  {
+    "path": "audio/attacks/sweep.wav",
+    "spec": "48000 mono PCM16 26592 frames",
+    "bytes": 53228,
+    "sha256": "fc8b81586659a196125ef7806b4dddc47fcfde15cfa902f31902cf6521d2733b"
+  },
+  {
+    "path": "audio/attacks/toll.wav",
+    "spec": "48000 mono PCM16 92160 frames",
+    "bytes": 184364,
+    "sha256": "1c7a2bed7c026f0c2131554073aa7bf7240486578c0b925447a25d43302bd3c1"
+  },
+  {
+    "path": "audio/attacks/twins.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "f541013ae18cb9c2480ca6685787efe56a7ac5f68a64174d2816495d92cea8b6"
+  },
+  {
+    "path": "audio/attacks/wings.wav",
+    "spec": "48000 mono PCM16 35040 frames",
+    "bytes": 70124,
+    "sha256": "a872e45f20e906c6d2fee2b660a3f550fe3693359710b5645a735550fea36d04"
+  },
+  {
+    "path": "audio/combat/cleaver.air.wav",
+    "spec": "48000 mono PCM16 12800 frames",
+    "bytes": 25644,
+    "sha256": "3bff61adad4609eb947f7d0bfedfcf2ce7fb9e3a63668da65bb94eb8e4eae421"
+  },
+  {
+    "path": "audio/combat/cleaver.charge.wav",
+    "spec": "48000 mono PCM16 14800 frames",
+    "bytes": 29644,
+    "sha256": "cab0ae8862f4f6d591a9d34af53773bf4244eb36383e2628433e7be2355f9b6d"
+  },
+  {
+    "path": "audio/combat/cleaver.counter.wav",
+    "spec": "48000 mono PCM16 12160 frames",
+    "bytes": 24364,
+    "sha256": "bdd1fdcb5b96fcb3756a2f03ef6205bf9bf7040b5d23a8e29fa9896f5e8e3c8c"
+  },
+  {
+    "path": "audio/combat/cleaver.drop.wav",
+    "spec": "48000 mono PCM16 13600 frames",
+    "bytes": 27244,
+    "sha256": "a7c54cdc13c974997f1dad8be86b85545e82d55e5e0e64dfabde5a92bb8259b1"
+  },
+  {
+    "path": "audio/combat/cleaver.end.wav",
+    "spec": "48000 mono PCM16 18000 frames",
+    "bytes": 36044,
+    "sha256": "f28f587799adcede3e16580f015cfe3fa767f32f156b556a2c546c667d09cc20"
+  },
+  {
+    "path": "audio/combat/cleaver.finish.wav",
+    "spec": "48000 mono PCM16 16000 frames",
+    "bytes": 32044,
+    "sha256": "5d21ffe1ffbbcbf7c62373cbaf0cf2d0f85b750d779107501f060e140df81b59"
+  },
+  {
+    "path": "audio/combat/cleaver.hook.wav",
+    "spec": "48000 mono PCM16 12800 frames",
+    "bytes": 25644,
+    "sha256": "29cc18e3791978b729c79b2b88ca5fc1461ec1786352bcae9e07abad4a9de38f"
+  },
+  {
+    "path": "audio/combat/cleaver.launch.wav",
+    "spec": "48000 mono PCM16 13600 frames",
+    "bytes": 27244,
+    "sha256": "d8db0edf0b496aac3e57f0a93ad95a9a31d6d1dcce8c43410b07e95ea5f86e14"
+  },
+  {
+    "path": "audio/combat/cleaver.open.wav",
+    "spec": "48000 mono PCM16 13120 frames",
+    "bytes": 26284,
+    "sha256": "2902c737ff5f978fbe325fcde0d15dab78447adcc14b46619828b24d04dadfe9"
+  },
+  {
+    "path": "audio/combat/cleaver.pogo.wav",
+    "spec": "48000 mono PCM16 13120 frames",
+    "bytes": 26284,
+    "sha256": "98694590d1d2207e26d88ef05a7c8db58ddc7dc1843d75b52529bacad5c016f2"
+  },
+  {
+    "path": "audio/combat/cleaver.return.wav",
+    "spec": "48000 mono PCM16 12960 frames",
+    "bytes": 25964,
+    "sha256": "012e7a0308dd5cfdd5de12dc8753847b663b63c214655cd8dcf4c6e936aaa800"
+  },
+  {
+    "path": "audio/combat/cleaver.rush.wav",
+    "spec": "48000 mono PCM16 12640 frames",
+    "bytes": 25324,
+    "sha256": "8c3aa3f8725ee5a1c85b9827a56a5143b78045364ff76e6ee1cb427b2ca6d1df"
+  },
+  {
+    "path": "audio/combat/cleaver.sweep.wav",
+    "spec": "48000 mono PCM16 13440 frames",
+    "bytes": 26924,
+    "sha256": "9b1d03090718e2b40d988fe7b04d37120a846fb86943ee747e08896dfa0429b3"
+  },
+  {
+    "path": "audio/combat/cleaver.turn.wav",
+    "spec": "48000 mono PCM16 13120 frames",
+    "bytes": 26284,
+    "sha256": "866576445574cba5e636fd9e2766747aff2884a94803804e1a65902ec195b284"
+  },
+  {
+    "path": "audio/combat/cleaver.wall.wav",
+    "spec": "48000 mono PCM16 12640 frames",
+    "bytes": 25324,
+    "sha256": "eb2c3232d048150e291870f7785c8559e8d400a7ec9172a7536c1f7f5c3d9535"
+  },
+  {
+    "path": "audio/combat/fangs.air.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "98971fd06a6d6b5b2c895bbc53ddb51ffab246014113b0fd56a129bafaf696e4"
+  },
+  {
+    "path": "audio/combat/fangs.charge.wav",
+    "spec": "48000 mono PCM16 11760 frames",
+    "bytes": 23564,
+    "sha256": "ba84361641f35515ae957802855af86fd300357e5ecfca2291d0f855d0d35e23"
+  },
+  {
+    "path": "audio/combat/fangs.counter.wav",
+    "spec": "48000 mono PCM16 5436 frames",
+    "bytes": 10916,
+    "sha256": "5c7f7b63597962d6a7a945e20c8ac74b7011f8b253d4319179ddaf4c45f15b3f"
+  },
+  {
+    "path": "audio/combat/fangs.drop.wav",
+    "spec": "48000 mono PCM16 4936 frames",
+    "bytes": 9916,
+    "sha256": "30caad6767f1113e5423336c9bee7f520718b6a25963ad8f663d3b16a127a2d0"
+  },
+  {
+    "path": "audio/combat/fangs.end.wav",
+    "spec": "48000 mono PCM16 12060 frames",
+    "bytes": 24164,
+    "sha256": "f65b271de8a39c76efb99369ccccfc6a2a0910c80bbef36cb0eb2ca7264e8590"
+  },
+  {
+    "path": "audio/combat/fangs.finish.wav",
+    "spec": "48000 mono PCM16 11960 frames",
+    "bytes": 23964,
+    "sha256": "7c4e72be1c8d776882fa804668991ace578aab30b6c2a998403d07069623dd44"
+  },
+  {
+    "path": "audio/combat/fangs.hook.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "0402918c7105d54ae3cf02e9352eedb7bd004e305f33da676c94cc82d868537f"
+  },
+  {
+    "path": "audio/combat/fangs.launch.wav",
+    "spec": "48000 mono PCM16 4936 frames",
+    "bytes": 9916,
+    "sha256": "abf5bd4e2ca53c34809f841d5751610eebbe55cb14ede4b547831d9bc3eed98d"
+  },
+  {
+    "path": "audio/combat/fangs.open.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "04a3126233e3e3cef3403a35ab92317a65cafecb5d1331a44424ecd58b728081"
+  },
+  {
+    "path": "audio/combat/fangs.pogo.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "11be7770a540443306c37eb5843452bdbae05250f6afcb06359b103c3ebdb657"
+  },
+  {
+    "path": "audio/combat/fangs.return.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "f17aa8802b0c5d884dacadb1efccfebb3610bfaad2304b686c8eb5a49d262bf3"
+  },
+  {
+    "path": "audio/combat/fangs.rush.wav",
+    "spec": "48000 mono PCM16 4736 frames",
+    "bytes": 9516,
+    "sha256": "45a0f54d81511ed4e502bab4ff557d52eaef7f43e15547b584e27f54750ddfcf"
+  },
+  {
+    "path": "audio/combat/fangs.sweep.wav",
+    "spec": "48000 mono PCM16 5136 frames",
+    "bytes": 10316,
+    "sha256": "fcca19677e5fcfc96ca5364ff3a80d1efb914f05bac1a4af3b428aab7f3dde2a"
+  },
+  {
+    "path": "audio/combat/fangs.turn.wav",
+    "spec": "48000 mono PCM16 4936 frames",
+    "bytes": 9916,
+    "sha256": "67bec4558d9be95f39747ca3609e9189303cfc8004d4a01e2df8ba4cf04b36c2"
+  },
+  {
+    "path": "audio/combat/fangs.wall.wav",
+    "spec": "48000 mono PCM16 4536 frames",
+    "bytes": 9116,
+    "sha256": "3003b1621d50bbe21186ad9a3f981375ac54ceae455f9a17501158f509316ee2"
+  },
+  {
+    "path": "audio/combat/scythe.air.wav",
+    "spec": "48000 mono PCM16 13920 frames",
+    "bytes": 27884,
+    "sha256": "b499f75243c11058381777b21a0cb7d52c843ffa723c4c706fa2552c46b8d259"
+  },
+  {
+    "path": "audio/combat/scythe.charge.wav",
+    "spec": "48000 mono PCM16 14880 frames",
+    "bytes": 29804,
+    "sha256": "a66fc9ce99d77ce2812fe5b01d91aca0af6e57390d2e03d314d5dbbd82804084"
+  },
+  {
+    "path": "audio/combat/scythe.counter.wav",
+    "spec": "48000 mono PCM16 13536 frames",
+    "bytes": 27116,
+    "sha256": "c0ba035311a34391c0a60736ce19408e96ac1a68756afb3a9b6f4197add40bf2"
+  },
+  {
+    "path": "audio/combat/scythe.drop.wav",
+    "spec": "48000 mono PCM16 14496 frames",
+    "bytes": 29036,
+    "sha256": "8691e00d0e75db58d3f0ac9bde8850f6bdaf032d7801ca160a65f2017e7e0afe"
+  },
+  {
+    "path": "audio/combat/scythe.end.wav",
+    "spec": "48000 mono PCM16 15840 frames",
+    "bytes": 31724,
+    "sha256": "2cf9c302b52c1f362985c1ce44c18006e86d092f985e848f413ee231a929592d"
+  },
+  {
+    "path": "audio/combat/scythe.finish.wav",
+    "spec": "48000 mono PCM16 15264 frames",
+    "bytes": 30572,
+    "sha256": "4f5dba96caa11fb9b397687547d158bff8dd92cb711a6c30d85cd5b7deb629e3"
+  },
+  {
+    "path": "audio/combat/scythe.hook.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "9f2623e3c90018632828e5a6671a72ca93435fa40c888f7fd5bef59170df8e08"
+  },
+  {
+    "path": "audio/combat/scythe.launch.wav",
+    "spec": "48000 mono PCM16 14304 frames",
+    "bytes": 28652,
+    "sha256": "0c3ce7ea2bb24b07f41d274cc45ecfc4eae9bea3548009a4ac3868391ca7c224"
+  },
+  {
+    "path": "audio/combat/scythe.open.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "fbb08687fbcbe2008a06e5c5aaf3e0c91c133f95223114091bc5af4caf62af25"
+  },
+  {
+    "path": "audio/combat/scythe.pogo.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "31e2a5307e5c7b9c8b1934c2fef98f3614eced9b700021f32f71b1de42371a5a"
+  },
+  {
+    "path": "audio/combat/scythe.return.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "d40921870f86a347365edaf3bbd5ca795ba37c1060b4672066941c28976d4165"
+  },
+  {
+    "path": "audio/combat/scythe.rush.wav",
+    "spec": "48000 mono PCM16 13920 frames",
+    "bytes": 27884,
+    "sha256": "a02c713cbc9d1b99fccb8e4f23ae41004e3ed7a65f995c2b9dabdb6b2d1a75eb"
+  },
+  {
+    "path": "audio/combat/scythe.sweep.wav",
+    "spec": "48000 mono PCM16 14496 frames",
+    "bytes": 29036,
+    "sha256": "3bc84955aab704a9626cbf337a7548a1bb0e1364f57837e424f5ac526ccc8d5c"
+  },
+  {
+    "path": "audio/combat/scythe.turn.wav",
+    "spec": "48000 mono PCM16 14304 frames",
+    "bytes": 28652,
+    "sha256": "5b6ec94b491ab3229d2e19bbfd7876f3e1f5462bb09bc85e7ddf5c12a8c6e543"
+  },
+  {
+    "path": "audio/combat/scythe.wall.wav",
+    "spec": "48000 mono PCM16 13920 frames",
+    "bytes": 27884,
+    "sha256": "fa01817aa09aaa21eaa10c5109390c927411567fae18cca5abf149d260a6c26b"
+  },
+  {
+    "path": "audio/combat/whip.air.wav",
+    "spec": "48000 mono PCM16 12480 frames",
+    "bytes": 25004,
+    "sha256": "8a0863d7b7d19cbbe336db97bb99493a7f63a4bdaa3a895fa38a8d100c9a6481"
+  },
+  {
+    "path": "audio/combat/whip.charge.wav",
+    "spec": "48000 mono PCM16 12960 frames",
+    "bytes": 25964,
+    "sha256": "2c3f24a48e7037dc7157b246972b48a15bbbda58b46c204affa18076d98e95fd"
+  },
+  {
+    "path": "audio/combat/whip.counter.wav",
+    "spec": "48000 mono PCM16 7584 frames",
+    "bytes": 15212,
+    "sha256": "7c5b75c99659907f5f51b7bf697f4b043f6e4481013d1ecb2703089c05ca9310"
+  },
+  {
+    "path": "audio/combat/whip.drop.wav",
+    "spec": "48000 mono PCM16 15744 frames",
+    "bytes": 31532,
+    "sha256": "7a18bc78dc75a54970339e2c9184e23eb4f9c0c88a22ce37d1bd692170e962d5"
+  },
+  {
+    "path": "audio/combat/whip.end.wav",
+    "spec": "48000 mono PCM16 13460 frames",
+    "bytes": 26964,
+    "sha256": "556f1f23ff00c93ae71b581a964e8dc111b95d0d1cfb625024cf91bd29d1a851"
+  },
+  {
+    "path": "audio/combat/whip.finish.wav",
+    "spec": "48000 mono PCM16 13160 frames",
+    "bytes": 26364,
+    "sha256": "96596773e1088e13c19427964f4fc10e4c11f59fc1486bbdd9b098f477553595"
+  },
+  {
+    "path": "audio/combat/whip.hook.wav",
+    "spec": "48000 mono PCM16 9216 frames",
+    "bytes": 18476,
+    "sha256": "3804dfdd3875a851afb50edc3b48559b360d9e94fb9b1af9ab664c69b69fe001"
+  },
+  {
+    "path": "audio/combat/whip.launch.wav",
+    "spec": "48000 mono PCM16 9132 frames",
+    "bytes": 18308,
+    "sha256": "5fbd2450c3d6267a987486e74fcc594c5ef0ccbca637391fd9658e205377f84c"
+  },
+  {
+    "path": "audio/combat/whip.open.wav",
+    "spec": "48000 mono PCM16 8532 frames",
+    "bytes": 17108,
+    "sha256": "e2487d6f5bb77c455e672fa52ab71e4f9b607952653d29d5fce0ac44e07399a3"
+  },
+  {
+    "path": "audio/combat/whip.pogo.wav",
+    "spec": "48000 mono PCM16 10848 frames",
+    "bytes": 21740,
+    "sha256": "583cdbf643fda51621772bd792aa886f750d26756eac3e478cb72ae6be16c9f2"
+  },
+  {
+    "path": "audio/combat/whip.return.wav",
+    "spec": "48000 mono PCM16 9216 frames",
+    "bytes": 18476,
+    "sha256": "59ba8a9a326eeba364ce64951d2f305ffd195ebb1e16d02b100f2232d471bc1e"
+  },
+  {
+    "path": "audio/combat/whip.rush.wav",
+    "spec": "48000 mono PCM16 9216 frames",
+    "bytes": 18476,
+    "sha256": "f2872e6e33157d711dc1e2f7221e84df238a529489de7d8719c3ca4f80db1e34"
+  },
+  {
+    "path": "audio/combat/whip.sweep.wav",
+    "spec": "48000 mono PCM16 15744 frames",
+    "bytes": 31532,
+    "sha256": "70716bdd4c6d7d4eb7d0a6ecc6faeb7fb84f19901160e81e898b91f587870b02"
+  },
+  {
+    "path": "audio/combat/whip.turn.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "6b4fce68633c09aa75af9f3ca40240df103bae2c62fac31dba620eb2429d966d"
+  },
+  {
+    "path": "audio/combat/whip.wall.wav",
+    "spec": "48000 mono PCM16 14112 frames",
+    "bytes": 28268,
+    "sha256": "5dc6afe81fb67a408feff52e03555a0b61e992d8a9ff0ea955e54828c86d6466"
+  },
+  {
+    "path": "audio/echo/ambience.wav",
+    "spec": "48000 stereo PCM16 4096000 frames",
+    "bytes": 16384044,
+    "sha256": "cfd1872b23df2c579acecfd5c30baceffa4dc1482c2c81e45c6783052d509e8d"
+  },
+  {
+    "path": "audio/echo/answer.wav",
+    "spec": "48000 mono PCM16 167360 frames",
+    "bytes": 334764,
+    "sha256": "ad5e95ea658333ef2779e204a22ff8718b10ad81f26fe8505b87de0c54b01f4e"
+  },
+  {
+    "path": "audio/echo/boss.wav",
+    "spec": "48000 stereo PCM16 4096000 frames",
+    "bytes": 16384044,
+    "sha256": "1e880a9c5d9e790a23dc526776c502f5ae11d514934fd4fc6cbb06a956ad1f2f"
+  },
+  {
+    "path": "audio/echo/melody.wav",
+    "spec": "48000 stereo PCM16 4096000 frames",
+    "bytes": 16384044,
+    "sha256": "e1f4154f01efecaccd37dd2335cf5090e36837ac3667a607305d302bd0b6c769"
+  },
+  {
+    "path": "audio/echo/motif.wav",
+    "spec": "48000 mono PCM16 167360 frames",
+    "bytes": 334764,
+    "sha256": "aab76d3902859b57af6bc175644a1c54e3562524b1202d3810691818be0369cb"
+  },
+  {
+    "path": "audio/echo/percussion.wav",
+    "spec": "48000 stereo PCM16 4096000 frames",
+    "bytes": 16384044,
+    "sha256": "e7ba19bafb66c5fd50be2e5fe5fa67ff109b3fc00cd9e7ff36e8fdabd6efcf72"
+  },
+  {
+    "path": "audio/echo/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "b846f367fd0c90f15b12d8cac96bae8753c8be97c0cdf5e79b1c64fef7bdc1b1"
+  },
+  {
+    "path": "audio/echo/shard.wav",
+    "spec": "48000 mono PCM16 34560 frames",
+    "bytes": 69164,
+    "sha256": "1bcca00b5f6a2660a7dd22830f749bec1695581ff57e851339adff12add28aef"
+  },
+  {
+    "path": "audio/fraud/ambience.wav",
+    "spec": "48000 stereo PCM16 4006957 frames",
+    "bytes": 16027872,
+    "sha256": "18e16613e2554e505905a8b97b09ab9664d94d302dc27e200fa30ad68cf11a2b"
+  },
+  {
+    "path": "audio/fraud/answer.wav",
+    "spec": "48000 mono PCM16 164577 frames",
+    "bytes": 329198,
+    "sha256": "973cfda1a314fae6af52d83133b5e3aea106d48eec6680a4a2ac646010c7a457"
+  },
+  {
+    "path": "audio/fraud/boss.wav",
+    "spec": "48000 stereo PCM16 4006957 frames",
+    "bytes": 16027872,
+    "sha256": "628c513133cba60ece8813380ceee8d53960b195527b234812f1aa3c16c2eaee"
+  },
+  {
+    "path": "audio/fraud/melody.wav",
+    "spec": "48000 stereo PCM16 4006957 frames",
+    "bytes": 16027872,
+    "sha256": "1f808c439cb370306442f830671fbf0136e092f6fdf944854f83626b32bc6bd5"
+  },
+  {
+    "path": "audio/fraud/motif.wav",
+    "spec": "48000 mono PCM16 164577 frames",
+    "bytes": 329198,
+    "sha256": "376f6086a84ea985307a0365740350d78b8d7cb3029163710452642063efdba4"
+  },
+  {
+    "path": "audio/fraud/percussion.wav",
+    "spec": "48000 stereo PCM16 4006957 frames",
+    "bytes": 16027872,
+    "sha256": "b25b5f4c9d9dee3e1795fe96d0b8f1bcff4445b46752479314ef9a3aa1bd7a10"
+  },
+  {
+    "path": "audio/fraud/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "4d5392a21aa5a60c062e1e77fe7296857f8c24e347fe7a7b3717b9ee1c32ecc1"
+  },
+  {
+    "path": "audio/fraud/shard.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "f9b23c215a85ef0cb99640514cc54ea38abac476e1748e3ec43a69bae56bcbbe"
+  },
+  {
+    "path": "audio/fx/altar0.wav",
+    "spec": "48000 mono PCM16 156000 frames",
+    "bytes": 312044,
+    "sha256": "7cb22fc417ce8b95b265d1f56b2bfcbdeb32340c68f9c8c324b3ea8cf96fd44a"
+  },
+  {
+    "path": "audio/fx/bell0.wav",
+    "spec": "48000 mono PCM16 310080 frames",
+    "bytes": 620204,
+    "sha256": "dfba1c9b9f29769c5c7d8a043fc36e8dc6066297cf6e427cc50e0f7d50d5e225"
+  },
+  {
+    "path": "audio/fx/cleaverSuper0.wav",
+    "spec": "48000 mono PCM16 76176 frames",
+    "bytes": 152396,
+    "sha256": "aa42f2614c85dd23edb6539e0c8431c3f7b35ae9160383d84a84953d89e6325d"
+  },
+  {
+    "path": "audio/fx/compression0.wav",
+    "spec": "48000 mono PCM16 57600 frames",
+    "bytes": 115244,
+    "sha256": "42437ce5a2efdfc9d4cc5a1199bbc8acefce31f3652bcc2ede82c30b70ca3d35"
+  },
+  {
+    "path": "audio/fx/crumble0.wav",
+    "spec": "48000 mono PCM16 57579 frames",
+    "bytes": 115202,
+    "sha256": "e30f86935b8b540476131d6cbf09e921391036aead0e631e8e64a5744dec8263"
+  },
+  {
+    "path": "audio/fx/damage0.wav",
+    "spec": "48000 mono PCM16 24960 frames",
+    "bytes": 49964,
+    "sha256": "7a640d932904742ec80fa6ac9d5cb654f516a1ea87ee7af5f60b55e7efdce74f"
+  },
+  {
+    "path": "audio/fx/dash0.wav",
+    "spec": "48000 mono PCM16 7968 frames",
+    "bytes": 15980,
+    "sha256": "0b2156d7284b6f679e1a28d31b0c92356d0afc61af61ae63d9a8e781fa732f67"
+  },
+  {
+    "path": "audio/fx/death0.wav",
+    "spec": "48000 mono PCM16 269760 frames",
+    "bytes": 539564,
+    "sha256": "579ba16204af1ff9046a96b39297d59a9b30308431de44b9f9a62c5c0dc1ec18"
+  },
+  {
+    "path": "audio/fx/echo0.wav",
+    "spec": "48000 mono PCM16 103680 frames",
+    "bytes": 207404,
+    "sha256": "27f708a20c686a4e9089bba38e9f44a7f0df5e404eb901116f8876ab7eb62a58"
+  },
+  {
+    "path": "audio/fx/fangsSuper0.wav",
+    "spec": "48000 mono PCM16 28256 frames",
+    "bytes": 56556,
+    "sha256": "4205e938cfe16a690d61eb208312d62f08c43b19824761ec2f974a587911cecf"
+  },
+  {
+    "path": "audio/fx/gate0.wav",
+    "spec": "48000 mono PCM16 92160 frames",
+    "bytes": 184364,
+    "sha256": "09995768bc84841b233ed92c241767b3bdd4fe19df3c7ce691ab5148418d9ff9"
+  },
+  {
+    "path": "audio/fx/glide0.wav",
+    "spec": "48000 mono PCM16 43680 frames",
+    "bytes": 87404,
+    "sha256": "3dfd2a873a5ad91f6121ab2370e24867b7bf93448b05b4da8d0079d31ec6c608"
+  },
+  {
+    "path": "audio/fx/gust0.wav",
+    "spec": "48000 mono PCM16 105600 frames",
+    "bytes": 211244,
+    "sha256": "39b1c8a5500b784606394632733d53321b3602b618f8aca67688d7c02ae549d2"
+  },
+  {
+    "path": "audio/fx/hook0.wav",
+    "spec": "48000 mono PCM16 21936 frames",
+    "bytes": 43916,
+    "sha256": "3dd3fd44ee9cb0db91ef92c61461eb6705ee00ac576aaa27cbe8ffc1b9abab65"
+  },
+  {
+    "path": "audio/fx/impact0.wav",
+    "spec": "48000 mono PCM16 7200 frames",
+    "bytes": 14444,
+    "sha256": "0330e9f9e138950272343e5f97531fd50104607bd0fe10a8111ff984af566dc3"
+  },
+  {
+    "path": "audio/fx/impact1.wav",
+    "spec": "48000 mono PCM16 7200 frames",
+    "bytes": 14444,
+    "sha256": "de9f3f3b6c439171a77d7e131868be38c41b5f3d32bf5456c0eafa540634a5ed"
+  },
+  {
+    "path": "audio/fx/impact2.wav",
+    "spec": "48000 mono PCM16 7200 frames",
+    "bytes": 14444,
+    "sha256": "4ae1af8eaae2a2bac685f499746a85ca08b8d5ed8a83edc86f6bc8e69fd64005"
+  },
+  {
+    "path": "audio/fx/impact3.wav",
+    "spec": "48000 mono PCM16 7200 frames",
+    "bytes": 14444,
+    "sha256": "63462955f98894529c0be17a5b6d6f872d2759f72e9a034050edebbe0e8c8051"
+  },
+  {
+    "path": "audio/fx/parry0.wav",
+    "spec": "48000 mono PCM16 34560 frames",
+    "bytes": 69164,
+    "sha256": "d152482d692e47a3e57a56913a6e0f83a1d9981ee7c77711af1e9c0ff8c761be"
+  },
+  {
+    "path": "audio/fx/pogo0.wav",
+    "spec": "48000 mono PCM16 30720 frames",
+    "bytes": 61484,
+    "sha256": "f4534387cc8af73ce63aa55b451db9b7470ed847c0c0840e14bf857a0de2a5cf"
+  },
+  {
+    "path": "audio/fx/scytheSuper0.wav",
+    "spec": "48000 mono PCM16 61344 frames",
+    "bytes": 122732,
+    "sha256": "d2aac69856f04b2385461ba657b25370a75a16f8be851ddf80270194c515aab6"
+  },
+  {
+    "path": "audio/fx/shard0.wav",
+    "spec": "48000 mono PCM16 14400 frames",
+    "bytes": 28844,
+    "sha256": "a7ede94c78430bddcc13a11807f9f59612ef17324cc924425c90b84610145081"
+  },
+  {
+    "path": "audio/fx/shortWarning.wav",
+    "spec": "48000 mono PCM16 3504 frames",
+    "bytes": 7052,
+    "sha256": "48e9502c182b3a55cfc6139cbfa4255055593f2a34af797d71e8809ed85a6e3b"
+  },
+  {
+    "path": "audio/fx/soul0.wav",
+    "spec": "48000 mono PCM16 61632 frames",
+    "bytes": 123308,
+    "sha256": "8ca14fec77f67f288700fe6ed87eb4a34b850790702cd673653ae619b4b944d0"
+  },
+  {
+    "path": "audio/fx/stepsIce0.wav",
+    "spec": "48000 mono PCM16 14028 frames",
+    "bytes": 28100,
+    "sha256": "53122641e9394f5c9a1b4a5db89e4a8fd09f3d3ad0dd569ed44f8f1f5208ea3b"
+  },
+  {
+    "path": "audio/fx/stepsIce1.wav",
+    "spec": "48000 mono PCM16 13525 frames",
+    "bytes": 27094,
+    "sha256": "a5f0081eaf44dcb4beb2f9081d615092b56c558535a1dad79a309f7c268df228"
+  },
+  {
+    "path": "audio/fx/stepsIce2.wav",
+    "spec": "48000 mono PCM16 12565 frames",
+    "bytes": 25174,
+    "sha256": "a8f41ae55d70234f119469e7aaca96b8fee5f74f9aaae4bea121799a4d16e96d"
+  },
+  {
+    "path": "audio/fx/stepsIce3.wav",
+    "spec": "48000 mono PCM16 11351 frames",
+    "bytes": 22746,
+    "sha256": "77f3dd78ca5b82439fab03c7be78e7e6b113f215f747600c73700930ed9160bd"
+  },
+  {
+    "path": "audio/fx/stepsStone0.wav",
+    "spec": "48000 mono PCM16 13528 frames",
+    "bytes": 27100,
+    "sha256": "a80880e5fb2e5058379fa5a4fa2fb5558e5f90a3a241dbc4ac6376b073b59861"
+  },
+  {
+    "path": "audio/fx/stepsStone1.wav",
+    "spec": "48000 mono PCM16 11262 frames",
+    "bytes": 22568,
+    "sha256": "c6400e9d8c39d1887dcbddf5bd06428aae10d058619a945db97cc11c2b456341"
+  },
+  {
+    "path": "audio/fx/stepsStone2.wav",
+    "spec": "48000 mono PCM16 12466 frames",
+    "bytes": 24976,
+    "sha256": "0f8c6eee0689f4a058ccb0963ddc8d6b06905e46af748540708da94d8f10a230"
+  },
+  {
+    "path": "audio/fx/stepsStone3.wav",
+    "spec": "48000 mono PCM16 11896 frames",
+    "bytes": 23836,
+    "sha256": "4c2f5806276a16a1b593df2c6e5336bdf56a87b53a9ecb81137559b403611bf2"
+  },
+  {
+    "path": "audio/fx/stepsWood0.wav",
+    "spec": "48000 mono PCM16 8064 frames",
+    "bytes": 16172,
+    "sha256": "e48144c4c4cb233d06fbf3a71282908ef3925c5eae76302f227cda65324af163"
+  },
+  {
+    "path": "audio/fx/stepsWood1.wav",
+    "spec": "48000 mono PCM16 8064 frames",
+    "bytes": 16172,
+    "sha256": "dda2227aaa3a029199892a5cbdecace61333efa2d9d044cf756fb9bdd5a99fdb"
+  },
+  {
+    "path": "audio/fx/stepsWood2.wav",
+    "spec": "48000 mono PCM16 8064 frames",
+    "bytes": 16172,
+    "sha256": "1f67a0968fceca013e2425e8b28e8069610de24c4fad8f2a69115d1433cb46d9"
+  },
+  {
+    "path": "audio/fx/stepsWood3.wav",
+    "spec": "48000 mono PCM16 8064 frames",
+    "bytes": 16172,
+    "sha256": "9b2dc1370fd04f54361be2029cb774f4fdec9577919c696215638f5b5ffdf141"
+  },
+  {
+    "path": "audio/fx/strike0.wav",
+    "spec": "48000 mono PCM16 10896 frames",
+    "bytes": 21836,
+    "sha256": "d0632af76a93a3224526c90730eab14eae1aa4955083850a863357804c5cbc69"
+  },
+  {
+    "path": "audio/fx/strike1.wav",
+    "spec": "48000 mono PCM16 10896 frames",
+    "bytes": 21836,
+    "sha256": "825e9b3304fbcfdd6c48395d2d3ed938754a14149bbd7a18674c4f90e775e0b5"
+  },
+  {
+    "path": "audio/fx/strike2.wav",
+    "spec": "48000 mono PCM16 10896 frames",
+    "bytes": 21836,
+    "sha256": "b5a69b773d8b55c982781aa215e1cb4a2fcac348e244006a6cd7fd134981e74c"
+  },
+  {
+    "path": "audio/fx/strike3.wav",
+    "spec": "48000 mono PCM16 10896 frames",
+    "bytes": 21836,
+    "sha256": "bf2f698b8620aa033d2e4806b3fc60431d6b0e10f0176eb0a2d3829c16570f02"
+  },
+  {
+    "path": "audio/fx/uiBack0.wav",
+    "spec": "48000 mono PCM16 38880 frames",
+    "bytes": 77804,
+    "sha256": "1514ab56607ec649c61ad82a17e3b4d628a2713b435a70d3cf631ad1513c0cd8"
+  },
+  {
+    "path": "audio/fx/uiConfirm0.wav",
+    "spec": "48000 mono PCM16 39264 frames",
+    "bytes": 78572,
+    "sha256": "65613f342e87fe383c9894ae77b1a50f237b78106fecc8701abd18ee8f1fbea1"
+  },
+  {
+    "path": "audio/fx/uiMove0.wav",
+    "spec": "48000 mono PCM16 4800 frames",
+    "bytes": 9644,
+    "sha256": "9d7a856d44be7cf1fcc6076446a34d931de7a340ac66cdc455fed0ddf4473a2a"
+  },
+  {
+    "path": "audio/fx/victory0.wav",
+    "spec": "48000 mono PCM16 312960 frames",
+    "bytes": 625964,
+    "sha256": "783a0fe476242b43618abff02857343b8e83d03e1a4371f1bdd26db9b16e37fa"
+  },
+  {
+    "path": "audio/fx/warning0.wav",
+    "spec": "48000 mono PCM16 9264 frames",
+    "bytes": 18572,
+    "sha256": "e3fc4f8b151fa019a1c719601002719b33db21a2b960aead4d26d8ca3c5d6582"
+  },
+  {
+    "path": "audio/fx/whipSuper0.wav",
+    "spec": "48000 mono PCM16 70560 frames",
+    "bytes": 141164,
+    "sha256": "d0ffcc4c0b7e9eef79ea4d16d0378a8fa99ea257f353bea027caba548f803800"
+  },
+  {
+    "path": "audio/gluttony/ambience.wav",
+    "spec": "48000 stereo PCM16 5585455 frames",
+    "bytes": 22341864,
+    "sha256": "f234c616bc00b961246168eb9f5b6ac7f047ebb6e4e3fd97aa76a0c889ef6f9f"
+  },
+  {
+    "path": "audio/gluttony/answer.wav",
+    "spec": "48000 mono PCM16 213905 frames",
+    "bytes": 427854,
+    "sha256": "62e81aa02eb50bb9a0182d72adb8bde373807d0444bcd32872a1395c868a9016"
+  },
+  {
+    "path": "audio/gluttony/boss.wav",
+    "spec": "48000 stereo PCM16 5585455 frames",
+    "bytes": 22341864,
+    "sha256": "d38591b6110cee1f6588852e01a3df6b7abb6ee6e7e19c817d4f5b730ac00265"
+  },
+  {
+    "path": "audio/gluttony/melody.wav",
+    "spec": "48000 stereo PCM16 5585455 frames",
+    "bytes": 22341864,
+    "sha256": "4093a86f86de17990a0510fa270654f216194f6874ff162ad31decd6c40e90c3"
+  },
+  {
+    "path": "audio/gluttony/motif.wav",
+    "spec": "48000 mono PCM16 213905 frames",
+    "bytes": 427854,
+    "sha256": "a6871fa26a341c99879d865c77bb97124608bce92108ac6af33af5fe09bba1ff"
+  },
+  {
+    "path": "audio/gluttony/percussion.wav",
+    "spec": "48000 stereo PCM16 5585455 frames",
+    "bytes": 22341864,
+    "sha256": "0303184a1bbbd175a1a4e31f9fd99e64ec4213e36a60fca1c81465cb71bb6d43"
+  },
+  {
+    "path": "audio/gluttony/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "5e72232a833fd804f435c616dfc738e2e9cdcde81702cef7994633558413ae28"
+  },
+  {
+    "path": "audio/gluttony/shard.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "f1cc68b8d3ace19a831d26c44c18dfa2cd865b39d20b81b9e98f85938893e828"
+  },
+  {
+    "path": "audio/greed/ambience.wav",
+    "spec": "48000 stereo PCM16 3840000 frames",
+    "bytes": 15360044,
+    "sha256": "0ff67c2cbf6c2d1c6673cd3770f597abf709323d88ea6c2a87d2ed586942cfc5"
+  },
+  {
+    "path": "audio/greed/answer.wav",
+    "spec": "48000 mono PCM16 159360 frames",
+    "bytes": 318764,
+    "sha256": "a26100074f4284fff0198d6099ca206883c8e6c0a80d33b2e9781dc4e26b2b13"
+  },
+  {
+    "path": "audio/greed/boss.wav",
+    "spec": "48000 stereo PCM16 3840000 frames",
+    "bytes": 15360044,
+    "sha256": "2e7a597a7c3fc45a28c11cafc18cfa346343136268ae4e7ecc293ab24bbb9244"
+  },
+  {
+    "path": "audio/greed/melody.wav",
+    "spec": "48000 stereo PCM16 3840000 frames",
+    "bytes": 15360044,
+    "sha256": "f61815d8b80291eec17f441e0da826cbaa6944608225fa9c4afa7053713e4c7f"
+  },
+  {
+    "path": "audio/greed/motif.wav",
+    "spec": "48000 mono PCM16 159360 frames",
+    "bytes": 318764,
+    "sha256": "037c47c266cc22341153aba894bb211cf490150799fb9c1efab7cbbe3a9fa614"
+  },
+  {
+    "path": "audio/greed/percussion.wav",
+    "spec": "48000 stereo PCM16 3840000 frames",
+    "bytes": 15360044,
+    "sha256": "0a9f7fba656a09c42879d8edf93dbe2ddcbeb6061b4ec72f4b3e0fb3c22a2ecf"
+  },
+  {
+    "path": "audio/greed/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "48f15973ae159c1cfb0eb7eeda5f4a13911936f672c6a36abfafb57683682790"
+  },
+  {
+    "path": "audio/greed/shard.wav",
+    "spec": "48000 mono PCM16 26400 frames",
+    "bytes": 52844,
+    "sha256": "939cc2bc927ac8133df1cdb4d182336a7c95f2149d642d925c1f3c4614cd6199"
+  },
+  {
+    "path": "audio/heresy/ambience.wav",
+    "spec": "48000 stereo PCM16 4388571 frames",
+    "bytes": 17554328,
+    "sha256": "7d78e82b8074497685d5aa84b0e1c56f6b6c33a5b88a3d7ce1b8e5c3c4110cc2"
+  },
+  {
+    "path": "audio/heresy/answer.wav",
+    "spec": "48000 mono PCM16 176503 frames",
+    "bytes": 353050,
+    "sha256": "3e5c083d443256a9fee0b222c693da5520700f714fadf54ad047936404e47875"
+  },
+  {
+    "path": "audio/heresy/boss.wav",
+    "spec": "48000 stereo PCM16 4388571 frames",
+    "bytes": 17554328,
+    "sha256": "350fd1abb5e49ab818ec0e443d0a3c6bb9bff5e27cd39132d47823c67ca0b7bc"
+  },
+  {
+    "path": "audio/heresy/melody.wav",
+    "spec": "48000 stereo PCM16 4388571 frames",
+    "bytes": 17554328,
+    "sha256": "2574c1bcbcdb040f008a4fe634b1a88ca18459491321e54112af61ec03fe32f7"
+  },
+  {
+    "path": "audio/heresy/motif.wav",
+    "spec": "48000 mono PCM16 176503 frames",
+    "bytes": 353050,
+    "sha256": "4c7e5c0a600ce582a64ef6ad2b918f1aefe73dcfee47b1b0f56719b251872a19"
+  },
+  {
+    "path": "audio/heresy/percussion.wav",
+    "spec": "48000 stereo PCM16 4388571 frames",
+    "bytes": 17554328,
+    "sha256": "c1220732b3be79825ff2f72025da0563f89b9e7ceb0c6fab37a605040099049b"
+  },
+  {
+    "path": "audio/heresy/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "9779ff0b45a951a489d277c873f32bdcc5b64c24281aff3c89e9eda59ce54dca"
+  },
+  {
+    "path": "audio/heresy/shard.wav",
+    "spec": "48000 mono PCM16 19680 frames",
+    "bytes": 39404,
+    "sha256": "ec5ebd095daa9bb5abb7d107f6e005d9d661268520bcaa458569960abd96e49e"
+  },
+  {
+    "path": "audio/library.json",
+    "spec": "data",
+    "bytes": 28387,
+    "sha256": "9475ca8d95f6702d05f1e693f3bc2723c6bbaddd00454735eba38d8da35b1443"
+  },
+  {
+    "path": "audio/limbo/ambience.wav",
+    "spec": "48000 stereo PCM16 4850526 frames",
+    "bytes": 19402148,
+    "sha256": "b18738d6629d6ed142f2c152c3f0dc569a14eddae9956378bd6b5af0b16d99e2"
+  },
+  {
+    "path": "audio/limbo/answer.wav",
+    "spec": "48000 mono PCM16 190939 frames",
+    "bytes": 381922,
+    "sha256": "19153273c78d15b88ebcb26c74c5a6a5f728321ece410897e8393855f8931edb"
+  },
+  {
+    "path": "audio/limbo/boss.wav",
+    "spec": "48000 stereo PCM16 4850526 frames",
+    "bytes": 19402148,
+    "sha256": "7a2e3c00445eac7246d2a4e784531190cf31e78bd626ee33b18cd38c9290c8ac"
+  },
+  {
+    "path": "audio/limbo/melody.wav",
+    "spec": "48000 stereo PCM16 4850526 frames",
+    "bytes": 19402148,
+    "sha256": "65529b90a3c00b5a1cb417ce206407387e3d4d2250f95f12938c3c4f9e66ecca"
+  },
+  {
+    "path": "audio/limbo/motif.wav",
+    "spec": "48000 mono PCM16 190939 frames",
+    "bytes": 381922,
+    "sha256": "077a6f1e01c105dd254a3bc1a16b75893d3697ff68e4f641412c97770e523982"
+  },
+  {
+    "path": "audio/limbo/percussion.wav",
+    "spec": "48000 stereo PCM16 4850526 frames",
+    "bytes": 19402148,
+    "sha256": "fcd5db720279a1db2af57fa12a8b19efc024d932c55dd021b255252e7d2ce581"
+  },
+  {
+    "path": "audio/limbo/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "0e730093fd61b52c7e0aaf2b6d05486984511dfb3bbc32bf879a5fec26430ecd"
+  },
+  {
+    "path": "audio/limbo/shard.wav",
+    "spec": "48000 mono PCM16 33600 frames",
+    "bytes": 67244,
+    "sha256": "89d739f5074dd4b77f8e90657712bcfd178135cfa540969d13ccead813b2023f"
+  },
+  {
+    "path": "audio/lust/ambience.wav",
+    "spec": "48000 stereo PCM16 3413333 frames",
+    "bytes": 13653376,
+    "sha256": "4a0871333197f03e7b963d923507bdf352abfd3374481c1d345a63bbef2cd734"
+  },
+  {
+    "path": "audio/lust/answer.wav",
+    "spec": "48000 mono PCM16 146026 frames",
+    "bytes": 292096,
+    "sha256": "1dd0189aba1a79ae059c9db43dca745e2fa509f25bf564a245616e4044d418ab"
+  },
+  {
+    "path": "audio/lust/boss.wav",
+    "spec": "48000 stereo PCM16 3413333 frames",
+    "bytes": 13653376,
+    "sha256": "cb8dad31fbe9b818d92eb2882a425920b4034dcfef0b54da3b2e104440088776"
+  },
+  {
+    "path": "audio/lust/melody.wav",
+    "spec": "48000 stereo PCM16 3413333 frames",
+    "bytes": 13653376,
+    "sha256": "d53ca2fbed4d0a772168d7d05cc113f877e7935a24aede6a81029a92eca2f171"
+  },
+  {
+    "path": "audio/lust/motif.wav",
+    "spec": "48000 mono PCM16 146026 frames",
+    "bytes": 292096,
+    "sha256": "c40807f929671435bfc60ef1d279c7e3ceedce9011c939bcf5e9aff33dc4bd49"
+  },
+  {
+    "path": "audio/lust/percussion.wav",
+    "spec": "48000 stereo PCM16 3413333 frames",
+    "bytes": 13653376,
+    "sha256": "b09fade42a59ca1b4516610206ee8fa0214140b8e6690e576440464de9dd1481"
+  },
+  {
+    "path": "audio/lust/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "f6ddfcf463c53dd605d8d900a7fd6c43822905118599e8b556438d4001463140"
+  },
+  {
+    "path": "audio/lust/shard.wav",
+    "spec": "48000 mono PCM16 43680 frames",
+    "bytes": 87404,
+    "sha256": "525f5d4476c41d2ded85006f6cf89f6e5e0b66359b5fb66938d59caa4154cf83"
+  },
+  {
+    "path": "audio/nadir/ambience.wav",
+    "spec": "48000 stereo PCM16 6144000 frames",
+    "bytes": 24576044,
+    "sha256": "595089d34f56f595921e7565f581f97b38745af728f911e4b2303ac16b7345ce"
+  },
+  {
+    "path": "audio/nadir/answer.wav",
+    "spec": "48000 mono PCM16 231360 frames",
+    "bytes": 462764,
+    "sha256": "949da25e8bcc2d86e6d415f046b7bce2b77e28cf7becbb648517034c9df06526"
+  },
+  {
+    "path": "audio/nadir/boss.wav",
+    "spec": "48000 stereo PCM16 6144000 frames",
+    "bytes": 24576044,
+    "sha256": "463b1b134b968fb88f20622402f320a67caab21f3b94c8f890cbe34b1153b30e"
+  },
+  {
+    "path": "audio/nadir/melody.wav",
+    "spec": "48000 stereo PCM16 6144000 frames",
+    "bytes": 24576044,
+    "sha256": "dafc2062f04d688d2babe4aacee6ad4f73ecdf3089347774f92fd10a6c5fb357"
+  },
+  {
+    "path": "audio/nadir/motif.wav",
+    "spec": "48000 mono PCM16 231360 frames",
+    "bytes": 462764,
+    "sha256": "f8a863ae77f5b1dc09a552de53d717e7a8c77a8186f6f0b94a9132b368fdd93e"
+  },
+  {
+    "path": "audio/nadir/percussion.wav",
+    "spec": "48000 stereo PCM16 6144000 frames",
+    "bytes": 24576044,
+    "sha256": "ded9cf23711ed47e6b4992a622e7720698acf390acf4f6c662850b2c48ec273c"
+  },
+  {
+    "path": "audio/nadir/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "cc7f04e161cb1ee5bab1bec8a7f28a16b273c3c8222717c2cc34da87d0b1eafb"
+  },
+  {
+    "path": "audio/nadir/shard.wav",
+    "spec": "48000 mono PCM16 63840 frames",
+    "bytes": 127724,
+    "sha256": "b1a5a114c6d41b5780a6af2bea1561cee8555d75b94c4dc13a99ad7afd6a8f90"
+  },
+  {
+    "path": "audio/oneshots.json",
+    "spec": "data",
+    "bytes": 10673,
+    "sha256": "fe47df0831f3191706cbd0b4bec3bfb6cf22311a331c291320b64e015b20c3f2"
+  },
+  {
+    "path": "audio/reaper/ambience.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "a6703521291e723d6d72c23055f3e41477772500ec79ca9742edf68b9e6d5776"
+  },
+  {
+    "path": "audio/reaper/answer.wav",
+    "spec": "48000 mono PCM16 199360 frames",
+    "bytes": 398764,
+    "sha256": "aa1330051cc3f4ddf43c20ee1461024793504fdb020bce962173bf664dace55a"
+  },
+  {
+    "path": "audio/reaper/boss.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "a8dbe6cc115259e48fe718536e68d977dae106bf69c1db573ab337d070c11764"
+  },
+  {
+    "path": "audio/reaper/melody.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "747d2d3eb5b25650921bbb9da73fec7b627bfa630c239b8af72ec3dbd3f323fe"
+  },
+  {
+    "path": "audio/reaper/motif.wav",
+    "spec": "48000 mono PCM16 199360 frames",
+    "bytes": 398764,
+    "sha256": "6ee6e9c8f7619229ae933c6e73dec33e023d8154792acefe36d6125e318d398b"
+  },
+  {
+    "path": "audio/reaper/percussion.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "d36b6be5609179bf314a9bf6474832fbba7765712b838be21de4b594e43c16f6"
+  },
+  {
+    "path": "audio/reaper/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "81f034b162358541bc77b65730def2c2a08a6bb61357cedf27975c9fd4de3689"
+  },
+  {
+    "path": "audio/reaper/shard.wav",
+    "spec": "48000 mono PCM16 23520 frames",
+    "bytes": 47084,
+    "sha256": "d7aab77061a7641b6559306fc91ba04bdab8eef6cd8a6c1c0f29c6f57efcd860"
+  },
+  {
+    "path": "audio/refraction/ambience.wav",
+    "spec": "48000 stereo PCM16 4726154 frames",
+    "bytes": 18904660,
+    "sha256": "6e04ecc386b1f768da295f0e8e895587fb4dc547d9fdd1ce531fc4f391907800"
+  },
+  {
+    "path": "audio/refraction/answer.wav",
+    "spec": "48000 mono PCM16 187053 frames",
+    "bytes": 374150,
+    "sha256": "2c384bd2c04fac6e0c46b1587298753a91d250e3dc3aac3e3f8923dfe867d37c"
+  },
+  {
+    "path": "audio/refraction/boss.wav",
+    "spec": "48000 stereo PCM16 4726154 frames",
+    "bytes": 18904660,
+    "sha256": "014aa0e302a2fb971936688b16557449e80b29de4bbddf6478da5cf8a45e68b9"
+  },
+  {
+    "path": "audio/refraction/melody.wav",
+    "spec": "48000 stereo PCM16 4726154 frames",
+    "bytes": 18904660,
+    "sha256": "c9ef4fc253df3333b72f3b2ccc1f14f3341b697f0dad6cb62693301e37e17501"
+  },
+  {
+    "path": "audio/refraction/motif.wav",
+    "spec": "48000 mono PCM16 187053 frames",
+    "bytes": 374150,
+    "sha256": "80f052adb673a33c17aaf8e80675c406673d8c3249992e742278c9e14196a5d2"
+  },
+  {
+    "path": "audio/refraction/percussion.wav",
+    "spec": "48000 stereo PCM16 4726154 frames",
+    "bytes": 18904660,
+    "sha256": "eb432b6c98084736c137e37ef8ffe1c66f64cdf0b5168f6a2a95d347180a65c4"
+  },
+  {
+    "path": "audio/refraction/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "125f3e21733bc445340b24b31a18165b4dab068f85e5961c4683c73bf417ee57"
+  },
+  {
+    "path": "audio/refraction/shard.wav",
+    "spec": "48000 mono PCM16 43680 frames",
+    "bytes": 87404,
+    "sha256": "a139587a6d5e345840a3289ec00eb0b66c8db0052e0f888ca8546ab799911efb"
+  },
+  {
+    "path": "audio/story/credits.wav",
+    "spec": "48000 mono PCM16 2784000 frames",
+    "bytes": 5568044,
+    "sha256": "6106f16717e34149ea80c6121f1fe15fdad00e5d766d7f87135d75653e6371e2"
+  },
+  {
+    "path": "audio/story/homecoming.wav",
+    "spec": "48000 mono PCM16 336000 frames",
+    "bytes": 672044,
+    "sha256": "7f613e675590bbb0a81384205df7da69fc7bf25807a6898644c58b33de6834f1"
+  },
+  {
+    "path": "audio/story/seal.wav",
+    "spec": "48000 mono PCM16 120000 frames",
+    "bytes": 240044,
+    "sha256": "b1d55f50b81b789cde671d1131d213daa1f3741a7dacbcfc6e1f0a2d0086a991"
+  },
+  {
+    "path": "audio/story/seed.wav",
+    "spec": "48000 mono PCM16 57600 frames",
+    "bytes": 115244,
+    "sha256": "3293a3e9345b7c99895c10b1da44c3157fac4b222578269b06130660bf6b7d9e"
+  },
+  {
+    "path": "audio/surface/ambience.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "24abacceeefe0e2bac7bfa82729dbadc6d239655c9821569167bf3484922e280"
+  },
+  {
+    "path": "audio/surface/answer.wav",
+    "spec": "48000 mono PCM16 199360 frames",
+    "bytes": 398764,
+    "sha256": "55572942d59ae0702adbfb2ce8e340066555be92b3d02b1da6559ba61ff868cf"
+  },
+  {
+    "path": "audio/surface/melody.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "25198f2b6d1a78e9f2f722b6ca7a51fafe8d3e3798479eb6ff1e7c4bd6bc576a"
+  },
+  {
+    "path": "audio/surface/motif.wav",
+    "spec": "48000 mono PCM16 199360 frames",
+    "bytes": 398764,
+    "sha256": "482d6e668d6d8f42ac599d03b023f6beed460e52d6b5b71629a8053e23229283"
+  },
+  {
+    "path": "audio/surface/percussion.wav",
+    "spec": "48000 stereo PCM16 5120000 frames",
+    "bytes": 20480044,
+    "sha256": "44fb9185c454825dc70ca5199330702fe1d8219c57d96286d4eb5f73288191a4"
+  },
+  {
+    "path": "audio/surface/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "577542789fb616de502bc975e8baff61a157bf53331e88f8bc40c0a5533b7cf8"
+  },
+  {
+    "path": "audio/surface/shard.wav",
+    "spec": "48000 mono PCM16 24480 frames",
+    "bytes": 49004,
+    "sha256": "68a9eac67eb3b891baa0af9279b46909e3bd8c8ecf88c176835f6da36c7ae406"
+  },
+  {
+    "path": "audio/tidal/ambience.wav",
+    "spec": "48000 stereo PCM16 5421176 frames",
+    "bytes": 21684748,
+    "sha256": "de2a3feccdcfad57dbd27476fd09f37842790ba9708fa537d0c029bc42bfe54a"
+  },
+  {
+    "path": "audio/tidal/answer.wav",
+    "spec": "48000 mono PCM16 208771 frames",
+    "bytes": 417586,
+    "sha256": "527e0ed8494a607f76c803bf52f3251670bd7b1a6fe86f1f8c78b43a90224820"
+  },
+  {
+    "path": "audio/tidal/boss.wav",
+    "spec": "48000 stereo PCM16 5421176 frames",
+    "bytes": 21684748,
+    "sha256": "97c36617541d6d9bf1eb11ae6bba25197e5160321176ebbef9c3c390d993a8a5"
+  },
+  {
+    "path": "audio/tidal/melody.wav",
+    "spec": "48000 stereo PCM16 5421176 frames",
+    "bytes": 21684748,
+    "sha256": "966aa3f0a22e1baaa4368dd221dffebdc2cf2f664a5c5df9f98cb888cf33d164"
+  },
+  {
+    "path": "audio/tidal/motif.wav",
+    "spec": "48000 mono PCM16 208771 frames",
+    "bytes": 417586,
+    "sha256": "66eb555472c5d48f130beb081684e24b0a343d5dc3c1b74e94b0747f9289cbdc"
+  },
+  {
+    "path": "audio/tidal/percussion.wav",
+    "spec": "48000 stereo PCM16 5421176 frames",
+    "bytes": 21684748,
+    "sha256": "81cf7fbe2c84121caf7a8f7f0766397d6ea8dfc888c0df70f2726fb32cba88b2"
+  },
+  {
+    "path": "audio/tidal/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "26124644e41707eee40c7ca2ef1a1263d495010a95b006aec55a2dd67634f017"
+  },
+  {
+    "path": "audio/tidal/shard.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "41c691c4265c423aa6ccae9f35e11b2ed297cd77011091f209192090e45a03d3"
+  },
+  {
+    "path": "audio/traversal/airTurn.wav",
+    "spec": "48000 mono PCM16 8160 frames",
+    "bytes": 16364,
+    "sha256": "15ce3d0ea23ae82cb2c87c64b886e651ba31b9448536c0a006901c1573c2fbb4"
+  },
+  {
+    "path": "audio/traversal/brake.wav",
+    "spec": "48000 mono PCM16 8160 frames",
+    "bytes": 16364,
+    "sha256": "5091bbae72773588fe4bc071a49c2fb121004df5a7bc6d9cce7b20d1f96c1972"
+  },
+  {
+    "path": "audio/traversal/dash.wav",
+    "spec": "48000 mono PCM16 6960 frames",
+    "bytes": 13964,
+    "sha256": "7437479142a528e28444ee3bcbd4722dab1e745c07c13b6be2648893b4621bbe"
+  },
+  {
+    "path": "audio/traversal/fall.wav",
+    "spec": "48000 mono PCM16 38400 frames",
+    "bytes": 76844,
+    "sha256": "5ac622c88d9930afc05afb4e8a1413e2a2dc501b484cecede97de205accdd5b2"
+  },
+  {
+    "path": "audio/traversal/glide.wav",
+    "spec": "48000 mono PCM16 29760 frames",
+    "bytes": 59564,
+    "sha256": "2f37c27c5bd61b61ee7b146ad4c047c7d5de632f0808240373a7ea68961fb7cc"
+  },
+  {
+    "path": "audio/traversal/hook.wav",
+    "spec": "48000 mono PCM16 14400 frames",
+    "bytes": 28844,
+    "sha256": "62688f96b02c0ea701c09f88d4dd1918209257d93dfa8c493cfa9fcace67114e"
+  },
+  {
+    "path": "audio/traversal/idle.wav",
+    "spec": "48000 mono PCM16 18720 frames",
+    "bytes": 37484,
+    "sha256": "1fe19d489c16ffb571717afdbea3597a61407dc9386b25d8d2cc6354cb036ed6"
+  },
+  {
+    "path": "audio/traversal/jump.wav",
+    "spec": "48000 mono PCM16 7344 frames",
+    "bytes": 14732,
+    "sha256": "08d6bc05866647ff2dae48d62b98bbd8accb7b4626647e3026e28e5c145d24a3"
+  },
+  {
+    "path": "audio/traversal/land.wav",
+    "spec": "48000 mono PCM16 24960 frames",
+    "bytes": 49964,
+    "sha256": "c837be60fa0c0877ad75f581d6f6388b148e6d0e19d5be5b29daef16f81c042e"
+  },
+  {
+    "path": "audio/traversal/mantle.wav",
+    "spec": "48000 mono PCM16 12576 frames",
+    "bytes": 25196,
+    "sha256": "8b577d91e03b61cfc1ea299514168f7f8eb1c9f79d125fe4ba9c34a845b7ce73"
+  },
+  {
+    "path": "audio/traversal/pogo.wav",
+    "spec": "48000 mono PCM16 39504 frames",
+    "bytes": 79052,
+    "sha256": "7a2170e634505b27d32c77c69a3f9e99090f12daf82e8a8426223feb4c589202"
+  },
+  {
+    "path": "audio/traversal/rail.wav",
+    "spec": "48000 mono PCM16 13152 frames",
+    "bytes": 26348,
+    "sha256": "89f63588d422ceea442cc096e1cccc998478db891e4ca7af99970afaf5f38a13"
+  },
+  {
+    "path": "audio/traversal/swing.wav",
+    "spec": "48000 mono PCM16 25440 frames",
+    "bytes": 50924,
+    "sha256": "28d6b5b17826bdf73f192956eb5196c149bf7caee3f0639d22777f26a486288c"
+  },
+  {
+    "path": "audio/traversal/updraft.wav",
+    "spec": "48000 mono PCM16 29760 frames",
+    "bytes": 59564,
+    "sha256": "9bb8dd52a61514930f5294af8647e9b212995726fe97746fa8fe432db1604a70"
+  },
+  {
+    "path": "audio/traversal/wallClimb.wav",
+    "spec": "48000 mono PCM16 8784 frames",
+    "bytes": 17612,
+    "sha256": "7dbb4a875014367868d0d7ecfd42a1a37152642354eaaf2a57ac03a41b2daf37"
+  },
+  {
+    "path": "audio/traversal/wallSlide.wav",
+    "spec": "48000 mono PCM16 18720 frames",
+    "bytes": 37484,
+    "sha256": "444f34ebb203f79d99dd1031f5c94220974cb61e36fd2e2da814acea577933b6"
+  },
+  {
+    "path": "audio/treachery/ambience.wav",
+    "spec": "48000 stereo PCM16 6826667 frames",
+    "bytes": 27306712,
+    "sha256": "0f7dd713ee5e2cab9bcd34d568be8a7dd7e13c9eb0df127692306a0a88235228"
+  },
+  {
+    "path": "audio/treachery/answer.wav",
+    "spec": "48000 mono PCM16 252694 frames",
+    "bytes": 505432,
+    "sha256": "15b297c711d4c635927f4ab2949e65ce42537d846788e9df18b7b266c77c0842"
+  },
+  {
+    "path": "audio/treachery/boss.wav",
+    "spec": "48000 stereo PCM16 6826667 frames",
+    "bytes": 27306712,
+    "sha256": "cb53b3f93dc9cb51d3d041bb3270511566f3adfa7cd9d791dcb378ad6eac86bc"
+  },
+  {
+    "path": "audio/treachery/melody.wav",
+    "spec": "48000 stereo PCM16 6826667 frames",
+    "bytes": 27306712,
+    "sha256": "ec827d68b2f9607a1c2ec52c8e9bc381447fbbb1ccc31cee07c008fc7719dbfd"
+  },
+  {
+    "path": "audio/treachery/motif.wav",
+    "spec": "48000 mono PCM16 252694 frames",
+    "bytes": 505432,
+    "sha256": "8ae603bc07be9fb9d29308745e34360b7a09869b67c1d2e492b435e10f8de49c"
+  },
+  {
+    "path": "audio/treachery/percussion.wav",
+    "spec": "48000 stereo PCM16 6826667 frames",
+    "bytes": 27306712,
+    "sha256": "fd4ac72c457fc187caadd56eae98055628142c7a9cbd86fd5d3d866b3db68b2d"
+  },
+  {
+    "path": "audio/treachery/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "c3c3f4c734ef017553b4bb5bc4a486af8ba5c8b819c5712cf4a081b63a389c0b"
+  },
+  {
+    "path": "audio/treachery/shard.wav",
+    "spec": "48000 mono PCM16 47040 frames",
+    "bytes": 94124,
+    "sha256": "0314817355980aab7f08016eed8e61a4757da377ec152f70bd907818324c4e74"
+  },
+  {
+    "path": "audio/violence/ambience.wav",
+    "spec": "48000 stereo PCM16 2925714 frames",
+    "bytes": 11702900,
+    "sha256": "3e544ab86fb08816036c639327d3ef590c1e436888a67a09760c3b8389c2f7c9"
+  },
+  {
+    "path": "audio/violence/answer.wav",
+    "spec": "48000 mono PCM16 130789 frames",
+    "bytes": 261622,
+    "sha256": "26548f6406db0dee76dac551b3e91e35c92e854f2056b2c545a08369071f9087"
+  },
+  {
+    "path": "audio/violence/boss.wav",
+    "spec": "48000 stereo PCM16 2925714 frames",
+    "bytes": 11702900,
+    "sha256": "f1f3d2dde4e9810a056abdd8b5bf8391bfb4262761bae7f98e77976d9a759e98"
+  },
+  {
+    "path": "audio/violence/melody.wav",
+    "spec": "48000 stereo PCM16 2925714 frames",
+    "bytes": 11702900,
+    "sha256": "d099ec17657fd1d07ffa1930def9e6a9bc881b044d196a8f36c3818882d21dc7"
+  },
+  {
+    "path": "audio/violence/motif.wav",
+    "spec": "48000 mono PCM16 130789 frames",
+    "bytes": 261622,
+    "sha256": "6d2215b8f5f0c92c585bb722a0a8ea3e45ae8131cb0c1c5a43904ffcd2830359"
+  },
+  {
+    "path": "audio/violence/percussion.wav",
+    "spec": "48000 stereo PCM16 2925714 frames",
+    "bytes": 11702900,
+    "sha256": "7a5012937d8de919108dfcbdab3d4d0a8ac1cd8213e48abf53958bf548f46f9b"
+  },
+  {
+    "path": "audio/violence/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "281d8a5fb8f5cf500a8c6366fcdded240c2f0ce3d1abad5570467036e1d297a8"
+  },
+  {
+    "path": "audio/violence/shard.wav",
+    "spec": "48000 mono PCM16 22080 frames",
+    "bytes": 44204,
+    "sha256": "c804de083d2f2debe7292cf33d36d6fa01519c6507889ed89566a1c18f09d887"
+  },
+  {
+    "path": "audio/wrath/ambience.wav",
+    "spec": "48000 stereo PCM16 3291429 frames",
+    "bytes": 13165760,
+    "sha256": "57f18782a39b1a8adf59ac764791428e20dc79187504f4a57178b17a349f2b51"
+  },
+  {
+    "path": "audio/wrath/answer.wav",
+    "spec": "48000 mono PCM16 142217 frames",
+    "bytes": 284478,
+    "sha256": "5b352c371da005d70c291d899f066495c0861456ecab8df70568ddb84ee6d346"
+  },
+  {
+    "path": "audio/wrath/boss.wav",
+    "spec": "48000 stereo PCM16 3291429 frames",
+    "bytes": 13165760,
+    "sha256": "fa73adf4b07a19c424119cc78265bcf8f99810504cb2d5598677b6d4015c5578"
+  },
+  {
+    "path": "audio/wrath/melody.wav",
+    "spec": "48000 stereo PCM16 3291429 frames",
+    "bytes": 13165760,
+    "sha256": "31780049d53f4bcfe17de4833ba6fc33a9e75059ba7ba88738e1056f9c602ac6"
+  },
+  {
+    "path": "audio/wrath/motif.wav",
+    "spec": "48000 mono PCM16 142217 frames",
+    "bytes": 284478,
+    "sha256": "04d33860c2f26707f3c9c8d2b9a81a3a271d9cef4b15ee1f17b05140949382d7"
+  },
+  {
+    "path": "audio/wrath/percussion.wav",
+    "spec": "48000 stereo PCM16 3291429 frames",
+    "bytes": 13165760,
+    "sha256": "879d23774ee3a3f01f45b16cafb6eab9fce06814a27223f6ac80e4dfba76bd53"
+  },
+  {
+    "path": "audio/wrath/recover.wav",
+    "spec": "48000 mono PCM16 94080 frames",
+    "bytes": 188204,
+    "sha256": "5ea16324342a4a99d19af02fd88ba96879d820b21adbad6015b62a6a5f49e8d1"
+  },
+  {
+    "path": "audio/wrath/shard.wav",
+    "spec": "48000 mono PCM16 20640 frames",
+    "bytes": 41324,
+    "sha256": "9c73e304f175eeffcffaa23b5f10e22a94fbf435f70058c49f3f23bd7d0b073a"
+  },
+  {
+    "path": "ui/altar.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 772,
+    "sha256": "9d31a83558ac3cba82ac04c64ede1b7820301da709f22e7567a3300f79ce2c8c"
+  },
+  {
+    "path": "ui/arrow.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 696,
+    "sha256": "97f76075f4822d26e07b647686bc0e045fdb1b4c265c68d57acd6490883b9f56"
+  },
+  {
+    "path": "ui/barrier.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 726,
+    "sha256": "41d8e8022a6750a087599f86774d6119ebee27a6e8a6f4a12d2e9b3400ece557"
+  },
+  {
+    "path": "ui/bell.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 814,
+    "sha256": "db9a80f6814533ffb2b982bb33dc6e89ad6ab6315cb5845c919f3b39a53251b1"
+  },
+  {
+    "path": "ui/blessing0.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 752,
+    "sha256": "1f935d6a8390e187a3820e3b45038db06632dc4f7a5896a5659cb0fa7d1474b0"
+  },
+  {
+    "path": "ui/blessing1.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 734,
+    "sha256": "8f9093190ff867525e6b8e04f4a0a2e42112c05b05540832589caf200fe0c041"
+  },
+  {
+    "path": "ui/blessing2.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 738,
+    "sha256": "767aeb9d24462c72d30dc75642c760067a60e6a8d43583b94be50d4a9814d803"
+  },
+  {
+    "path": "ui/blessing3.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 710,
+    "sha256": "9983c2760370510e238ffa346e582e07a2733358a1044a7a14ab77730492c2fd"
+  },
+  {
+    "path": "ui/cleaver.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 760,
+    "sha256": "f7b2ed369c4a24f06c7f4f80c43be55f8979809f0c7097d120e25ea1ece6aefc"
+  },
+  {
+    "path": "ui/danger.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 652,
+    "sha256": "269495880b6828a15c46555e88cf46c8127ca0ba4f91cb9a723825d57b1443ad"
+  },
+  {
+    "path": "ui/echo.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 772,
+    "sha256": "8e2e05b12403f09fa085b02d16e98a9911ab6d030f554c5b91f16729c935a860"
+  },
+  {
+    "path": "ui/fangs.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 838,
+    "sha256": "ae5e4ab8968c0be653389f5510db14529401a0379ace0ae11d69cbaf848fec3c"
+  },
+  {
+    "path": "ui/health.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 718,
+    "sha256": "da527553ba4f69f2ee52b57f7a30621e0690f17eee550983b6763e9b589d38d2"
+  },
+  {
+    "path": "ui/hook.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 762,
+    "sha256": "1cf2fe25c2d845706ef4fa707fc3f74f508c76e20506f37eb3556df46ca34971"
+  },
+  {
+    "path": "ui/journal.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 788,
+    "sha256": "055226c8fcd64f308f03eb98b664cc141039b68c4b9a53a5dfe0fab8fa7007c8"
+  },
+  {
+    "path": "ui/lock.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 752,
+    "sha256": "81c29f5b43b524d1338be58e7a049259510fc4c236a7089e448f78693379e60d"
+  },
+  {
+    "path": "ui/parry.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 728,
+    "sha256": "6c4c9e9b318043d9846c071fcb92fe943376f2dea5f5e587d84ca48c4d74f4e8"
+  },
+  {
+    "path": "ui/pouch.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 762,
+    "sha256": "2f8c2aa51cd769f159307ef756bcdf2c8f5fbf07ed5537ce9a804d0ba3862bbd"
+  },
+  {
+    "path": "ui/quantum0.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 742,
+    "sha256": "738e67141cbd4ce4ca72ac19df95e12be69211b997c26c0eb22608e7f8b201e7"
+  },
+  {
+    "path": "ui/quantum1.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 756,
+    "sha256": "a0e758db8653bda06f8b573331e93b54d0c9ac2fff5f0d7be525f8a9f5e65e54"
+  },
+  {
+    "path": "ui/quantum2.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 742,
+    "sha256": "a28cd5bcde1107d4f8af4f3b9d448074a16b0b9e13905d77d682ae68574fcf22"
+  },
+  {
+    "path": "ui/quantum3.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 754,
+    "sha256": "3ca2462f7f80532cb574a2a063f1709b9acbc3a636cbc7e980dc5cfe6818eb18"
+  },
+  {
+    "path": "ui/quantum4.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 760,
+    "sha256": "34d0344eba331aa13eb8a4d87b0c58297eb10a47fe9fd7774546a19502daa8a2"
+  },
+  {
+    "path": "ui/rank0.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 758,
+    "sha256": "594081f805a182a7b2643dd0ae60610d0c1f202660d4912aa998c0c7173add3e"
+  },
+  {
+    "path": "ui/rank1.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 734,
+    "sha256": "15deb9a38aca88a5a75cc06b9e86df950118cda81341ec2cf5abd60f74147461"
+  },
+  {
+    "path": "ui/rank2.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 746,
+    "sha256": "97db15fe3f8ba71ba9e4c61d8d8c78053df7b57cf2a321878afebd5b434ef4c8"
+  },
+  {
+    "path": "ui/rank3.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 718,
+    "sha256": "9baaa7a8a9a7602baee1f820d51280da9b8f2652eb1c40c7f8022002e29d5afd"
+  },
+  {
+    "path": "ui/relic1.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 750,
+    "sha256": "e3e746072717aaecf83764239cd014b161b4a49178f26617dbf704fb8cbd35ee"
+  },
+  {
+    "path": "ui/relic10.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 754,
+    "sha256": "0a580d9389f54d10e7cc74c4895bbc835ab51ebdee44cb4b0aa96114942f8df5"
+  },
+  {
+    "path": "ui/relic11.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 834,
+    "sha256": "fb9062554d2aa3d45017ada5ea7f7a0d3a4b0a6d8be493fbceceab7a6995f50a"
+  },
+  {
+    "path": "ui/relic12.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 794,
+    "sha256": "c03e20ce3607f197b2022fe8e8f17e2419eb63da4952896872f3825cde491877"
+  },
+  {
+    "path": "ui/relic2.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 774,
+    "sha256": "81101a3512c777cc3dcd7b51f9964b88cdd4fb0800e4569dfbc1c8b6c6efbfc9"
+  },
+  {
+    "path": "ui/relic3.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 720,
+    "sha256": "a6f952be8dd87792b84824cc58be0899ab82359d66afb81532071c7c4b0436c2"
+  },
+  {
+    "path": "ui/relic4.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 792,
+    "sha256": "9696302a2de6975904945058e7745b3e70eaf237ef27e5810d42f32d161e4e98"
+  },
+  {
+    "path": "ui/relic5.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 736,
+    "sha256": "de3a1dbce8e2d33da154ab3f6e179eceabd0cf674e418e06d7791b00997b3eb1"
+  },
+  {
+    "path": "ui/relic6.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 772,
+    "sha256": "9a5f345bc63f40c57ff0d94156a5e879489fe29d50a5c4bc71ee9e927aed94a8"
+  },
+  {
+    "path": "ui/relic7.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 738,
+    "sha256": "da3c9d9c03d0678ea227c46c8271e047983107dd969b57ed6a6ceda63e75cd7c"
+  },
+  {
+    "path": "ui/relic8.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 768,
+    "sha256": "6d1d4d04e6d2db68a6d993a7512628d61ec61f364ea4b0f6fcca4ae57b221fc8"
+  },
+  {
+    "path": "ui/relic9.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 744,
+    "sha256": "a243257cd19f6123bee35f404763a5c0670f7e45b659bfc09445e6ffc04943c3"
+  },
+  {
+    "path": "ui/scythe.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 746,
+    "sha256": "e5870cf5b4f5d257bbbeed7bba7073268b74f73f90864bdb09c98d519ff51399"
+  },
+  {
+    "path": "ui/shard.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 688,
+    "sha256": "eb2babaf969de36e8d1596bec5658d606724056ddc0ae3b0f1d6d92effa7f23b"
+  },
+  {
+    "path": "ui/soul.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 802,
+    "sha256": "33077c0465bb8d0dc6adcf7c4089c15f298e339c9da2814cde73abeed40f91df"
+  },
+  {
+    "path": "ui/tether.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 778,
+    "sha256": "41f28f867985afe2b46150e2c5a3e2f580c8f5fd83be3d5079fd500bc4406e5b"
+  },
+  {
+    "path": "ui/whip.svg",
+    "spec": "64x64 viewBox",
+    "bytes": 772,
+    "sha256": "79dd7d6ef890afea1404aac7a64337eee2a0f6a6d03ce63eb3b247420b6e5597"
+  }
+]

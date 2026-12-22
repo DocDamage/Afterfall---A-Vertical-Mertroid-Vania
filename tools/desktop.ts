@@ -1,0 +1,202 @@
+/**
+ * Plays the built Windows program: real window, real save files, packaged media.
+ *   node tools/desktop.ts [path to the program]
+ * It uses a throwaway data folder, so the player's own saves are never touched, and it stops only the copies it starts.
+ */
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { chromium, type Browser } from 'playwright-core'
+import { digest } from '../src/content/hash.ts'
+import type { GameState } from '../src/sim/types.ts'
+import { open as unseal } from '../src/save/envelope.ts'
+import { C, Lane, role, when } from './lane.ts'
+
+const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/vertical-vania.exe')
+if (!existsSync(exe)) {
+  console.error(`No program at ${exe}. Run npm run desktop:build first.`)
+  process.exit(1)
+}
+const home = mkdtempSync(join(tmpdir(), 'vertical-vania-'))
+const data = join(home, 'data')
+const saves = join(data, 'saves')
+mkdirSync(data)
+const PORT = 9337
+const live = new Set<ChildProcess>()
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+const gone = (p: ChildProcess, ms = 15000) =>
+  p.exitCode !== null || p.signalCode !== null
+    ? Promise.resolve(true)
+    : Promise.race([new Promise<boolean>((ok) => p.once('exit', () => ok(true))), sleep(ms).then(() => false)])
+
+function start(port = PORT) {
+  const p = spawn(exe, [], {
+    env: {
+      ...process.env,
+      VERTICAL_VANIA_DATA: data,
+      WEBVIEW2_USER_DATA_FOLDER: join(home, `web-${port}`),
+      WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${port} --autoplay-policy=no-user-gesture-required`,
+    },
+    stdio: 'ignore',
+  })
+  live.add(p)
+  p.once('exit', () => live.delete(p))
+  return p
+}
+const outside: string[] = []
+/** What the first page of the last start showed. */
+let first = ''
+const media = { ok: 0, bad: [] as string[] }
+const lane = { checks: 0, failures: [] as string[], problems: [] as string[] }
+/** Starts the program, attaches to its window and waits for the title. */
+async function open(): Promise<{ t: Lane; p: ChildProcess; b: Browser }> {
+  // The web view of a stopped copy takes a moment to end, and must not be mistaken for the new one.
+  for (
+    let i = 0;
+    i < 100 &&
+    (await fetch(`http://127.0.0.1:${PORT}/json/version`).then(
+      () => true,
+      () => false,
+    ));
+    i++
+  )
+    await sleep(100)
+  const p = start()
+  let b: Browser | null = null
+  for (let i = 0; i < 100 && !b; i++)
+    b = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`).catch(() => sleep(200).then(() => null))
+  if (!b) throw new Error('The window did not open')
+  const ctx = b.contexts()[0]!
+  while (!ctx.pages().length) await sleep(50)
+  const page = ctx.pages()[0]!
+  // The program loads its own page first. Only then can the test ask for the same page with its flag.
+  await page.waitForURL(/tauri\.localhost/, { waitUntil: 'load', timeout: 20000 })
+  page.on('request', (r) => {
+    if (!/^(https?:\/\/(tauri|media|ipc)\.localhost\/|data:|blob:|http:\/\/tauri\.localhost)/.test(r.url()))
+      outside.push(r.url())
+  })
+  page.on('response', (r) => {
+    if (!r.url().includes('media.localhost')) return
+    if (r.ok()) media.ok++
+    else media.bad.push(r.url())
+  })
+  const t = new Lane('desktop', page, ctx, 'http://tauri.localhost/')
+  // Reloading interrupts whatever the first page was fetching. Only what the second page reports counts.
+  await t.until(`document.querySelector('#menu [data-key]')`, 'the first page', 30000)
+  await page.waitForLoadState('networkidle')
+  first = await page.evaluate<string>(`document.querySelector('#menu').innerText`)
+  if (first.includes('restored')) await t.shot('recovered')
+  page.once('framenavigated', () => void (t.problems.length = 0))
+  t.checks = 0
+  await t.open()
+  return { t, p, b }
+}
+const keep = (t: Lane) => {
+  lane.checks += t.checks
+  lane.failures.push(...t.failures)
+  lane.problems.push(...t.problems)
+}
+const disk = (name = 'slot-1.json') => readFileSync(join(saves, name), 'utf8')
+const run = `(({hint,...r})=>r)(app.G.run)`
+
+const t0 = Date.now()
+try {
+  // First start: title, artwork, a new descent, and a save on disk.
+  let { t, p, b } = await open()
+  t.same(await t.ev(`app.store.backend.kind`), 'desktop', 'saves go to files')
+  t.ok(media.ok > 5, `${media.ok} packaged files arrived`)
+  t.same(await t.focus(), 'begin', 'a new slot starts on Begin descent')
+  await t.key('Enter')
+  await t.until(`app.phase === 'opening' && app.canSkip()`, 'the opening letter')
+  await t.key('Enter')
+  await t.until(`app.phase === 'playing' && !app.waited && app.G.run.tick > 20`, 'play on the bridge', 30000)
+  await t.until(`app.audio.audio?.context.state === 'running'`, 'the audio device', 20000)
+  await t.until(`app.audio.audio.status().world === 'surface'`, 'packaged music', 30000)
+  await t.hold(['KeyD'], `app.G.run.p.x > 1`, 'running right')
+  await t.shot('bridge')
+  await t.load(when('limbo', (G) => role(G) === 'boss' && !!G.run!.boss && G.run!.boss.mode === 'tell'))
+  await t.until(`app.G.run.boss && app.G.run.tick % 60 === 0`, 'a guardian fight')
+  await t.shot('guardian')
+  await t.key('Escape')
+  await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+  await t.press('suspend')
+  await t.until(`app.phase === 'title' && !app.busy`, 'the title')
+  const kept = await t.ev<GameState['run']>(run)
+  const file = await unseal(disk(), C, 1)
+  t.ok(file.ok, 'the save file passes its own checks')
+  t.ok(!existsSync(join(saves, 'slot-1.json.tmp')), 'no temporary file is left behind')
+  t.ok(existsSync(join(saves, 'slot-1.json.bak')), 'a backup exists')
+  await t.ev(`app.platform.fullscreen(true)`)
+  await t.until(`innerWidth >= screen.width - 2 && innerHeight >= screen.height - 2`, 'full screen')
+  await t.ev(`app.platform.fullscreen(false)`)
+  await t.until(`innerHeight < screen.height - 2`, 'the window again')
+
+  // A second copy must refuse to run beside the first. It shows a notice, and is stopped here.
+  const before = disk()
+  const twin = start(PORT + 1)
+  await sleep(2500)
+  const answered = await fetch(`http://127.0.0.1:${PORT + 1}/json/list`).then((r) => r.json(), () => []) // prettier-ignore
+  t.ok(!(answered as { url: string }[]).some((x) => x.url.includes('tauri.localhost')), 'a second copy opens no game')
+  twin.kill()
+  await gone(twin)
+  t.same(disk(), before, 'a second copy leaves the save alone')
+
+  // A hard stop in the middle of play loses nothing that was confirmed.
+  await t.key('Enter')
+  await t.until(`app.nav.top?.id === 'pause'`, 'pause on return')
+  await t.key('Enter')
+  await t.until(`!app.nav.open && app.G.run.tick > ${kept!.tick + 30}`, 'play to go on')
+  keep(t)
+  p.kill()
+  await gone(p)
+  await b.close().catch(() => {})
+  ;({ t, p, b } = await open())
+  t.same(await t.focus(), 'resume', 'Resume is offered after a hard stop')
+  t.same(digest(await t.ev(run)), digest(kept), 'the descent after a hard stop')
+
+  // Closing the window during play suspends the descent first.
+  await t.key('Enter')
+  await t.until(`app.nav.top?.id === 'pause'`, 'pause on return')
+  await t.key('Enter')
+  await t.until(`!app.nav.open && app.G.run.tick > ${kept!.tick + 60}`, 'play to go on')
+  keep(t)
+  execFileSync('powershell', ['-NoProfile', '-Command', `[void](Get-Process -Id ${p.pid}).CloseMainWindow()`])
+  lane.checks++
+  if (!(await gone(p))) lane.failures.push('the program did not end after its window was closed')
+  await b.close().catch(() => {})
+  const closed = await unseal(disk(), C, 1)
+  lane.checks++
+  if (!closed.ok || (closed.env.payload.run?.tick ?? 0) <= kept!.tick + 60)
+    lane.failures.push('closing did not keep the latest moment of the descent')
+
+  // A damaged save is set aside and the backup is used, with a notice.
+  writeFileSync(join(saves, 'slot-1.json'), disk().slice(0, 900))
+  ;({ t, p, b } = await open())
+  t.ok(
+    readdirSync(saves).some((f) => f.startsWith('slot-1.broken-')),
+    'the damaged file is kept',
+  )
+  t.ok(first.includes('The previous one was restored'), 'the player is told')
+  t.same(await t.focus(), 'resume', 'the backup still offers Resume')
+  // Quit from the menu.
+  await t.press('quit')
+  keep(t)
+  lane.checks++
+  if (!(await gone(p))) lane.failures.push('Quit did not end the program')
+  await b.close().catch(() => {})
+} catch (e) {
+  lane.failures.push(e instanceof Error ? e.message : String(e))
+} finally {
+  for (const p of live) p.kill()
+  await sleep(800)
+  rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+}
+if (media.bad.length) lane.failures.push(`packaged files missing: ${media.bad.slice(0, 5).join(' ')}`)
+if (outside.length) lane.failures.push(`requests left the program: ${[...new Set(outside)].slice(0, 5).join(' ')}`)
+const bad = [...lane.failures, ...new Set(lane.problems)]
+for (const f of bad) console.log(`FAIL ${f}`)
+console.log(
+  `${bad.length ? 'FAIL' : 'ok  '} desktop  ${lane.checks} checks  ${((Date.now() - t0) / 1000).toFixed(0)} s`,
+)
+process.exit(bad.length ? 1 : 0)

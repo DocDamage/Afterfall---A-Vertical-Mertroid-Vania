@@ -1,0 +1,1573 @@
+import * as THREE from 'three'
+import type { Content } from '../content/load.ts'
+import { idle } from '../input/frame.ts'
+import { bodyMarks, plan } from '../sim/boss.ts'
+import { strikeBox } from '../sim/combat.ts'
+import { archPhase, context, type Box, type S } from '../sim/kit.ts'
+import { bilePhase, flamePhase, GUST, replayAt, replayPhase, unlocked, windPhase } from '../sim/rooms.ts'
+import { shadePos } from '../sim/shade.ts'
+import { shotAt } from '../sim/shots.ts'
+import type { Boss, Foe, GameEvent, GameState, Shot } from '../sim/types.ts'
+import { REAPER_ORD, refAt } from '../world/route.ts'
+import type { Geo, GeoPlat, GeoProp } from '../world/geo.ts'
+import { bossPose, courierPose, foePose, type Pose } from './anim.ts'
+import { Assets, needs, type Quality, type Rect, type Sheet } from './assets.ts'
+import { Batch, type Look, type Tex } from './batch.ts'
+import { Debris } from './debris.ts'
+import { Effects } from './fx.ts'
+import { KIT, type KitName } from './kit.ts'
+
+export interface ViewOptions {
+  quality: Quality
+  calm: boolean
+  contrast: boolean
+  /** 0–100 */
+  shake: number
+  flash: number
+}
+/** World size of a full atlas cell. Chosen so painted feet and heads match the collision bodies. */
+const CELL: Record<string, number> = {
+  courier: 2.06, broker: 2.4, forge: 2.5, gargoyle: 2.45, wisp: 1.7, sentinel: 2.95, leech: 1.7, imp: 1.95, acolyte: 1.85, duelist: 2.25,
+  valkyrie: 2.2, fly: 1.5, nadir: 6.4,
+} // prettier-ignore
+const FLOAT = new Set(['wisp', 'acolyte', 'valkyrie', 'fly', 'nadir', 'echo', 'refraction', 'tidal'])
+const AMBER = 0xffcf7d
+const CORAL = 0xff7866
+const IVORY = 0xfff1cf
+const CYAN = 0x55dfd7
+const MOTE: Record<string, [string, number, number]> = {
+  surface: ['petal', 0xffffff, -1], limbo: ['petal', 0xffffff, -1], lust: ['petal', 0xffc0c8, -1], gluttony: ['petal', 0xc8e69a, -1],
+  greed: ['ash', 0xffe08a, -1], wrath: ['ash', 0xff9a60, 1], heresy: ['ash', 0xc99cff, 1], violence: ['ash', 0xffa060, 1],
+  fraud: ['snow', 0xd8ecff, -1], treachery: ['snow', 0xffffff, -1], nadir: ['ash', 0xffcf7d, 1], refraction: ['petal', 0xc9b3ed, -1],
+  tidal: ['snow', 0x9de2ce, 1], echo: ['petal', 0xf1afba, 1], reaper: ['ash', 0xc5a5bd, -1],
+} // prettier-ignore
+const hash = (n: number) => {
+  const x = Math.sin(n * 127.1 + 11.7) * 43758.5453
+  return x - Math.floor(x)
+}
+const hex = (s: string) => parseInt(s.slice(1), 16)
+const mix = (a: number, b: number, k: number) => {
+  const c = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s
+  return c(16) | c(8) | c(0)
+}
+const lerp = (a: number, b: number, k: number) => a + (b - a) * k
+
+export interface FrameStats { quads: number; draws: number; bytes: number; textures: number } // prettier-ignore
+
+/** Draws the simulation. It reads state and events and changes neither. */
+export class View {
+  readonly canvas: HTMLCanvasElement
+  readonly assets: Assets
+  readonly fx = new Effects()
+  readonly debris = new Debris()
+  private gl: THREE.WebGLRenderer
+  private cam = new THREE.OrthographicCamera(-16, 16, 9, -9, -1, 1)
+  private scene = new THREE.Scene()
+  private b = new Batch()
+  private C: Content
+  o: ViewOptions
+  /** World units visible, at least 32 by 18. */
+  vw = 32
+  vh = 18
+  private world = ''
+  private prev = ''
+  private blend = 1
+  private trauma = 0
+  private traumaMax = 4
+  private white = 0
+  private clock = 0
+  private deadAt = -1
+  private base = 0
+  private scale = 1
+  hitboxes = false
+  lost = false
+  onLost: (lost: boolean) => void = () => {}
+  private y = 0
+
+  constructor(canvas: HTMLCanvasElement, C: Content, base: string, o: ViewOptions) {
+    this.canvas = canvas
+    this.C = C
+    this.o = o
+    this.gl = new THREE.WebGLRenderer({
+      canvas,
+      antialias: false,
+      alpha: false,
+      powerPreference: 'high-performance',
+      stencil: false,
+      depth: false,
+    })
+    this.gl.sortObjects = false
+    this.gl.outputColorSpace = THREE.LinearSRGBColorSpace
+    this.gl.setClearColor(0x0e1b29)
+    this.assets = new Assets(base, o.quality)
+    this.scene.add(this.b.mesh)
+    this.scene.matrixAutoUpdate = false
+    canvas.addEventListener('webglcontextlost', this.lose)
+    canvas.addEventListener('webglcontextrestored', this.restore)
+    void this.debris.load()
+    this.resize()
+  }
+  private lose = (e: Event) => {
+    e.preventDefault()
+    this.lost = true
+    this.onLost(true)
+  }
+  private restore = () => {
+    this.lost = false
+    this.assets.reset()
+    this.fx.clear()
+    this.onLost(false)
+  }
+  setContent(C: Content) {
+    this.C = C
+  }
+  setOptions(o: ViewOptions) {
+    const q = o.quality !== this.o.quality
+    this.o = { ...o }
+    this.fx.cap = { high: 160, medium: 80, low: 32 }[o.quality]
+    if (q) {
+      this.assets.quality = o.quality
+      this.assets.reset()
+    }
+    this.resize()
+  }
+  /** Render scale from the performance governor. */
+  setScale(k: number) {
+    if (k === this.scale) return
+    this.scale = k
+    this.resize()
+  }
+  get renderScale() {
+    return this.scale
+  }
+  resize() {
+    const w = Math.max(1, this.canvas.clientWidth || innerWidth)
+    const h = Math.max(1, this.canvas.clientHeight || innerHeight)
+    const cap = { high: 2, medium: 1.5, low: 1 }[this.o.quality]
+    this.gl.setPixelRatio(Math.min(devicePixelRatio || 1, cap) * this.scale)
+    this.gl.setSize(w, h, false)
+    const a = w / h
+    this.vw = a >= 16 / 9 ? 18 * a : 32
+    this.vh = a >= 16 / 9 ? 18 : 32 / a
+    Object.assign(this.cam, { left: -this.vw / 2, right: this.vw / 2, top: this.vh / 2, bottom: -this.vh / 2 })
+    this.cam.updateProjectionMatrix()
+  }
+  get stats(): FrameStats {
+    return { quads: this.b.quads, draws: this.b.draws, bytes: this.assets.bytes, textures: this.assets.count }
+  }
+  dispose() {
+    this.canvas.removeEventListener('webglcontextlost', this.lose)
+    this.canvas.removeEventListener('webglcontextrestored', this.restore)
+    this.assets.reset()
+    this.debris.dispose()
+    this.b.dispose()
+    this.gl.dispose()
+  }
+
+  /** Rooms whose artwork must be present before play continues, then the ones worth warming. */
+  wants(G: GameState): { now: ReturnType<typeof needs>; next: ReturnType<typeof needs>; whip: boolean } {
+    const R = G.run!
+    const tid = (o: number) => R.rooms[o]?.tid ?? refAt(this.C, R.mode, R.seed, R.route, o)?.tid ?? ''
+    const here = R.ord === REAPER_ORD ? [this.C.optional] : [tid(R.ord), tid(R.ord + 1)]
+    const role = this.C.rooms[tid(R.ord)]?.role
+    const ahead =
+      R.ord === REAPER_ORD ? [] : [tid(R.ord + 2), ...(role === 'boss' || role === 'sanctuary' ? [tid(R.ord + 3)] : [])]
+    // A locked guardian room needs only itself before the doors open.
+    const now = role === 'boss' || role === 'sanctuary' ? [tid(R.ord)] : here
+    return {
+      now: needs(this.C, now, false),
+      next: needs(this.C, [...here, ...ahead], false),
+      whip: R.weapon === 'whip',
+    }
+  }
+  ready(G: GameState): boolean {
+    const w = this.wants(G)
+    const whip =
+      !w.whip ||
+      !!this.assets.get('actors/courier/page-1.webp') ||
+      this.assets.missing.has('actors/courier/page-1.webp')
+    return this.assets.ready(w.now.worlds, w.now.actors) && whip
+  }
+  async prepare(G: GameState): Promise<boolean> {
+    const w = this.wants(G)
+    if (w.whip) await this.assets.load('actors/courier/page-1.webp')
+    const ok = await this.assets.bundle(w.now.worlds, w.now.actors)
+    if (ok) void this.assets.bundle(w.next.worlds, w.next.actors)
+    return ok
+  }
+  tidy(G: GameState | null) {
+    const w = G?.run ? this.wants(G) : null
+    const keep = new Set<string>()
+    if (w) {
+      for (const k of [...w.now.worlds, ...w.next.worlds]) this.assets.worldFiles(k).forEach((f) => keep.add(f))
+      for (const k of [...w.now.actors, ...w.next.actors]) this.assets.actorFiles(k).forEach((f) => keep.add(f))
+    }
+    this.assets.sweep(
+      (p) =>
+        keep.has(p) ||
+        /art\/shared\/(objects|materials|particles)/.test(p) ||
+        (p.startsWith('actors/courier') && !p.includes('page-1')),
+    )
+  }
+
+  // Events
+
+  /** Turns simulation events into short decorative effects. */
+  react(events: readonly GameEvent[], G: GameState) {
+    const R = G.run
+    const fx = this.fx
+    const calm = this.o.calm
+    for (const e of events) {
+      const g = R?.p.g ?? 1
+      switch (e.kind) {
+        case 'hit':
+          if (e.id === 'guard') fx.spawn('shatter', e.x, e.y, { size: 1.6, minor: true })
+          else {
+            fx.spawn('hit', e.x, e.y, { size: e.id === 'boss' ? 3.2 : 2.5, rot: hash(e.seq) * 6 })
+            this.shake(e.id === 'boss' ? 0.5 : 0.35, 4)
+          }
+          break
+        case 'kill':
+          fx.spawn('dissolve', e.x, e.y, { size: 3, life: 0.6 })
+          if (e.n) fx.spawn('soul', e.x, e.y, { size: 1.6, life: 0.5, add: 1, a: 0.7, vy: 2 })
+          break
+        case 'bounce':
+          fx.spawn('pogo', e.x, e.y, { size: 2.6 })
+          break
+        case 'parry':
+          fx.spawn('parry', e.x, e.y, { size: 2.6, life: 0.35 })
+          fx.spawn('phaseBurst', R?.p.x ?? e.x, R?.p.y ?? e.y, { size: 3.4, add: 1, a: 0.8 })
+          this.shake(0.5, 4)
+          this.bright(0.5)
+          break
+        case 'hurt':
+          fx.spawn(e.n ? 'shatter' : 'phaseBurst', e.x, e.y, { size: 3, tint: e.n ? CORAL : CYAN })
+          this.shake(1, R?.boss ? 7 : 4)
+          this.bright(0.35)
+          break
+        case 'land':
+          if (e.n > 9) {
+            for (const s of [-1, 1])
+              fx.spawn('collapse', e.x + s * 0.5, e.y - g * 0.7, {
+                size: 1.5,
+                vx: s * 2.4,
+                a: 0.7,
+                flip: s < 0,
+                minor: true,
+              })
+            if (e.n > 24) this.shake(0.25, 3)
+          }
+          break
+        case 'jump':
+          fx.spawn('collapse', e.x, e.y - g * 0.7, { size: 1.2, a: 0.6, minor: true })
+          break
+        case 'dash':
+          fx.spawn('dash', e.x, e.y, { size: 3, flip: (R?.p.dash?.dir ?? 1) < 0, tint: 0xffe5d0, a: 0.8 })
+          break
+        case 'shard':
+          if (e.n >= 9)
+            for (let i = 0; i < Math.min(5, e.n / 9); i++)
+              fx.spawn('orb', e.x, e.y, {
+                size: 0.9,
+                vx: (hash(e.seq + i) - 0.5) * 6,
+                vy: hash(e.seq - i) * 5,
+                life: 0.5,
+                a: 0.8,
+                add: 0.6,
+                minor: true,
+              })
+          else fx.spawn('orb', e.x, e.y, { size: 1.1, life: 0.3, add: 0.6, minor: true })
+          break
+        case 'crumble':
+          if (e.id === 'fall') this.debris.burst(e.x, e.y, e.n, calm ? 5 : 10)
+          else fx.spawn('collapse', e.x, e.y - 0.4, { size: 2, minor: true })
+          break
+        case 'break':
+          if (e.id === 'shot') fx.spawn('shatter', e.x, e.y, { size: 1.4, minor: true })
+          else if (e.id === 'cache') fx.spawn('phaseBurst', e.x, e.y, { size: 3, tint: AMBER, add: 0.6 })
+          else {
+            this.debris.burst(e.x, e.y + 1.5, 3, calm ? 5 : 12)
+            fx.spawn('shatter', e.x, e.y + 1, { size: 3.4 })
+            this.shake(0.4, 4)
+          }
+          break
+        case 'bell':
+          fx.spawn('bell', e.x, e.y + 0.4, { size: 6, life: 0.9, add: 0.5 })
+          fx.spawn('bell', e.x, e.y + 0.4, { size: 9, life: 1.3, add: 0.5, a: 0.5 })
+          break
+        case 'phase':
+          fx.spawn('phaseBurst', e.x, e.y, { size: 9, life: 0.8, add: 0.8 })
+          this.shake(0.9, 7)
+          break
+        case 'shatter':
+          fx.spawn('shatter', e.x, e.y, { size: 6, life: 0.6 })
+          this.shake(0.6, 7)
+          break
+        case 'victory':
+          fx.spawn('eclipse', e.x, e.y, { size: 9, life: 1, add: 0.7 })
+          this.shake(1, 7)
+          break
+        case 'refund':
+          fx.spawn('echo', e.x, e.y, { size: 5, life: 0.8, add: 0.8 })
+          break
+        case 'spawn':
+          fx.spawn('phaseBurst', e.x, e.y, { size: 2.6, minor: true })
+          break
+        case 'super':
+          if (e.id.endsWith('.pulse')) {
+            fx.spawn(e.id.startsWith('scythe') ? 'eclipse' : e.id.split('.')[0]!, e.x, e.y, {
+              size: e.n * 2.1,
+              life: 0.35,
+              add: 0.5,
+              rot: hash(e.seq) * 6,
+            })
+            this.shake(0.5, 5)
+          } else {
+            fx.spawn('phaseBurst', e.x, e.y, { size: 6, add: 1 })
+            this.bright(0.4)
+          }
+          break
+        case 'hazard':
+          if (e.id === 'impact' || e.id === 'wave') {
+            fx.spawn('collapse', e.x, e.y + 0.5, { size: 4 })
+            this.shake(0.7, 7)
+          } else if (e.id === 'bile') fx.spawn('shatter', e.x, e.y, { size: 2, tint: 0xc8e69a })
+          break
+        case 'full':
+          fx.spawn('soul', e.x, e.y, { size: 4, life: 0.6, add: 1 })
+          break
+        case 'unlock':
+        case 'draft':
+          fx.spawn('phaseBurst', e.x, e.y, { size: 5, life: 0.7, tint: AMBER, add: 0.6 })
+          break
+        case 'death':
+          this.deadAt = this.clock
+          break
+        default:
+      }
+    }
+  }
+  private shake(k: number, max: number) {
+    if (this.o.calm) return
+    this.traumaMax = Math.max(max, this.trauma > 0.05 ? this.traumaMax : 0)
+    this.trauma = Math.min(1, Math.max(this.trauma, k))
+  }
+  private bright(k: number) {
+    if (!this.o.calm) this.white = Math.max(this.white, k * (this.o.flash / 100))
+  }
+
+  // Low-level drawing
+
+  private kit(n: KitName, x: number, y: number, w: number, h: number, o: Look) {
+    const r = KIT[n]
+    this.b.quad(this.assets.kit, r[0], r[1], r[2], r[3], x, y, w, h, o)
+  }
+  private fill(x0: number, y0: number, x1: number, y1: number, tint: number, a: number, add = 0) {
+    this.kit('white', (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, { tint, a, add })
+  }
+  private line(ax: number, ay: number, bx: number, by: number, w: number, tint: number, a: number, dash = 0, add = 0) {
+    const l = Math.hypot(bx - ax, by - ay)
+    if (l < 0.01) return
+    const rot = Math.atan2(by - ay, bx - ax)
+    if (!dash) return this.kit('white', (ax + bx) / 2, (ay + by) / 2, l, w, { rot, tint, a, add })
+    const n = Math.max(1, Math.round(l / dash))
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n
+      this.kit('white', ax + (bx - ax) * k, ay + (by - ay) * k, (l / n) * 0.58, w, { rot, tint, a, add })
+    }
+  }
+  private cell(path: string, name: string, x: number, y: number, size: number, o: Look = {}, sizeY = size) {
+    const s = this.assets.sheet(`art/shared/${path}.json`)
+    const f = s?.frames[name]
+    if (!s || !f) return
+    const [sx, sy, sw, sh] = f.rect
+    this.b.quad(this.assets.get(`art/shared/${s.pages[f.page]}`), sx, sy, sw, sh, x, y, size, sizeY, o)
+  }
+  /** Object standing on a foot point or floating at its centre. */
+  private object(name: string, x: number, y: number, size: number, o: Look = {}, g = 1) {
+    const f = this.assets.sheet('art/shared/objects.json')?.frames[name]
+    const foot = f?.pivot[1] === 1
+    this.cell('objects', name, x, y + (foot ? g * size * 0.465 : 0), size, g < 0 ? { ...o, flipY: true } : o)
+  }
+  private clip(name: string, i: number, x: number, y: number, size: number, o: Look = {}, sizeY = size) {
+    const s = this.assets.sheet('art/shared/particles.json')
+    const c = s?.clips[name]
+    if (!s || !c) return
+    const n = c.frames.length
+    this.cell('particles', c.frames[((Math.floor(i) % n) + n) % n]!, x, y, size, o, sizeY)
+  }
+
+  /** Draws one rig frame with its pivot on the body. `by` is the feet for walkers and the centre for flyers. */
+  private rig(id: string, pose: Pose, x: number, y: number, face: number, g: number, o: Look = {}, scale = 1) {
+    const s = this.assets.sheet(`actors/${id}/rig.json`)
+    if (!s) return
+    const c = s.clips[pose.clip] ?? s.clips.idle
+    if (!c) return
+    const f = s.frames[c.frames[frameOf(c, pose)]!]!
+    const [sx, sy, sw, sh] = f.rect
+    const size = (CELL[id] ?? 4.3) * scale
+    // Feet pivots sit 0.4 of a cell below the cell centre.
+    const up = (f.pivot[1] - 0.5) * size * g
+    this.b.quad(this.assets.get(`actors/${id}/${s.pages[f.page]}`), sx, sy, sw, sh, x, y + up, size, size, {
+      ...o, flipX: face < 0, flipY: g < 0,
+    }) // prettier-ignore
+  }
+
+  /** Exact danger area with hatching and a boundary that closes as time runs out. */
+  private warn(q: Box, k: number, tint: number, live = false) {
+    const x0 = Math.max(q.x0, -16)
+    const x1 = Math.min(q.x1, 16)
+    const { y0, y1 } = q
+    if (x1 <= x0 || y1 <= y0) return
+    this.fill(x0, y0, x1, y1, tint, live ? 0.34 : 0.1 + 0.1 * k)
+    const r = KIT.hatch
+    const px = r[2]
+    for (let y = y0; y < y1 - 1e-4; y += 1)
+      for (let x = x0; x < x1 - 1e-4; x += 1) {
+        const w = Math.min(1, x1 - x)
+        const h = Math.min(1, y1 - y)
+        this.b.quad(this.assets.kit, r[0], r[1] + (1 - h) * px, w * px, h * px, x + w / 2, y + h / 2, w, h, {
+          tint,
+          a: 0.2 + 0.18 * k,
+        })
+      }
+    const t = this.o.contrast ? 0.13 : 0.08
+    const m = live ? 0 : Math.max(0, 1 - k) * Math.min(0.9, Math.min(x1 - x0, y1 - y0) * 0.4)
+    const box = (a: number, b: number, c: number, d: number, al: number) => {
+      this.fill(a, b, c, b + t, tint, al)
+      this.fill(a, d - t, c, d, tint, al)
+      this.fill(a, b, a + t, d, tint, al)
+      this.fill(c - t, b, c, d, tint, al)
+    }
+    box(x0, y0, x1, y1, 0.95)
+    if (m > 0.02) box(x0 - m, y0 - m, x1 + m, y1 + m, 0.5)
+  }
+  private strip(ax: number, ay: number, bx: number, by: number, w: number, k: number, tint: number) {
+    this.line(ax, ay, bx, by, w, tint, 0.1 + 0.1 * k)
+    const l = Math.hypot(bx - ax, by - ay) || 1
+    const nx = (-(by - ay) / l) * (w / 2)
+    const ny = ((bx - ax) / l) * (w / 2)
+    for (const s of [-1, 1]) this.line(ax + nx * s, ay + ny * s, bx + nx * s, by + ny * s, 0.07, tint, 0.85, 0.7)
+  }
+  private glyph(parry: boolean, x: number, y: number, k: number) {
+    // Open ivory diamond answers to a parry. A crossed coral triangle must be avoided.
+    this.clip(parry ? 'parry' : 'danger', Math.min(7, k * 8), x, y, parry ? 1.7 : 1.8)
+  }
+
+  // Frame
+
+  render(G: GameState, alpha: number, dt: number, playing: boolean) {
+    if (this.lost) return
+    const R = G.run!
+    this.clock += dt
+    if (playing) {
+      this.fx.step(dt)
+      this.debris.step(dt)
+    }
+    if (R.over !== 'dead') this.deadAt = -1
+    else if (this.deadAt < 0) this.deadAt = this.clock
+    if (R.base !== this.base) {
+      this.fx.shift(R.base - this.base)
+      this.debris.clear()
+      this.base = R.base
+    }
+    const S = context(this.C, G, idle())
+    const w = S.geo.room.world
+    if (w !== this.world) {
+      this.prev = this.world && this.assets.scene(this.world) ? this.world : ''
+      this.world = w
+      this.blend = this.prev ? 0 : 1
+    }
+    this.blend = Math.min(1, this.blend + dt / (this.o.calm ? 0.4 : 1.1))
+    this.trauma = Math.max(0, this.trauma - dt * 10)
+    this.white = Math.max(0, this.white - dt * 5)
+    const cy = lerp(R.pcam, R.cam, alpha)
+    this.y = cy
+    const amp = (this.trauma * this.traumaMax * (this.o.shake / 40)) / 60
+    this.cam.position.set(amp * Math.sin(this.clock * 91), cy + amp * Math.cos(this.clock * 77), 0)
+    this.cam.updateMatrixWorld()
+    this.b.begin()
+    const [top, bottom] = this.span(G)
+    const along = Math.max(0, Math.min(1, (top - cy) / Math.max(20, top - bottom)))
+    if (this.blend < 1) this.backdrop(this.prev, 1, cy, along)
+    this.backdrop(w, this.blend, cy, along)
+    const seen = S.near.filter((n) => n.g.room.world === w || Math.abs(n.g.top - cy) < 30)
+    for (const n of seen) this.structure(S, n.g, n.s.ord)
+    for (const n of seen) this.dressing(S, n.g, n.s.ord)
+    for (const n of seen) this.dangers(S, n.g, n.s.ord)
+    if (R.boss) this.tells(S, R.boss)
+    for (const f of R.foes) this.foe(S, f, alpha)
+    if (R.boss) this.guardian(R.boss, alpha)
+    this.shade(S)
+    for (const p of R.posts)
+      this.object('spear', p.x, p.y + 0.9, 2.1, { rot: -Math.PI * 0.75, a: Math.min(1, (400 - p.t) / 30) })
+    this.courier(S, alpha)
+    for (const q of R.shots) this.shot(q, alpha, R.boss)
+    this.fx.draw(this.b, this.assets.sheet('art/shared/particles.json'), (i) =>
+      this.assets.get(`art/shared/particles-${i}.webp`),
+    )
+    this.rubble(w)
+    this.motes(w, cy)
+    this.thread(S)
+    if (R.hp <= 1 && !R.over) {
+      const a = this.o.calm ? 0.16 : 0.12 + 0.06 * Math.sin(this.clock * 4)
+      for (const s of [-1, 1])
+        this.kit('fade', s * (this.vw / 2 - 1.5), cy, this.vh, 3, { rot: (s * Math.PI) / 2, tint: CORAL, a })
+    }
+    if (this.white > 0.01) this.fill(-this.vw, cy - this.vh, this.vw, cy + this.vh, 0xffffff, this.white * 0.5, 1)
+    if (this.hitboxes) this.debug(S)
+    this.b.end()
+    this.gl.render(this.scene, this.cam)
+    this.upload(playing ? 1 : 4)
+  }
+  /** Moves finished pictures to the graphics card a few at a time, ahead of their first use. */
+  upload(n: number) {
+    while (n-- > 0) {
+      const t = this.assets.fresh.shift()
+      if (!t) return
+      this.gl.initTexture(t.map)
+      // The card has its own copy now. A lost device reloads from the file.
+      ;(t.map.image as ImageBitmap | null)?.close?.()
+    }
+  }
+  /** Extent of the connected rooms that share the present world. */
+  private spanKey = ''
+  private spanVal: [number, number] = [0, -200]
+  private span(G: GameState): [number, number] {
+    const R = G.run!
+    const key = `${R.id}/${R.mode}/${R.ord}/${R.base}`
+    if (key === this.spanKey) return this.spanVal
+    const at = (o: number) => refAt(this.C, R.mode, R.seed, R.route, o)
+    let a = R.ord
+    let z = R.ord
+    const w = at(a) && this.C.rooms[at(a)!.tid]!.world
+    if (R.ord !== REAPER_ORD) {
+      while (at(a - 1) && this.C.rooms[at(a - 1)!.tid]!.world === w && R.ord - a < 6) a--
+      while (at(z + 1) && this.C.rooms[at(z + 1)!.tid]!.world === w && z - R.ord < 6) z++
+    }
+    const lo = at(z)!
+    this.spanKey = key
+    this.spanVal = [at(a)!.top + R.base, lo.top + R.base - this.C.rooms[lo.tid]!.height]
+    return this.spanVal
+  }
+
+  private backdrop(world: string, a: number, cy: number, along: number) {
+    const s = this.assets.scene(world)
+    if (!s || a <= 0) return
+    const calm = this.o.calm
+    const { vw, vh } = this
+    const pal = s.palette.map(hex)
+    const file = (n: string) => this.assets.get(`art/${world}/${n}`)
+    this.fill(-vw / 2 - 1, cy - vh / 2 - 1, vw / 2 + 1, cy + vh / 2 + 1, pal[1]!, a)
+    const sky = file('sky.webp')
+    if (sky) {
+      const h = Math.max(vh * 1.24, (vw * 1.05 * sky.h) / sky.w)
+      const slack = (h - vh) / 2 - 0.4
+      const off = calm ? 0 : lerp(-slack, slack, along)
+      this.b.quad(sky, 0, 0, sky.w, sky.h, 0, cy + off, (h * sky.w) / sky.h, h, { a })
+    }
+    const tile = (n: string, rate: number, width: number, al: number, tint = 0xffffff) => {
+      const t = file(n)
+      if (!t) return
+      const h = (width * t.h) / t.w
+      const at = calm ? cy : cy * (1 - rate)
+      const k0 = Math.floor((cy - vh / 2 - at) / h - 0.5)
+      for (let k = k0; k <= k0 + Math.ceil(vh / h) + 2; k++) {
+        const y = at + k * h
+        if (Math.abs(y - cy) < (h + vh) / 2) this.b.quad(t, 0, 0, t.w, t.h, 0, y, width, h, { a: a * al, tint })
+      }
+    }
+    const wide = Math.max(34, vw * 1.02)
+    // Each layer is solid, with thin air between them for distance.
+    const haze = (k: number) =>
+      this.fill(-vw / 2 - 1, cy - vh / 2 - 1, vw / 2 + 1, cy + vh / 2 + 1, mix(pal[2]!, pal[1]!, 0.35), a * k)
+    haze(0.1)
+    tile('landmark.webp', 0.18, wide, 1)
+    haze(0.2)
+    tile('middle.webp', 0.44, wide * 1.06, 1)
+    // Haze and a quiet centre keep the courier readable against busy paintings.
+    this.fill(
+      -vw / 2 - 1,
+      cy - vh / 2 - 1,
+      vw / 2 + 1,
+      cy + vh / 2 + 1,
+      mix(pal[1]!, pal[2]!, 0.4),
+      a * (this.o.contrast ? 0.62 : 0.26),
+    )
+    for (const side of [-1, 1]) {
+      const t = file(side < 0 ? 'wallL.webp' : 'wallR.webp')
+      if (!t) continue
+      const wd = 5.6
+      const h = wd * 2
+      // The lit inner face of the painted wall sits just outside the collision plane.
+      const x = side * (14 + wd * 0.2)
+      const at = calm ? 0 : cy * 0.25
+      const k0 = Math.floor((cy - vh / 2 - at) / h)
+      for (let k = k0; k <= k0 + Math.ceil(vh / h) + 1; k++)
+        this.b.quad(t, 0, 0, t.w, t.h, x, at + (k + 0.5) * h, wd, h, { a })
+      const edge = Math.abs(x) + wd / 2 - 0.1
+      if (vw / 2 > edge)
+        this.fill(
+          side < 0 ? -vw / 2 - 1 : edge,
+          cy - vh / 2 - 1,
+          side < 0 ? -edge : vw / 2 + 1,
+          cy + vh / 2 + 1,
+          mix(pal[0]!, 0, 0.35),
+          a,
+        )
+    }
+  }
+
+  // Structure
+
+  private onView(y: number, pad = 6) {
+    return Math.abs(y - this.y) < this.vh / 2 + pad
+  }
+  private structure(S: S, g: Geo, ord: number) {
+    const s = S.R.rooms[ord]!
+    const scene = this.assets.scene(g.room.world)
+    if (!scene) return
+    for (const p of g.plats) {
+      if (!this.onView(p.y)) continue
+      const st = s.plat[p.i]!
+      if (st < 0) {
+        // The outline returns shortly before the slab does.
+        if (st > -90) this.outline(p, 0.25 + 0.5 * (1 + st / 90))
+        continue
+      }
+      const jig = st > 0 && !this.o.calm ? Math.sin(this.clock * 90) * 0.05 * (0.4 + st / 54) : 0
+      const gate = p.mat === 'gate' || p.mat === 'iceGate'
+      const cut = S.R.boss?.grate === 1 && S.R.boss.ord === ord ? 6 : 99
+      if (gate && s.lock === 2) {
+        if (p.x0 < -3) this.shelf(scene, { ...p, x1: Math.min(p.x1, -3) }, g.g, 1, jig)
+        if (p.x1 > 3) this.shelf(scene, { ...p, x0: Math.max(p.x0, 3) }, g.g, 1, jig)
+        const bob = this.o.calm ? 0 : (this.clock * 1.2) % 1
+        for (const i of [0, 1, 2])
+          this.kit('arrow', 0, p.y + 1.3 - i * 0.8 - bob * 0.4, 0.9, 0.7, { tint: AMBER, a: 0.95 - i * 0.22 })
+      } else if (cut < 99) {
+        this.shelf(scene, { ...p, x0: Math.max(p.x0, -cut), x1: Math.min(p.x1, cut) }, g.g, 1, jig)
+        for (const k of [-1, 1])
+          this.warn({ x0: k < 0 ? -14 : cut, x1: k < 0 ? -cut : 14, y0: p.y - 0.4, y1: p.y }, 1, CORAL)
+      } else this.shelf(scene, p, g.g, 1, jig, gate)
+    }
+    if (S.R.net === ord) this.line(-14, g.bottom + 1.5, 14, g.bottom + 1.5, 0.12, IVORY, 0.8)
+    if (g.g < 0) this.shelf(scene, { key: '', i: 0, x0: -14, x1: 14, y: g.top, mat: 'stone' }, 1, 0.9, 0)
+  }
+  private outline(p: GeoPlat, a: number) {
+    this.line(p.x0, p.y, p.x1, p.y, 0.09, IVORY, a, 0.5)
+    this.line(p.x0, p.y - 0.55, p.x1, p.y - 0.55, 0.05, IVORY, a * 0.6, 0.5)
+  }
+  /** Painted caps are cropped and repeated, never stretched. */
+  private shelf(
+    sc: { world: string; trim: { file: string; supportY: number; caps: Rect[]; faces: Rect[] } },
+    p: GeoPlat,
+    g: number,
+    a: number,
+    jig: number,
+    gate = false,
+  ) {
+    const t = this.assets.get(`art/${sc.world}/${sc.trim.file}`)
+    const U = 5 / 512
+    const w = p.x1 - p.x0
+    const lift = sc.trim.supportY * U
+    const rows = 300
+    const h = rows * U
+    const x0 = p.x0 + jig
+    const yc = p.y + g * (lift - h / 2)
+    const tint = p.mat === 'crumble' ? 0xe4d2c2 : 0xffffff
+    const put = (tex: Tex | null, r: Rect, sx: number, sw: number, x: number, wd: number) =>
+      this.b.quad(tex, r[0] + sx, r[1], sw, rows, x + wd / 2, yc, wd, h, { a, tint, flipY: g < 0 })
+    // Painted tiles have a soft transparent rim, so joined edges are taken from inside it.
+    const rim = 8
+    const span = 512 - rim * 2
+    if (w >= 26 && p.mat !== 'crumble' && !gate && g > 0) {
+      const each = span * U
+      for (let i = 0, x = 0; x < w - 0.01; i++, x += each) {
+        const r = sc.trim.faces[i % 4]!
+        const wd = Math.min(each, w - x)
+        // Solid under the floor, then dissolving in thin courses so no straight edge crosses the room below.
+        const solid = 150
+        const face = (from: number, n: number, k: number) =>
+          this.b.quad(
+            t,
+            r[0] + rim,
+            r[1] + rim + from,
+            wd / U,
+            n,
+            x0 + x + wd / 2,
+            p.y - 0.35 - (from + n / 2) * U,
+            wd,
+            n * U,
+            { a: a * k, tint: 0x8a93a0 },
+          )
+        face(0, solid, 1)
+        const step = 14
+        for (let v = solid; v < span; v += step) {
+          const n = Math.min(step, span - v)
+          const k = 1 - (v + n / 2 - solid) / (span - solid)
+          face(v, n, k * k * (3 - 2 * k))
+        }
+      }
+    }
+    const caps = sc.trim.caps
+    const px = w / U
+    const pick = Math.floor(hash(p.i + p.y) * 2)
+    if (px <= 512) {
+      put(t, caps[pick]!, 0, px / 2, x0, w / 2)
+      put(t, caps[pick]!, 512 - px / 2, px / 2, x0 + w / 2, w / 2)
+    } else {
+      put(t, caps[0]!, 0, 256, x0, 2.5)
+      put(t, caps[1]!, 256, 256, x0 + w - 2.5, 2.5)
+      let left = px - 512
+      let x = x0 + 2.5
+      for (let i = pick; left > 0.5; i++) {
+        const n = Math.min(span, left)
+        put(t, caps[2 + (i % 2)]!, rim, n, x, n * U)
+        x += n * U
+        left -= n
+      }
+    }
+    const over =
+      p.mat === 'gate' || p.mat === 'iceGate' || p.mat === 'ice' || p.mat === 'crumble' || p.mat === 'rest' ? p.mat : ''
+    const mats = this.assets.sheet('art/shared/materials.json')
+    if (over && mats) {
+      const f = mats.frames[over]!
+      const tex = this.assets.get(`art/shared/${mats.pages[f.page]}`)
+      for (let x = 0; x < w - 0.01; x += span * U) {
+        const wd = Math.min(span * U, w - x)
+        this.b.quad(
+          tex,
+          f.rect[0] + rim,
+          f.rect[1],
+          wd / U,
+          200,
+          x0 + x + wd / 2,
+          p.y + g * (78 * U - 100 * U),
+          wd,
+          200 * U,
+          { a, flipY: g < 0 },
+        )
+      }
+    }
+    // One continuous pale line always marks real support.
+    const thick = this.o.contrast ? 0.14 : 0.075
+    const edge =
+      p.mat === 'ice' || p.mat === 'iceGate'
+        ? 0xc4f2ff
+        : p.mat === 'crumble'
+          ? AMBER
+          : hex(this.assets.scene(sc.world)!.palette[4]!)
+    this.fill(x0, p.y - (g > 0 ? thick : 0), x0 + w, p.y + (g > 0 ? 0 : thick), edge, a * 0.92)
+    if (gate)
+      for (let x = p.x0 + 1; x < p.x1; x += 2) this.kit('hex', x, p.y - g * 0.38, 0.5, 0.5, { tint: AMBER, a: 0.8 })
+  }
+
+  private dressing(S: S, g: Geo, ord: number) {
+    const s = S.R.rooms[ord]!
+    const clock = this.o.calm ? 0 : this.clock
+    const scene = this.assets.scene(g.room.world)
+    g.loz.forEach(([x, y], i) => {
+      if (s.loz & (1 << i) || !this.onView(y, 1)) return
+      this.kit('glow', x, y, 1.5, 1.5, { tint: AMBER, a: 0.4, add: 1 })
+      this.object('shard', x, y + Math.sin(clock * 3 + i) * 0.08, 0.72)
+    })
+    const crack = g.props.find((p) => p.kind === 'crack')
+    for (const q of g.props) {
+      if (!this.onView(q.y, 5)) continue
+      const st = s.prop[q.i]!
+      const cd = s.propT[q.i]!
+      const spent = st > 0 ? 0.85 : 0
+      switch (q.kind) {
+        case 'bell': {
+          const used = S.R.banked.includes(`${S.R.mode}:${ord}:${q.i}`)
+          if (!used) this.kit('glow', q.x, q.fy + 1.3, 4.4, 4.4, { tint: AMBER, a: 0.3, add: 1 })
+          this.object('bell', q.x, q.fy, 2.7, { rot: used ? 0 : Math.sin(clock * 1.7) * 0.05, gray: used ? 0.6 : 0 })
+          break
+        }
+        case 'lantern':
+        case 'observer': {
+          const seen = q.kind === 'observer'
+          const solid = !seen || st === 0
+          const wait = q.kind === 'lantern' && cd > 0
+          const tint = seen ? 0xc9b3ed : AMBER
+          if (solid) {
+            this.kit('glow', q.x, q.y, 3.4, 3.4, { tint, a: wait ? 0.12 : 0.42, add: 1 })
+            this.kit('hex', q.x, q.y, 1.95, 1.95, { tint, a: wait ? 0.3 : 0.95 })
+          } else
+            for (let i = 0; i < 12; i++)
+              this.kit('dot', q.x + Math.cos(i * 0.524) * 0.85, q.y + Math.sin(i * 0.524) * 0.85, 0.16, 0.16, {
+                tint,
+                a: 0.8,
+              })
+          this.object('lantern', q.x, q.y, 1.65, {
+            a: solid ? 1 : 0.22,
+            gray: wait ? 0.5 : 0,
+            tint: seen ? 0xd9c8ff : 0xffffff,
+          })
+          break
+        }
+        case 'hook': {
+          const near = Math.hypot(S.P.x - q.x, S.P.y - q.y) < 9
+          this.kit('ring', q.x, q.y, 1.9, 1.9, { tint: near ? CYAN : IVORY, a: near ? 0.9 : 0.4 })
+          this.object('hook', q.x, q.y, 1.5)
+          break
+        }
+        case 'cache': {
+          const ok = unlocked(S.geo.key === g.key ? S : { ...S, geo: g, room: s }, q, crack)
+          if (!st && ok) this.kit('glow', q.x, q.fy + 0.7, 3.2, 3.2, { tint: AMBER, a: 0.3, add: 1 })
+          this.object('cache', q.x, q.fy, 1.8, { gray: spent, a: st ? 0.7 : 1 })
+          if (!st && !ok) this.icon('lock', q.x, q.fy + 1.9, 0.9)
+          break
+        }
+        case 'memory':
+          if (st) this.object('memory', q.x, q.fy, 1.3, { gray: 0.9, a: 0.5 })
+          else {
+            this.kit('glow', q.x, q.fy + 0.8, 2.8, 2.8, { tint: CYAN, a: 0.34, add: 1 })
+            this.object('memory', q.x, q.fy + 0.12 + Math.sin(clock * 2) * 0.07, 1.4)
+          }
+          break
+        case 'altar':
+          if (!st) this.kit('glow', q.x, q.fy + 1.5, 4, 4, { tint: CORAL, a: 0.32, add: 1 })
+          this.object('altar', q.x, q.fy, 2.7, { gray: spent })
+          break
+        case 'letter':
+          this.object('letter', q.x, q.y, 1)
+          break
+        case 'ribbon':
+          this.object('ribbon', q.x, q.fy + 1, 1.7, { rot: Math.sin(clock * 2) * 0.08 })
+          break
+        case 'shrine':
+          if (st < 2) this.object('bellShell', q.x, q.fy + 1.35, 2.7, { gray: 0.3, rot: st ? 0.12 : 0 })
+          else this.gateway(q, S.R.reaper === 'won' || S.R.reaper === 'fighting')
+          break
+        case 'reaperGate':
+          this.gateway(q, !!S.R.reaper && S.R.reaper !== 'ready')
+          break
+        case 'exit':
+        case 'inverter':
+          this.kit('glow', q.x, q.fy + 1.2, 4.6, 4.6, { tint: AMBER, a: 0.42, add: 1 })
+          this.object('seed', q.x, q.fy + 1.25 + Math.sin(clock * 1.5) * 0.08, 2.2)
+          for (const i of [0, 1])
+            this.kit('arrow', q.x, q.fy + 3 - i * 0.5 - (clock % 1) * 0.3, 0.7, 0.5, { tint: IVORY, a: 0.8 - i * 0.3 })
+          break
+        case 'broker':
+        case 'forge':
+          this.rig(
+            q.kind,
+            { clip: (this.clock + q.x) % 6 < 2 ? 'talk' : 'idle', t: this.clock * 120 },
+            q.x,
+            q.fy,
+            S.P.x < q.x ? -1 : 1,
+            1,
+          )
+          break
+        case 'seal':
+          this.cell('materials', 'seal', q.x, q.fy + 0.7, 2.6, { a: st ? 0.3 : 1, gray: spent })
+          break
+        case 'phase':
+          this.cell('materials', 'phase', q.x, q.y, 2.9, { a: st ? 0.3 : 1, gray: spent, rot: clock * 0.4 })
+          break
+        case 'crack':
+          if (st < 2) this.vault(q, st, scene?.world ?? '')
+          break
+        case 'ghost': {
+          // A false edge is always broken and never casts a shadow.
+          const w = Number(q.p ?? 5)
+          this.line(q.x - w / 2, q.y, q.x + w / 2, q.y, 0.08, IVORY, 0.55, 0.55)
+          this.line(q.x - w / 2, q.y - 0.5, q.x + w / 2, q.y - 0.5, 0.05, IVORY, 0.28, 0.55)
+          break
+        }
+        case 'arch':
+          this.arch(S, q, s, st, scene)
+          break
+        case 'flyPoint': {
+          const b = S.R.boss
+          if (!b) break
+          const f = b.flies.find((x) => Math.sign(x.x) === Math.sign(q.x))
+          if (!f) break
+          const x = f.alive ? f.x : Math.sign(f.x) * (b.half - 1.2)
+          this.kit('hex', x, f.y, 1.9, 1.9, { tint: IVORY, a: f.alive || f.cd <= 0 ? 0.95 : 0.3 })
+          if (f.alive) this.rig('fly', { clip: 'idle', t: this.clock * 120 }, x, f.y + Math.sin(clock * 4) * 0.1, 1, 1)
+          else this.object('lantern', x, f.y, 1.6, { gray: f.cd > 0 ? 0.6 : 0 })
+          break
+        }
+        default:
+      }
+    }
+  }
+  private gateway(q: GeoProp, spent: boolean) {
+    if (!spent) this.kit('glow', q.x, q.fy + 1.6, 5, 5, { tint: 0xc5a5ff, a: 0.4, add: 1 })
+    this.object('reflection', q.x, q.fy + 1.6, 3.1, { gray: spent ? 0.9 : 0, a: spent ? 0.5 : 1 })
+  }
+  private icon(name: string, x: number, y: number, size: number) {
+    // Lock art lives in the HUD sheet, which the menus also use, so a simple padlock is drawn here.
+    void name
+    this.kit('ring', x, y + size * 0.22, size * 0.55, size * 0.55, { tint: AMBER, a: 0.95 })
+    this.kit('white', x, y - size * 0.1, size * 0.72, size * 0.52, { tint: AMBER, a: 0.95 })
+    this.kit('dot', x, y - size * 0.08, size * 0.24, size * 0.24, { tint: 0x0e1b29 })
+  }
+  /** Opaque door over the outer five units of the vault shelf. */
+  private vault(q: GeoProp, st: number, world: string) {
+    const scene = this.assets.scene(world)
+    if (!scene) return
+    const side = q.x < 0 ? -1 : 1
+    const inner = q.x
+    const outer = side * 14
+    const cx = (inner + outer) / 2
+    const w = Math.abs(outer - inner)
+    const t = this.assets.get(`art/${world}/${scene.trim.file}`)
+    const r = scene.trim.faces[1]!
+    this.b.quad(t, r[0], r[1] + 40, (w / 5) * 512, 307, cx, q.fy + 1.5, w, 3, { tint: 0xb9c0c8 })
+    this.fill(Math.min(inner, inner - side * 0.09), q.fy, Math.max(inner, inner - side * 0.09), q.fy + 3, IVORY, 0.7)
+    this.object('crack', inner + side * 1.1, q.fy + 0.1, 2.5, { a: 0.95 })
+    if (st)
+      for (let i = 0; i < 4; i++)
+        this.line(
+          inner + side * 0.2,
+          q.fy + 0.6 + i * 0.6,
+          inner + side * (1.4 + i * 0.3),
+          q.fy + 0.3 + i * 0.7,
+          0.07,
+          IVORY,
+          0.8,
+        )
+  }
+  private arch(S: S, q: GeoProp, s: S['room'], st: number, scene: ReturnType<Assets['scene']>) {
+    const w = Number(q.p ?? 5)
+    const ph = archPhase(s, q.i)
+    if (st === 1 && scene) {
+      this.shelf(scene, { key: '', i: q.i, x0: q.x - w / 2, x1: q.x + w / 2, y: q.y, mat: 'stone' }, 1, 1, 0)
+      if (ph.t > 290) this.line(q.x - w / 2, q.y + 0.25, q.x + w / 2, q.y + 0.25, 0.1, CORAL, 0.95, 0.4)
+      return
+    }
+    // Far, near and arrival differ in size, line weight and dash length, not only in colour.
+    const k = ph.state === 'far' ? 0.5 + ph.t / 480 : ph.state === 'near' ? 0.75 + (ph.t - 120) / 240 : 0.5
+    const a = ph.state === 'near' ? 0.9 : ph.state === 'far' ? 0.42 : 0.2
+    const hw = (w / 2) * (this.o.calm ? 1 : k)
+    this.line(
+      q.x - hw,
+      q.y,
+      q.x + hw,
+      q.y,
+      ph.state === 'near' ? 0.12 : 0.06,
+      IVORY,
+      a,
+      ph.state === 'near' ? 0.4 : 0.8,
+    )
+    if (scene) {
+      const r = scene.props.frames.arch
+      this.b.quad(
+        this.assets.get(`art/${scene.world}/${scene.props.file}`),
+        r[0],
+        r[1],
+        r[2],
+        r[3],
+        q.x,
+        q.y - hw * 0.9,
+        hw * 2.1,
+        hw * 2.1,
+        { a: a * 0.4, tint: 0x9de2ce },
+      )
+    }
+    void S
+  }
+
+  // Dangers
+
+  private dangers(S: S, g: Geo, ord: number) {
+    const s = S.R.rooms[ord]!
+    const clock = this.clock
+    for (const h of g.hazards) {
+      if (!this.onView(h.y, h.h / 2 + 2)) continue
+      const q: Box = { x0: h.x - h.w / 2, x1: h.x + h.w / 2, y0: h.y - h.h / 2, y1: h.y + h.h / 2 }
+      if (h.kind === 'bile') {
+        const ph = bilePhase(s.t)
+        const area = { ...q, y0: h.y, y1: h.y + 0.6 }
+        const k = ((s.t % 360) - 156) / 84
+        if (ph === 'warn') {
+          this.warn(area, k, CORAL)
+          for (let i = 0; i < h.w / 2; i++)
+            this.object('bile', q.x0 + 1 + i * 2, h.y + 9 * (1 - k * k) + 0.6, 0.7, { a: 0.9 })
+        } else if (ph === 'live') {
+          this.warn(area, 1, 0xc8e69a, true)
+          for (let i = 0; i < h.w; i++)
+            this.object('bile', q.x0 + 0.5 + i, h.y + 0.35 + Math.sin(clock * 5 + i) * 0.05, 1.15)
+        } else for (let i = 0; i < h.w / 2; i++) this.object('bile', q.x0 + 1 + i * 2, h.y + 0.1, 0.45, { a: 0.55 })
+      } else if (h.kind === 'flame') {
+        const ph = flamePhase(s.t)
+        if (ph === 'warn') this.warn(q, ((s.t % 360) - 174) / 90, CORAL)
+        else if (ph === 'live') {
+          this.warn(q, 1, CORAL, true)
+          const n = Math.ceil(h.w / 1.3)
+          for (let i = 0; i < n; i++)
+            for (let y = 0; y < h.h; y += 1.8)
+              this.clip('fire', clock * 14 + i * 3 + y, q.x0 + ((i + 0.5) * h.w) / n, q.y0 + y + 0.9, 1.9, {
+                add: 0.35,
+                a: 0.95,
+              })
+        } else
+          for (let x = q.x0 + 0.5; x < q.x1; x += 1.4)
+            this.kit('dot', x, q.y0 + 0.15, 0.24, 0.24, { tint: 0xff9a60, a: 0.7 })
+      } else if (h.kind === 'wind') this.wind(q, h.dir, s.t)
+      else if (h.kind === 'current') this.current(q)
+      else if (h.kind === 'replay' && s.ord === S.R.ord) this.replay(S, s)
+    }
+    // Two seconds of marks precede an arrival in a trial.
+    if (g.room.role === 'combat' && s.lock === 1)
+      for (const e of g.spawns) {
+        if (e.tag !== 'required' || s.spawn[e.i] !== 0 || !s.spawnX[e.i]) continue
+        this.kit('ring', s.spawnX[e.i]!, e.y + 0.9, 2.2, 2.2, { tint: CORAL, a: 0.6 + 0.3 * Math.sin(clock * 9) })
+        this.glyph(false, s.spawnX[e.i]!, e.y + 0.9, 0.3)
+      }
+  }
+  private wind(q: Box, dir: number, t: number) {
+    const ph = windPhase(t)
+    const f = this.assets.sheet('art/shared/materials.json')?.frames.wind
+    const a = ph === 'live' ? 0.75 : ph === 'warn' ? 0.38 : 0.07
+    if (f && a > 0) {
+      const tex = this.assets.get('art/shared/materials-0.webp')
+      const speed = this.o.calm ? 0 : ph === 'live' ? 9 : 2.5
+      const off = (((this.clock * speed * dir) % 4) + 4) % 4
+      for (let y = q.y0; y < q.y1; y += 4)
+        for (let x = q.x0 - 4 + off; x < q.x1; x += 4) {
+          const x0 = Math.max(x, q.x0)
+          const x1 = Math.min(x + 4, q.x1)
+          const y1 = Math.min(y + 4, q.y1)
+          if (x1 - x0 < 0.05) continue
+          const u0 = dir > 0 ? (x0 - x) / 4 : (x + 4 - x1) / 4
+          this.b.quad(
+            tex,
+            f.rect[0] + u0 * 512,
+            f.rect[1],
+            ((x1 - x0) / 4) * 512,
+            ((y1 - y) / 4) * 512,
+            (x0 + x1) / 2,
+            (y + y1) / 2,
+            x1 - x0,
+            y1 - y,
+            { a, flipX: dir < 0 },
+          )
+        }
+    }
+    if (ph === 'warn') {
+      const k = ((t % GUST) - 216) / 78
+      for (let i = 0; i < 3; i++)
+        this.kit('arrow', dir * (-6 + i * 6), Math.min(q.y1 - 1.5, Math.max(q.y0 + 1.5, this.y)), 1.6, 1.8, {
+          rot: (dir * Math.PI) / 2,
+          tint: IVORY,
+          a: k * 3 > i ? 0.75 : 0.22,
+        })
+    }
+  }
+  private current(q: Box) {
+    const f = this.assets.sheet('art/shared/materials.json')?.frames.current
+    this.fill(q.x0, q.y0, q.x1, q.y1, CYAN, 0.08, 1)
+    if (!f) return
+    const tex = this.assets.get('art/shared/materials-0.webp')
+    const off = this.o.calm ? 0 : (this.clock * 5) % 4
+    const n = Math.max(1, Math.round((q.x1 - q.x0) / 3))
+    const w = (q.x1 - q.x0) / n
+    for (let y = q.y1 + 4 - off; y > q.y0; y -= 4) {
+      const y1 = Math.min(y, q.y1)
+      const y0 = Math.max(y - 4, q.y0)
+      if (y1 - y0 < 0.05) continue
+      for (let i = 0; i < n; i++)
+        this.b.quad(
+          tex,
+          f.rect[0],
+          f.rect[1] + ((y - y1) / 4) * 512,
+          512,
+          ((y1 - y0) / 4) * 512,
+          q.x0 + (i + 0.5) * w,
+          (y0 + y1) / 2,
+          w,
+          y1 - y0,
+          { tint: CYAN, a: 0.8 },
+        )
+    }
+    for (const x of [q.x0, q.x1])
+      this.line(x, Math.max(q.y0, this.y - 12), x, Math.min(q.y1, this.y + 12), 0.06, CYAN, 0.6, 0.8)
+  }
+  private replay(S: S, s: S['room']) {
+    const ph = replayPhase(s.t)
+    if (ph === 'rest') return
+    const n = s.rec.length / 2
+    const step = this.o.calm ? 3 : 1
+    for (let i = 0; i < n; i += step)
+      this.kit('dot', s.rec[i * 2]!, s.rec[i * 2 + 1]!, 0.2, 0.2, { tint: CYAN, a: ph === 'rec' ? 0.35 : 0.85 })
+    if (ph === 'rec' || !n) return
+    if (ph === 'warn') {
+      const k = ((s.t % 480) - 120) / 120
+      this.kit('ring', s.rec[0]!, s.rec[1]!, 1.4 + (1 - k) * 1.6, 1.4 + (1 - k) * 1.6, { tint: AMBER, a: 0.9 })
+      this.glyph(false, s.rec[0]!, s.rec[1]! + 1.6, k)
+      return
+    }
+    const at = replayAt(s, s.t)
+    if (!at) return
+    const safe = Math.abs(at[0]) <= 1.25
+    this.kit('ring', at[0], at[1], 1.5, 1.5, { tint: AMBER, a: safe ? 0.3 : 1 })
+    this.rig('courier', { clip: 'fall', t: 0 }, at[0], at[1] - S.P.g * 0.8, 1, S.P.g, {
+      tint: AMBER,
+      a: safe ? 0.3 : 0.8,
+      gray: 1,
+    })
+  }
+
+  // Actors
+
+  private foe(S: S, f: Foe, al: number) {
+    const x = lerp(f.px, f.x, al)
+    const y = lerp(f.py, f.y, al)
+    const d = this.C.enemies[f.kind]!
+    if (!this.onView(y, -0.5) && f.mode === 'tell' && Math.abs(y - S.P.y) < 14) {
+      // An attack from outside the picture is announced at its edge.
+      const up = y > this.y
+      const left = 1 - f.t / Math.max(12, Math.round(d.tell * S.st.q.tell))
+      const ey = this.y + (up ? 1 : -1) * (this.vh / 2 - (up ? 2.6 : 0.9))
+      this.kit('arrow', x, ey, 1.1, 0.9, { rot: up ? Math.PI : 0, tint: d.attack === 'slam' ? CORAL : IVORY, a: 0.95 })
+      this.fill(x - 0.8, ey - 0.75, x - 0.8 + 1.6 * left, ey - 0.62, d.attack === 'slam' ? CORAL : IVORY, 0.9)
+    }
+    if (!this.onView(y, 3)) return
+    const g = S.near.find((n) => n.s.ord === f.ord)?.g.g ?? 1
+    const float = FLOAT.has(f.kind)
+    const k = f.mode === 'tell' ? f.t / Math.max(12, Math.round(d.tell * S.st.q.tell)) : 0
+    if (f.mode === 'tell') {
+      // Aim previews use the same locked point as the release.
+      if (d.attack === 'slam')
+        this.warn(
+          { x0: f.x - 2.5, x1: f.x + 2.5, y0: Math.min(f.sy, f.sy + g * 1.4), y1: Math.max(f.sy, f.sy + g * 1.4) },
+          k,
+          CORAL,
+        )
+      else if (d.attack === 'rush') {
+        const reach = (15 * S.st.q.lunge * d.active) / 120
+        const to = Math.max(f.x0, Math.min(f.x1, f.x + f.face * (reach + 0.7)))
+        this.warn(
+          {
+            x0: Math.min(f.x, to),
+            x1: Math.max(f.x, to),
+            y0: Math.min(f.sy, f.sy + g * 1.3),
+            y1: Math.max(f.sy, f.sy + g * 1.3),
+          },
+          k,
+          IVORY,
+        )
+      } else if (d.attack === 'leap') {
+        const tx = Math.max(f.x0 + 0.7, Math.min(f.x1 - 0.7, f.lx))
+        this.warn(
+          { x0: tx - 0.7, x1: tx + 0.7, y0: Math.min(f.sy, f.sy + g * 1.4), y1: Math.max(f.sy, f.sy + g * 1.4) },
+          k,
+          IVORY,
+        )
+      } else if (d.attack === 'dive') this.strip(f.x, f.y, f.lx, f.ly, 1.1, k, IVORY)
+      else {
+        const a = Math.atan2(f.ly - f.y, f.lx - f.x)
+        for (const o of d.attack === 'fan' ? [-0.314, 0, 0.314] : [0])
+          this.line(f.x, f.y, f.x + Math.cos(a + o) * 14, f.y + Math.sin(a + o) * 14, 0.08, IVORY, 0.35 + 0.5 * k, 0.8)
+      }
+    }
+    const lift = float ? 0 : -g * ((f.kind === 'sentinel' ? 2.2 : 1.4) / 2)
+    const jit = f.hurtT > 7 ? Math.sin(f.hurtT * 3) * 0.05 : 0
+    if (f.kind === 'fly') this.kit('hex', x, y, 1.9, 1.9, { tint: IVORY, a: 0.95 })
+    this.rig(f.kind, foePose(f, this.C, this.clock), x + jit, y + lift, f.face, g, { flash: f.hurtT > 6 ? 0.55 : 0 })
+    if (f.mode === 'tell') this.glyph(d.attack !== 'slam', x, y + g * (f.kind === 'sentinel' ? 2.1 : 1.65), k)
+    if (f.hp < f.max) {
+      this.fill(x - 0.7, y + 1.32, x + 0.7, y + 1.44, 0x0e1b29, 0.8)
+      this.fill(x - 0.7, y + 1.32, x - 0.7 + (1.4 * Math.max(0, f.hp)) / f.max, y + 1.44, CORAL, 1)
+    }
+  }
+  private guardian(b: Boss, al: number) {
+    const x = lerp(b.px, b.x, al)
+    const y = lerp(b.py, b.y, al)
+    const float = FLOAT.has(b.id)
+    // Contact shadow. Only a real body casts one.
+    if (b.y - b.size / 2 < b.by + 8) this.kit('glow', x, b.by + 0.06, b.size * 1.3, 0.5, { tint: 0, a: 0.6 })
+    const a = b.mode === 'dead' ? Math.max(0, 1 - Math.max(0, b.t - 110) / 40) : 1
+    this.rig(b.id, bossPose(b, this.clock), x, float ? y : y - b.size / 2, b.face, 1, {
+      a,
+      flash: b.hurtT > 4 ? 0.4 : 0,
+    })
+    if (b.mode === 'stagger') {
+      this.kit('ring', x, y, 6, 6, { tint: CYAN, a: 0.5 + 0.3 * Math.sin(this.clock * 6) })
+      if (b.id === 'nadir' && !b.shell) this.object('bellShell', x, y + b.size / 2 + 1, 1.7)
+    }
+    if (b.half < 13.9)
+      for (const s of [-1, 1]) {
+        const inner = s * b.half
+        this.fill(Math.min(inner, s * 14.2), b.by - 2, Math.max(inner, s * 14.2), b.by + 18, 0x100e1b, 0.82)
+        this.line(inner, b.by - 1, inner, b.by + 18, 0.14, AMBER, 0.95)
+      }
+  }
+  private tells(S: S, b: Boss) {
+    if (b.mode !== 'tell') return
+    const a = this.C.attacks[b.key]!
+    const k = b.t / Math.max(1, b.n)
+    const tint = a.parry ? IVORY : CORAL
+    const A = b.half
+    for (const q of bodyMarks(b, b.key, S.st.q)) this.warn(q, k, tint)
+    for (const q of plan(b, b.key, S.st.q, a.damage)) this.preview(q, b, A, k, tint)
+    if (b.key === 'toll') {
+      const r = 1.6 + (1 - k) * 12
+      this.kit('ring', S.P.x, S.P.y, r, r, { tint: IVORY, a: 0.9 })
+    } else if (b.key === 'mass') this.line(-A, b.by + 0.4, A, b.by + 0.4, 0.2, CORAL, 0.4 + k * 0.5, 0.8)
+    else if (['brood', 'imps', 'choir', 'twins', 'wings'].includes(b.key)) {
+      const [x, lift] = (
+        { brood: [7, 0.8], imps: [8, 0.8], choir: [7, 5], twins: [8, 1], wings: [8, 7] } as Record<
+          string,
+          [number, number]
+        >
+      )[b.key]!
+      for (const s of [-1, 1])
+        if (x < A - 1) this.kit('ring', s * x, b.by + lift, 2.4, 2.4, { tint: CORAL, a: 0.4 + k * 0.5 })
+    } else if (b.key === 'swap') this.kit('ring', -b.x, b.y, 3.4, 3.4, { tint: CYAN, a: 0.4 + k * 0.5 })
+    this.glyph(a.parry, b.x, b.y + b.size / 2 + 1.5, k)
+  }
+  /** Path of a future projectile, from the same description the simulation releases. */
+  private preview(q: ReturnType<typeof plan>[number], b: Boss, A: number, k: number, tint: number) {
+    const life = (q.life ?? 60) / 120
+    const vx = q.vx ?? 0
+    const vy = q.vy ?? 0
+    const w = q.w ?? 0.64
+    const h = q.h ?? 0.64
+    const m = q.move
+    if (m?.k === 'arc') {
+      this.warn({ x0: m.x1 - 1, x1: m.x1 + 1, y0: m.y1, y1: m.y1 + 0.6 }, k, tint)
+      for (let i = 1; i < 12; i++) {
+        const [x, y] = shotAt(q as Shot, (i / 12) * m.n)
+        this.kit('dot', x, y, 0.2, 0.2, { tint, a: 0.6 })
+      }
+    } else if (m?.k === 'boom')
+      this.warn({ x0: m.x0 - w / 2, x1: m.x1 + w / 2, y0: q.y - h / 2, y1: q.y + h / 2 }, k, tint)
+    else if (m?.k === 'grow') this.warn({ x0: q.x - w / 2, x1: q.x + w / 2, y0: q.y, y1: q.y + m.h }, k, tint)
+    else if (m?.k === 'path') {
+      for (let i = 0; i + 1 < m.pts.length; i += 2) {
+        const x = Math.max(m.x0, Math.min(m.x1, m.pts[i]! + m.dx))
+        this.kit('dot', x, m.pts[i + 1]!, 0.26, 0.26, { tint: CYAN, a: 0.9 })
+      }
+      const x = Math.max(m.x0, Math.min(m.x1, m.pts[0]! + m.dx))
+      this.kit('ring', x, m.pts[1]!, 1.3, 1.3, { tint: AMBER, a: 0.4 + k * 0.5 })
+    } else if (q.form === 'line') {
+      if (vx || vy) this.strip(q.x, q.y, q.x + vx * life, q.y + vy * life, w, k, tint)
+      else this.strip(q.x, q.y, q.x2!, q.y2!, w, k, tint)
+    } else if (q.form === 'box') {
+      const x0 = Math.min(q.x, q.x + vx * life) - w / 2
+      const x1 = Math.max(q.x, q.x + vx * life) + w / 2
+      const y0 = Math.min(q.y, q.y + vy * life) - h / 2
+      const y1 = Math.max(q.y, q.y + vy * life) + h / 2
+      this.warn(
+        { x0: Math.max(-A, x0), x1: Math.min(A, x1), y0: Math.max(b.by, y0), y1: Math.min(b.by + 16, y1) },
+        k,
+        tint,
+      )
+    } else {
+      // Fly until the first wall, the floor or the ceiling.
+      const tx = vx ? ((vx > 0 ? A : -A) - q.x) / vx : Infinity
+      const ty = vy ? ((vy > 0 ? b.by + 17 : b.by) - q.y) / vy : Infinity
+      const t = Math.min(life, tx, ty)
+      if (t > 0) this.strip(q.x, q.y, q.x + vx * t, q.y + vy * t, w * 0.8, k, tint)
+    }
+  }
+
+  private shot(q: Shot, al: number, b: Boss | null) {
+    if (q.spent) return
+    const x = lerp(q.px, q.x, al)
+    const y = lerp(q.py, q.y, al)
+    if (!this.onView(y, 4)) return
+    if (q.wait > 0) {
+      if (q.art === 'dart' || q.art === 'bile') this.kit('ring', x, y, 0.9, 0.9, { tint: CORAL, a: 0.6 })
+      return
+    }
+    const t = this.o.calm ? 0 : this.clock
+    const spin = Math.atan2(q.vy, q.vx)
+    switch (q.art) {
+      case 'feather':
+        return this.object('feather', x, y, 1.25, { rot: spin - Math.PI / 4 })
+      case 'page':
+      case 'flame':
+      case 'ember':
+        this.kit('glow', x, y, 1.8, 1.8, { tint: q.art === 'ember' ? 0xff9a60 : 0xc99cff, a: 0.6, add: 1 })
+        return this.object('flame', x, y, 1.1, { rot: t * 4, tint: q.art === 'ember' ? 0xffc890 : 0xffffff })
+      case 'coin':
+        return this.object('coin', x, y, 0.95, { rot: t * 7 })
+      case 'dart':
+        return this.object('dart', x, y, 1.35, { rot: spin - Math.PI / 2 })
+      case 'bile':
+        return this.object('bile', x, y, 1.2)
+      case 'puddle':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, 0xc8e69a, true)
+        return this.object('bile', x, y, 1.1, { a: Math.min(1, (q.life - q.t) / 20) })
+      case 'spear':
+        if (q.form === 'line') {
+          this.line(q.x, q.y, q.x2, q.y2, 0.3, CORAL, 0.5, 0, 1)
+          return this.object('spear', (q.x + q.x2) / 2, (q.y + q.y2) / 2, 2.8, { rot: spin - Math.PI / 4 })
+        }
+        return this.object('spear', x, y, 2.8, { rot: -Math.PI * 0.75 })
+      case 'rime':
+        return this.clip('ice', q.t / 4, x, y, 1.6, {}, Math.max(0.2, q.h * 1.15))
+      case 'crescent':
+        this.kit('glow', x, y, 2.6, 2.6, { tint: 0xc5a5ff, a: 0.5, add: 1 })
+        return this.object('crescent', x, y, 1.8, { rot: (q.t <= 72 ? -1 : 1) * t * 12 })
+      case 'swarm':
+        for (let i = 0; i < 4; i++) this.object('swarm', x - 1.5 + i, y + Math.sin(t * 9 + i * 2) * 0.12, 1.5)
+        return this.warn(
+          { x0: Math.max(-14, x - q.w / 2), x1: Math.min(14, x + q.w / 2), y0: y - q.h / 2, y1: y + q.h / 2 },
+          1,
+          CORAL,
+          true,
+        )
+      case 'claw':
+      case 'harvest':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, IVORY, true)
+        return this.clip(q.art === 'claw' ? 'cleaver' : 'eclipse', 3, x, y, 3.4, { flipX: q.vx < 0 })
+      case 'bite':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, IVORY, true)
+        return this.clip('hit', q.t / 3, x, y, 3.4)
+      case 'rib':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, CORAL, true)
+        for (let i = 0; i < 4; i++) this.cell('materials', 'rib', x, y - 6 + i * 4, 4)
+        return
+      case 'beam': {
+        this.line(q.x, q.y, q.x2, q.y2, q.w * 2, 0xffb060, 0.3, 0, 1)
+        this.line(q.x, q.y, q.x2, q.y2, q.w, 0xff9a50, 0.95)
+        return this.line(q.x, q.y, q.x2, q.y2, q.w * 0.35, 0xffffff, 0.95)
+      }
+      case 'ghost':
+        this.kit('ring', x, y, q.w * 1.2, q.w * 1.2, { tint: AMBER, a: 1 })
+        return this.rig('courier', { clip: 'fall', t: 0 }, x, y - 0.8, 1, 1, { tint: AMBER, a: 0.8, gray: 1 })
+      case 'wave':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, CORAL, true)
+        return this.clip(b?.id === 'treachery' ? 'ice' : 'collapse', q.t / 4, x, y + 0.4, 1.7, { flipX: q.vx < 0 })
+      case 'slam':
+        this.warn({ x0: x - q.w / 2, x1: x + q.w / 2, y0: y - q.h / 2, y1: y + q.h / 2 }, 1, CORAL, true)
+        return this.clip('collapse', q.t / 3, x, y, 3.6)
+      default:
+        return this.clip('orb', t * 12, x, y, Math.max(q.w, 0.8) * 1.6)
+    }
+  }
+
+  private shade(S: S) {
+    const h = S.R.shade
+    if (!h || h.gone || Math.abs(h.ord - S.R.ord) > 1) return
+    const [x, y] = shadePos(h)
+    if (!this.onView(y, 3)) return
+    const cut = h.cuts.find((c) => h.t >= c - 36 && h.t < c + 8)
+    this.kit('glow', x, y, 4, 4, { tint: CYAN, a: 0.35, add: 1 })
+    if (cut !== undefined && h.t < cut) {
+      const k = 1 - (cut - h.t) / 36
+      this.kit('ring', x, y, 3, 3, { tint: IVORY, a: 0.5 + k * 0.5 })
+      this.glyph(true, x, y + h.g * 1.8, k)
+    }
+    const pose: Pose =
+      cut !== undefined
+        ? { clip: 'scythe.open', k: Math.max(0, (h.t - cut + 36) / 44) }
+        : { clip: 'idle', t: this.clock * 60 }
+    for (const d of [0.07, -0.07])
+      this.rig('courier', pose, x + d, y - h.g * 0.8, S.P.x < x ? -1 : 1, h.g, { tint: CYAN, a: 0.5, gray: 1, add: 1 })
+    this.rig('courier', pose, x, y - h.g * 0.8, S.P.x < x ? -1 : 1, h.g, { tint: 0x9ff5f0, a: 0.65, gray: 0.8 })
+    // A broken thread replaces the scarf.
+    this.line(x, y + h.g * 0.6, x - 1.2, y + h.g * 1, 0.06, CYAN, 0.9, 0.25)
+  }
+
+  private courier(S: S, al: number) {
+    const { P, R } = S
+    const x = lerp(P.px, P.x, al)
+    const y = lerp(P.py, P.y, al)
+    const calm = this.o.calm
+    const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
+    const feet = y - P.g * 0.8
+    if (P.sup !== null) this.kit('glow', x, feet - P.g * 0.02, 1.5, 0.3, { tint: 0, a: 0.55 })
+    if (P.hook) {
+      this.cable(x, y + P.g * 0.4, P.hook.x, P.hook.y)
+    }
+    for (const d of R.decoys)
+      this.rig('courier', { clip: 'dash', k: 0.5 }, d.x, d.y - P.g * 0.8, P.face, P.g, {
+        tint: CYAN,
+        a: Math.min(0.5, d.t / 120),
+        gray: 1,
+      })
+    if (P.dash && !calm)
+      for (let i = 1; i <= 3; i++)
+        this.rig('courier', pose, x - P.dash.dir * i * 0.55, feet, P.face, P.g, {
+          tint: 0xffb8a0,
+          a: 0.3 - i * 0.07,
+          add: 0.5,
+        })
+    const safe = P.inv > 0 && !P.dash && !P.sup2 && R.over !== 'dead'
+    const a = safe ? (calm ? 0.72 : 0.55 + 0.45 * Math.abs(Math.sin(this.clock * 16))) : 1
+    const face = pose.clip === 'wallSlide' ? (x < 0 ? -1 : 1) : (P.atk?.face ?? P.sup2?.face ?? P.face)
+    if (P.charge > 0 || P.charged > 0)
+      this.kit('glow', x, y, 2.6, 2.6, { tint: AMBER, a: P.charged > 0 ? 0.6 : Math.min(0.4, P.charge / 60), add: 1 })
+    if (R.aegis > 0) this.kit('ring', x, y, 2.5, 2.5, { tint: CYAN, a: 0.6 })
+    this.rig('courier', pose, x, feet, face, P.g, { a })
+    if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
+    if (P.atk) {
+      const m = this.C.moves[P.atk.key]!
+      const t = P.atk.t - m.windup
+      const len = m.active + 6
+      if (t >= 0 && t < len) {
+        const q = strikeBox(S, m)
+        const cx = (q.x0 + q.x1) / 2 + (x - P.x)
+        const cy = (q.y0 + q.y1) / 2 + (y - P.y)
+        const size = Math.max(q.x1 - q.x0, q.y1 - q.y0) * 1.15
+        const rot = P.atk.ay ? (P.atk.ay * Math.PI) / 2 : 0
+        this.clip(R.weapon, (t / len) * 7.9, cx, cy, size, {
+          rot,
+          flipX: !P.atk.ay && P.atk.ax < 0,
+          a: 0.95,
+          add: 0.25,
+        })
+      }
+    }
+    if (P.glide > 0 && !calm && R.act % 3 === 0 && Math.random() < 0.4)
+      this.fx.spawn('wind', x + (Math.random() - 0.5) * 2, y + 1, {
+        size: 1.6,
+        rot: Math.PI / 2,
+        a: 0.35,
+        vy: P.g * 3,
+        minor: true,
+      })
+  }
+  private cable(ax: number, ay: number, bx: number, by: number) {
+    const f = this.assets.sheet('art/shared/materials.json')?.frames.rope
+    const tex = this.assets.get('art/shared/materials-0.webp')
+    const l = Math.hypot(bx - ax, by - ay)
+    if (!f || !tex || l < 0.05) return this.line(ax, ay, bx, by, 0.08, AMBER, 1)
+    const rot = Math.atan2(by - ay, bx - ax) - Math.PI / 2
+    const n = Math.ceil(l / 3)
+    for (let i = 0; i < n; i++) {
+      const k = (i + 0.5) / n
+      this.b.quad(tex, f.rect[0] + 206, f.rect[1], 100, 512, ax + (bx - ax) * k, ay + (by - ay) * k, 0.45, l / n, {
+        rot,
+      })
+    }
+  }
+
+  /** With no footing in sight, a thread hangs above the nearest one and a chevron points to it. */
+  private thread(S: S) {
+    const { P, R } = S
+    if (P.sup !== null || R.over || R.boss) return
+    const foot = this.y - this.vh / 2
+    let best: { x: number; y: number } | null = null
+    for (const p of S.sups) {
+      if (p.y > P.y) continue
+      if (p.y > foot + 0.5) return
+      const x = Math.max(p.x0 + 0.8, Math.min(p.x1 - 0.8, P.x))
+      if (!best || p.y > best.y + 0.01 || (Math.abs(p.y - best.y) < 0.01 && Math.abs(x - P.x) < Math.abs(best.x - P.x)))
+        best = { x, y: p.y }
+    }
+    if (!best || P.g < 0) return
+    this.line(best.x, foot, best.x, foot + 4.5, 0.045, 0xd9484f, 0.55, 0.45)
+    this.kit('arrow', best.x, foot + 1.1, 0.95, 0.75, { tint: IVORY, a: 0.85 })
+  }
+  private rubble(world: string) {
+    const s = this.assets.scene(world)
+    const t = s && this.assets.get(`art/${world}/${s.trim.file}`)
+    if (!t || !s) return
+    for (const c of this.debris.chips) {
+      const p = c.body.translation()
+      const r = s.trim.caps[c.tile]!
+      this.b.quad(t, r[0] + 180, r[1] + 80, 64, 64, p.x, p.y, c.size, c.size, {
+        rot: c.body.rotation(),
+        a: Math.min(1, c.life * 2),
+      })
+    }
+  }
+  private motes(world: string, cy: number) {
+    const m = MOTE[world]
+    if (!m || this.o.calm) return
+    const n = { high: 160, medium: 80, low: 32 }[this.o.quality] * 0.45
+    const { vw, vh } = this
+    for (let i = 0; i < n; i++) {
+      const depth = 0.4 + hash(i) * 0.7
+      const h = vh + 4
+      const y =
+        ((((hash(i + 0.5) * h + m[2] * this.clock * (0.6 + depth) - cy * (1 - depth) * 0.5) % h) + h) % h) - h / 2
+      const x =
+        ((((hash(i + 0.25) * vw + Math.sin(this.clock * 0.6 + i) * 1.4 + this.clock * 0.35) % vw) + vw) % vw) - vw / 2
+      this.clip(m[0], this.clock * 5 + i, x, cy + y, 0.55 * depth, { tint: m[1], a: 0.5 * depth })
+    }
+  }
+
+  private debug(S: S) {
+    const { P, R } = S
+    const box = (q: Box, c: number) => {
+      this.fill(q.x0, q.y0, q.x1, q.y1, c, 0.2)
+      this.line(q.x0, q.y0, q.x1, q.y0, 0.04, c, 1)
+      this.line(q.x0, q.y1, q.x1, q.y1, 0.04, c, 1)
+    }
+    const h = P.small ? 1 : 1.6
+    const feet = P.y - P.g * 0.8
+    box(
+      { x0: P.x - 0.4, x1: P.x + 0.4, y0: Math.min(feet, feet + P.g * h), y1: Math.max(feet, feet + P.g * h) },
+      0x66ff88,
+    )
+    for (const p of S.sups) this.line(p.x0, p.y, p.x1, p.y, 0.06, 0x66ff88, 1)
+    for (const f of R.foes) box({ x0: f.x - 0.7, x1: f.x + 0.7, y0: f.y - 0.7, y1: f.y + 0.7 }, 0xff5555)
+    if (R.boss)
+      box(
+        {
+          x0: R.boss.x - R.boss.size / 2,
+          x1: R.boss.x + R.boss.size / 2,
+          y0: R.boss.y - R.boss.size / 2,
+          y1: R.boss.y + R.boss.size / 2,
+        },
+        0xff5555,
+      )
+    for (const q of R.shots)
+      if (q.wait <= 0 && q.form !== 'line')
+        box({ x0: q.x - q.w / 2, x1: q.x + q.w / 2, y0: q.y - q.h / 2, y1: q.y + q.h / 2 }, 0xffaa33)
+    if (P.atk) box(strikeBox(S, this.C.moves[P.atk.key]!), 0x55aaff)
+  }
+
+  /** Full-frame painting with timed layers, for the title and story beats. */
+  painting(name: string, tick: number, dt: number, dim = 0) {
+    if (this.lost) return
+    this.clock += dt
+    const s = this.assets.sheet(`art/shared/${name}.json`) as (Sheet & { timeline: Story }) | undefined
+    this.cam.position.set(0, 0, 0)
+    this.cam.updateMatrixWorld()
+    this.b.begin()
+    this.fill(-this.vw, -this.vh, this.vw, this.vh, 0x0e1b29, 1)
+    if (s)
+      for (const l of s.timeline.layers) {
+        const [t0, t1] = l.ticks
+        const k = Math.max(0, Math.min(1, (tick - t0) / Math.max(1, t1 - t0)))
+        if (tick < t0 || (tick > t1 && l.opacity[1] === 0)) continue
+        const a = lerp(l.opacity[0], l.opacity[1], k)
+        if (l.atlas) {
+          const size = this.vh * (l.size ?? 0.3)
+          this.cell(l.atlas, l.frame, ((l.anchor?.[0] ?? 0.5) - 0.5) * 32, (0.5 - (l.anchor?.[1] ?? 0.5)) * 18, size, {
+            a,
+          })
+        } else {
+          const t = this.assets.get(`art/shared/${s.pages[0]}`)
+          if (!t) continue
+          const zoom = this.o.calm ? 1.02 : 1.02 + 0.03 * Math.sin(this.clock * 0.08)
+          const w = Math.max(this.vw, (this.vh * 16) / 9) * zoom
+          this.b.quad(t, 0, 0, t.w, t.h, 0, 0, w, (w * 9) / 16, { a })
+        }
+      }
+    if (name === 'title') this.motes('surface', 0)
+    this.upload(4)
+    if (dim) this.fill(-this.vw, -this.vh, this.vw, this.vh, 0x0e1b29, dim)
+    this.b.end()
+    this.gl.render(this.scene, this.cam)
+  }
+  /** Screen position from 0 to 1 of a world point, for prompts. */
+  project(x: number, y: number): [number, number] {
+    return [0.5 + x / this.vw, 0.5 - (y - this.y) / this.vh]
+  }
+}
+export interface Story { hz: number; duration: number; loop: boolean; layers: { atlas?: string; frame: string; ticks: [number, number]; opacity: [number, number]; anchor?: [number, number]; size?: number }[]; events: [string, number][] } // prettier-ignore
+
+function frameOf(c: { frames: string[]; fps: number; loop: boolean; exposures?: number[] }, p: Pose): number {
+  const n = c.frames.length
+  if (c.exposures && p.t !== undefined) {
+    let i = 0
+    while (i + 1 < n && p.t >= c.exposures[i + 1]!) i++
+    return i
+  }
+  if (p.k !== undefined) return Math.max(0, Math.min(n - 1, Math.floor(p.k * n)))
+  const i = Math.floor(((p.t ?? 0) * c.fps) / 120)
+  return c.loop || p.t !== undefined ? ((i % n) + n) % n : Math.min(n - 1, i)
+}

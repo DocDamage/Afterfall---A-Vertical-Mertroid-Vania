@@ -1,0 +1,92 @@
+{
+  "surface": {
+    "arrival": "A letter for the keeper below. No return address.",
+    "memory": "The postmaster stitched a red thread into every coat. It was how the village counted us home.",
+    "transition": "Follow the last swift through a circular iris of ivy.",
+    "phases": []
+  },
+  "limbo": {
+    "arrival": "The lake keeps every sound.",
+    "memory": "The first keeper tied bells to the arches. When the water rose we heard whole streets ringing.",
+    "transition": "Swifts become strips of red cloth.",
+    "phases": ["The toll", "Double stroke"]
+  },
+  "lust": {
+    "arrival": "The wind remembers which way you turned.",
+    "memory": "Our letters flew between balconies. Each reply came back in a different hand.",
+    "transition": "Wet silk catches on a gutter. Its red dye runs into rain.",
+    "phases": ["Featherfall", "Tempest", "Hurricane"]
+  },
+  "gluttony": {
+    "arrival": "Here even the rain is hungry.",
+    "memory": "The table grew another place each night. By winter we could no longer see across it.",
+    "transition": "A bowl tips and pours bright coins into a dark chute.",
+    "phases": ["The feast", "Overflow", "Famine"]
+  },
+  "greed": {
+    "arrival": "Some things grow heavier when shared.",
+    "memory": "We melted down the hour bell. Every clock in the city stopped at payday.",
+    "transition": "A scale tips into the river and its chains become ferry ropes.",
+    "phases": ["Interest", "Liquidation", "Bankruptcy"]
+  },
+  "wrath": {
+    "arrival": "The ferryman has cut the rope.",
+    "memory": "We fought over who would steer. Nobody saw the shore slip away.",
+    "transition": "A burning mast falls through the roof of an upside-down chapel.",
+    "phases": ["Broadside", "Bloodboil", "Berserk"]
+  },
+  "heresy": {
+    "arrival": "The books burn from the inside.",
+    "memory": "We hid the forbidden names in the margins. The fire learned to read.",
+    "transition": "A charred page sprouts red veins that grow into roots.",
+    "phases": ["The verdict", "Procession", "Ashen pyre"]
+  },
+  "violence": {
+    "arrival": "Every branch points to a wound.",
+    "memory": "The wood remembers the axes. In spring it grows their blades.",
+    "transition": "A falling spear hits a pool that splits into mirrors.",
+    "phases": ["First blood", "Carnage", "Last stand"]
+  },
+  "fraud": {
+    "arrival": "One shadow is telling the truth.",
+    "memory": "I waved at the courier in the glass. She was already waving goodbye.",
+    "transition": "The reflections stop moving. Frost creeps inward from all four corners.",
+    "phases": ["False face", "Hall of mirrors", "Shattered mask"]
+  },
+  "treachery": {
+    "arrival": "The last bell is under the ice.",
+    "memory": "We promised to ring the warning together. I still had my hand on the rope when the lake froze.",
+    "transition": "The crack in the lake widens into the slit of an enormous bell.",
+    "phases": ["Rime", "Permafrost", "Absolute zero"]
+  },
+  "nadir": {
+    "arrival": "You brought the final note.",
+    "memory": "The note inside the letter was a rest. For one beat the whole world was allowed to be quiet.",
+    "transition": "The core shrinks to a seed. The bridge appears in a raindrop before unfolding into a tiny sky.",
+    "phases": ["Swarm and Carapace", "Choir of Rupture", "Compression"]
+  },
+  "refraction": {
+    "arrival": "Look away to bring it closer.",
+    "memory": "The first star went out when I pointed to it.",
+    "transition": "A petal folds into a particle and travels down a thread.",
+    "phases": ["Split light", "Blind spot", "Afterimage"]
+  },
+  "tidal": {
+    "arrival": "The sea is about to fall.",
+    "memory": "For a moment the ocean balanced on a single grain of salt.",
+    "transition": "The orbit loosens into a descending spiral.",
+    "phases": ["First pull", "Undertow", "Event horizon"]
+  },
+  "echo": {
+    "arrival": "Leave a space for yourself.",
+    "memory": "I heard my footsteps before I decided where to go.",
+    "transition": "The three voices resolve into a single bell.",
+    "phases": ["Refrain", "Canon", "Coda"]
+  },
+  "reaper": {
+    "arrival": "A second chime. A borrowed hour.",
+    "memory": "Somebody stayed behind to count the missing.",
+    "transition": "The eclipse becomes the dark pupil of the sanctuary bell.",
+    "phases": ["Gravekeeper", "Soul Harvest", "Eclipse Reckoning"]
+  }
+}

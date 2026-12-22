@@ -1,0 +1,18 @@
+{
+  "art": {
+    "origin": "Generated for this project from the supplied Limbo art direction and original character sheets (Art integration.md, Provenance and packaging).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "actors": {
+    "origin": "Generated for this project from the supplied Limbo art direction and original character sheets (Art integration.md, Provenance and packaging).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "ui": {
+    "origin": "Vector icons authored for the project (Art integration.md, Provenance and packaging).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "audio": {
+    "origin": "Original synthesized score and effects with no external sample pack or voice recording (AUDIO HANDOFF.md).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
+  }
+}

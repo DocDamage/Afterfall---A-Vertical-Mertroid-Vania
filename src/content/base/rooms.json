@@ -1,0 +1,1627 @@
+{
+  "schema": 1,
+  "convention": "Local Y up. Tuples are defined in SYSTEMS.md. Stable IDs = room instance, collection, original array index.",
+  "campaign": ["bridge", "limbo.lesson", "limbo.trial", "limbo.vault", "limbo.boss", "limbo.rest", "lust.lesson", "lust.trial", "lust.vault", "lust.boss", "lust.rest", "gluttony.lesson", "gluttony.trial", "gluttony.vault", "gluttony.boss", "gluttony.rest", "greed.lesson", "greed.trial", "greed.vault", "greed.boss", "greed.rest", "wrath.lesson", "wrath.trial", "wrath.vault", "wrath.boss", "wrath.rest", "heresy.lesson", "heresy.trial", "heresy.vault", "heresy.boss", "heresy.rest", "violence.lesson", "violence.trial", "violence.vault", "violence.boss", "violence.rest", "fraud.lesson", "fraud.trial", "fraud.vault", "fraud.boss", "fraud.rest", "treachery.lesson", "treachery.trial", "treachery.vault", "treachery.boss", "treachery.rest", "nadir.boss"],
+  "quantum": [
+    ["refraction.0", "refraction.1", "refraction.2", "refraction.3", "refraction.boss", "refraction.draft"],
+    ["tidal.0", "tidal.1", "tidal.2", "tidal.3", "tidal.boss", "tidal.draft"],
+    ["echo.0", "echo.1", "echo.2", "echo.3", "echo.boss", "echo.draft"]
+  ],
+  "optional": "reaper.boss",
+  "rooms": [
+    {
+      "id": "bridge",
+      "world": "surface",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [0, -40, 24, "stone"]
+      ],
+      "props": [
+        ["start", 0, -4],
+        ["ribbon", -6, -4],
+        ["lantern", 0, -15],
+        ["cache", 11, -18],
+        ["hook", -3, -20],
+        ["lantern", 1, -29],
+        ["memory", -9, -40],
+        ["bell", 6, -40]
+      ],
+      "spawns": [
+        ["gargoyle", 6, -32]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "limbo.lesson",
+      "world": "limbo",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-7, -13, 14, "stone"],
+        [7, -21, 14, "stone"],
+        [-6, -29, 16, "stone"],
+        [6, -37, 16, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["lantern", 1, -9],
+        ["lantern", -2, -24],
+        ["lantern", 2, -33],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "limbo.trial",
+      "world": "limbo",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -12, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [0, -28, 20, "stone"],
+        [-8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", 1, -9],
+        ["hook", -1, -17],
+        ["lantern", 2, -24],
+        ["hook", -4, -31],
+        ["lantern", 5, -37],
+        ["lantern", -2, -18]
+      ],
+      "spawns": [
+        ["gargoyle", -7, -12, "optional"],
+        ["wisp", 7, -20, "optional"],
+        ["gargoyle", 6, -42, "required"],
+        ["wisp", -7, -42, "required"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "limbo.vault",
+      "world": "limbo",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", -4, -7],
+        ["crack", -9, -11],
+        ["memory", -12, -11],
+        ["cache", -10.5, -11],
+        ["altar", 10, -19, "Edge"],
+        ["lantern", 1, -15],
+        ["bell", -6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "limbo.boss",
+      "world": "limbo",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "limbo"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "limbo.rest",
+      "world": "limbo",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "lust.lesson",
+      "world": "lust",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-8, -10, 12, "stone"],
+        [8, -23, 12, "stone"],
+        [-7, -32, 14, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["ribbon", -6, -10],
+        ["hook", 5, -19],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["wind", 0, -16, 18, 6, 1],
+        ["wind", 0, -28, 16, 4, -1]
+      ]
+    },
+    {
+      "id": "lust.trial",
+      "world": "lust",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -12, 14, "stone"],
+        [-7, -20, 14, "stone"],
+        [0, -28, 20, "stone"],
+        [8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", -1, -9],
+        ["hook", 1, -17],
+        ["lantern", -2, -24],
+        ["hook", 4, -31],
+        ["lantern", -5, -37],
+        ["ribbon", 7, -12]
+      ],
+      "spawns": [
+        ["wisp", 7, -12, "optional"],
+        ["gargoyle", -7, -20, "optional"],
+        ["wisp", -6, -42, "required"],
+        ["gargoyle", 7, -42, "required"]
+      ],
+      "hazards": [
+        ["wind", 0, -16, 16, 4, 1],
+        ["wind", 0, -32, 14, 4, -1]
+      ]
+    },
+    {
+      "id": "lust.vault",
+      "world": "lust",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -11, 14, "stone"],
+        [-7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", 4, -7],
+        ["crack", 9, -11],
+        ["memory", 12, -11],
+        ["cache", 10.5, -11],
+        ["altar", -10, -19, "Chorus"],
+        ["lantern", -1, -15],
+        ["bell", 6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "lust.boss",
+      "world": "lust",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "lust"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "lust.rest",
+      "world": "lust",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "gluttony.lesson",
+      "world": "gluttony",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -18, 14, "stone"],
+        [-7, -26, 14, "stone"],
+        [6, -34, 16, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["lantern", 1, -15],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["bile", 5, -18, 4],
+        ["bile", -6, -26, 4]
+      ]
+    },
+    {
+      "id": "gluttony.trial",
+      "world": "gluttony",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -12, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [0, -28, 20, "stone"],
+        [-8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", 1, -9],
+        ["hook", -1, -17],
+        ["lantern", 2, -24],
+        ["hook", -4, -31],
+        ["lantern", 5, -37],
+        ["lantern", 0, -15]
+      ],
+      "spawns": [
+        ["leech", -7, -12, "optional"],
+        ["sentinel", 7, -20, "optional"],
+        ["leech", 6, -42, "required"],
+        ["sentinel", -7, -42, "required"]
+      ],
+      "hazards": [
+        ["bile", -9, -12, 3],
+        ["bile", 6, -20, 4]
+      ]
+    },
+    {
+      "id": "gluttony.vault",
+      "world": "gluttony",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", -4, -7],
+        ["crack", -9, -11],
+        ["memory", -12, -11],
+        ["cache", -10.5, -11],
+        ["altar", 10, -19, "Tithe"],
+        ["lantern", 1, -15],
+        ["bell", -6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "gluttony.boss",
+      "world": "gluttony",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "gluttony"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "gluttony.rest",
+      "world": "gluttony",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "greed.lesson",
+      "world": "greed",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-3, -14, 6, "crumble"],
+        [-5, -19, 12, "stone"],
+        [5, -26, 6, "crumble"],
+        [10, -33, 8, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["cache", 11, -33],
+        ["hook", 1, -22],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "greed.trial",
+      "world": "greed",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -12, 14, "stone"],
+        [-7, -20, 14, "stone"],
+        [0, -28, 8, "crumble"],
+        [8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", -1, -9],
+        ["hook", 1, -17],
+        ["lantern", -2, -24],
+        ["hook", 4, -31],
+        ["lantern", -5, -37],
+        ["cache", -10, -20]
+      ],
+      "spawns": [
+        ["imp", 7, -12, "optional"],
+        ["sentinel", -7, -20, "optional"],
+        ["imp", -6, -42, "required"],
+        ["sentinel", 7, -42, "required"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "greed.vault",
+      "world": "greed",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -11, 14, "stone"],
+        [-7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", 4, -7],
+        ["crack", 9, -11],
+        ["memory", 12, -11],
+        ["cache", 10.5, -11],
+        ["altar", -10, -19, "Edge"],
+        ["lantern", -1, -15],
+        ["bell", 6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "greed.boss",
+      "world": "greed",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "greed"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "greed.rest",
+      "world": "greed",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "wrath.lesson",
+      "world": "wrath",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-5, -19, 7, "stone"],
+        [-4, -26, 5, "crumble"],
+        [6, -34, 14, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["ribbon", -3, -19],
+        ["hook", 3, -23],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["wind", 1, -12, 16, 5, -1]
+      ]
+    },
+    {
+      "id": "wrath.trial",
+      "world": "wrath",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -12, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [0, -28, 8, "crumble"],
+        [-8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", 1, -9],
+        ["hook", -1, -17],
+        ["lantern", 2, -24],
+        ["hook", -4, -31],
+        ["lantern", 5, -37],
+        ["ribbon", -6, -12]
+      ],
+      "spawns": [
+        ["gargoyle", -7, -12, "optional"],
+        ["sentinel", 7, -20, "optional"],
+        ["gargoyle", 6, -42, "required"],
+        ["sentinel", -7, -42, "required"]
+      ],
+      "hazards": [
+        ["wind", 0, -16, 14, 4, -1]
+      ]
+    },
+    {
+      "id": "wrath.vault",
+      "world": "wrath",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", -4, -7],
+        ["crack", -9, -11],
+        ["memory", -12, -11],
+        ["cache", -10.5, -11],
+        ["altar", 10, -19, "Chorus"],
+        ["lantern", 1, -15],
+        ["bell", -6, -26],
+        ["seal", -3, -11],
+        ["cache", -5, -11, "seal"]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "wrath.boss",
+      "world": "wrath",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "wrath"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "wrath.rest",
+      "world": "wrath",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "heresy.lesson",
+      "world": "heresy",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [3, -20, 6, "crumble"],
+        [3, -27, 10, "stone"],
+        [-8, -34, 12, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -4, -15],
+        ["lantern", 1, -11],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["flame", -6, -23, 12, 1],
+        ["flame", 11, -23, 6, 1]
+      ]
+    },
+    {
+      "id": "heresy.trial",
+      "world": "heresy",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -12, 14, "stone"],
+        [-7, -20, 14, "stone"],
+        [0, -28, 20, "stone"],
+        [8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", -1, -9],
+        ["hook", 1, -17],
+        ["lantern", -2, -24],
+        ["hook", 4, -31],
+        ["lantern", -5, -37],
+        ["hook", -6, -20]
+      ],
+      "spawns": [
+        ["acolyte", 7, -12, "optional"],
+        ["wisp", -7, -20, "optional"],
+        ["acolyte", -6, -42, "required"],
+        ["wisp", 7, -42, "required"]
+      ],
+      "hazards": [
+        ["flame", -8, -16, 12, 1],
+        ["flame", 8, -24, 12, 1]
+      ]
+    },
+    {
+      "id": "heresy.vault",
+      "world": "heresy",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -11, 14, "stone"],
+        [-7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", 4, -7],
+        ["crack", 9, -11],
+        ["memory", 12, -11],
+        ["cache", 10.5, -11],
+        ["altar", -10, -19, "Tithe"],
+        ["lantern", -1, -15],
+        ["bell", 6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "heresy.boss",
+      "world": "heresy",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "heresy"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "heresy.rest",
+      "world": "heresy",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "violence.lesson",
+      "world": "violence",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-4, -13, 5, "crumble"],
+        [3, -22, 5, "crumble"],
+        [-7, -32, 14, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", 0, -16],
+        ["hook", -4, -26],
+        ["lantern", 6, -28],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "violence.trial",
+      "world": "violence",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -12, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [0, -28, 8, "crumble"],
+        [-8, -35, 12, "crumble"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", 1, -9],
+        ["hook", -1, -17],
+        ["lantern", 2, -24],
+        ["hook", -4, -31],
+        ["lantern", 5, -37],
+        ["hook", 4, -13],
+        ["hook", -5, -22]
+      ],
+      "spawns": [
+        ["sentinel", -7, -12, "optional"],
+        ["valkyrie", 7, -20, "optional"],
+        ["sentinel", 6, -42, "required"],
+        ["valkyrie", -7, -42, "required"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "violence.vault",
+      "world": "violence",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", -4, -7],
+        ["crack", -9, -11],
+        ["memory", -12, -11],
+        ["cache", -10.5, -11],
+        ["altar", 10, -19, "Edge"],
+        ["lantern", 1, -15],
+        ["bell", -6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "violence.boss",
+      "world": "violence",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "violence"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "violence.rest",
+      "world": "violence",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "fraud.lesson",
+      "world": "fraud",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [-7, -25, 14, "stone"],
+        [6, -34, 16, "stone"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["ghost", -7, -20, 14],
+        ["ghost", -7, -34, 14],
+        ["lantern", 2, -16],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "fraud.trial",
+      "world": "fraud",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -12, 14, "stone"],
+        [-7, -20, 14, "stone"],
+        [0, -28, 20, "stone"],
+        [8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", -1, -9],
+        ["hook", 1, -17],
+        ["lantern", -2, -24],
+        ["hook", 4, -31],
+        ["lantern", -5, -37],
+        ["ghost", -7, -12, 14],
+        ["ghost", 7, -20, 14],
+        ["ghost", -8, -35, 12]
+      ],
+      "spawns": [
+        ["duelist", 7, -12, "optional"],
+        ["wisp", -7, -20, "optional"],
+        ["duelist", -6, -42, "required"],
+        ["wisp", 7, -42, "required"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "fraud.vault",
+      "world": "fraud",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [7, -11, 14, "stone"],
+        [-7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", 4, -7],
+        ["crack", 9, -11],
+        ["memory", 12, -11],
+        ["cache", 10.5, -11],
+        ["altar", -10, -19, "Chorus"],
+        ["lantern", -1, -15],
+        ["bell", 6, -26],
+        ["phase", -4, -19],
+        ["cache", -6, -19, "phase"]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "fraud.boss",
+      "world": "fraud",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "fraud"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "fraud.rest",
+      "world": "fraud",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "treachery.lesson",
+      "world": "treachery",
+      "role": "shaft",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 16, "stone"],
+        [-9, -18, 6, "stone"],
+        [0, -18, 12, "ice"],
+        [9, -18, 6, "stone"],
+        [0, -26, 22, "stone"],
+        [-5, -34, 14, "ice"],
+        [0, -42, 20, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", 5, -12],
+        ["lantern", 2, -30],
+        ["bell", -6, -42]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "treachery.trial",
+      "world": "treachery",
+      "role": "combat",
+      "height": 48,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -12, 14, "stone"],
+        [7, -20, 14, "stone"],
+        [0, -28, 16, "ice"],
+        [-8, -35, 12, "stone"],
+        [0, -42, 28, "gate"]
+      ],
+      "props": [
+        ["lantern", 1, -9],
+        ["hook", -1, -17],
+        ["lantern", 2, -24],
+        ["hook", -4, -31],
+        ["lantern", 5, -37],
+        ["hook", 6, -15]
+      ],
+      "spawns": [
+        ["valkyrie", -7, -12, "optional"],
+        ["sentinel", 7, -20, "optional"],
+        ["valkyrie", 6, -42, "required"],
+        ["sentinel", -7, -42, "required"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "treachery.vault",
+      "world": "treachery",
+      "role": "shaft",
+      "height": 32,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-7, -11, 14, "stone"],
+        [7, -19, 14, "stone"],
+        [0, -26, 20, "stone"]
+      ],
+      "props": [
+        ["hook", -4, -7],
+        ["crack", -9, -11],
+        ["memory", -12, -11],
+        ["cache", -10.5, -11],
+        ["altar", 10, -19, "Tithe"],
+        ["lantern", 1, -15],
+        ["bell", -6, -26]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "treachery.boss",
+      "world": "treachery",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [-10, -17, 8, "gate"],
+        [0, -17, 12, "iceGate"],
+        [10, -17, 8, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "treachery"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "treachery.rest",
+      "world": "treachery",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13],
+        ["shrine", -11, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "nadir.boss",
+      "world": "nadir",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["bellShell", 0, -17],
+        ["flyPoint", -5, -12],
+        ["flyPoint", 5, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "nadir"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "reaper.boss",
+      "world": "reaper",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "reaper"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "refraction.0",
+      "world": "refraction",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["observer", 0, -14],
+        ["observer", 1, -29],
+        ["observer", -1, -43]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "refraction.1",
+      "world": "refraction",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-9, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 12, "stone"],
+        [5, -32, 18, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["observer", 0, -14],
+        ["observer", 1, -29],
+        ["observer", -1, -43],
+        ["cache", -10, -25]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "refraction.2",
+      "world": "refraction",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [9, -18, 10, "stone"],
+        [-7, -25, 14, "stone"],
+        [2, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["observer", 0, -14],
+        ["observer", 1, -29],
+        ["observer", -1, -43],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "refraction.3",
+      "world": "refraction",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-6, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [5, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["observer", 0, -14],
+        ["observer", 1, -29],
+        ["observer", -1, -43],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25],
+        ["valkyrie", 7, -32]
+      ],
+      "hazards": [
+        ["wind", 0, -21, 16, 4, -1]
+      ]
+    },
+    {
+      "id": "refraction.boss",
+      "world": "refraction",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["observer", -6, -12],
+        ["observer", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "refraction"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "refraction.draft",
+      "world": "refraction",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13],
+        ["reaperGate", -11, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "tidal.0",
+      "world": "tidal",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["arch", 0, -14, 6],
+        ["arch", 0, -29, 6],
+        ["arch", 2, -43, 6]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "tidal.1",
+      "world": "tidal",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-9, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 12, "stone"],
+        [5, -32, 18, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["arch", 0, -14, 6],
+        ["arch", 0, -29, 6],
+        ["arch", 2, -43, 6],
+        ["cache", -10, -25]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "tidal.2",
+      "world": "tidal",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [9, -18, 10, "stone"],
+        [-7, -25, 14, "stone"],
+        [2, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["arch", 0, -14, 6],
+        ["arch", 0, -29, 6],
+        ["arch", 2, -43, 6],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "tidal.3",
+      "world": "tidal",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-6, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [5, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["arch", 0, -14, 6],
+        ["arch", 0, -29, 6],
+        ["arch", 2, -43, 6],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25],
+        ["valkyrie", 7, -32]
+      ],
+      "hazards": [
+        ["replay", 0, -28, 28, 56]
+      ]
+    },
+    {
+      "id": "tidal.boss",
+      "world": "tidal",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["arch", -6, -12, 5],
+        ["arch", 6, -12, 5]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "tidal"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "tidal.draft",
+      "world": "tidal",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13],
+        ["reaperGate", -11, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    },
+    {
+      "id": "echo.0",
+      "world": "echo",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["inverter", 0, -4]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["current", 0, -28, 5, 56],
+        ["replay", 0, -28, 28, 56]
+      ]
+    },
+    {
+      "id": "echo.1",
+      "world": "echo",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-9, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 12, "stone"],
+        [5, -32, 18, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["inverter", 0, -4],
+        ["cache", -10, -25]
+      ],
+      "spawns": [],
+      "hazards": [
+        ["current", 0, -28, 5, 56],
+        ["replay", 0, -28, 28, 56]
+      ]
+    },
+    {
+      "id": "echo.2",
+      "world": "echo",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-8, -11, 12, "stone"],
+        [9, -18, 10, "stone"],
+        [-7, -25, 14, "stone"],
+        [2, -32, 14, "stone"],
+        [-6, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["inverter", 0, -4],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25]
+      ],
+      "hazards": [
+        ["current", 0, -28, 5, 56],
+        ["replay", 0, -28, 28, 56]
+      ]
+    },
+    {
+      "id": "echo.3",
+      "world": "echo",
+      "role": "quantum",
+      "height": 56,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -4, 18, "stone"],
+        [-6, -11, 10, "stone"],
+        [8, -18, 12, "stone"],
+        [-7, -25, 14, "stone"],
+        [7, -32, 14, "stone"],
+        [5, -39, 16, "stone"],
+        [0, -49, 24, "stone"]
+      ],
+      "props": [
+        ["entry", 0, -4],
+        ["hook", -2, -9],
+        ["lantern", 2, -22],
+        ["hook", -2, -35],
+        ["memory", 9, -49],
+        ["inverter", 0, -4],
+        ["cache", -10, -25]
+      ],
+      "spawns": [
+        ["wisp", 8, -18],
+        ["duelist", -7, -25],
+        ["valkyrie", 7, -32]
+      ],
+      "hazards": [
+        ["current", 0, -28, 5, 56],
+        ["replay", 0, -28, 28, 56],
+        ["wind", 0, -21, 16, 4, 1]
+      ]
+    },
+    {
+      "id": "echo.boss",
+      "world": "echo",
+      "role": "boss",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -17, 28, "gate"]
+      ],
+      "props": [
+        ["entry", -7, -17],
+        ["lantern", -6, -12],
+        ["lantern", 6, -12]
+      ],
+      "spawns": [
+        ["boss", 5, -17, "echo"]
+      ],
+      "hazards": []
+    },
+    {
+      "id": "echo.draft",
+      "world": "echo",
+      "role": "sanctuary",
+      "height": 20,
+      "shaftHalfWidth": 14,
+      "platforms": [
+        [0, -13, 28, "rest"]
+      ],
+      "props": [
+        ["bell", 0, -13],
+        ["broker", -5, -13],
+        ["forge", 5, -13],
+        ["exit", 9, -13],
+        ["reaperGate", -11, -13]
+      ],
+      "spawns": [],
+      "hazards": []
+    }
+  ]
+}

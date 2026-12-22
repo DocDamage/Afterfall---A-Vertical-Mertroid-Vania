@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-shell
+release
+src-tauri/target
+src-tauri/gen/schemas
+test-output
+reports

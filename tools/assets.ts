@@ -1,0 +1,185 @@
+/**
+ * Asset report: every planned file, its real dimensions, every reference the game can make, and provenance.
+ *   node tools/assets.ts            report
+ *   node tools/assets.ts --release  also fail on anything missing, changed, unreferenced by the plan or undocumented
+ *   node tools/assets.ts --lock     record the present files as the supplied set (tools/assets.lock.json)
+ */
+import { createHash } from 'node:crypto'
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { baseContent } from '../src/content/base.ts'
+
+const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
+const PUB = here('../public/')
+const LOCK = here('./assets.lock.json')
+const release = process.argv.includes('--release')
+interface Row { path: string; spec: string; bytes: number; sha256: string } // prettier-ignore
+
+const files = (readdirSync(PUB, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()))
+  .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice(PUB.length))
+  .sort() // prettier-ignore
+const hash = (f: string) =>
+  new Promise<string>((ok, no) => {
+    const h = createHash('sha256')
+    createReadStream(PUB + f, { highWaterMark: 1 << 20 }).on('data', (b) => h.update(b)).on('end', () => ok(h.digest('hex'))).on('error', no) // prettier-ignore
+  })
+
+/** Measured size of a file, in the same words as the plan. */
+function measure(f: string): string {
+  const b = readFileSync(PUB + f)
+  if (f.endsWith('.webp')) {
+    if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return 'not a WebP image'
+    const kind = b.toString('latin1', 12, 16)
+    if (kind === 'VP8X') return `${1 + b.readUIntLE(24, 3)}x${1 + b.readUIntLE(27, 3)}`
+    if (kind === 'VP8L') {
+      const n = b.readUInt32LE(21)
+      return `${1 + (n & 16383)}x${1 + ((n >>> 14) & 16383)}`
+    }
+    return `${b.readUInt16LE(26) & 16383}x${b.readUInt16LE(28) & 16383}`
+  }
+  if (f.endsWith('.wav')) {
+    if (b.toString('latin1', 0, 4) !== 'RIFF') return 'not a WAV file'
+    let at = 12
+    let fmt = ''
+    let align = 1
+    while (at + 8 <= b.length) {
+      const id = b.toString('latin1', at, at + 4)
+      const n = b.readUInt32LE(at + 4)
+      if (id === 'fmt ') {
+        align = b.readUInt16LE(at + 20)
+        fmt = `${b.readUInt32LE(at + 12)} ${b.readUInt16LE(at + 10) === 1 ? 'mono' : 'stereo'} PCM${b.readUInt16LE(at + 22)}`
+      }
+      if (id === 'data') return `${fmt} ${n / align} frames`
+      at += 8 + n + (n & 1)
+    }
+    return 'no audio data'
+  }
+  if (f.endsWith('.svg'))
+    return `${/viewBox="0 0 (\d+) (\d+)"/.exec(b.toString('utf8'))?.slice(1).join('x') ?? '?'} viewBox`
+  JSON.parse(b.toString('utf8'))
+  return 'data'
+}
+
+const bad: string[] = []
+const note: string[] = []
+const json = <T>(f: string) => JSON.parse(readFileSync(PUB + f, 'utf8')) as T
+const have = new Set(files)
+const need = (f: string, who: string) => {
+  if (!have.has(f)) bad.push(`missing ${f}, used by ${who}`)
+}
+
+if (process.argv.includes('--lock')) {
+  const out: Row[] = []
+  for (const f of files) out.push({ path: f, spec: measure(f), bytes: statSync(PUB + f).size, sha256: await hash(f) })
+  writeFileSync(LOCK, `[\n${out.map((r) => JSON.stringify(r)).join(',\n')}\n]\n`)
+  console.log(`Recorded ${out.length} files.`)
+  process.exit(0)
+}
+
+// 1. The supplied set, unchanged.
+const lock = JSON.parse(readFileSync(LOCK, 'utf8')) as Row[]
+const known = new Map(lock.map((r) => [r.path, r]))
+let bytes = 0
+const queue = [...lock]
+await Promise.all(
+  Array.from({ length: 6 }, async () => {
+    for (let r = queue.pop(); r; r = queue.pop()) {
+      bytes += r.bytes
+      if (!have.has(r.path)) bad.push(`missing ${r.path}`)
+      else if ((await hash(r.path)) !== r.sha256) bad.push(`changed ${r.path}`)
+    }
+  }),
+)
+for (const f of files) if (!known.has(f)) bad.push(`not recorded ${f}`)
+
+// 2. The plan's inventory: presence and dimensions.
+const plan = here('../../Plan/assets.csv')
+let planned = 0
+if (!existsSync(plan)) note.push('The plan is not beside this checkout, so planned entries were not compared.')
+else
+  for (const line of readFileSync(plan, 'utf8').trim().split(/\r?\n/).slice(1)) {
+    const [key, path, spec] = line.split('","').map((x) => x.replaceAll('"', '')) as [string, string, string]
+    planned++
+    const f = path.replace('game/public/', '')
+    if (!have.has(f)) {
+      bad.push(`missing ${key}`)
+      continue
+    }
+    const real = known.get(f)?.spec ?? measure(f)
+    const size = /^(\d+x\d+)/.exec(spec)?.[1]
+    if (size && !real.startsWith(size)) bad.push(`${key} is ${real}, planned ${spec}`)
+    if (spec.startsWith('48000') && !real.startsWith(spec.replace(' signature cue', '').replace(/ frames$/, ''))) bad.push(`${key} is ${real}, planned ${spec}`)
+  } // prettier-ignore
+
+// 3. Everything the game can ask for.
+const C = baseContent()
+interface Scene { layers: { file: string }[]; trim: { file: string }; props: { file: string } } // prettier-ignore
+interface Sheet { pages: string[]; frames?: Record<string, { page: number; rect: number[] }>; clips?: Record<string, unknown> } // prettier-ignore
+for (const w of Object.keys(C.worlds)) {
+  const s = json<Scene>(`art/${w}/scene.json`)
+  for (const l of [...s.layers, s.trim, s.props]) need(`art/${w}/${l.file}`, `the ${w} scene`)
+}
+const sheets = files.filter((f) => f.endsWith('rig.json') || /^art\/shared\/(?!cues)[^/]+\.json$/.test(f))
+let frames = 0
+for (const f of sheets) {
+  const s = json<Sheet>(f)
+  const dir = f.slice(0, f.lastIndexOf('/') + 1)
+  for (const p of s.pages) need(dir + p, f)
+  for (const [k, r] of Object.entries(s.frames ?? {})) {
+    frames++
+    const [w, h] = (known.get(dir + s.pages[r.page])?.spec ?? '0x0').split('x').map(Number) as [number, number]
+    if (r.rect[0]! + r.rect[2]! > w || r.rect[1]! + r.rect[3]! > h) bad.push(`${f} frame ${k} lies outside its page`)
+  }
+}
+for (const id of [...Object.keys(C.enemies), ...Object.keys(C.bosses), ...Object.keys(C.weapons), 'courier', 'broker', 'forge']) need(`actors/${id}/rig.json`, id) // prettier-ignore
+const lib = json<{ worlds: Record<string, unknown>; cues: Record<string, { frames: number }> }>('audio/library.json')
+for (const [k, c] of Object.entries(lib.cues)) {
+  need(`audio/${k}.wav`, 'the sound library')
+  const real = known.get(`audio/${k}.wav`)?.spec
+  if (real && c.frames && !real.endsWith(` ${c.frames} frames`))
+    bad.push(`audio/${k}.wav is ${real}, library says ${c.frames}`)
+}
+for (const m of Object.keys(C.moves)) if (!lib.cues[`combat/${m}`]) bad.push(`no sound for ${m}`)
+for (const a of Object.keys(C.attacks)) if (!lib.cues[`attacks/${a}`]) bad.push(`no sound for ${a}`)
+for (const w of Object.keys(C.worlds)) if (!lib.worlds[w]) bad.push(`no music for ${w}`)
+const code = (readdirSync(here('../src'), { recursive: true }) as string[]).filter((f) => /\.(ts|css)$/.test(f)).map((f) => readFileSync(here(`../src/${f}`), 'utf8')) // prettier-ignore
+for (const t of code) {
+  for (const m of t.matchAll(/['"`(/]((?:art|ui|actors)\/[\w./-]+\.(?:webp|svg|json))/g)) need(m[1]!, 'the code')
+  for (const m of t.matchAll(/'((?:fx|traversal|story)\/\w+)'/g)) if (!lib.cues[m[1]!] && !have.has(`audio/${m[1]}.wav`)) bad.push(`no sound for ${m[1]}`) // prettier-ignore
+}
+
+const cues = json<Record<string, unknown>>('art/shared/cues.json')
+for (const a of Object.keys(C.attacks)) if (!cues[a]) bad.push(`no drawn warning for ${a}`)
+
+// 4. Provenance and licences of everything shipped.
+const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
+  string,
+  { origin: string; terms: string }
+>
+for (const top of new Set(files.map((f) => f.split('/')[0]!)))
+  if (!origin[top]?.origin || !origin[top].terms) bad.push(`no recorded origin for public/${top}`)
+const notices = JSON.parse(readFileSync(here('../src/content/notices.json'), 'utf8')) as {
+  packages: { name: string; version: string; text: string }[]
+}
+const deps = Object.keys(
+  (JSON.parse(readFileSync(here('../package.json'), 'utf8')) as { dependencies: Record<string, string> }).dependencies,
+)
+for (const d of deps) {
+  const n = notices.packages.find((p) => p.name === d)
+  const v = (JSON.parse(readFileSync(here(`../node_modules/${d}/package.json`), 'utf8')) as { version: string }).version
+  if (!n?.text) bad.push(`no licence text for ${d}`)
+  else if (n.version !== v) bad.push(`licence notice for ${d} is for ${n.version}, installed ${v}`)
+}
+const type = (x: string) => files.filter((f) => f.endsWith(x)).length
+console.log(
+  `${files.length} files, ${(bytes / 1e9).toFixed(2)} GB: ${type('.webp')} images, ${type('.svg')} icons, ${type('.wav')} sounds, ${type('.json')} data`,
+)
+console.log(
+  `${planned} planned entries, ${sheets.length} atlases with ${frames} drawings, ${Object.keys(lib.cues).length} cues`,
+)
+console.log(`fallbacks in use: ${bad.filter((b) => b.startsWith('missing')).length}`)
+for (const [k, o] of Object.entries(origin)) console.log(`origin ${k}: ${o.origin}`)
+for (const n of note) console.log(`note ${n}`)
+for (const b of bad) console.log(`FAIL ${b}`)
+console.log(bad.length ? `${bad.length} problems` : 'Every asset is present, unchanged and accounted for.')
+process.exit(bad.length && (release || bad.some((b) => !b.startsWith('missing'))) ? 1 : 0)

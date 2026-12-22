@@ -1,0 +1,54 @@
+# Expects this folder to be the root of the repository. In a larger repository, move this file to the top and set
+# defaults.run.working-directory. The media in public/ is about 1.4 GB and should be stored with Git LFS.
+name: build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with: { lfs: true }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, cache: npm }
+      - run: npm ci
+      - run: npm run verify
+      - run: npm run desktop:test
+      - if: failure()
+        uses: actions/upload-artifact@v5
+        with: { name: reports, path: reports }
+  package:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, bundle: nsis }
+          - { os: macos-15, name: macos-arm64, bundle: app }
+          - { os: macos-15-intel, name: macos-x64, bundle: app }
+          - { os: ubuntu-22.04, name: linux-x64, bundle: appimage }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with: { lfs: true }
+      - uses: actions/setup-node@v5
+        with: { node-version: 26, cache: npm }
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libssl-dev
+      - run: npm ci
+      # Signing is used only when its credentials are configured for the repository. Without them the packages are unsigned test builds.
+      - run: npm run desktop:build -- --bundles ${{ matrix.bundle }}
+      - if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent "src-tauri/target/release/bundle/macos/Vertical Vania.app" "src-tauri/target/release/bundle/macos/Vertical Vania_$(node -p "require('./package.json').version")_${{ matrix.name }}.zip"
+      - run: node tools/release.mjs
+      - uses: actions/upload-artifact@v5
+        with: { name: "${{ matrix.name }}-unsigned", path: release }

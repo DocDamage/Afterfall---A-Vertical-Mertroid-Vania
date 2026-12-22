@@ -1,0 +1,1151 @@
+import type { App } from '../app/app.ts'
+import { assign, clash, defaults, type Context, type Settings } from '../app/settings.ts'
+import { checkPack } from '../content/load.ts'
+import type { Pack, WeaponId } from '../content/schema.ts'
+import { baseContent } from '../content/base.ts'
+import type { Action } from '../input/frame.ts'
+import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
+import { CIRCLES, tetherOrd } from '../meta/profile.ts'
+import { SLOTS, type SlotId } from '../save/envelope.ts'
+import { EFFECTS } from '../sim/draft.ts'
+import { geoFor } from '../sim/kit.ts'
+import { depthOf } from '../sim/shade.ts'
+import { capacity, derive, price } from '../sim/stats.ts'
+import type { Draft, RelicRef } from '../sim/types.ts'
+import { floorLabel, REAPER_ORD } from '../world/route.ts'
+import { proveInWorker } from '../app/prove.ts'
+import notices from '../content/notices.json' with { type: 'json' }
+import { art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
+import { STORY } from './hud.ts'
+import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
+import { ACTION, DURATION, ENEMY, keyName, LESSONS, MENUS, METRES, NUM, T } from './text.ts'
+
+type Kid = Node | string | null | false | Kid[]
+const WEAPONS: WeaponId[] = ['scythe', 'fangs', 'cleaver', 'whip']
+const RUNG = ['surface', ...CIRCLES, 'nadir'] as const
+
+/** Builds every menu. Each method returns a screen; the app decides when it opens. */
+export class Screens {
+  private app: App
+  private btn: (o: ButtonOptions, act: () => void) => HTMLButtonElement
+  constructor(app: App) {
+    this.app = app
+    this.btn = makeButton(app.nav)
+  }
+  private get C() {
+    return this.app.C
+  }
+  private get P() {
+    return this.app.G.profile
+  }
+
+  // Shared pieces
+
+  private panel(title: string, cls: string, side: Kid, body: Kid[], foot: Kid[] = []) {
+    return h(
+      'section',
+      { class: `panel ${cls}`, 'aria-label': title },
+      h('header', null, h('h2', null, title), side as Node),
+      ...(body as Node[]),
+      foot.length ? h('footer', null, ...(foot as Node[])) : null,
+    )
+  }
+  private back(label: string = T.back, act?: () => void) {
+    return this.btn({ key: 'back', label }, act ?? (() => this.app.nav.top?.back()))
+  }
+  private list(...kids: Kid[]) {
+    return h('div', { class: 'scroll col' }, ...(kids as Node[]))
+  }
+  private facts(rows: [string, Kid][]) {
+    return h('dl', null, ...rows.flatMap(([a, b]) => [h('dt', null, a), h('dd', null, b as Node)]))
+  }
+  private tabs(names: string[], at: number, go: (i: number) => void) {
+    return h('div', { class: 'tabs', role: 'tablist' }, this.app.menuGlyph('prev'), ...names.map((n, i) => {
+      const b = h('button', { type: 'button', class: `tab ${i === at ? 'on' : ''}`, role: 'tab', 'aria-selected': String(i === at), tabindex: '-1' }, n)
+      b.addEventListener('click', () => go(i))
+      return b
+    }), this.app.menuGlyph('next')) // prettier-ignore
+  }
+  confirm(title: string, lines: string[], yes: string, act: () => void, danger = true): Screen {
+    const nav = this.app.nav
+    return {
+      id: 'confirm', over: true, first: 'no', back: () => nav.pop('confirm'),
+      build: () => this.panel(title, 'slim', null, lines.map((l) => h('p', null, l)), [
+        this.btn({ key: 'no', label: T.cancel }, () => nav.pop('confirm')),
+        this.btn({ key: 'yes', label: yes, danger }, () => {
+          nav.pop('confirm')
+          act()
+        }),
+      ]),
+    } // prettier-ignore
+  }
+  note(title: string, lines: string[]): Screen {
+    const nav = this.app.nav
+    return {
+      id: 'note', over: true, first: 'ok', back: () => nav.pop('note'),
+      build: () => this.panel(title, 'slim', null, lines.map((l) => h('p', null, l)), [this.btn({ key: 'ok', label: 'Close' }, () => nav.pop('note'))]),
+    } // prettier-ignore
+  }
+
+  // Startup and faults
+
+  boot(): Screen {
+    return {
+      id: 'boot',
+      back: () => {},
+      build: () => h('div', { class: 'boot', 'aria-label': T.boot }, art('bell', 260), h('h2', null, T.boot)),
+    }
+  }
+  noStorage(): Screen {
+    const { app } = this
+    return {
+      id: 'noStorage', first: 'retry', back: () => {},
+      build: () => this.panel(T.noStore, 'slim', null, [
+        h('p', null, 'This browser refused storage for the game. You can still play, and export your save before you leave.'),
+        this.btn({ key: 'retry', label: T.retry }, () => location.reload()),
+        this.btn({ key: 'play', label: T.playAnyway }, () => void app.playVolatile()),
+        this.btn({ key: 'import', label: 'Import a save for this session' }, async () => {
+          const text = await this.pick()
+          if (!text) return
+          await app.playVolatile()
+          await this.previewImport(1, text)
+        }),
+      ]),
+    } // prettier-ignore
+  }
+  fault(why: string): Screen {
+    const { app } = this
+    return {
+      id: 'fault', first: 'export', back: () => {},
+      build: () => this.panel('The bell cracked', 'slim', null, [
+        h('p', null, 'Something went wrong and play has stopped. Your last durable save is untouched.'), h('p', { class: 'quiet' }, why),
+      ], [
+        this.btn({ key: 'export', label: 'Export this session' }, () => void app.exportPending()),
+        this.btn({ key: 'reload', label: 'Restart the game' }, () => location.reload()),
+      ]),
+    } // prettier-ignore
+  }
+  saveError(why: string): Screen {
+    const { app } = this
+    return {
+      id: 'saveError', over: true, first: 'retry', back: () => {},
+      build: () => this.panel('Progress was not saved', 'slim', null, [
+        h('p', null, why), h('p', { class: 'quiet' }, 'Play is paused. Your previous save is still valid, and nothing has been charged twice.'),
+      ], [
+        this.btn({ key: 'retry', label: T.retry }, async () => {
+          app.nav.pop('saveError')
+          if (await app.commit()) app.hud.toast('Progress saved')
+        }),
+        this.btn({ key: 'export', label: 'Export pending progress' }, () => void app.exportPending()),
+        this.btn({ key: 'undo', label: 'Return to last save', danger: true }, () =>
+          app.nav.push(this.confirm('Return to the last save?', ['Everything since that save will be lost.'], 'Return', () => void app.rollback()))),
+      ]),
+    } // prettier-ignore
+  }
+  artError(file: string): Screen {
+    const { app } = this
+    return {
+      id: 'artError', over: true, first: 'retry', back: () => {},
+      build: () => this.panel('The next room will not open', 'slim', null, [h('p', null, 'Part of the artwork could not be loaded. You are at a safe point.'), h('p', { class: 'quiet' }, file)], [
+        this.btn({ key: 'retry', label: T.retry }, () => {
+          app.view.assets.retry()
+          app.nav.pop('artError')
+        }),
+        this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),
+      ]),
+    } // prettier-ignore
+  }
+
+  // Title and slots
+
+  title(): Screen {
+    const { app } = this
+    return {
+      id: 'title',
+      first: app.G.run ? 'resume' : 'begin',
+      back: () => {},
+      build: () => {
+        const p = this.P
+        const R = app.G.run
+        const go = () => {
+          if (R || app.stranded)
+            app.nav.push(
+              this.confirm(
+                T.abandon,
+                R
+                  ? [`${placeName(this.C, R)}`, `${NUM(R.pouch)} shards are carried.`]
+                  : ['It belongs to a different content pack.'],
+                'Abandon',
+                start,
+              ),
+            )
+          else start()
+        }
+        const start = () => {
+          const first = !p.tethers.length && !p.bestDepth && !p.echo
+          if (first) void app.begin({ mode: 'campaign', start: 0 })
+          else app.nav.push(this.prepare('campaign'))
+        }
+        const rows: Kid[] = [
+          R &&
+            this.btn({ key: 'resume', label: T.resume, note: placeName(this.C, R).split(' · ')[0] }, () =>
+              app.resume(),
+            ),
+          this.btn({ key: 'begin', label: T.begin }, go),
+          p.quantum &&
+            this.btn({ key: 'quantum', label: T.quantum, note: p.bestFloor ? `Best floor ${p.bestFloor}` : '' }, () => {
+              const open = () => app.nav.push(this.prepare('quantum'))
+              if (R) app.nav.push(this.confirm(T.abandon, [placeName(this.C, R)], 'Abandon', open))
+              else open()
+            }),
+          this.btn({ key: 'slots', label: T.slots }, () => app.nav.push(this.slots())),
+          this.btn({ key: 'settings', label: T.settings }, () => app.nav.push(this.settings())),
+          this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => void app.audio.enter('surface'))),
+          app.platform.desktop && this.btn({ key: 'quit', label: T.quit }, () => void app.quit()),
+        ]
+        return h('div', { 'aria-label': T.title },
+          h('div', { class: 'logo' }, h('h1', null, 'Vertical Vania'), h('p', { class: 'sub' }, 'A letter for the keeper below')),
+          h('div', { class: 'list scroll col' }, ...(rows as Node[])),
+          h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
+            app.stranded ? h('div', { class: 'hurt' }, 'A saved descent needs its content pack') : null),
+        ) // prettier-ignore
+      },
+    }
+  }
+
+  slots(): Screen {
+    const { app } = this
+    const nav = app.nav
+    return {
+      id: 'slots', first: `slot${app.slot}`, back: () => nav.pop('slots'),
+      build: () => this.panel(T.slots, 'wide', null, [
+        h('div', { class: 'three' }, ...SLOTS.map((s) => {
+          const x = app.slots[s]
+          const ok = x?.status === 'ok' ? x.env : null
+          const p = ok?.payload.profile
+          const run = ok?.payload.run
+          return h('div', { class: `card ${s === app.slot ? 'sel' : ''}` },
+            h('h3', null, `Slot ${s}`),
+            p && ok ? this.facts([
+              ['Last played', ok.savedAtUtc ? new Date(ok.savedAtUtc).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'],
+              ['Deepest', METRES(p.bestDepth)], ['Bells', `${p.bossClears.filter((b) => (CIRCLES as readonly string[]).includes(b)).length} of 9`],
+              ['Play time', DURATION(p.timePlayed * 120)], ['Secured', NUM(p.secured)],
+              ['Descent', x?.status === 'ok' && x.stranded ? 'Needs a pack' : run ? 'Suspended' : 'None'],
+            ]) : h('p', { class: 'quiet' }, x?.status === 'damaged' ? 'This save is damaged. A copy was set aside.' : x?.status === 'newer' ? 'Saved by a newer version.' : T.emptySlot),
+            this.btn({ key: `slot${s}`, label: s === app.slot ? 'Selected' : 'Select', on: s === app.slot, why: x?.status === 'newer' ? 'Update the game to use this slot.' : undefined }, async () => {
+              await app.select(s)
+              nav.reset(this.title())
+            }),
+            this.btn({ key: `out${s}`, label: T.export, why: ok || (x && 'text' in x && x.text) ? undefined : 'Nothing to export.' }, async () => {
+              const text = (await app.store.exportSlot(s)) ?? (x && 'text' in x ? x.text : null)
+              if (text && (await app.platform.saveText(`vertical-vania-slot-${s}.json`, text))) app.hud.toast(`Slot ${s} exported`)
+            }),
+            this.btn({ key: `in${s}`, label: T.import }, async () => {
+              const text = await this.pick()
+              if (text) await this.previewImport(s, text)
+            }),
+            this.btn({ key: `reset${s}`, label: 'Reset', danger: true, why: !x || x.status === 'empty' ? 'Already empty.' : undefined }, () =>
+              nav.push(this.confirm(`Erase slot ${s}, its run and its Echo?`, ['This cannot be undone. Export it first if you may want it back.'], 'Erase', async () => {
+                await app.store.reset(s, ok ? ok.payload.settings : defaults())
+                await this.reload(s, `Slot ${s} erased`)
+              }))),
+          )
+        })),
+      ], [this.back()]),
+    } // prettier-ignore
+  }
+  private async reload(s: SlotId, say: string) {
+    const { app } = this
+    app.slots[s] = await app.store.load(s)
+    if (s === app.slot) await app.select(s)
+    app.nav.reset(this.title())
+    app.nav.push(this.slots())
+    app.hud.toast(say)
+  }
+  private async pick(): Promise<string | null> {
+    try {
+      return await this.app.platform.pickText()
+    } catch (e) {
+      this.app.nav.push(this.note('This file cannot be used', [e instanceof Error ? e.message : String(e)]))
+      return null
+    }
+  }
+  private async previewImport(s: SlotId, text: string) {
+    const { app } = this
+    const r = await app.store.preview(text, s)
+    if (!r.ok) return app.nav.push(this.note('This file cannot be used', [r.why]))
+    const p = r.env.payload.profile
+    app.nav.push(this.confirm(`Replace slot ${s}?`, [
+      `From slot ${r.env.slot}, saved ${r.env.savedAtUtc ? new Date(r.env.savedAtUtc).toLocaleString() : 'at an unknown time'}.`,
+      `${p.bossClears.length} guardians defeated, ${NUM(p.secured)} shards secured${r.env.payload.run ? ', with a suspended descent' : ''}.`,
+      ...r.notes,
+    ], 'Replace', async () => {
+      await app.store.importInto(s, r.env)
+      await this.reload(s, `Slot ${s} replaced`)
+    })) // prettier-ignore
+  }
+
+  // Prepare
+
+  prepare(mode: 'campaign' | 'quantum'): Screen {
+    const { app } = this
+    const nav = app.nav
+    const p = this.P
+    const starts = () => {
+      if (mode === 'quantum') {
+        const e = p.echo?.mode === 'quantum' ? p.echo : null
+        return [
+          {
+            key: 'q0',
+            label: 'First floor',
+            note: 'Loop +1',
+            ord: 0,
+            seed: undefined as number | undefined,
+            why: undefined as string | undefined,
+          },
+          ...(e
+            ? [
+                {
+                  key: 'qe',
+                  label: 'Recover floor',
+                  note: `${echoPlace(this.C, e)} · ${NUM(e.pouch)} shards`,
+                  ord: e.ord,
+                  seed: e.seed as number | undefined,
+                  why: undefined as string | undefined,
+                },
+              ]
+            : []),
+        ]
+      }
+      const e = p.echo?.mode === 'campaign' ? p.echo : null
+      return ['surface', ...CIRCLES].map((w) => {
+        const open = w === 'surface' || p.tethers.includes(w)
+        const o = tetherOrd(w)
+        const pin = e && e.ord >= o && e.ord < (o === 0 ? 1 : o + 5)
+        return {
+          key: w,
+          label: this.C.worlds[w]!.name,
+          note: pin ? 'Echo waits here' : this.C.worlds[w]!.title,
+          ord: o,
+          seed: undefined,
+          why: open ? undefined : 'Ring a bell inside this circle first.',
+        }
+      })
+    }
+    let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
+    let seed = crypto.getRandomValues(new Uint32Array(1))[0]!
+    let weapon = p.weapon
+    let equip = p.equip.map((e) => ({ ...e }))
+    return {
+      id: 'prepare', first: 'start', back: () => nav.pop('prepare'),
+      ...(p.quantum ? { tab: () => {
+        nav.pop('prepare')
+        nav.push(this.prepare(mode === 'campaign' ? 'quantum' : 'campaign'))
+      } } : {}),
+      build: () => {
+        const list = starts()
+        const cur = list.find((s) => s.key === at)!
+        const why = checkEquip(this.C, app.G, equip)
+        return this.panel('Prepare', 'wide', p.quantum ? this.tabs(['Campaign', 'Quantum'], mode === 'campaign' ? 0 : 1, () => nav.top?.tab?.(1)) : null, [
+          h('div', { class: 'two' },
+            h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Begin from'), ...list.map((s) =>
+              this.btn({ key: s.key, label: s.label, note: s.note, on: s.key === at, why: s.why }, () => {
+                at = s.key
+                nav.refresh()
+              }))),
+            h('div', { class: 'scroll col', 'data-column': '' },
+              h('h3', null, 'Weapon'), ...WEAPONS.map((w) => {
+                const d = this.C.weapons[w]
+                return this.btn({ key: `w-${w}`, label: d.name, note: `Damage ${d.damage}`, on: weapon === w, why: p.weapons.includes(w) ? undefined : `Forge at a Sanctuary for ${NUM(d.cost)} shards.` }, () => {
+                  weapon = w
+                  nav.refresh()
+                })
+              }),
+              ...this.relics(equip, (e) => {
+                equip = e
+                nav.refresh()
+              }),
+              h('div', { class: 'row spread quiet' }, h('label', { for: 'seed' }, mode === 'quantum' && cur.seed !== undefined ? `Seed ${cur.seed}` : 'Descent seed'),
+                cur.seed !== undefined ? null : this.seedBox(seed, (v) => (seed = v))),
+            )),
+        ], [
+          this.btn({ key: 'start', label: 'Start', note: cur.label, why: why || cur.why }, async () => {
+            for (const c of [{ type: 'weapon', id: weapon }, { type: 'relics', equip }] as const) {
+              const keep = app.G.run
+              app.G.run = null
+              const { applyCommand } = await import('../meta/commands.ts')
+              applyCommand(app.G, c, this.C)
+              app.G.run = keep
+            }
+            await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed })
+          }),
+          this.back(),
+        ])
+      },
+    } // prettier-ignore
+  }
+  private seedBox(v: number, set: (v: number) => void) {
+    const i = h('input', {
+      class: 'seed',
+      id: 'seed',
+      inputmode: 'numeric',
+      maxlength: '10',
+      value: String(v),
+      'data-key': 'seed',
+      'aria-label': 'Descent seed',
+    })
+    i.addEventListener('input', () => {
+      i.value = i.value.replace(/\D/g, '')
+      set(Math.min(0xffffffff, Number(i.value || 0)) >>> 0)
+    })
+    return i
+  }
+  /** Relic rows with cost, point meter and the reversed version once unlocked. */
+  private relics(eq: RelicRef[], set: (e: RelicRef[]) => void, locked = ''): HTMLElement[] {
+    const p = this.P
+    const cap = capacity(p.bossClears)
+    const used = equipCost(this.C, eq)
+    const rows = this.C.catalog.relics.map((r) => {
+      const has = p.relics.includes(r.id)
+      const on = eq.find((e) => e.id === r.id)
+      const cond =
+        (
+          { start: '', firstAltar: 'Accept an altar’s bargain.', firstRecovery: 'Recover an Echo.' } as Record<
+            string,
+            string
+          >
+        )[r.unlock] ?? `Defeat the guardian of ${this.C.worlds[r.unlock]?.name}.`
+      const main = this.btn({
+        key: `r${r.id}`, label: r.name, note: `${r.cost} pt`, on: !!on, icon: has ? art(RELIC_ART[r.id]!, 48) : art('lock', 48),
+        why: !has ? cond : locked || (!on && used + r.cost > cap ? `Needs ${used + r.cost} points, ${cap} available. ${r.effect}.` : undefined),
+      }, () => set(on ? eq.filter((e) => e.id !== r.id) : [...eq, { id: r.id, taint: false }])) // prettier-ignore
+      if (has && !main.getAttribute('aria-disabled'))
+        main
+          .querySelector('.lab')!
+          .append(
+            h(
+              'small',
+              { class: 'why' },
+              r.id === 1 && on?.taint
+                ? 'Restores a dash, 30% bounce speed, 35% bounce damage, 24 ticks less protection'
+                : `${r.effect}${on?.taint && r.id !== 1 ? '. +10% damage, 12 ticks less protection' : ''}`,
+            ),
+          )
+      if (!has || !on || !p.tainted || locked) return main
+      return h(
+        'div',
+        { class: 'row' },
+        main,
+        this.btn({ key: `t${r.id}`, label: 'Reversed', on: on.taint, cls: 'mini' }, () =>
+          set(eq.map((e) => (e.id === r.id ? { ...e, taint: !e.taint } : e))),
+        ),
+      )
+    })
+    return [h('h3', null, 'Relics ', h('span', { class: 'quiet num' }, `${used} of ${cap} points`)), ...rows]
+  }
+
+  // Pause and its pages
+
+  pause(): Screen {
+    const { app } = this
+    const nav = app.nav
+    return {
+      id: 'pause', first: 'resume', back: () => app.unpause(),
+      build: () => {
+        const R = app.G.run!
+        const inFight = !!R.boss && R.boss.mode !== 'dead'
+        return this.panel('Paused', 'wide', h('span', { class: 'quiet' }, placeName(this.C, R)), [
+          h('div', { class: 'two' },
+            h('div', { class: 'col' },
+              this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
+              this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
+              this.btn({ key: 'map', label: 'Tether map' }, () => nav.push(this.map(() => nav.pop('map')))),
+              this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
+              this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
+              this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
+              this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),
+              this.btn({ key: 'retire', label: 'Retire', danger: true }, () => nav.push(this.confirm('End this descent?', [
+                `${NUM(R.pouch)} carried shards will be lost. No Echo is left behind.`, `${NUM(this.P.secured)} secured shards are kept.`,
+              ], 'End descent', () => void app.retire()))),
+            ),
+            h('div', { class: 'card' }, h('h3', null, 'This descent'), this.facts([
+              ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Resonance', `×${R.reso.toFixed(2)}`],
+              ['Carried', NUM(R.pouch)], ['Secured', NUM(this.P.secured)],
+            ]), inFight ? h('p', { class: 'quiet' }, 'A guardian fight is suspended exactly as it stands.') : null, ...this.active()),
+          ),
+        ])
+      },
+    } // prettier-ignore
+  }
+  /** Temporary effects in force now. */
+  private active(): HTMLElement[] {
+    const R = this.app.G.run
+    if (!R) return []
+    const out: string[] = []
+    for (const b of R.blessings) out.push(`${b}: ${this.C.catalog.blessings.find((x) => x[0] === b)?.[2] ?? ''}`)
+    for (const a of R.altars) out.push(`${a} bargain: ${this.C.catalog.altars.find((x) => x.name === a)?.effect ?? ''}`)
+    if (R.gift) out.push(`Draft: ${this.card(R.gift).name}`)
+    return out.length ? [h('h3', null, 'Active effects'), ...out.map((t) => h('p', { class: 'quiet' }, t))] : []
+  }
+  loadout(back: () => void): Screen {
+    const { app } = this
+    const nav = app.nav
+    const R = app.G.run!
+    let equip = R.equip.map((e) => ({ ...e }))
+    const same = () => JSON.stringify(equip) === JSON.stringify(R.equip)
+    return {
+      id: 'loadout', first: 'r1', back,
+      build: () => {
+        const w = this.C.weapons[R.weapon]
+        const st = derive(this.C, app.G)
+        const rest = geoFor(this.C, R, R.ord)?.room.role === 'sanctuary'
+        const why = checkEquip(this.C, app.G, equip, R.boon)
+        const [a, b, c] = w.windActiveRecovery
+        const ms = (t: number) => `${Math.round((t * 1000) / 120)} ms`
+        return this.panel('Loadout', 'wide', rest ? null : h('span', { class: 'quiet' }, T.locked), [
+          h('div', { class: 'two' },
+            h('div', { class: 'scroll col', 'data-column': '' }, ...this.relics(equip, (e) => {
+              equip = e
+              nav.refresh()
+            }, rest ? '' : `${T.locked}.`)),
+            h('div', { class: 'card' }, h('h3', null, w.name), this.facts([
+              ['Damage', `${Math.max(1, Math.round(w.damage * st.dmg))} per strike`], ['Bounce damage', `×${(w.pogoDamage * st.pogo * st.moth).toFixed(2)}`],
+              ['Reach', `${w.reach.toFixed(2)} m`], ['Start-up', ms(a)], ['Active', ms(b)], ['Recovery', ms(c)], ['Super', w.super],
+              ['Health', `${R.hp} of ${st.maxHp}`], ['Shard bonus', `×${st.shards.toFixed(2)}`], ['Dash cooldown', ms(st.dashCd)], ['Protection when hit', ms(st.inv)],
+              ['Bell secures', `${Math.round(st.bank * 100)}%`],
+            ]), ...this.active()),
+          ),
+        ], [
+          this.btn({ key: 'apply', label: 'Apply', why: !rest ? `${T.locked}.` : why || (same() ? 'No changes to apply.' : undefined) }, async () => {
+            const r = await app.act({ type: 'relics', equip }, 'Loadout changed')
+            if (r.ok) nav.refresh()
+          }),
+          this.back(T.back, back),
+        ])
+      },
+    } // prettier-ignore
+  }
+  map(back: () => void): Screen {
+    const { app } = this
+    return {
+      id: 'map', first: 'back', back, scrub: (d) => this.scroll(d),
+      build: () => {
+        const p = this.P
+        const R = app.G.run
+        const world = R ? geoFor(this.C, R, R.ord)?.room.world : ''
+        return this.panel('Tether map', '', art('compass', 72), [
+          h('div', { class: 'scroll cord' }, ...RUNG.map((w, i) => {
+            const d = this.C.worlds[w]!
+            const clear = p.bossClears.includes(w)
+            const got = p.tethers.includes(w)
+            const seen = got || clear || world === w || w === 'surface' || p.memories.includes(w) || R?.rooms[tetherOrd(w)]?.visited
+            const echo = p.echo?.mode === 'campaign' && this.C.rooms[p.echo.tid]?.world === w
+            const vault = Object.values(this.C.rooms).find((r) => r.world === w && r.props.some((q) => q.kind === 'cache' && typeof q.p === 'string'))
+            return h('div', { class: `stop ${got ? 'got' : ''} ${world === w && R?.mode === 'campaign' ? 'here' : ''} ${seen ? '' : 'shut'}` },
+              h('span', { class: 'bead' }, clear ? '✓' : String(i || '•')),
+              h('div', null, h('b', null, seen ? d.name : w === 'nadir' ? '???' : d.name), seen ? h('span', { class: 'quiet' }, `  ${d.title}`) : null),
+              h('div', { class: 'bits' }, got ? 'Tethered' : seen ? 'Not tethered' : ''),
+              h('div', { class: 'bits' }, !seen ? (w === 'nadir' ? 'Below the ninth circle' : 'Ring its bell to begin here') : w === 'surface' ? 'Village bridge' : clear ? 'Guardian defeated' : 'Guardian waits',
+                p.memories.includes(w) ? h('span', null, 'Memory found') : null, vault && p.solved.includes(vault.id) ? h('span', null, 'Cache opened') : null,
+                echo ? h('span', { class: 'soul' }, `Echo: ${NUM(p.echo!.pouch)} shards`) : null, world === w ? h('span', { class: 'soul' }, 'You are here') : null),
+            )
+          })),
+          p.echo?.mode === 'quantum' ? h('p', { class: 'soul' }, `Echo in ${echoPlace(this.C, p.echo)}: ${NUM(p.echo.pouch)} shards`) : null,
+        ], [this.back(T.back, back)])
+      },
+    } // prettier-ignore
+  }
+  private scroll(d: number) {
+    const s = [...document.querySelectorAll<HTMLElement>('#menu .screen:not([inert]) .scroll')][0]
+    if (!s) return false
+    const was = s.scrollTop
+    s.scrollTop += d * 110
+    return s.scrollTop !== was
+  }
+  journal(tab = 0): Screen {
+    const { app } = this
+    const nav = app.nav
+    let at = tab
+    const names = ['Memories', 'Enemies', 'Lessons']
+    const go = (i: number) => {
+      at = (i + 3) % 3
+      nav.refresh()
+    }
+    return {
+      id: 'journal', first: 'back', back: () => nav.pop('journal'), tab: (d) => go(at + d), scrub: (d) => this.scroll(d),
+      build: () => {
+        const p = this.P
+        const body =
+          at === 0
+            ? Object.values(this.C.worlds).map((w) => p.memories.includes(w.id)
+              ? h('div', null, h('h3', null, w.name), h('p', { class: 'quiet' }, STORY[w.id]?.memory ?? ''))
+              : h('div', { class: 'quiet' }, h('h3', null, w.id === 'reaper' ? '???' : w.name), h('p', null, w.id === 'reaper' ? 'A sealed door hides this one.' : w.id === 'nadir' ? 'It rests with the last guardian.' : 'Not found yet.')))
+            : at === 1
+              ? [...Object.values(this.C.enemies).map((e) => this.foe(e.id, p.bestiary.includes(e.id))), ...Object.values(this.C.bosses).map((b) => p.bestiary.includes(b.id)
+                ? h('div', null, h('h3', null, b.name), h('p', { class: 'quiet' }, `Guardian of ${this.C.worlds[b.id]?.name}. ${b.hp} health in ${b.phases.length} phases: ${(STORY[b.id]?.phases ?? []).join(', ')}.`))
+                : h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, b.id === 'reaper' ? 'Unknown.' : `Waits in ${this.C.worlds[b.id]?.name}.`)))]
+              : LESSONS.map((l) => h('div', null, h('h3', null, l.title), h('p', { class: 'quiet' }, ...app.hud.rich(l.text), p.hints.includes(l.id) ? '  ✓' : '')))
+        const threads = p.threads ? h('p', { class: 'brass' }, `${p.threads} gold thread${p.threads > 1 ? 's' : ''} in the constellation`) : null
+        return this.panel('Journal', '', this.tabs(names, at, go), [h('div', { class: 'scroll col', style: { gap: '22px' } }, ...body, at === 0 ? threads : null),
+          p.titles.length && at === 1 ? h('p', { class: 'brass' }, `Titles: ${p.titles.join(', ')}`) : null], [this.back()])
+      },
+    } // prettier-ignore
+  }
+  private foe(id: string, known: boolean) {
+    const d = this.C.enemies[id]!
+    const t = ENEMY[id]
+    if (!known || !t)
+      return h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, 'Defeat one to learn its habits.'))
+    return h(
+      'div',
+      null,
+      h('h3', null, t.name),
+      h('p', null, t.tell),
+      h('p', { class: 'quiet' }, `${t.safe} ${d.hp} health, ${d.damage} damage, ${d.drop} shards.`),
+    )
+  }
+
+  // Settings
+
+  settings(tab = 0): Screen {
+    const { app } = this
+    const nav = app.nav
+    const before = JSON.parse(JSON.stringify(app.settings)) as Settings
+    const s = JSON.parse(JSON.stringify(app.settings)) as Settings
+    app.apply(s)
+    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content']
+    let at = tab
+    let ctx: Context = 'game'
+    let wait: { a: string; slot: number } | null = null
+    let packNote = ''
+    const go = (i: number) => {
+      at = (i + names.length) % names.length
+      wait = null
+      nav.refresh()
+      nav.refocus()
+    }
+    const dirty = () => JSON.stringify(s) !== JSON.stringify(before)
+    const keep = async () => {
+      nav.pop('settings')
+      await app.keepSettings(s)
+      app.hud.toast('Settings saved')
+      if (nav.top?.id === 'title') nav.refresh()
+    }
+    const undo = () => {
+      if (String(s.packs) !== String(before.packs))
+        app.useContent(baseContent(app.packs.filter((q) => before.packs.includes(q.id))))
+      app.apply(before)
+      nav.pop('settings')
+      if (nav.top) nav.refresh()
+    }
+    const change = () => {
+      app.apply(s)
+      nav.refresh()
+    }
+    const save = () =>
+      this.btn(
+        { key: 'save', label: 'Save settings', why: dirty() ? undefined : 'Nothing has changed.' },
+        () => void keep(),
+      )
+    const slider = (key: 'master' | 'music' | 'effects' | 'ambience' | 'shake' | 'flash', label: string) => {
+      const el = h('div', { class: 'btn slide', tabindex: '0', role: 'slider', 'data-key': key, 'data-adjust': '', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(s[key]) },
+        h('i', { class: 'mark', 'aria-hidden': 'true' }), h('span', { class: 'lab' }, label), h('span', { class: 'bar' }, h('i', { style: { width: `${s[key]}%` } })), h('span', { class: 'val' }, String(s[key]))) // prettier-ignore
+      const set = (v: number) => {
+        const n = Math.max(0, Math.min(100, Math.round(v / 5) * 5))
+        if (n === s[key]) return
+        s[key] = n
+        app.apply(s)
+        app.audio.ui('Move')
+        el.setAttribute('aria-valuenow', String(n))
+        ;(el.querySelector('.bar i') as HTMLElement).style.width = `${n}%`
+        el.querySelector('.val')!.textContent = String(n)
+        // The page is not rebuilt while a slider is dragged, so the Save row is brought up to date by itself.
+        el.closest('.panel')?.querySelector('[data-key=save]')?.replaceWith(save())
+      }
+      el.addEventListener('adjust', (e) => set(s[key] + 5 * (e as CustomEvent<number>).detail))
+      el.addEventListener('pointerdown', (e) => {
+        const bar = el.querySelector('.bar')!.getBoundingClientRect()
+        const at = (x: number) => set((100 * (x - bar.left)) / bar.width)
+        if (e.clientX < bar.left - 12) return
+        at(e.clientX)
+        const mv = (m: PointerEvent) => at(m.clientX)
+        const up = () => {
+          removeEventListener('pointermove', mv)
+          removeEventListener('pointerup', up)
+        }
+        addEventListener('pointermove', mv)
+        addEventListener('pointerup', up)
+      })
+      return el
+    }
+    const pick = <K extends keyof Settings>(key: K, label: string, opts: [Settings[K], string][], note = '') => {
+      const i = Math.max(
+        0,
+        opts.findIndex((o) => o[0] === s[key]),
+      )
+      const set = (d: number) => {
+        s[key] = opts[(i + d + opts.length) % opts.length]![0]
+        change()
+      }
+      const b = this.btn({ key: String(key), label, note: `◂ ${opts[i]![1]} ▸` }, () => set(1))
+      if (note) b.querySelector('.lab')!.append(h('small', { class: 'why' }, note))
+      b.dataset.adjust = ''
+      b.addEventListener('adjust', (e) => {
+        app.audio.ui('Move')
+        set((e as CustomEvent<number>).detail)
+      })
+      return b
+    }
+    const onOff: [boolean, string][] = [[false, 'Off'], [true, 'On']] // prettier-ignore
+    const pages: (() => HTMLElement[])[] = [
+      () => [
+        slider('master', 'Master volume'),
+        slider('music', 'Music'),
+        slider('effects', 'Effects'),
+        slider('ambience', 'Ambience'),
+        pick('mute', 'Mute', onOff),
+        pick('captions', 'Captions', onOff),
+        pick('musicCues', 'Caption music changes', onOff),
+      ],
+      () => [
+        pick('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Warnings and collision edges are identical at every level'),
+        pick('fps', 'Frame rate', [[0, 'Display rate'], [60, '60'], [30, '30']]), pick('fullscreen', 'Fullscreen', onOff, 'F11 also switches at any time'),
+      ], // prettier-ignore
+      () => [
+        pick('text', 'Text size', [[100, '100%'], [125, '125%'], [150, '150%']], 'At 150% the detailed ledger moves to the pause menu'), pick('contrast', 'High contrast', onOff),
+        pick('calm', 'Reduced motion', onOff, 'Removes shake, flashes, parallax and drifting particles'), slider('shake', 'Screen shake'), slider('flash', 'Flash strength'),
+        pick('glideToggle', 'Press again to glide', onOff, 'Replaces holding the jump control'), pick('autoAim', 'Grapple auto-aim', onOff, 'When off, a direction is required'),
+      ], // prettier-ignore
+      () => [
+        h('p', { class: 'quiet' }, 'Assists never lock progress, unlocks or story.'),
+        pick('rate', 'Action speed', [[100, '100%'], [85, '85%'], [70, '70%']]), pick('half', 'Halve incoming damage', onOff, 'Rounded up, at least 1'),
+      ], // prettier-ignore
+      () => [
+        h('div', { class: 'row' }, this.btn({ key: 'ctx-game', label: 'Gameplay', on: ctx === 'game' }, () => { ctx = 'game'; nav.refresh() }), this.btn({ key: 'ctx-menu', label: 'Menus', on: ctx === 'menu' }, () => { ctx = 'menu'; nav.refresh() }),
+          this.btn({ key: 'ctx-reset', label: 'Restore defaults' }, () => { Object.assign(s, ctx === 'game' ? { game: defaults().game } : { menu: defaults().menu }); change() })),
+        ...Object.keys(s[ctx]).map((a) => h('div', { class: 'row' }, h('span', { class: 'what' }, ctx === 'game' ? ACTION[a as Action] : MENUS[a as keyof typeof MENUS]),
+          ...[0, 1, 2].map((slot) => {
+            const code = (s[ctx] as Record<string, [string, string, string]>)[a]![slot]!
+            const on = wait?.a === a && wait.slot === slot
+            return this.btn({ key: `b-${a}-${slot}`, label: on ? (slot === 2 ? 'Press a button…' : 'Press a key…') : keyName(code) }, () => { wait = { a, slot }; nav.refresh() })
+          }))),
+        h('p', { class: 'quiet' }, 'Two keys and one controller button per action. Delete clears a control. Hold Escape for two seconds to restore the menu controls.'),
+      ], // prettier-ignore
+      () => this.packs(s, before, (n) => {
+        packNote = n
+        nav.refresh()
+      }, packNote), // prettier-ignore
+    ]
+    return {
+      id: 'settings', first: 'master', tab: (d) => go(at + d),
+      back: () => {
+        if (wait) {
+          wait = null
+          nav.refresh()
+        } else if (dirty()) nav.push({
+          id: 'keep', over: true, first: 'yes', back: () => nav.pop('keep'),
+          build: () => this.panel('Keep these settings?', 'slim', null, [], [
+            this.btn({ key: 'yes', label: 'Keep' }, () => { nav.pop('keep'); void keep() }), this.btn({ key: 'no', label: 'Discard changes' }, () => { nav.pop('keep'); undo() }), this.btn({ key: 'stay', label: T.cancel }, () => nav.pop('keep')),
+          ]),
+        })
+        else undo()
+      },
+      raw: (code, pad) => {
+        if (!wait) return false
+        const { a, slot } = wait
+        if (pad !== (slot === 2)) return code === 'Escape' ? ((wait = null), nav.refresh(), true) : pad
+        if (code === 'Escape' && !['pause', 'back'].includes(a)) {
+          wait = null
+          nav.refresh()
+          return true
+        }
+        const put = code === 'Delete' ? '' : code
+        const hit = clash(s, ctx, a, slot, put)
+        wait = null
+        if (hit) {
+          const other = ctx === 'game' ? ACTION[hit.action as Action] : MENUS[hit.action as keyof typeof MENUS]
+          nav.push(this.confirm(`${keyName(put)} is already used`, [`It belongs to “${other}”. Swapping gives that action the old control.`], 'Swap', () => { assign(s, ctx, a, slot, put, true); change() }, false))
+        } else {
+          if (!assign(s, ctx, a, slot, put, false)) app.hud.toast('This action needs at least one control')
+          change()
+        }
+        return true
+      },
+      build: () => this.panel(T.settings, 'wide', null, [this.tabs(names, at, go), this.list(...pages[at]!())], [
+        save(), this.btn({ key: 'cancel', label: T.cancel }, undo),
+      ]),
+    } // prettier-ignore
+  }
+
+  // Content packs
+
+  async readPacks(raw: string | null): Promise<Pack[]> {
+    if (!raw) return []
+    try {
+      const base = baseContent()
+      return (JSON.parse(raw) as unknown[]).flatMap((x) => checkPack(x, base).pack ?? [])
+    } catch {
+      return []
+    }
+  }
+  private packs(s: Settings, before: Settings, say: (t: string) => void, note: string): HTMLElement[] {
+    const { app } = this
+    const live = !!app.G.run
+    const store = () => app.store.backend.setMeta('packs', JSON.stringify(app.packs))
+    return [
+      h('p', { class: 'quiet' }, 'Packs add alternative lessons and trials to circles two to nine. They are data only and cannot run code. A pack is tested by completing its rooms with starter equipment before it can be used.'),
+      live ? h('p', null, 'A change now affects only rooms you have not reached. Rooms you have entered stay as they are.') : null,
+      ...app.packs.map((p) => {
+        const on = s.packs.includes(p.id)
+        const turn = async () => {
+          const ids = on ? s.packs.filter((x) => x !== p.id) : [...s.packs, p.id]
+          const why = await app.usePacks(ids, before)
+          if (!why) s.packs = ids
+          app.apply(s)
+          if (!why && live) before.packs = ids
+          say(why || (live ? `${p.id} is ${on ? 'off' : 'on'} for the rooms ahead.` : ''))
+        }
+        return h('div', { class: 'row' },
+          this.btn({ key: `pack-${p.id}`, label: p.id, note: `${p.rooms.length} room${p.rooms.length > 1 ? 's' : ''} · ${on ? 'On' : 'Off'}`, on }, () => {
+            if (live) app.nav.push(this.confirm(`Turn ${p.id} ${on ? 'off' : 'on'} for the rooms ahead?`, ['The current rooms, your progress and any Echo stay unchanged.'], on ? 'Turn off' : 'Turn on', () => void turn(), false))
+            else void turn()
+          }),
+          this.btn({ key: `drop-${p.id}`, label: 'Remove', cls: 'mini', why: on ? 'Turn it off first.' : undefined }, async () => {
+            app.packs = app.packs.filter((q) => q.id !== p.id)
+            await store()
+            say(`${p.id} removed.`)
+          }))
+      }),
+      this.btn({ key: 'pack-add', label: 'Import a pack' }, async () => {
+        const text = await this.pick()
+        if (!text) return
+        let raw: unknown
+        try {
+          raw = JSON.parse(text)
+        } catch {
+          return say('This file is not valid JSON.')
+        }
+        const r = checkPack(raw, baseContent(), text.length)
+        if (!r.pack) return say(r.reports.filter((x) => x.level === 'error').slice(0, 4).map((x) => `${x.path}: ${x.message}`).join('\n'))
+        say(`Testing the ${r.pack.rooms.length} room${r.pack.rooms.length > 1 ? 's' : ''} in ${r.pack.id}…`)
+        const w = await proveInWorker(r.pack)
+        if (w) return say(`${r.pack.id} was not installed. ${w}`)
+        if (s.packs.includes(r.pack.id)) return say(`Turn ${r.pack.id} off before replacing it.`)
+        app.packs = [...app.packs.filter((q) => q.id !== r.pack!.id), r.pack]
+        await store()
+        say(`${r.pack.id} is installed. Turn it on to use it.`)
+      }),
+      note ? h('p', { role: 'status', style: { whiteSpace: 'pre-line' } }, note) : null,
+    ].filter((x) => x !== null) // prettier-ignore
+  }
+
+  // Sanctuary and shafts
+
+  bell(): Screen {
+    const { app } = this
+    const back = app.closeAsk
+    return {
+      id: 'bell', clear: true, first: 'ring', back,
+      build: () => {
+        const R = app.G.run!
+        const n = bankable(this.C, app.G)
+        const st = derive(this.C, app.G)
+        const w = geoFor(this.C, R, R.ord)!.room.world
+        const heal = st.thumb ? Math.min(st.maxHp - R.hp, Math.ceil(0.2 * st.maxHp)) : 0
+        return this.panel('The bell', 'slim', art('bell', 84), [
+          h('p', null, h('b', { class: 'brass num' }, `Secure ${NUM(n)}`), ` • Carry ${NUM(R.pouch - n)}`),
+          h('p', { class: 'quiet' }, `${Math.round(st.bank * 100)}% of your pouch survives any defeat. Each bell rings once per descent.`),
+          heal > 0 ? h('p', { class: 'hurt' }, `Restores ${heal} health`) : null,
+          R.mode === 'campaign' && !this.P.tethers.includes(w) ? h('p', { class: 'soul' }, `Sets a tether: later descents can begin in ${this.C.worlds[w]!.name}.`) : null,
+        ], [
+          this.btn({ key: 'ring', label: 'Ring' }, async () => {
+            const r = await app.act({ type: 'ring' }, `${NUM(n)} shards secured`)
+            if (r.ok) app.unpause()
+          }),
+          this.back('Leave', back),
+        ])
+      },
+    } // prettier-ignore
+  }
+  broker(): Screen {
+    const { app } = this
+    const nav = app.nav
+    let at = 0
+    const go = (i: number) => {
+      at = (i + 2) % 2
+      nav.refresh()
+    }
+    return {
+      id: 'broker', first: 'u0', back: app.closeAsk, tab: (d) => go(at + d),
+      build: () => {
+        const p = this.P
+        const R = app.G.run!
+        const st = derive(this.C, app.G)
+        const now = (i: number, n: number) => [`${this.C.catalog.controller.hp + n} health`, `+${12 * n}% damage`, `+${15 * n}% shards`, `${Math.round(((78 * (1 - 0.08 * n)) / 120) * 1000)} ms dash cooldown`][i] ?? ''
+        const rows = at === 0
+          ? this.C.catalog.upgrades.map((u, i) => {
+            const own = p.ranks[i]!
+            const cost = price(u.base, u.growth, own)
+            const full = own >= u.max
+            return this.btn({ key: `u${i}`, label: `${u.name} ${own}/${u.max}`, note: full ? 'Complete' : `${NUM(cost)} shards`, why: full ? 'Already at its highest rank.' : p.secured < cost ? `Needs ${NUM(cost - p.secured)} more secured shards. ${now(i, own)} → ${now(i, own + 1)}` : undefined }, async () => {
+              const r = await app.act({ type: 'rank', i, owned: own }, `${u.name} raised to ${own + 1}`)
+              if (r.ok) nav.refresh()
+            })
+          })
+          : this.C.catalog.blessings.map(([name, cost, effect], i) => {
+            const why = R.blessings.includes(name) ? 'Active until this descent ends.' : R.pouch < cost ? `Needs ${NUM(cost - R.pouch)} more carried shards. ${effect}` : name === 'Glass Chalice' && st.maxHp <= 1 ? 'Your health cannot go lower.' : undefined
+            return this.btn({ key: `u${i}`, label: name, note: `${NUM(cost)} shards`, on: R.blessings.includes(name), why }, async () => {
+              const r = await app.act({ type: 'blessing', i }, `${name} received`)
+              if (r.ok) nav.refresh()
+            })
+          })
+        rows.forEach((b, i) => {
+          if (b.getAttribute('aria-disabled')) return
+          const own = p.ranks[i]!
+          const cost = at === 0 ? price(this.C.catalog.upgrades[i]!.base, this.C.catalog.upgrades[i]!.growth, own) : this.C.catalog.blessings[i]![1]
+          const left = (at === 0 ? p.secured : R.pouch) - cost
+          b.querySelector('.lab')!.append(h('small', { class: 'why' }, at === 0 ? `${now(i, own)} → ${now(i, own + 1)}. Leaves ${NUM(left)}` : `${this.C.catalog.blessings[i]![2]}. Leaves ${NUM(left)}`))
+        })
+        return this.panel('The broker', '', this.tabs(['Upgrades', 'Blessings'], at, go), [
+          h('div', { class: 'row spread' }, h('span', null, 'Secured ', h('b', { class: 'brass num' }, NUM(p.secured))), h('span', null, 'Carried ', h('b', { class: 'brass num' }, NUM(R.pouch)))),
+          h('p', { class: 'quiet' }, at === 0 ? 'Upgrades are permanent and use secured shards.' : 'Blessings use carried shards and last until this descent ends.'),
+          this.list(...rows),
+        ], [this.back('Leave', app.closeAsk)])
+      },
+    } // prettier-ignore
+  }
+  forge(): Screen {
+    const { app } = this
+    const nav = app.nav
+    return {
+      id: 'forge', first: `f-${app.G.run!.weapon}`, back: app.closeAsk,
+      build: () => {
+        const p = this.P
+        const R = app.G.run!
+        return this.panel('The forge', '', h('span', null, 'Secured ', h('b', { class: 'brass num' }, NUM(p.secured))), [this.list(...WEAPONS.map((w) => {
+          const d = this.C.weapons[w]
+          const own = p.weapons.includes(w)
+          const on = R.weapon === w
+          const [a, b, c] = d.windActiveRecovery
+          const line = `Damage ${d.damage} · Reach ${d.reach} m · Timing ${a}/${b}/${c} ticks · ${d.super}`
+          const el = this.btn({ key: `f-${w}`, label: d.name, on, note: on ? 'Equipped' : own ? 'Equip' : `Forge and equip · ${NUM(d.cost)}`, why: on ? line : !own && p.secured < d.cost ? `Needs ${NUM(d.cost - p.secured)} more secured shards. ${line}` : undefined }, async () => {
+            const r = await app.act({ type: 'weapon', id: w }, own ? `${d.name} equipped` : `${d.name} forged`)
+            if (r.ok) nav.refresh()
+          })
+          if (!el.getAttribute('aria-disabled')) el.querySelector('.lab')!.append(h('small', { class: 'why' }, line, own ? '' : `. Leaves ${NUM(p.secured - d.cost)}`))
+          return el
+        })), h('p', { class: 'quiet' }, 'Relics can also be changed here, from the loadout.')], [
+          this.btn({ key: 'relics', label: 'Loadout' }, () => nav.push(this.loadout(() => { nav.pop('loadout'); nav.refresh() }))), this.back('Leave', app.closeAsk),
+        ])
+      },
+    } // prettier-ignore
+  }
+  altar(): Screen {
+    const { app } = this
+    return {
+      id: 'altar', first: 'leave', back: app.closeAsk,
+      build: () => {
+        const R = app.G.run!
+        const [o, i] = R.askAt.split(':').map(Number)
+        const q = geoFor(this.C, R, o!)!.props.find((x) => x.i === i)!
+        const a = this.C.catalog.altars.find((x) => x.name === q.p)!
+        const twice = R.altars.includes(a.name)
+        return this.panel(`Altar of the ${a.name}`, 'slim', art('altar', 90), [
+          this.facts([['Health', `${R.hp} → ${R.hp - a.hp}`], ['Shards', `+${NUM(a.shards)}`], ['Effect', twice ? 'Already held, shards only' : `${a.effect} until this descent ends`]]),
+          this.P.tainted ? null : h('p', { class: 'quiet' }, 'The first bargain also teaches relics to turn inside out.'),
+        ], [
+          this.btn({ key: 'offer', label: 'Offer', danger: true, why: R.hp <= a.hp ? `Needs more than ${a.hp} health.` : undefined }, async () => {
+            const r = await app.act({ type: 'offer' }, 'The altar accepts')
+            if (r.ok) app.unpause()
+          }),
+          this.btn({ key: 'leave', label: 'Walk away' }, app.closeAsk),
+        ])
+      },
+    } // prettier-ignore
+  }
+  gate(): Screen {
+    const { app } = this
+    return {
+      id: 'gate', first: 'leave', back: app.closeAsk,
+      build: () => this.panel('The Unstruck Hour', 'slim', art('reflection', 90), [h('p', { class: 'hurt' }, T.gate), h('p', { class: 'quiet' }, 'The mirror opens once per descent. Victory returns you to this spot.')], [
+        this.btn({ key: 'enter', label: 'Enter', danger: true }, async () => {
+          const r = await app.act({ type: 'reaper' })
+          if (r.ok) app.unpause()
+        }),
+        this.btn({ key: 'leave', label: 'Leave' }, app.closeAsk),
+      ]),
+    } // prettier-ignore
+  }
+
+  // Drafts
+
+  private card(d: Draft): { name: string; effect: string; pic: string; kind: string } {
+    if (d.kind === 'effect') {
+      const e = EFFECTS[d.id]!
+      return { name: e[0], effect: e[1], pic: EFFECT_ART[d.id]!, kind: 'Loop effect' }
+    }
+    const r = this.C.catalog.relics.find((x) => x.id === d.id)!
+    return {
+      name: `${d.taint ? 'Reversed ' : ''}${r.name}`,
+      effect: `${r.effect}${d.taint ? '. +10% weapon damage, 12 ticks less protection' : ''}`,
+      pic: RELIC_ART[d.id]!,
+      kind: 'Relic',
+    }
+  }
+  draft(): Screen {
+    const { app } = this
+    const nav = app.nav
+    return {
+      id: 'draft', first: 'c0', back: () => nav.push(this.confirm('Leave this choice for later?', ['The same three cards will be waiting.'], 'Suspend', () => void app.suspend(), false)),
+      build: () => {
+        const R = app.G.run!
+        return this.panel('Choose one', 'wide', h('span', { class: 'quiet' }, 'Lasts until the next guardian falls'), [h('div', { class: 'three' }, ...(R.offer ?? []).map((d, i) => {
+          const c = this.card(d)
+          return h('div', { class: 'card' }, h('span', { class: 'pic' }, art(c.pic, 170)), h('h3', null, c.name), h('p', { class: 'quiet' }, `${c.effect}.`), h('p', null, c.kind === 'Relic' ? 'Lent free of charge' : c.kind),
+            this.btn({ key: `c${i}`, label: 'Look closer' }, () => nav.push({
+              id: 'pick', over: true, first: 'take', back: () => nav.pop('pick'),
+              build: () => this.panel(c.name, 'slim', art(c.pic, 100), [h('p', null, `${c.effect}.`), h('p', { class: 'quiet' }, `Carried through the next guardian. It takes no relic points.${R.gift ? ` It replaces ${this.card(R.gift).name}.` : ''}`)], [
+                this.btn({ key: 'take', label: 'Take this card' }, async () => {
+                  const r = await app.act({ type: 'draft', i }, `${c.name} taken`)
+                  if (r.ok) app.unpause()
+                }),
+                this.back(),
+              ]),
+            })))
+        }))])
+      },
+    } // prettier-ignore
+  }
+  /** Reaper reward, with the relic editor because the choice still costs capacity. */
+  boon(): Screen {
+    const { app } = this
+    const nav = app.nav
+    const R = app.G.run!
+    let equip = R.equip.map((e) => ({ ...e }))
+    const take = (i: number, d: Draft | undefined) => ({
+      id: 'boonEdit', first: 'take', back: () => nav.pop('boonEdit'),
+      build: () => {
+        const why = checkEquip(this.C, app.G, equip, d ?? null)
+        const cur = d && equip.find((e) => e.id === d.id)
+        const c = d && this.card(d)
+        return this.panel(c?.name ?? 'Continue', '', c ? art(c.pic, 90) : null, [
+          c && d ? h('p', null, `${c.effect}. Kept for the rest of this descent.`) : h('p', null, 'There is nothing left to choose.'),
+          d ? this.btn({ key: 'toggle', label: cur && cur.taint === !!d.taint ? 'Equipped' : 'Not equipped', on: !!cur && cur.taint === !!d.taint, note: `${this.C.catalog.relics.find((r) => r.id === d.id)!.cost} pt` }, () => {
+            const on = cur && cur.taint === !!d.taint
+            equip = equip.filter((e) => e.id !== d.id)
+            if (!on) equip.push({ id: d.id, taint: !!d.taint })
+            nav.refresh()
+          }) : null,
+          this.list(...this.relics(equip, (e) => {
+            equip = e
+            nav.refresh()
+          })),
+        ], [
+          this.btn({ key: 'take', label: 'Accept and return', why: why || undefined }, async () => {
+            const r = await app.act({ type: 'boon', i, equip }, d ? `${c!.name} is yours` : '')
+            if (r.ok) app.unpause()
+          }),
+          this.back(),
+        ])
+      },
+    }) satisfies Screen // prettier-ignore
+    return {
+      id: 'boon', first: 'c0', back: () => nav.push(this.confirm('Leave this choice for later?', ['The same cards will be waiting.'], 'Suspend', () => void app.suspend(), false)),
+      build: () => {
+        const offer = R.offer ?? []
+        return this.panel('The Reaper yields', 'wide', h('span', { class: 'quiet' }, 'Lasts for this descent'), [
+          offer.length ? h('div', { class: 'three' }, ...offer.map((d, i) => {
+            const c = this.card(d)
+            return h('div', { class: 'card' }, h('span', { class: 'pic' }, art(c.pic, 170)), h('h3', null, c.name), h('p', { class: 'quiet' }, `${c.effect}.`), this.btn({ key: `c${i}`, label: 'Look closer' }, () => nav.push(take(i, d))))
+          })) : this.btn({ key: 'c0', label: 'Continue' }, () => nav.push(take(0, undefined))),
+        ])
+      },
+    } // prettier-ignore
+  }
+
+  // Ends of a run
+
+  phaseChoice(): Screen {
+    const { app } = this
+    return {
+      id: 'phase', first: 'retry', back: () => {},
+      build: () => this.panel(T.breaks, 'slim', null, [h('p', null, 'The shell you rang still holds its note. The last phase can be tried again exactly as it began.')], [
+        this.btn({ key: 'retry', label: 'Retry phase' }, () => void app.retryPhase()),
+        this.btn({ key: 'end', label: 'End run' }, () => void app.endRun()),
+      ]),
+    } // prettier-ignore
+  }
+  private ledgerRows(s: Summary): [string, Kid][] {
+    return [
+      ['Depth', METRES(s.depth)], ['Place', s.place], ['Time', DURATION(s.ticks)], ['Defeated', NUM(s.kills)], ['Best Resonance', `×${s.peak.toFixed(2)}`],
+      ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(s.secured)}`)], ['Left behind', h('span', { class: s.lost ? 'hurt' : '' }, NUM(s.lost))],
+      ...(s.recovery ? [['Echo waits in', h('span', { class: 'soul' }, s.recovery)] as [string, Kid]] : []),
+    ] // prettier-ignore
+  }
+  summary(s: Summary): Screen {
+    const { app } = this
+    const nav = app.nav
+    const e = this.P.echo
+    return {
+      id: 'summary', clear: true, first: 'retry', back: () => app.toTitle(),
+      build: () => this.panel(s.how === 'dead' ? T.breaks : T.retired, '', null, [this.facts(this.ledgerRows(s))], [
+        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start })),
+        s.mode === 'quantum' && e?.mode === 'quantum' ? this.btn({ key: 'recover', label: 'Recover floor' }, () => void app.begin({ mode: 'quantum', start: e.ord, seed: e.seed })) : null,
+        this.btn({ key: 'prepare', label: 'Tether map' }, () => nav.push(this.prepare(s.mode))),
+        this.btn({ key: 'title', label: 'Title' }, () => app.toTitle()),
+      ]),
+    } // prettier-ignore
+  }
+  victory(): Screen {
+    const { app } = this
+    const R = app.G.run!
+    return {
+      id: 'victory', clear: true, first: 'seed', back: () => {},
+      build: () => this.panel(T.delivered, '', h('span', { class: 'brass' }, `Campaign complete${this.P.clears > 1 ? ` ×${this.P.clears}` : ''}`), [this.facts([
+        ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Best Resonance', `×${R.stats.peak.toFixed(2)}`],
+        ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(R.stats.banked)}`)], ['Carried', NUM(R.pouch)],
+      ]), h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
+        this.btn({ key: 'seed', label: 'Enter the seed' }, () => void app.enterSeed()),
+        this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => void app.audio.story('homecoming'))),
+        this.btn({ key: 'title', label: 'Return to title' }, () => app.nav.push(this.confirm('End this descent?', [`${NUM(R.pouch)} carried shards stay below. Quantum remains open from the title.`], 'End descent', () => void app.finish()))),
+      ]),
+    } // prettier-ignore
+  }
+
+  credits(back: () => void): Screen {
+    let y = 420
+    let hold = false
+    let raf = 0
+    let last = 0
+    const roll = h('div')
+    const run = (t: number) => {
+      raf = requestAnimationFrame(run)
+      const dt = last ? Math.min(0.1, (t - last) / 1000) : 0
+      last = t
+      if (!hold) y -= 32 * dt
+      if (y < -roll.offsetHeight) return back()
+      roll.style.transform = `translateY(${y}px)`
+    }
+    raf = requestAnimationFrame(run)
+    return {
+      id: 'credits', first: 'hold', back, onClose: () => cancelAnimationFrame(raf),
+      scrub: (d) => {
+        y -= d * 90
+        y = Math.min(420, y)
+        return true
+      },
+      build: () => {
+        roll.replaceChildren(
+          h('h2', null, T.title), h('p', { class: 'quiet' }, `Version ${this.app.version}`),
+          ...notices.roles.flatMap(([a, b]) => [h('h3', null, a!), h('p', { class: 'quiet' }, b!)]),
+          h('h3', null, 'Open-source software'), ...notices.packages.map((p) => h('p', { class: 'quiet' }, `${p.name} ${p.version} · ${p.license}`)),
+          h('h3', null, 'License notices'), ...notices.packages.map((p) => h('pre', null, `${p.name} ${p.version}\n\n${p.text}`)),
+          h('h3', null, 'Thank you for listening'),
+        )
+        return this.panel(T.credits, '', null, [h('div', { class: 'roll' }, roll)], [this.btn({ key: 'hold', label: 'Pause or continue' }, () => (hold = !hold)), this.back(T.back, back)])
+      },
+    } // prettier-ignore
+  }
+  /** Used by the map to describe the present location in endless play. */
+  static secret = REAPER_ORD
+}

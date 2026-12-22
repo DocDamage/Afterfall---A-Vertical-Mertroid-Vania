@@ -1,0 +1,53 @@
+{
+  "name": "vertical-vania",
+  "productName": "Vertical Vania",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A courier descends a bell-haunted well with one beat of silence.",
+  "scripts": {
+    "dev": "vite",
+    "desktop:dev": "tauri dev",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "node tools/lint.mjs",
+    "test": "vitest run",
+    "validate": "node tools/validate.ts",
+    "assets": "node tools/assets.ts",
+    "assets:release": "node tools/assets.ts --release",
+    "replay": "node tools/replay.ts",
+    "witness": "node tools/witness.ts",
+    "e2e": "node tools/e2e.ts",
+    "soak": "node tools/soak.ts",
+    "build": "tsc --noEmit -p . && vite build && node tools/media.mjs",
+    "build:shell": "tsc --noEmit -p . && vite build --outDir dist-shell",
+    "preview": "vite preview",
+    "verify": "node tools/verify.mjs",
+    "desktop:build": "tauri build",
+    "desktop:test": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "release:check": "node tools/verify.mjs --release",
+    "pack": "node tools/pack.ts",
+    "perf": "node tools/perf.ts",
+    "chains": "node tools/chains.ts",
+    "desktop:play": "node tools/desktop.ts"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
+    "eslint": "10.17.0",
+    "fake-indexeddb": "6.2.9",
+    "jsdom": "31.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@dimforge/rapier2d-compat": "0.21.0",
+    "@tauri-apps/api": "2.13.0",
+    "three": "0.188.0",
+    "zod": "4.6.7"
+  }
+}
