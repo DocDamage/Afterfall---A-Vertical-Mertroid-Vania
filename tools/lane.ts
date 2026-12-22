@@ -111,7 +111,7 @@ export class Lane {
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
     // Screenshots and a busy test machine can cause gaps that pause play by design. Those pauses are counted and closed.
     await this.ev(
-      `(() => { let n = app.stalls; setInterval(() => { if (app.stalls > n && app.nav.top?.id === 'pause') { n = app.stalls; app.unpause() } }, 10) })()`,
+      `(() => { let n = app.stalls; setInterval(() => { if (app.stalls > n && ['pause', 'practice'].includes(app.nav.top?.id)) { n = app.stalls; app.unpause() } }, 10) })()`,
     )
   }
   key(k: string) { return this.page.keyboard.press(k, { delay: 20 }) } // prettier-ignore
@@ -208,7 +208,7 @@ export class Lane {
             used = 0
           }
           // A long gap pauses the game by design. The driver plays on and the lane reports how often it happened.
-          if (app.nav.top?.id === 'pause' && !app.busy) app.unpause()
+          if (['pause', 'practice'].includes(app.nav.top?.id) && !app.busy) app.unpause()
           const it = q[0]
           if (busy || !it || Array.isArray(it) || app.busy) return
           if (it.type === 'exit') {
