@@ -1,5 +1,5 @@
 # Expects this folder to be the root of the repository. In a larger repository, move this file to the top and set
-# defaults.run.working-directory. The media in public/ is about 1.4 GB and should be stored with Git LFS.
+# defaults.run.working-directory. The media in public/ is about 2.7 GB and should be stored with Git LFS.
 name: build
 on:
   push:

@@ -20,3 +20,16 @@ None recorded.
 - A chain ended when a dash, slide or grapple was cancelled out of a hit.
 - A room pack with errors could still be tested and listed as valid. A valid pack was never found by its test descent, so none could be installed.
 - The shade behind the status display ended in a hard line in tall windows.
+
+### Found and fixed while adding Afterfall
+- The Station kept the title music after a quick resume, because its sounds opened after the place was announced. Found by playing the packaged program.
+- Leaving the music room left the Station silent.
+- Walking onto a lift did not board it.
+- An invader of Heavenfall that had been brought down did not stay down, because the ordinary stagger overwrote its timer.
+- Saves with expansion progress were refused when read.
+- Hints of the expansion could not be read over bright rooms.
+- Changing the language left old words in the status display.
+- Endless play kept every input since the start in memory.
+- Skipping an event was accepted when none was ahead.
+- Picture pieces, practice routes, single steps, letting an event pass and starting a puzzle again existed in the rules or the content but had no page.
+- The tests of the desktop program took a minute because one of them unpacked a long song. They take 12 seconds now.

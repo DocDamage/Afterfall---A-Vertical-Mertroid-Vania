@@ -30,13 +30,34 @@ Choices made where the plan was silent or two documents disagreed.
 - In windows taller than 16:9 the view shows more of the shaft. In wider windows it shows more of the walls.
 
 ## Desktop
-- Media is about 1.4 GB, so it ships beside the program and arrives through a read-only `media` protocol. Only plain file names with known endings are served.
+- Media is about 1 GB after packing, so it ships beside the program and arrives through a read-only `media` protocol. Only plain file names with known endings are served.
 - One running copy is enforced with a locked file in the app data folder, because the lock also protects the saves when a second copy starts at the same moment.
 - The installer is per user and unsigned. No signing credentials were supplied and none were requested.
 - The Windows installer may fetch WebView2 from Microsoft on computers that lack it. The game itself opens no connection.
 
 ## Technology
 - TypeScript is pinned to 6.0.3 because typescript-eslint does not support 7.
-- `game/public` is about 1.4 GB. Vite does not copy it. `tools/media.mjs` mirrors changed files into the build.
+- `game/public` is about 2.7 GB with the expansion. Vite does not copy it. `tools/media.mjs` mirrors changed files into the build.
 - Saves compare generation and commit number inside the storage transaction, so an old window is refused.
 - Route proofs are input recordings found by a search over the real simulation (`src/world/prover.ts`). They prove that a room can be cleared with starter equipment. They say nothing about human difficulty.
+
+## Afterfall
+- The rules of the expansion sit in `src/afterfall` and are called through `src/sim/hooks.ts`. The supplied modules are kept byte for byte in `src/afterfall/kit`, `src/audio/afterfall.js`, `src/view/animation.js` and `src/view/story.js`.
+- A descent without the letter has no expansion state at all. That is what keeps every recording of 1.0.0 valid.
+- A save from before is copied, read back and compared before the first save in the new format. If the copy fails, nothing new is written.
+- New actions take only free keys. A player who has changed nothing gets R, T, G and F, because the keys named in the chapters (Q and E) already belong to the Super and to Interact. The settings page offers the written keys and lets the player decide who keeps them.
+- The four original weapons keep their original courier drawings. The finished motion exports are used for the eight new weapons, all swaps and executions.
+- Texts are looked up by their English source text instead of invented keys. `npm run strings` lists them and finds two meanings under one text.
+- In the ferry annex the three mooring rings take the place of the two plain hooks of the room until they are linked, and the ninety ticks between rings count only while no rope is in hand.
+- In the Unwritten Library a wrong mirrored door leads back to the entry once on a visit to a floor. After that the way is open, so nobody is held there by guessing.
+- Forms, weapon techniques and executions rest in Sanctuaries and in the Station, so nothing can be spent by accident in a safe room.
+- The lantern moth shows a faint seal near a hidden entrance once six letters are home. This is how the hidden symbols of the lantern were read.
+- Iri's face in conversations comes from the supplied opening painting, because the portrait set holds the residents only.
+- Furniture of the Station and small props without a supplied drawing are painted in code in the same colors.
+- The side reward of a Quantum floor uncovers one quarter of the painting of that world in the archive. No new picture was made for it.
+- Practice follows a route by the names of the attacks and never presses anything for the player.
+- The package holds no speech, so there is no speech slider.
+- Sound in the Windows package is packed without loss and unpacked by the program. The files in `public` and in the web build stay as supplied.
+- The first studies of the expansion package (`actors/` and `manifest.json`) are not shipped. The finished exports replace them.
+- A recording of input stops after 120,000 changes, so endless play does not collect memory without limit.
+- No playable place lies above the bridge. Ascension ends there and Heavenfall opens no way up.
