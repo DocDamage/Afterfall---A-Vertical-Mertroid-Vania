@@ -225,6 +225,7 @@ function stepGuard(S: S) {
   }
   const g = a.guard
   if (!g) return
+  g.t++
   P.ab = P.db = 0
   P.parryT = Math.max(2, g.n - g.t + 1)
   if (g.t >= g.n) {
@@ -532,8 +533,8 @@ export function act(S: S, I: Intent): boolean {
       say(S, `form.${a.s.active}`)
     } else say(S, 'form.fail', P.x, P.y, a.s.charge)
   }
-  tryGuard(S, I)
   stepGuard(S)
+  tryGuard(S, I)
   stepTech(S)
   if (a.ammo && I.pressed & BIT.hook) {
     I.pressed &= ~BIT.hook

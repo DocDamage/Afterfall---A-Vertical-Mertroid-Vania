@@ -1,6 +1,5 @@
-import { bits } from './kit/rules.ts'
 import { danger, directive, moveAt, readStyle } from './kit/fields.ts'
-import { awardSeal } from './kit/rules.ts'
+import { awardSeal, bits, D } from './kit/rules.ts'
 import { BIT } from '../input/frame.ts'
 import { sweepArena } from '../sim/boss.ts'
 import { strikeBox, moveDamage, threaten, type Contact } from '../sim/combat.ts'
@@ -132,8 +131,6 @@ export function stepHidden(S: S, out: Contact[]) {
   if (h.t >= h.n) nextTurn(S, b, h)
 }
 const r3 = (x: number) => Math.round(x * 1000) / 1000 + 0
-
-import { D } from './kit/rules.ts'
 const PATS = new Map(D.patterns.map((p) => [p.id, p]))
 export const patternOf = (id: string) => PATS.get(id)
 

@@ -141,7 +141,7 @@ export function stepFloor(S: S, fire: boolean) {
     if (!q.trail.length) q.trail.push({ x: 0, y: -4 + HY + 0.02 })
   }
   const r = evolve(q, {
-    at: me, face: P.face, threshold, cross, trigger: fire, safe: (p) => fits(S, p.x, at(S, p.y)) && sweepFree(p),
+    at: me, face: P.face, threshold, cross, trigger: fire && !(q.rule === 'void' && me.y > -2 - HY), safe: (p) => fits(S, p.x, at(S, p.y)) && sweepFree(p),
     ...(touch === undefined ? {} : { touch }),
   }) // prettier-ignore
   if (q.rule === 'memory') {
@@ -370,6 +370,13 @@ const LAW: Record<string, (S: S, x: FloorX, r: Result, touch: number | undefined
     const { R, P } = S
     const me = local(S)
     const row = target(S, 1).y
+    // The loom records this segment. It decides the shelves and the chute of the next one.
+    for (const e of S.ev) {
+      if (e.kind === 'jump' && e.id !== 'drop' && e.id !== 'hook') {
+        x.jumps++
+        if (x.jumps <= 3) say(S, 'loom.shelf', P.x, P.y, x.jumps)
+      } else if (e.kind === 'dash' && ++x.dashes === 1) say(S, 'loom.chute', P.x, P.y)
+    }
     if (x.n === 0 && x.jumps > 0) got(S, x)
     if (x.n === 1 && P.dash && Math.abs(me.y - row - HY) < 2.6 && Math.abs(P.x) < 0.6) got(S, x)
     if (x.n === 2 && x.anchorUse) got(S, x)
@@ -435,6 +442,8 @@ export function floorSups(S: S, out: Sup[]) {
     }
     if (!x) continue
     const q = x.q
+    // The floor may be the neighbour of the present room.
+    const T = { geo: g } as S
     const add = (k: string, x0: number, x1: number, y: number, mat = 'arch') =>
       out.push({ key: `${s.ord}:${k}`, x0: Math.max(-14, x0), x1: Math.min(14, x1), y: g.top + y, mat, ord: s.ord, i: 300 }) // prettier-ignore
     if (rule === 'void') {
@@ -447,12 +456,12 @@ export function floorSups(S: S, out: Sup[]) {
     } else if (rule === 'life') {
       if (Math.floor(q.time / 720) % 3 === 0)
         for (let i = 0; i < 3; i++) {
-          const c = cocoon(S, i)
+          const c = cocoon(T, i)
           if (x.cocoon[i]! > 0) add(`bud${i}`, c.x - 1.5, c.x + 1.5, c.y)
         }
     } else if (rule === 'paint') {
       if (q.freeze > q.time) {
-        const [b, c] = [target(S, 0), target(S, 1)]
+        const [b, c] = [target(T, 0), target(T, 1)]
         add('merge', Math.min(b.x, c.x), Math.max(b.x, c.x), Math.max(b.y, c.y))
       }
     } else if (rule === 'memory') {

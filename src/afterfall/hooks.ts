@@ -432,7 +432,10 @@ export const hooks: Hooks = {
     P.air = Math.max(P.air, 1)
   },
   hookable(S, ord) {
-    const x = S.R.af!.fx
+    const a = S.R.af!
+    const x = a.fx
+    // The mooring rings take the place of the two plain hooks until they are linked.
+    if (a.puz?.id === 'ferry' && !a.puz.done) return false
     return !(x && x.ord === ord && x.q.rule === 'paint' && !(x.q.bits & 4))
   },
   extraHooks(S) {

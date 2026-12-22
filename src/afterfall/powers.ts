@@ -104,11 +104,18 @@ export function stepAnnex(S: S) {
         if (!(q.bits & (1 << i))) {
           q.bits |= 1 << i
           q.n++
+          q.low[i] = 1
           say(S, 'puzzle.step', P.hook!.x, P.hook!.y, i + 1)
         }
         q.t = 91
-        P.hookCd = 0
       } else if (q.bits && q.bits !== 7 && P.sup !== null) return failPuzzle(S)
+      // Letting go of a ring for the first time makes the hook ready again. The same ring gives this only once.
+      if (!h)
+        for (let i = 0; i < 3; i++)
+          if (q.low[i] === 1) {
+            q.low[i] = 2
+            P.hookCd = 0
+          }
       if (q.bits === 7) q.t = Math.max(q.t, 2)
       if (q.bits === 7 && P.sup === S.geo.plats.at(-1)!.key) return solve(S)
       break
@@ -182,6 +189,8 @@ export function selecting(S: S, I: Intent): boolean {
   const q = R.af!.puz
   if (!q || q.id !== 'mint' || q.sel === 0) return false
   const i = q.sel - 1
+  // The press that picked the weight up must not put it down again.
+  if (q.low[0] === R.tick) I.pressed &= ~(BIT.interact | BIT.jump)
   if (I.pressed & BIT.left) q.pan[i] = -1
   if (I.pressed & BIT.right) q.pan[i] = 1
   if (I.pressed & (BIT.interact | BIT.jump)) {
@@ -207,6 +216,8 @@ export function annexPrompt(S: S, dry = false): Ask | null {
       if (dry && (id === 'mint' || id === 'ash')) return { i: 910 + i, kind: id === 'mint' ? 'af.weight' : 'af.page', x: m.x, y: m.y }
       if (id === 'mint') {
         q.sel = i + 1
+        q.t = 0
+        q.low[0] = S.R.tick
         say(S, 'weight.pick', m.x, m.y, i + 1)
         return null
       }

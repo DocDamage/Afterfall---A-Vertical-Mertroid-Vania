@@ -190,11 +190,9 @@ export function modeRoom(S: S, first: boolean) {
   if (!ch) return
   ch.back = JSON.stringify({ hp: R.hp })
   if (ch.mode === 'ascent') {
+    if (S.geo.room.id === 'bridge') standAt(S, 0, S.geo.plats.at(-1)!.y)
+    if (S.geo.room.role !== 'boss') R.cam = R.pcam = P.y + 4
     R.af!.stat = { x: P.x, y: P.y }
-    if (S.geo.room.id === 'bridge') {
-      standAt(S, 0, S.geo.plats.at(-1)!.y)
-      R.cam = R.pcam = P.y + 5
-    }
   }
   if (ch.mode === 'style' && first) arenaStart(S)
   if (ch.mode === 'infinite') ch.arena = Math.max(ch.arena, loopOf(R.ord))
@@ -211,6 +209,15 @@ export function modeTransit(S: S): boolean {
   if (ch.practice === 'boss') {
     if (down && !R.ask) R.ask = 'af.drill'
     return true
+  }
+  if (ch.practice && R.mode === 'campaign' && R.route.length === 1) {
+    // A practice room is one room. Its lower edge leads back to its entry.
+    if (P.y < S.geo.bottom + 0.5) {
+      const at = S.geo.props.find((p) => p.kind === 'entry' || p.kind === 'start')
+      standAt(S, at?.x ?? 0, at?.fy ?? S.geo.plats[0]!.y)
+      R.cam = R.pcam = P.y - 3
+    }
+    return S.geo.room.role !== 'sanctuary'
   }
   if (ch.mode === 'rush') {
     if (down && !R.ask) {

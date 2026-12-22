@@ -13,8 +13,8 @@ import type { GameState } from '../sim/types.ts'
 import { REAPER_ORD } from './route.ts'
 
 const { left: L, right: R, up: U, down: D, jump: J, strike: X, dash: H, hook: K, super: Z, interact: E } = BIT
-type Seg = [number, number]
-interface Node { G: GameState; prior: number; parent: Node | null; segs: Item[]; score: number; hurt: number; key: string } // prettier-ignore
+export type Seg = [number, number]
+export interface Node { G: GameState; prior: number; parent: Node | null; segs: Item[]; score: number; hurt: number; key: string } // prettier-ignore
 
 export const clone = <T>(v: T): T => cp(v) as T
 function cp(v: unknown): unknown {
@@ -54,16 +54,18 @@ function macros(n: Node, fight: boolean, N: number): Seg[][] {
   return out
 }
 
-export interface Goal { name: string; done: (G: GameState) => boolean; score: (G: GameState) => number; fight: boolean; limit: number } // prettier-ignore
+export interface Goal { name: string; done: (G: GameState) => boolean; score: (G: GameState) => number; fight: boolean; limit: number; more?: (n: Node, N: number) => Seg[][] } // prettier-ignore
 
 /** Runs one goal from a node to its first success. */
-export function solve(C: Content, root: Node, goal: Goal, width: number, N = 10): Node | null {
+export function solve(C: Content, root: Node, goal: Goal, width: number, N = 10, near?: (n: Node) => void): Node | null {
   let beam = [root]
   const hp0 = root.G.run!.hp
   for (let depth = 0; depth < goal.limit; depth++) {
     const next: Node[] = []
     for (const n of beam) {
-      for (const segs of macros(n, goal.fight, N)) {
+      const list = macros(n, goal.fight, N)
+      if (goal.more) list.push(...goal.more(n, N))
+      for (const segs of list) {
         const G = clone(n.G)
         let prior = n.prior
         let win = false
@@ -104,12 +106,13 @@ export function solve(C: Content, root: Node, goal: Goal, width: number, N = 10)
       beam.push(n)
       if (beam.length >= width) break
     }
+    near?.(beam[0]!)
   }
   return null
 }
 
 /** Travel distance to the room's lower edge around surfaces that cannot be dropped through. */
-function field(C: Content, G: GameState, ord: number): (x: number, y: number) => number {
+export function field(C: Content, G: GameState, ord: number): (x: number, y: number) => number {
   const r = G.run!
   const g = geoFor(C, r, ord)!
   const open = r.rooms[ord]?.lock === 2
