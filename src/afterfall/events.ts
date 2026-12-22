@@ -265,13 +265,16 @@ function feathers(S: S, list: Contact[]) {
     f.py = f.y
     f.hp = f.max
     if (f.hurtT > 0) f.hurtT--
-    if (f.calm > 0) {
+    const until = R.af!.feint[`down:${f.id}`] ?? 0
+    if (until > R.act) {
       // Grounded and harmless.
-      f.calm--
       f.mode = 'stagger'
       f.y = Math.max(f.sy + 0.55, f.y - 12 * DT)
-      if (f.calm === 0) say(S, 'feather.rise', f.x, f.y)
       return
+    }
+    if (until > 0) {
+      delete R.af!.feint[`down:${f.id}`]
+      say(S, 'feather.rise', f.x, f.y)
     }
     if (i === turn && at >= 0 && at < 162) {
       if (at === 0) {
@@ -306,9 +309,14 @@ function feathers(S: S, list: Contact[]) {
 export function pogoed(S: S, f: Foe) {
   const e = S.R.af!.ev
   if (f.tag !== 'feather' || !e || e.state !== 'on') return
-  f.calm = 180
+  // The stagger of the original rules overwrites its own timers right after this, so the fall has one of its own.
+  S.R.af!.feint[`down:${f.id}`] = S.R.act + 180
   say(S, 'feather.down', f.x, f.y)
-  if (push(e.ids, `f${f.seq}`) && ++e.n >= e.need) win(S)
+  if (!push(e.ids, `f${f.seq}`) || ++e.n < e.need) return
+  win(S)
+  // Both have been grounded. They take off and never come back.
+  for (const x of S.R.foes) if (x.tag === 'feather') say(S, 'feather.leave', x.x, x.y)
+  S.R.foes = S.R.foes.filter((x) => x.tag !== 'feather')
 }
 
 /** Reads the finished tick: marked kills and noises. */

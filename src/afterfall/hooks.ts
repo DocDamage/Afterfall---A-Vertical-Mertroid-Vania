@@ -535,7 +535,8 @@ export const hooks: Hooks = {
     const role = S.geo.room.role
     if (!modeIs(S, 'style')) a.s.style = 0
     if (first && role === 'combat') a.s.masteryPaid = 0
-    if (first && k.pend.length && role !== 'sanctuary') grow(S)
+    // Walking on from one room to the next completes it. A lift ride or a fresh start does not.
+    if (first && a.at >= 0 && R.ord === a.at + 1) grow(S)
     const [w, part] = plain(S.geo.room.id).split('.')
     if (part === 'lesson' && w && story(S)) push(k.found, w)
     enterCircle(S)

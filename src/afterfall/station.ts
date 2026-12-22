@@ -46,6 +46,18 @@ export function stepLifts(S: S): boolean {
   let moved = false
   for (const i of [0, 1] as const) {
     const key = `${R.ord}:lift${i}`
+    const plate = S.geo.top + liftY(a.lift[i])
+    // The plate rests a finger above the floor, so walking onto it is one small step.
+    if (
+      a.lifting[i] === 0 &&
+      P.sup !== null &&
+      P.sup !== key &&
+      Math.abs(P.x - LIFT_X[i]) < 1.9 &&
+      Math.abs(P.y - HY - plate) < 0.1
+    ) {
+      P.sup = key
+      P.y = plate + HY
+    }
     const on = P.sup === key
     const by = Math.abs(P.x - LIFT_X[i]) < 2.2
     const low = P.y - HY < S.geo.top + LOFT - 1

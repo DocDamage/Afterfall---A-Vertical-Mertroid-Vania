@@ -2,7 +2,8 @@
  * Finds or checks playable input recordings for the expansion.
  *   node tools/after-witness.ts [part...]   search in parallel and write tools/fixtures/after
  *   node tools/after-witness.ts --only id   search one job
- *   node tools/after-witness.ts --check     replay the stored recordings and compare the final state
+ *   node tools/after-witness.ts --check     replay the stored recordings, compare the final state and prove their goal
+ *   node tools/after-witness.ts --refresh   keep every recording that still proves its goal and store its new final state
  * A job starts from a legal save. The search only presses buttons and answers screens.
  */
 import { spawn } from 'node:child_process'
@@ -129,7 +130,8 @@ function progress(G: GameState): number {
   return Math.max(p.n, [0, 1, 2].filter((i) => p.bits & (1 << i)).length) * 2 + (p.t > 0 ? 1 : 0)
 }
 
-interface Job { id: string; make: () => GameState; plan: (w: Walk) => void } // prettier-ignore
+/** `proof` is what the finished recording has to show, whatever else changed. */
+interface Job { id: string; make: () => GameState; plan: (w: Walk) => void; proof: (G: GameState) => boolean } // prettier-ignore
 /** One search in progress. Every method only adds inputs or answers. */
 class Walk {
   node: Node
@@ -284,11 +286,13 @@ function noteGoal(id: string, n: number): Goal {
   }
 } // prettier-ignore
 
+const here = (G: GameState) => G.run!.rooms[G.run!.ord]!.tid
 export function jobs(): Job[] {
   const out: Job[] = []
   D.branches.forEach((b, i) => {
     out.push({
       id: `annex-${b.id}`,
+      proof: (G) => G.af!.p.letters.includes(b.id) && G.af!.p.doors.includes(b.id) && here(G) === `${b.to}.lesson`,
       make: () => {
         const G = start(i)
         G.profile.tethers = [`${b.from}.vault`]
@@ -323,6 +327,7 @@ export function jobs(): Job[] {
     })
     out.push({
       id: `climb-${b.id}`,
+      proof: (G) => G.run!.ord > G.run!.route.indexOf(`return.${b.id}`),
       make: () => {
         const M = start(0)
         M.profile.clears = 1
@@ -341,6 +346,7 @@ export function jobs(): Job[] {
     for (const n of [0, 1, 2, 3])
       out.push({
         id: `floor-${w.id}-${n}`,
+        proof: (G) => G.run!.ord === n + 1 && G.af!.notes.includes(`${w.id}.${n}`),
         make: () => {
           const M = start(0)
           M.profile.quantum = true
@@ -370,6 +376,7 @@ export function jobs(): Job[] {
   for (const b of D.bosses)
     out.push({
       id: `arena-${b.id}`,
+      proof: (G) => G.run!.boss?.mode === 'dead' && G.run!.af!.tally.deaths === 0,
       make: () => {
         const M = start(0)
         return newDrill(C, M, { kind: 'boss', id: `hidden.${b.id}`, run: 'proof', seed: 77 })
@@ -394,7 +401,7 @@ if (process.argv[1]?.endsWith('after-witness.ts')) {
   const args = process.argv.slice(2)
   const all = jobs()
   mkdirSync(DIR, { recursive: true })
-  if (args.includes('--check')) {
+  if (args.includes('--check') || args.includes('--refresh')) {
     let bad = 0
     for (const j of all) {
       const f = `${DIR}${j.id}.json`
@@ -406,7 +413,12 @@ if (process.argv[1]?.endsWith('after-witness.ts')) {
       const t = JSON.parse(readFileSync(f, 'utf8')) as Trace
       let ok = false
       try {
-        ok = t.rev === C.revision && stateDigest(play(C, t)) === t.digest
+        const G = play(C, t)
+        ok = j.proof(G) && t.rev === C.revision && stateDigest(G) === t.digest
+        if (!ok && args.includes('--refresh') && j.proof(G)) {
+          writeFileSync(f, JSON.stringify({ ...t, rev: C.revision, digest: stateDigest(G) }) + '\n')
+          ok = true
+        }
       } catch (e) {
         console.log(String(e))
       }
