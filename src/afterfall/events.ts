@@ -17,11 +17,13 @@ export const circleOf = (S: S) => {
 }
 const part = (S: S) => plain(S.geo.room.id).split('.')[1] ?? ''
 
-/** The event that waits in the next circle, for the warning in the Sanctuary. */
+/** The event that waits in the next circle, for the warning in the Sanctuary and at the lever above it. */
 export function forecast(S: S): (typeof D.events)[number] | null {
+  const { R } = S
   const k = S.G.af!
-  if (!k.lever || !story(S) || part(S) !== 'rest') return null
-  const here = circleOf(S)
+  const at = R.ord < SIDE ? R.ord : (R.af!.stack[0]?.ord ?? -1)
+  const [here = '', role] = plain(R.rooms[at]?.tid ?? '').split('.')
+  if (!k.lever || !story(S) || R.mode !== 'campaign' || role !== 'rest') return null
   const to = CIRCLES[CIRCLES.indexOf(here) + 1]
   if (!to || k.legs.includes(to) || ordOf(S, `${to}.lesson`) < 0) return null
   const leg = k.leg + 1

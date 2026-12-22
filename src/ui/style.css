@@ -1203,6 +1203,21 @@ body[dir='rtl'] .extra .style {
   border: 1px solid var(--bronze);
   border-radius: 6px;
 }
+/* Practice keeps the floor in sight, so its page hangs from the top. */
+.photo .strip.high {
+  top: 40px;
+  bottom: auto;
+  width: 32em;
+  max-width: calc(100% - 144px);
+  max-height: calc(100% - 80px);
+  overflow: auto;
+}
+.photo .strip.high .row > .btn {
+  flex: 1 1 13em;
+}
+.photo .strip.high .row {
+  flex-wrap: wrap;
+}
 
 body.contrast .talk .words,
 body.contrast .choices .card,

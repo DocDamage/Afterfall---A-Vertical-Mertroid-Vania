@@ -4,6 +4,7 @@ import { play, stateDigest, type Trace } from '../../src/input/trace.ts'
 import { patternOf, reachAt, thresholds } from '../../src/afterfall/bosses.ts'
 import { canFight, moveAt } from '../../src/afterfall/kit/fields.ts'
 import { quantumWorld } from '../../src/afterfall/kit/rules.ts'
+import { floorDoor, hiddenSign } from '../../src/afterfall/floors.ts'
 import { LAWS } from '../../src/afterfall/words.ts'
 import { refAt } from '../../src/world/route.ts'
 import { startRun } from '../../src/meta/profile.ts'
@@ -95,6 +96,20 @@ describe('hidden guardians', () => {
     const seven = { seals: D.bosses.slice(0, 7).map((b) => b.id), letters: [] }
     expect(canFight('god', seven, { ...f, loop: 9 })).toBe(false)
     expect(canFight('god', seven, { ...f, loop: 10 })).toBe(true)
+  })
+  test('a closed entrance has a sign for the lantern, and no sign once it is open', () => {
+    const at = (w: string, open: string[]) => {
+      const L = drill('world', w)
+      L.k.hidden = open
+      return [0, 1, 2, 3].map((n) => {
+        L.a.fx!.n = n
+        return [hiddenSign(L.ctx())?.id, floorDoor(L.ctx())?.id]
+      })
+    }
+    const none = [undefined, undefined]
+    expect(at('fractal', [])).toEqual([none, none, none, ['archivist', undefined]])
+    expect(at('fractal', ['archivist'])).toEqual([none, none, none, [undefined, 'archivist']])
+    expect(at('garden', [])).toEqual([none, none, none, none])
   })
   test('every pattern warns for its full time, locks its aim and only then hurts', () => {
     const seen = new Set<string>()

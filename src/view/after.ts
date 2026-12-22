@@ -1,6 +1,6 @@
 import { reachAt, hiddenId, SPINES } from '../afterfall/bosses.ts'
 import { currents, HUNT, live, stallAt } from '../afterfall/events.ts'
-import { blossom, cocoon, floorDoor, HAND, hands, realDoor, reefSolid, springPad, target } from '../afterfall/floors.ts'
+import { blossom, cocoon, floorDoor, HAND, hands, hiddenSign, realDoor, reefSolid, springPad, target } from '../afterfall/floors.ts'
 import { rail } from '../afterfall/hooks.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
 import { annexOf, latchAt, latchOpen, liftAt } from '../afterfall/pocket.ts'
@@ -616,6 +616,13 @@ export class AfterView {
     if (h && v.onView(h.y)) {
       v.object('reflection', h.x, h.y + 1.6, 3.2)
       v.kit('ring', h.x, h.y + 1.6, 3.6, 3.6, { tint: CORAL, a: 0.8 })
+    }
+    const s = growth(S.G.af!.p).tier >= 3 ? hiddenSign(S) : null
+    const near = s ? 1 - Math.hypot(S.P.x - s.x, S.P.y - s.y - 1.6) / 9 : 0
+    if (s && near > 0) {
+      const a = Math.min(1, near * 2)
+      v.kit('glow', s.x, s.y + 1.7, 4.4, 4.4, { tint: AMBER, a: 0.4 * a, add: 1 })
+      this.obj(`seal.${s.id}`, s.x, s.y + 1.7, 2.6, { t: 0 }, { gray: 0.6, tint: AMBER, a: 0.75 * a })
     }
   } // prettier-ignore
 
@@ -1571,7 +1578,9 @@ export class AfterView {
     if (tier >= 2) {
       const l = latchAt(S)
       const h = floorDoor(S)
-      const c = [l && !latchOpen(S, l.branch) ? { x: l.x, y: l.fy + 1.5 } : null, h ? { x: h.x, y: h.y + 1.5 } : null]
+      const s = hiddenSign(S)
+      const sign = s && { x: s.x, y: s.y + 1.7 }
+      const c = [l && !latchOpen(S, l.branch) ? { x: l.x, y: l.fy + 1.5 } : null, h ? { x: h.x, y: h.y + 1.5 } : null, tier >= 3 ? sign : null]
       hint = c.find((q) => !!q && Math.hypot(q.x - x, q.y - y) < 8) ?? null
     }
     if (hint) {

@@ -5,7 +5,7 @@ import type { App } from '../../src/app/app.ts'
 import { MemoryBackend } from '../../src/save/backend.ts'
 import type { GameState } from '../../src/sim/types.ts'
 import type { Screen } from '../../src/ui/nav.ts'
-import { full, story } from './util.ts'
+import { drill, full, story } from './util.ts'
 
 Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
   get(this: HTMLElement) {
@@ -147,7 +147,94 @@ test('U a challenge starts beside the story and the story waits untouched', asyn
 test('U names from a file are shown as text, never as markup', () => {
   at(story(0, 'station').G)
   app.after.ui.board(() => {})
+  open(app.screens.journal())
+  expect(keys()).toContain('archive')
   open(app.screens.note('About your saves', ['<img src=x onerror=alert(1)>']))
   expect(top().querySelector('img')).toBeNull()
   expect(words()).toContain('<img src=x')
+})
+
+test('U an event that is on its way can be let pass from the Sanctuary, once', async () => {
+  const S = story(5, '', (G) => Object.assign(G.af!, { lever: true, leg: 0, cycle: 70, legs: ['limbo'] }))
+  at(S.G)
+  app.phase = 'playing'
+  open(app.screens.pause())
+  audit('pause')
+  expect(words()).toMatch(/Let .+ pass/)
+  await click('pass')
+  expect(app.G.af!.skip).toBe(1)
+  expect(keys()).not.toContain('pass')
+  expect((await app.act({ type: 'af', do: 'skipEvent' })).ok).toBe(false)
+}) // prettier-ignore
+test('U practice has its own pause page: single steps, Soul, weapons, and nothing reaches the save', async () => {
+  const S = story(6)
+  at(S.G)
+  app.phase = 'playing'
+  const before = JSON.parse(JSON.stringify(app.main)) as GameState
+  await app.after.startDrill({ kind: 'training', id: 'training' })
+  await flush()
+  app.pause()
+  audit('practice')
+  const R = () => app.G.run!
+  // The room holds for a moment after an arrival, so the first steps only count that down.
+  for (let i = 0; i < 40; i++) app.nudge()
+  const act = R().act
+  const x = R().p.x
+  app.sampler.keyDown('KeyD')
+  app.sampler.keyDown('Enter')
+  await click('step')
+  expect(R().act).toBe(act + 1)
+  for (let i = 0; i < 20; i++) app.nudge()
+  expect(R().p.x).toBeGreaterThan(x)
+  expect(top().className).toContain('s-practice')
+  await click('soul')
+  expect(R().af!.ch!.endless).toBe(true)
+  const { primary, reserve } = R().af!.s
+  app.nav.top!.back!()
+  app.pause()
+  await click('first')
+  expect(app.where).toBe('drill')
+  expect(R().af!.s.primary).not.toBe(primary)
+  expect(R().af!.s.reserve).toBe(reserve)
+  app.pause()
+  await click('leave')
+  expect(app.where).toBe('')
+  expect(app.main).toEqual(before)
+}) // prettier-ignore
+test('U a jump key that confirms a menu row does not jump in the next step', async () => {
+  at(story(6).G)
+  app.phase = 'playing'
+  await app.after.startDrill({ kind: 'training', id: 'training' })
+  await flush()
+  app.pause()
+  for (let i = 0; i < 40; i++) app.nudge()
+  app.sampler.keyDown('Space')
+  app.nudge()
+  app.nudge()
+  expect(app.G.run!.p.sup).not.toBeNull()
+})
+
+test('U a floor or an annex can be started again from the pause menu, a plain room cannot', async () => {
+  const has = async (S: { G: GameState }) => {
+    at(S.G)
+    app.phase = 'playing'
+    open(app.screens.pause())
+    audit('pause')
+    return keys().includes('reset')
+  }
+  expect(await has(story(6))).toBe(false)
+  const A = story(3, 'annex.bellspring', (G) => {
+    G.af!.p.letters = []
+    G.af!.p.doors = []
+    G.af!.p.choices = {}
+  })
+  A.go(200, {}, 0, (r) => !!r.a.puz)
+  expect(await has(A)).toBe(true)
+  const Q = drill('world', 'clock')
+  Q.a.ch = null
+  expect(await has(Q)).toBe(true)
+  app.G.run!.af!.fx!.q.energy = 0
+  await click('reset')
+  expect(app.G.run!.af!.fx!.q.energy).toBe(2)
+  expect(app.nav.open).toBe(false)
 })

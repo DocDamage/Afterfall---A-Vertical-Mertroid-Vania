@@ -561,11 +561,12 @@ export function readCode(text: string): { mode: string; rev: string; seed: numbe
 
 // Practice clones
 
-export interface Drill { kind: 'training' | 'boss' | 'room' | 'world'; id: string; phase?: number; run: string; seed?: number } // prettier-ignore
+export interface Drill { kind: 'training' | 'boss' | 'room' | 'world'; id: string; phase?: number; run: string; seed?: number; arms?: [first: string, second: string] } // prettier-ignore
 /** A detached copy for training, rematches and portals. The original is never written. */
 export function newDrill(C: Content, main: GameState, o: Drill): GameState {
   const G: GameState = { profile: copy(main.profile), run: null, af: copy(main.af!) }
   G.profile.echo = null
+  if (o.arms) [G.af!.primary, G.af!.reserve] = o.arms as [Keep['primary'], Keep['reserve']]
   const ch = newChallenge('practice', o.run, o.seed ?? 1)
   ch.practice = o.kind === 'boss' ? 'boss' : o.kind === 'training' ? 'training' : 'portal'
   const quantum = o.kind === 'world'

@@ -1,7 +1,6 @@
 import { expect, test, vi } from 'vitest'
 import type { Voice } from '../../src/audio/verticalAudio.js'
-import { story } from './util.ts'
-import { F } from './util.ts'
+import { F, story } from './util.ts'
 
 const log: string[] = []
 let open = () => {}
@@ -32,7 +31,7 @@ vi.mock('../../src/audio/after.ts', async (load) => {
     },
   }
 })
-vi.mock('../../src/audio/jukebox.ts', () => ({ Jukebox: class {} }))
+const { Jukebox } = await import('../../src/audio/jukebox.ts')
 const { Director } = await import('../../src/audio/director.ts')
 const mix = { master: 80, music: 80, effects: 80, ambience: 80, mute: false }
 const turn = () => new Promise((r) => setTimeout(r, 0))
@@ -69,4 +68,24 @@ test('going back to the title before the sound is open leaves the title music', 
   })
   expect(all.split('open')[1]).toBe('')
   expect(all).toContain('world surface')
+})
+test('the music room mutes layers, plays one alone and brings the others back', async () => {
+  const mixes: string[] = []
+  const bank = {
+    score: [{ id: 'station', title: 'Station', loopEnd: 48000 }],
+    current: null, stop() {}, play: async (_: string, l: number[]) => void mixes.push(l.join('')), mix: (l: number[]) => void mixes.push(l.join('')),
+  } // prettier-ignore
+  const base = { manifest: { worlds: {} }, leave() {} }
+  const jam = new Jukebox(base as never, { bank, leave() {}, release() {} } as never)
+  jam.begin()
+  const L = story(8, 'station')
+  expect(jam.list(L.G).map((p) => p.id)).toEqual(['station'])
+  await jam.play('station')
+  jam.toggle(3)
+  expect(jam.alone).toBe(-1)
+  jam.solo(1)
+  expect(jam.alone).toBe(1)
+  jam.solo(1)
+  jam.end()
+  expect(mixes).toEqual(['1111', '1110', '0100', '1111'])
 })

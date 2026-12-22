@@ -6,6 +6,7 @@ import { forecast, offer } from '../afterfall/events.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
 import { journal } from '../afterfall/kit/records.ts'
 import { modeLock, readCode, shareCode, STYLE_GOAL } from '../afterfall/modes.ts'
+import { annexOf } from '../afterfall/pocket.ts'
 import { armory, able, BOSS, BRANCH, MODE, WORLD } from '../afterfall/state.ts'
 import { openStall, STALLS } from '../afterfall/station.ts'
 import type { Best, Tally } from '../afterfall/types.ts'
@@ -411,6 +412,22 @@ export class AfterScreens {
       },
     } // prettier-ignore
   }
+  /** Starts the puzzle of this room again. Absent where there is none. */
+  anew(): HTMLElement | null {
+    const { app } = this
+    const R = app.G.run
+    const a = R?.af
+    if (!R || !a || !(a.fx?.ord === R.ord || (a.puz && !a.puz.done && annexOf(context(app.C, app.G, idle()))))) return null
+    return this.btn({ key: 'reset', label: 'Begin this puzzle again', note: a.fx?.ord === R.ord ? 'Both powers return' : '' }, async () => {
+      if ((await this.send({ type: 'af', do: 'reset' })).ok) app.unpause()
+    })
+  } // prettier-ignore
+  /** Lets the event of the next circle pass by. Absent when none is on its way. */
+  pass(): HTMLElement | null {
+    const { app } = this
+    const f = app.G.run ? forecast(context(app.C, app.G, idle())) : null
+    return f && this.btn({ key: 'pass', label: `Let ${f.name} pass`, note: 'No reward' }, () => void this.put({ type: 'af', do: 'skipEvent' }, `${f.name} will pass by`))
+  } // prettier-ignore
   lever(close: () => void): Screen {
     return {
       id: 'lever', first: 'pull', back: close,
@@ -421,12 +438,13 @@ export class AfterScreens {
         return this.s.panel('Red lever', '', h('span', { class: on ? 'soul' : 'quiet' }, on ? 'Events are on' : 'Events are off'), [this.s.list(
           h('p', null, 'With the lever down, weather and strangers cross every second circle of a story descent. A Sanctuary bell warns you first, and one event can be let pass.'),
           h('p', { class: 'quiet' }, 'The first success gives a keepsake. Later ones add a stamp.'),
-          f ? h('p', { class: 'brass' }, `Next: ${f.name}`) : null,
+          f ? h('p', { class: 'brass' }, `Next: ${f.name}. ${f.warning}`) : null,
           ...D.events.map((e) => {
             const got = met.includes(e)
             return h('div', null, h('h3', null, got ? e.name : '???'), h('p', { class: 'quiet' }, got ? `${e.effect} ${e.goal}. Stamps: ${this.K.stamps[e.id] ?? 0}.` : 'Not met yet.'))
           }))], [
           this.btn({ key: 'pull', label: on ? 'Raise the lever' : 'Pull the lever' }, () => void this.put({ type: 'af', do: 'lever', on: !on }, on ? 'Events are off' : 'Events are on')),
+          this.pass(),
           this.s.back('Leave', close),
         ])
       },
@@ -567,7 +585,12 @@ export class AfterScreens {
           h('div', { class: 'bits' }, done ? 'Open' : this.K.open.includes(b.id) ? 'Latch open' : has ? 'Can be opened' : 'Sealed'),
           h('div', { class: 'bits' }, has ? `${ABILITIES[b.need]?.name}: ${ABILITIES[b.need]?.text}` : `Needs the ability of the guardian of ${w(b.source)}`,
             done && this.P.choices[b.id] !== undefined && b.id === 'bellspring' && this.P.choices[b.id] === 1 ? h('span', { class: 'soul' }, 'Second line drawn') : null))
-      }))], [this.s.back('Leave', close)]),
+      }))], [
+        this.btn({ key: 'return', label: this.app.where === 'visit' ? 'Return to the title' : 'Return to the descent' }, async () => {
+          if ((await this.send({ type: 'af', do: 'leave' })).ok && this.app.phase === 'playing') this.app.unpause()
+        }),
+        this.s.back('Leave', close),
+      ]),
     } // prettier-ignore
   }
   garden(close: () => void): Screen {
@@ -624,6 +647,7 @@ export class AfterScreens {
     const jam = app.audio.jukebox
     const end = () => {
       jam?.end()
+      if (app.G.run) app.audio.place(app.G, app.C)
       close()
     }
     jam?.begin()
@@ -634,7 +658,8 @@ export class AfterScreens {
         const cur = jam?.now
         return this.s.panel('Music room', 'wide', h('span', { class: 'quiet' }, cur ? cur.title : 'Silence'), [h('div', { class: 'two' },
           h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Heard so far'), ...list.map((c) => this.btn({ key: `c-${c.id}`, label: c.title, on: cur?.id === c.id }, () => { void jam?.play(c.id); this.nav.refresh() }))),
-          h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Layers'), ...(jam?.layers ?? []).map((l, i) => this.btn({ key: `y-${i}`, label: l.name, on: l.on, note: l.on ? 'Playing' : 'Muted' }, () => { jam?.toggle(i); this.nav.refresh() })),
+          h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Layers'), ...(jam?.layers ?? []).map((l, i) => h('div', { class: 'row' }, this.btn({ key: `y-${i}`, label: l.name, on: l.on, note: l.on ? 'Playing' : 'Muted' }, () => { jam?.toggle(i); this.nav.refresh() }),
+              jam!.layers.length < 2 || cur?.id.startsWith('base.') ? null : this.btn({ key: `z-${i}`, label: `Only ${l.name.toLowerCase()}`, on: jam!.alone === i }, () => { jam?.solo(i); this.nav.refresh() }))),
             this.btn({ key: 'loop', label: 'Repeat', on: !!jam?.loop }, () => { if (jam) jam.loop = !jam.loop; this.nav.refresh() }),
             this.btn({ key: 'play', label: jam?.paused ? 'Go on' : 'Pause', why: cur ? undefined : 'Choose a piece first.' }, () => { jam?.pause(); this.nav.refresh() }),
             this.btn({ key: 'next', label: 'Next piece', why: list.length ? undefined : 'Nothing has been heard yet.' }, () => { jam?.next(app.G); this.nav.refresh() }))),
@@ -827,6 +852,41 @@ export class AfterScreens {
           if ((await this.send({ type: 'af', do: 'round', i })).ok) app.unpause()
         })),
       ], [this.btn({ key: 'end', label: ch.score.every((v) => v >= STYLE_GOAL) ? 'Finish' : 'End the attempt' }, () => void app.after.leave())]),
+    } // prettier-ignore
+  }
+  /** Pause page of practice. Weapons change by starting the same place again. */
+  practice(): Screen {
+    const { app } = this
+    const R = app.G.run!
+    const own = armory(app.G)
+    const name = (w: string) => (w ? app.full!.weapons[w as 'scythe'].name : 'None')
+    const arm = (key: string, label: string, now: string, all: string[], put: (w: string) => [string, string]) => {
+      const turn = (d: number) => app.after.againDrill(put(all[(all.indexOf(now) + d + all.length) % all.length]!))
+      const b = this.btn(
+        { key, label, note: `◂ ${name(now)} ▸`, why: all.length < 2 ? 'You own no other weapon yet.' : undefined },
+        () => turn(1),
+      )
+      b.dataset.adjust = ''
+      b.addEventListener('adjust', (e) => turn((e as CustomEvent<number>).detail))
+      return b
+    }
+    return {
+      id: 'practice', clear: true, first: 'resume', back: () => app.unpause(),
+      build: () => {
+        const { primary: p, reserve: r } = R.af!.s
+        const full = R.af!.ch!.endless
+        const pair = (...b: HTMLElement[]) => h('div', { class: 'row' }, ...b)
+        // One step stands alone, so that a held direction cannot move the choice away from it.
+        return h('div', { class: 'photo', 'aria-label': 'Practice' }, h('div', { class: 'col strip high' }, h('h3', null, 'Practice'),
+          this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
+          this.btn({ key: 'step', label: 'One step', note: `${NUM(R.act)}` }, () => { app.nudge(); if (this.nav.top?.id === 'practice') this.nav.refresh() }),
+          h('p', { class: 'quiet' }, 'Moves time by 1/120 of a second with the controls you hold.'),
+          pair(this.btn({ key: 'soul', label: 'Unlimited Soul', on: full }, () => void this.put({ type: 'af', do: 'soul', on: !full })), this.btn({ key: 'again', label: 'Start again' }, () => app.after.againDrill())),
+          pair(this.btn({ key: 'boxes', label: 'Collision shapes', on: app.debug }, () => { app.debug = !app.debug; if (!app.debug) app.hud.diag(''); this.nav.refresh() }), this.btn({ key: 'inputs', label: 'Input history', on: app.inputs }, () => { app.inputs = !app.inputs; this.nav.refresh() })),
+          arm('first', 'First weapon', p, own.filter((w) => w !== r), (w) => [w, r]),
+          arm('second', 'Second weapon', r, ['', ...own.filter((w) => w !== p)], (w) => [p, w]),
+          pair(this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())), this.btn({ key: 'leave', label: 'Leave practice' }, () => void app.after.leaveDrill()))))
+      },
     } // prettier-ignore
   }
   drill(): Screen {

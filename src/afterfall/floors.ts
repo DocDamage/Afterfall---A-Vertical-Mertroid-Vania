@@ -515,6 +515,13 @@ export function floorRate(S: S): { rate: number; held: (f: Foe) => boolean; stil
   return { rate: 1, held: () => false, still: () => false }
 } // prettier-ignore
 /** Side entrance on the lower shelf of the last floor, 4 units right of the exit. */
+/** Where a hidden guardian waits whose condition is not met yet. Only the lantern of six letters shows it. */
+export function hiddenSign(S: S): { id: string; x: number; y: number } | null {
+  const x = S.R.af!.fx
+  if (!x || x.ord !== S.R.ord || x.n !== 3) return null
+  const b = D.bosses.find((v) => v.world === x.id)
+  return b && !S.G.af!.hidden.includes(b.id) ? { id: b.id, x: 4, y: bottom(S).y } : null
+}
 export function floorDoor(S: S): { id: string; x: number; y: number } | null {
   const x = S.R.af!.fx
   if (!x || x.ord !== S.R.ord || x.n !== 3) return null

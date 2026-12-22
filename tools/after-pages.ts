@@ -5,6 +5,8 @@
  */
 import { mkdirSync } from 'node:fs'
 import { D } from '../src/afterfall/kit/rules.ts'
+import { newDrill } from '../src/afterfall/modes.ts'
+import { fullContent } from '../src/afterfall/registry.ts'
 import { into, rich } from './after-fuzz.ts'
 import { launch } from './lane.ts'
 
@@ -15,11 +17,22 @@ const [w, h] = opt('--size', '1280x720').split('x').map(Number) as [number, numb
 const set = JSON.parse(opt('--set', '{}')) as object
 const ids = opt('--ids', '').split(',').filter(Boolean)
 
+const coming = () => {
+  const G = into(5, '', 0)
+  Object.assign(G.af!, { lever: true, leg: 0, cycle: 70, legs: ['limbo'] })
+  return G
+}
+const floor = () => {
+  const G = newDrill(fullContent(), rich(), { kind: 'world', id: 'clock', run: 'p' })
+  G.run!.af!.ch = null
+  return G
+}
 /** Every page by name and the expression that opens it. `ui`, `s`, `app` and `nav` are in reach. */
 const PAGES: [string, string][] = [
-  ...['bell', 'lever', 'desk', 'workshop', 'training', 'portal', 'map', 'garden', 'clock', 'residence', 'museum', 'research', 'music'].map(
+  ...['bell', 'lever', 'desk', 'workshop', 'training', 'portal', 'map', 'garden', 'clock', 'residence', 'museum', 'research'].map(
     (id): [string, string] => [`place-${id}`, `nav.push(ui.place('${id}', () => {}))`],
   ),
+  ['place-music', `(app.audio.start().then(() => (nav.push(ui.place('music', () => {})), app.audio.jukebox.play('station'))).then(() => nav.refresh()))`],
   ['letter', 'nav.push(ui.letter(() => {}))'],
   ['controls', 'nav.push(ui.controls(() => {}))'],
   ['arsenal', 'nav.push(ui.arsenal(() => {}))'],
@@ -47,6 +60,11 @@ const PAGES: [string, string][] = [
   ['slots', 'nav.push(s.slots())'],
   ['copies', 'nav.push(s.copies(1))'],
   ['cloud', 'nav.push(s.cloud())'],
+  // In a Sanctuary with an event on its way, in a floor with a law, and in practice.
+  ['pause-event', `(app.G = ${JSON.stringify(coming())}, nav.push(s.pause()))`],
+  ['bell-event', `(app.G = ${JSON.stringify(coming())}, nav.push(s.bell()))`],
+  ['pause-floor', `(app.G = ${JSON.stringify(floor())}, nav.push(s.pause()))`],
+  ['practice', `(app.apart = ${JSON.stringify(newDrill(fullContent(), rich(), { kind: 'boss', id: 'hidden.cathedral', run: 'p' }))}, app.where = 'drill', nav.push(s.pause()))`],
   ['title', 'app.toTitle()'],
 ] // prettier-ignore
 
@@ -81,6 +99,7 @@ await Promise.all(
           app.G = G
           app.ghost = null
           app.where = ''
+          app.apart = null
           app.resume()
           await app.view.prepare(app.G)
           app.nav.reset()

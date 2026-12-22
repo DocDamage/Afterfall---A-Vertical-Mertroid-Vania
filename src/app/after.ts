@@ -273,8 +273,8 @@ export class After {
     app.play()
   }
   private lastDrill: Omit<Drill, 'run'> | null = null
-  againDrill() {
-    if (this.lastDrill) void this.startDrill(this.lastDrill)
+  againDrill(arms = this.lastDrill?.arms) {
+    if (this.lastDrill) void this.startDrill({ ...this.lastDrill, ...(arms ? { arms } : {}) })
   }
   leaveDrill() {
     const { app } = this
@@ -646,11 +646,16 @@ export class After {
 
   // Photo mode
 
+  /** Why no picture can be taken now. Attempts that count for a record may not be stopped to look around. */
+  noPhoto() {
+    const ch = this.app.G.run?.af?.ch
+    return ch && !ch.practice && !ch.over ? 'Photo mode waits until this attempt is over.' : undefined
+  }
   photo() {
     const { app } = this
-    const R = app.G.run
-    if (!R || app.nav.open || !this.on) return
-    if (R.af?.ch && !R.af.ch.practice && !R.af.ch.over) return app.hud.toast('Photo mode waits until this attempt is over')
+    if (!app.G.run || app.nav.open || !this.on) return
+    const why = this.noPhoto()
+    if (why) return app.hud.toast(why)
     app.nav.push(this.ui.photo())
   }
 

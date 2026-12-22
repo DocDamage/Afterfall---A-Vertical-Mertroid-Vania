@@ -168,6 +168,14 @@ export class Sampler {
     if (fresh) this.prior = 0
     this.glideOn = false
   }
+  /** Ignores these controls until they are pressed again. A menu key that was just used must not act in the room. */
+  spare(codes: readonly string[]) {
+    for (const c of codes) {
+      const m = c ? this.maskOf(c, [0, 1, 2, 3]) : 0
+      this.stale |= m
+      this.latch &= ~m
+    }
+  }
   clear() {
     this.keys.clear()
     this.pads.clear()

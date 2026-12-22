@@ -574,6 +574,7 @@ export class Screens {
 
   pause(): Screen {
     const { app } = this
+    if (app.where === 'drill') return app.after.ui.practice()
     const nav = app.nav
     return {
       id: 'pause', first: 'resume', back: () => app.unpause(),
@@ -582,13 +583,16 @@ export class Screens {
         const inFight = !!R.boss && R.boss.mode !== 'dead'
         return this.panel('Paused', 'wide', h('span', { class: 'quiet' }, placeName(this.C, R)), [
           h('div', { class: 'two' },
-            h('div', { class: 'col' },
+            h('div', { class: 'scroll col', 'data-column': '' },
               this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
               this.btn({ key: 'map', label: 'Tether map' }, () => nav.push(this.map(() => nav.pop('map')))),
               this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
               this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
+              app.full && R.af ? app.after.ui.anew() : null,
+              app.full && R.af ? this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => { app.unpause(); app.after.photo() }) : null,
+              app.full && R.af ? app.after.ui.pass() : null,
               this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),
               this.btn({ key: 'retire', label: 'Retire', danger: true }, () => nav.push(this.confirm('End this descent?', [
                 `${NUM(R.pouch)} carried shards will be lost. No Echo is left behind.`, `${NUM(this.P.secured)} secured shards are kept.`,
@@ -714,7 +718,10 @@ export class Screens {
               : LESSONS.map((l) => h('div', null, h('h3', null, l.title), h('p', { class: 'quiet' }, ...app.hud.rich(l.text), p.hints.includes(l.id) ? '  ✓' : '')))
         const threads = p.threads ? h('p', { class: 'brass' }, `${p.threads} gold thread${p.threads > 1 ? 's' : ''} in the constellation`) : null
         return this.panel('Journal', '', this.tabs(names, at, go), [h('div', { class: 'scroll col', style: { gap: '22px' } }, ...body, at === 0 ? threads : null),
-          p.titles.length && at === 1 ? h('p', { class: 'brass' }, `Titles: ${p.titles.join(', ')}`) : null], [this.back()])
+          p.titles.length && at === 1 ? h('p', { class: 'brass' }, `Titles: ${p.titles.join(', ')}`) : null], [
+          app.full && app.G.af?.letter === 1 ? this.btn({ key: 'archive', label: 'Letters, goals and records' }, () => nav.push(app.after.ui.archive(() => nav.pop('archive')))) : null,
+          this.back(),
+        ])
       },
     } // prettier-ignore
   }
@@ -1032,6 +1039,7 @@ export class Screens {
           h('p', { class: 'quiet' }, `${Math.round(st.bank * 100)}% of your pouch survives any defeat. Each bell rings once per descent.`),
           heal > 0 ? h('p', { class: 'hurt' }, `Restores ${heal} health`) : null,
           R.mode === 'campaign' && !this.P.tethers.includes(w) ? h('p', { class: 'soul' }, `Sets a tether: later descents can begin in ${this.C.worlds[w]!.name}.`) : null,
+          app.full && R.af ? app.after.ui.pass() : null,
         ], [
           this.btn({ key: 'ring', label: 'Ring' }, async () => {
             const r = await app.act({ type: 'ring' }, `${NUM(n)} shards secured`)

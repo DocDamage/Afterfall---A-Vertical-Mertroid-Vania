@@ -90,6 +90,19 @@ export class Jukebox {
     this.layers[i].on = !this.layers[i].on
     if (!this.paused) this.after.bank!.mix(this.layers.map((l) => +l.on))
   }
+  /** Leaves one layer alone in the room. Asking again brings the others back. */
+  solo(i: number) {
+    if (!this.now || !this.layers[i]) return
+    if (this.old) return this.toggle(i)
+    const alone = this.alone === i
+    this.layers.forEach((l, j) => (l.on = alone || i === j))
+    if (!this.paused) this.after.bank!.mix(this.layers.map((l) => +l.on))
+  }
+  /** The only layer that plays, or -1. */
+  get alone() {
+    const on = this.layers.flatMap((l, i) => (l.on ? [i] : []))
+    return on.length === 1 ? on[0]! : -1
+  }
   /** Sources cannot be rewound, so a pause fades them out and holds their clock at zero speed. */
   pause() {
     if (!this.now) return

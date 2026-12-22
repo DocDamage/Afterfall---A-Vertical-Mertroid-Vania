@@ -9,7 +9,7 @@ import type { GameState } from '../sim/types.ts'
 import { loopOf } from '../world/route.ts'
 import { beginHidden } from './bosses.ts'
 import { shed } from './arms.ts'
-import { circleOf, offer, skipNext } from './events.ts'
+import { circleOf, offer, forecast, skipNext } from './events.ts'
 import { resetFloor } from './floors.ts'
 import { canFight } from './kit/fields.ts'
 import { buyNode, D, rescue, station } from './kit/rules.ts'
@@ -151,6 +151,7 @@ export function applyAf(G: GameState, cmd: AfCommand, C: Content): Result {
       k.lever = cmd.on
       return ok(`lever/${cmd.on ? 1 : 0}`)
     case 'skipEvent':
+      if (!R || !forecast(context(C, G, idle(R.tick)))) return no('No event is on its way.')
       skipNext(k)
       return ok(`skip/${k.leg + 1}`)
     case 'ending': {

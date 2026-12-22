@@ -37,6 +37,8 @@ export const EXPANSION = import.meta.env.VITE_AFTERFALL !== 'off'
 const AUTOSAVE = 1800
 /** Events after which play waits for a durable write. */
 const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'death'])
+/** Longest input recording that is kept in memory, well over an hour of busy play. */
+const RECORDED = 120000
 /** Expansion moments with a permanent result. */
 const KEPT = /^(rescue|seal|event\.done|mode|trophy|latch|note)\b/
 const TALES: [number, string][] = [
@@ -1001,12 +1003,21 @@ export class App {
       this.view.tidy(this.G)
     }
   }
+  /** Practice only: one single step with the controls that are held now, while the pause page stays open. */
+  nudge() {
+    if (this.where !== 'drill' || this.phase !== 'playing' || !this.G.run || !this.here) return
+    this.sampler.spare([...this.settings.menu.confirm, ...this.settings.menu.back])
+    this.tick()
+    if (this.phase !== 'playing' || this.G.run.ask || this.G.run.over) this.nav.reset()
+  }
   /** One simulation step. Returns false when play must wait. */
   private tick(): boolean {
     const G = this.G
     const R = G.run!
     const f = this.sampler.sample(R.tick + 1, R.p.sup === null)
     this.rec?.add(f.held, f.x, f.y)
+    // Endless play must not collect input forever. Past this length the recording is given up.
+    if (this.rec && this.rec.items.length > RECORDED) this.rec = null
     const ev = step(G, f, this.C)
     this.after.tick(f, ev)
     this.audio.tick(G, this.C)
