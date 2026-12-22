@@ -1,5 +1,5 @@
 import type { Content } from '../content/load.ts'
-import type { AfCommand } from '../afterfall/commands.ts'
+import { setFirst, type AfCommand } from '../afterfall/commands.ts'
 import type { BaseWeapon } from '../content/schema.ts'
 import { idle } from '../input/frame.ts'
 import { context, credit, emit, geoFor, HY, refresh, type S } from '../sim/kit.ts'
@@ -26,7 +26,7 @@ export type Command =
   | { type: 'settle' }
   | { type: 'phase' }
   | { type: 'retire' }
-  | { type: 'descend' }
+  | { type: 'descend'; expanded?: boolean }
   | { type: 'finish' }
   | { type: 'hint'; id: string }
   | { type: 'assist'; rate: number; assist: boolean; noAim: boolean }
@@ -200,6 +200,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       }
       p.weapon = cmd.id
       R.weapon = cmd.id
+      if (G.af) setFirst(G, cmd.id)
       return done(`weapon/${cmd.id}`)
     }
     case 'blessing': {
@@ -311,7 +312,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
     }
     case 'descend': {
       if (R.over !== 'won') return no('The last bell still rings.')
-      descend(S)
+      descend(S, !!cmd.expanded && !!R.af)
       return done('descend')
     }
     case 'finish': {
@@ -325,12 +326,12 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
 }
 
 /** Carries the finished campaign run into floor zero. */
-function descend(S: S) {
+function descend(S: S, expanded: boolean) {
   const { R } = S
   R.over = ''
   R.deep0 = depthOf(R)
   Object.assign(R, {
-    mode: 'quantum', route: [], rooms: {}, base: 0, low: 0, ord: 0, startOrd: 0, foes: [], shots: [], posts: [], decoys: [], waves: [],
+    mode: 'quantum', route: expanded ? ['expanded'] : [], rooms: {}, base: 0, low: 0, ord: 0, startOrd: 0, foes: [], shots: [], posts: [], decoys: [], waves: [],
     boss: null, shade: null, hist: [], cuts: [], check: null, reaper: '', reaperGate: null, banked: [], ask: '', loops: 0,
   }) // prettier-ignore
   refresh(S)

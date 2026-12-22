@@ -84,6 +84,9 @@ export class AfterScreens {
       decoding: 'async',
     })
   }
+  modeName(m: string) {
+    return MODE[m]?.name ?? m
+  }
   private weaponLine(w: string) {
     const d = this.app.full!.weapons[w as 'scythe']
     const [a, b, c] = d.windActiveRecovery

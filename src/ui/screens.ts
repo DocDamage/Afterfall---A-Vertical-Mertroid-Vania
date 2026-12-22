@@ -3,6 +3,7 @@ import { assign, clash, defaults, type Bind, type Context, type Settings } from 
 import { checkPack } from '../content/load.ts'
 import type { Pack, BaseWeapon } from '../content/schema.ts'
 import { baseContent } from '../content/base.ts'
+import { armory, isExtra } from '../afterfall/state.ts'
 import { EXTRA_ACTIONS, type Control } from '../input/frame.ts'
 import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
 import { CIRCLES, tetherOrd } from '../meta/profile.ts'
@@ -12,7 +13,7 @@ import { geoFor } from '../sim/kit.ts'
 import { depthOf } from '../sim/shade.ts'
 import { capacity, derive, price } from '../sim/stats.ts'
 import type { Draft, RelicRef } from '../sim/types.ts'
-import { floorLabel, REAPER_ORD } from '../world/route.ts'
+import { floorLabel, REAPER_ORD, refAt } from '../world/route.ts'
 import { proveInWorker } from '../app/prove.ts'
 import notices from '../content/notices.json' with { type: 'json' }
 import { art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
@@ -198,6 +199,7 @@ export class Screens {
               if (R) app.nav.push(this.confirm(T.abandon, [placeName(this.C, R)], 'Abandon', open))
               else open()
             }),
+          ...this.beyond(),
           this.btn({ key: 'slots', label: T.slots }, () => app.nav.push(this.slots())),
           this.btn({ key: 'settings', label: T.settings }, () => app.nav.push(this.settings())),
           this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => void app.audio.enter('surface'))),
@@ -205,12 +207,113 @@ export class Screens {
         ]
         return h('div', { 'aria-label': T.title },
           h('div', { class: 'logo' }, h('h1', null, 'Vertical Vania'), h('p', { class: 'sub' }, 'A letter for the keeper below')),
-          h('div', { class: 'list scroll col' }, ...(rows as Node[])),
+          h('div', { class: `list scroll col ${rows.filter(Boolean).length > 8 ? 'dense' : ''}` }, ...(rows as Node[])),
           h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
             app.stranded ? h('div', { class: 'hurt' }, 'A saved descent needs its content pack') : null),
         ) // prettier-ignore
       },
     }
+  }
+
+  /** Expansion entries of the title: open attempts, challenges and the Station. */
+  private beyond(): Kid[] {
+    const { app } = this
+    const k = app.full ? app.G.af : undefined
+    if (!k) return []
+    const ui = app.after.ui
+    const pop = (id: string) => () => app.nav.pop(id)
+    const known = app.G.profile.bestDepth > 0 || app.G.profile.bossClears.length > 0 || app.G.profile.clears > 0
+    return [
+      ...app.after.open.map((m) =>
+        this.btn({ key: `go-${m}`, label: `Continue ${ui.modeName(m)}` }, () => void app.after.resumeMode(m)),
+      ),
+      known && this.btn({ key: 'board', label: 'Challenges' }, () => app.nav.push(ui.board(pop('board')))),
+      k.letter === 1
+        ? this.btn({ key: 'station', label: 'The Last Station' }, () => void app.after.startVisit())
+        : known &&
+          this.btn({ key: 'letter', label: 'A sealed letter' }, () => app.nav.push(ui.letter(pop('letter'), true))),
+    ]
+  }
+  /** Older copies of a slot: rotating snapshots and the untouched save from before the expansion. */
+  private copies(s: SlotId): Screen {
+    const { app } = this
+    const pop = () => app.nav.pop('copies')
+    let list: { text: string; at: string; name: string }[] | null = null
+    void (async () => {
+      const day = (at: string) => (at ? new Date(at).toLocaleString() : 'Unknown time')
+      const snaps = await app.store.snapshots(s).catch(() => [])
+      const first = await app.store.original(s).catch(() => null)
+      const at = (t: string) => {
+        try {
+          return String((JSON.parse(t) as { savedAtUtc?: string }).savedAtUtc ?? '')
+        } catch {
+          return ''
+        }
+      }
+      list = [
+        ...snaps.map((x) => ({ text: x.text, at: day(x.at), name: 'Snapshot' })),
+        ...(first ? [{ text: first, at: day(at(first)), name: 'Save from before Afterfall' }] : []),
+      ]
+      if (app.nav.top?.id === 'copies') app.nav.refresh()
+    })()
+    return {
+      id: 'copies', first: 'back', back: pop,
+      build: () => this.panel(`Copies of slot ${s}`, '', null, [
+        h('p', { class: 'quiet' }, 'The game keeps up to three snapshots, taken at least ten minutes apart, and an exact copy of a save from before Afterfall. Restoring one replaces the slot only after you confirm it.'),
+        list === null ? h('p', null, T.loading) : list.length ? this.list(...list.map((x, i) => h('div', { class: 'row' },
+          this.btn({ key: `use${i}`, label: x.name, note: x.at }, () => void this.previewImport(s, x.text)),
+          this.btn({ key: `save${i}`, label: T.export, cls: 'mini' }, async () => {
+            if (await app.platform.saveText(`vertical-vania-slot-${s}-copy-${i + 1}.json`, x.text)) app.hud.toast('Copy exported')
+          })))) : h('p', null, 'No copies yet. The first one is taken with the next save.'),
+      ], [this.back(T.back, pop)]),
+    } // prettier-ignore
+  }
+  /** State of the optional cloud. Without a provider it only explains itself. */
+  private cloud(): Screen {
+    const { app } = this
+    const c = app.cloud
+    const pop = () => app.nav.pop('cloud')
+    const run = async () => {
+      const text = await app.store.exportSlot(app.slot)
+      const r = await c.sync(app.lib, app.slot, text)
+      if (r.verdict === 'remote' && r.remote) return this.previewImport(app.slot, r.remote)
+      if (r.verdict === 'split' && r.remote) return app.nav.push(this.split(text, r.remote))
+      if (r.verdict === 'recover' && r.remote)
+        app.hud.toast('The cloud copy is damaged. The save here was not changed.')
+      app.nav.refresh()
+    }
+    const words = {
+      off: 'Off',
+      idle: 'Up to date',
+      busy: 'Working',
+      waiting: 'Waiting for a connection',
+      split: 'Two different saves',
+      damaged: 'The cloud copy is damaged',
+    }
+    return {
+      id: 'cloud', over: true, first: 'back', back: pop,
+      build: () => this.panel('Cloud saves', 'slim', null, [
+        this.facts([['State', words[c.state]]]), c.reason ? h('p', null, c.reason) : null,
+        h('p', { class: 'quiet' }, 'Saves always work on this device. A cloud copy is never merged and never replaces a save without your answer.'),
+      ], [this.btn({ key: 'sync', label: 'Compare now', why: c.on ? undefined : c.reason }, () => void run()), this.back(T.back, pop)]),
+    } // prettier-ignore
+  }
+  /** Two histories that share no ancestor. Both can be exported before one is chosen. */
+  private split(here: string | null, there: string): Screen {
+    const { app } = this
+    const pop = () => app.nav.pop('split')
+    const out = (name: string, t: string) => () => void app.platform.saveText(name, t)
+    return {
+      id: 'split', over: true, first: 'both', back: pop,
+      build: () => this.panel('Two different saves', '', null, [
+        h('p', null, 'This device and the cloud hold separate histories. They cannot be joined. Nothing has been changed yet.'),
+      ], [
+        this.btn({ key: 'both', label: 'Keep both for now' }, pop),
+        here ? this.btn({ key: 'here', label: 'Export this device' }, out('vertical-vania-this-device.json', here)) : null,
+        this.btn({ key: 'there', label: 'Export the cloud copy' }, out('vertical-vania-cloud.json', there)),
+        this.btn({ key: 'use', label: 'Use the cloud copy here' }, () => { pop(); void this.previewImport(app.slot, there) }),
+      ]),
+    } // prettier-ignore
   }
 
   slots(): Screen {
@@ -244,6 +347,7 @@ export class Screens {
               const text = await this.pick()
               if (text) await this.previewImport(s, text)
             }),
+            app.full ? this.btn({ key: `old${s}`, label: 'Older copies' }, () => nav.push(this.copies(s))) : null,
             this.btn({ key: `reset${s}`, label: 'Reset', danger: true, why: !x || x.status === 'empty' ? 'Already empty.' : undefined }, () =>
               nav.push(this.confirm(`Erase slot ${s}, its run and its Echo?`, ['This cannot be undone. Export it first if you may want it back.'], 'Erase', async () => {
                 await app.store.reset(s, ok ? ok.payload.settings : defaults())
@@ -251,7 +355,7 @@ export class Screens {
               }))),
           )
         })),
-      ], [this.back()]),
+      ], [this.back(), app.full ? this.btn({ key: 'cloud', label: 'Cloud saves', note: app.cloud.on ? '' : 'Off' }, () => nav.push(this.cloud())) : null]),
     } // prettier-ignore
   }
   private async reload(s: SlotId, say: string) {
@@ -334,7 +438,13 @@ export class Screens {
     }
     let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
     let seed = crypto.getRandomValues(new Uint32Array(1))[0]!
-    let weapon = p.weapon
+    const k = app.full ? app.G.af : undefined
+    const own = k ? armory(app.G) : (p.weapons as string[])
+    let weapon: string = k?.primary && own.includes(k.primary) ? k.primary : p.weapon
+    let second: string = k?.reserve && own.includes(k.reserve) && k.reserve !== weapon ? k.reserve : ''
+    let expanded = !!k
+    const arms = k ? [...WEAPONS, ...own.filter(isExtra)] : WEAPONS
+    const rules = app.full ?? this.C
     let equip = p.equip.map((e) => ({ ...e }))
     return {
       id: 'prepare', first: 'start', back: () => nav.pop('prepare'),
@@ -354,13 +464,21 @@ export class Screens {
                 nav.refresh()
               }))),
             h('div', { class: 'scroll col', 'data-column': '' },
-              h('h3', null, 'Weapon'), ...WEAPONS.map((w) => {
-                const d = this.C.weapons[w]
-                return this.btn({ key: `w-${w}`, label: d.name, note: `Damage ${d.damage}`, on: weapon === w, why: p.weapons.includes(w) ? undefined : `Forge at a Sanctuary for ${NUM(d.cost)} shards.` }, () => {
+              k && mode === 'quantum' && cur.key !== 'qe' ? h('h3', null, 'Worlds') : null,
+              ...(k && mode === 'quantum' && cur.key !== 'qe' ? [
+                this.btn({ key: 'expanded', label: 'Expanded', note: 'Thirteen worlds', on: expanded }, () => { expanded = true; nav.refresh() }),
+                this.btn({ key: 'classic', label: 'Classic', note: 'Three worlds', on: !expanded }, () => { expanded = false; nav.refresh() }),
+              ] : []),
+              h('h3', null, k ? 'First weapon' : 'Weapon'), ...arms.map((w) => {
+                const d = rules.weapons[w as BaseWeapon]
+                return this.btn({ key: `w-${w}`, label: d.name, note: `Damage ${d.damage}`, on: weapon === w, why: own.includes(w) ? undefined : `Forge at a Sanctuary for ${NUM(d.cost)} shards.` }, () => {
+                  if (second === w) second = weapon
                   weapon = w
                   nav.refresh()
                 })
               }),
+              ...(k && own.length > 1 ? [h('h3', null, 'Second weapon'), this.btn({ key: 'x-', label: 'None', on: !second }, () => { second = ''; nav.refresh() }), ...own.filter((w) => w !== weapon).map((w) =>
+                this.btn({ key: `x-${w}`, label: rules.weapons[w as BaseWeapon].name, on: second === w }, () => { second = w; nav.refresh() }))] : []),
               ...this.relics(equip, (e) => {
                 equip = e
                 nav.refresh()
@@ -370,19 +488,27 @@ export class Screens {
             )),
         ], [
           this.btn({ key: 'start', label: 'Start', note: cur.label, why: why || cur.why }, async () => {
-            for (const c of [{ type: 'weapon', id: weapon }, { type: 'relics', equip }] as const) {
+            const arm = k ? ({ type: 'af', do: 'slots', primary: weapon, reserve: second } as const) : ({ type: 'weapon', id: weapon as BaseWeapon } as const)
+            for (const c of [arm, { type: 'relics', equip } as const]) {
               const keep = app.G.run
               app.G.run = null
               const { applyCommand } = await import('../meta/commands.ts')
-              applyCommand(app.G, c, this.C)
+              applyCommand(app.G, c, rules)
               app.G.run = keep
             }
-            await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed })
+            const wide = cur.key === 'qe' ? this.wideEcho() : expanded
+            await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed, ...(k && mode === 'quantum' && wide ? { af: { expanded: true } } : {}) })
           }),
           this.back(),
         ])
       },
     } // prettier-ignore
+  }
+  /** True when the waiting Echo fell in the expanded Quantum, whose floors follow another order. */
+  private wideEcho() {
+    const e = this.P.echo
+    if (!this.app.full || e?.mode !== 'quantum') return false
+    return refAt(this.app.full, 'quantum', e.seed, [], e.ord)?.tid !== e.tid
   }
   private seedBox(v: number, set: (v: number) => void) {
     const i = h('input', {
@@ -520,6 +646,7 @@ export class Screens {
             const r = await app.act({ type: 'relics', equip }, 'Loadout changed')
             if (r.ok) nav.refresh()
           }),
+          app.full && R.af ? this.btn({ key: 'arsenal', label: 'Weapons and forms' }, () => nav.push(app.after.ui.arsenal(() => { nav.pop('arsenal'); nav.refresh() }))) : null,
           this.back(T.back, back),
         ])
       },
@@ -982,11 +1109,30 @@ export class Screens {
           })
           if (!el.getAttribute('aria-disabled')) el.querySelector('.lab')!.append(h('small', { class: 'why' }, line, own ? '' : `. Leaves ${NUM(p.secured - d.cost)}`))
           return el
-        })), h('p', { class: 'quiet' }, 'Relics can also be changed here, from the loadout.')], [
+        }), ...this.others()), h('p', { class: 'quiet' }, 'Relics can also be changed here, from the loadout.')], [
+          app.full && R.af ? this.btn({ key: 'arsenal', label: 'Second weapon and forms' }, () => nav.push(app.after.ui.arsenal(() => { nav.pop('arsenal'); nav.refresh() }))) : null,
           this.btn({ key: 'relics', label: 'Loadout' }, () => nav.push(this.loadout(() => { nav.pop('loadout'); nav.refresh() }))), this.back('Leave', app.closeAsk),
         ])
       },
     } // prettier-ignore
+  }
+  /** Weapons of the Station's friends. They are never sold, only equipped. */
+  private others(): HTMLElement[] {
+    const { app } = this
+    const s = app.G.run?.af?.s
+    if (!s) return []
+    return armory(app.G)
+      .filter(isExtra)
+      .map((w) => {
+        const on = s.primary === w
+        return this.btn(
+          { key: `f-${w}`, label: this.C.weapons[w as BaseWeapon].name, on, note: on ? 'Equipped' : 'Equip', why: on ? 'Held first.' : undefined },
+          async () => {
+            const r = await app.act({ type: 'af', do: 'slots', primary: w, reserve: s.reserve === w ? s.primary : s.reserve }, `${this.C.weapons[w as BaseWeapon].name} equipped`)
+            if (r.ok) app.nav.refresh()
+          },
+        )
+      }) // prettier-ignore
   }
   altar(): Screen {
     const { app } = this
@@ -1137,8 +1283,8 @@ export class Screens {
     return {
       id: 'summary', clear: true, first: 'retry', back: () => app.toTitle(),
       build: () => this.panel(s.how === 'dead' ? T.breaks : T.retired, '', null, [this.facts(this.ledgerRows(s))], [
-        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start })),
-        s.mode === 'quantum' && e?.mode === 'quantum' ? this.btn({ key: 'recover', label: 'Recover floor' }, () => void app.begin({ mode: 'quantum', start: e.ord, seed: e.seed })) : null,
+        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start, ...(app.ghost?.run?.route[0] === 'expanded' ? { af: { expanded: true } } : {}) })),
+        s.mode === 'quantum' && e?.mode === 'quantum' ? this.btn({ key: 'recover', label: 'Recover floor' }, () => void app.begin({ mode: 'quantum', start: e.ord, seed: e.seed, ...(this.wideEcho() ? { af: { expanded: true } } : {}) })) : null,
         this.btn({ key: 'prepare', label: 'Tether map' }, () => nav.push(this.prepare(s.mode))),
         this.btn({ key: 'title', label: 'Title' }, () => app.toTitle()),
       ]),
@@ -1153,7 +1299,17 @@ export class Screens {
         ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Best Resonance', `×${R.stats.peak.toFixed(2)}`],
         ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(R.stats.banked)}`)], ['Carried', NUM(R.pouch)],
       ]), h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
-        this.btn({ key: 'seed', label: 'Enter the seed' }, () => void app.enterSeed()),
+        this.btn({ key: 'seed', label: 'Enter the seed' }, () => {
+          if (!app.full || !R.af) return void app.enterSeed()
+          app.nav.push({
+            id: 'worlds', over: true, first: 'wide', back: () => app.nav.pop('worlds'),
+            build: () => this.panel('Which worlds?', '', null, [h('p', { class: 'quiet' }, 'The choice holds for this descent. The next one can choose again.')], [
+              this.btn({ key: 'wide', label: 'Expanded', note: 'Thirteen worlds' }, () => void app.enterSeed(true)),
+              this.btn({ key: 'classic', label: 'Classic', note: 'Three worlds' }, () => void app.enterSeed()),
+              this.btn({ key: 'back', label: T.back }, () => app.nav.pop('worlds')),
+            ]),
+          })
+        }),
         this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => void app.audio.story('homecoming'))),
         this.btn({ key: 'title', label: 'Return to title' }, () => app.nav.push(this.confirm('End this descent?', [`${NUM(R.pouch)} carried shards stay below. Quantum remains open from the title.`], 'End descent', () => void app.finish()))),
       ]),

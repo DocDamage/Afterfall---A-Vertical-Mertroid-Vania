@@ -23,6 +23,7 @@ import { REAPER_ORD } from '../world/route.ts'
 import { fullContent, lessonPack } from '../afterfall/registry.ts'
 import { newKeep, syncKeep } from '../afterfall/state.ts'
 import type { Launch } from '../afterfall/modes.ts'
+import { Cloud } from '../save/cloud.ts'
 import { RULES } from '../afterfall/registry.ts'
 import { After } from './after.ts'
 import { Clock, TICK } from './clock.ts'
@@ -157,6 +158,8 @@ export class App {
     this.listen()
   }
 
+  /** Optional cloud copies. No provider is connected in this build. */
+  readonly cloud = new Cloud(null)
   /** State that the game is playing now. */
   get G(): GameState {
     return this.where === '' ? this.main : ((this.apart ?? this.sides[this.where]) as GameState)
@@ -644,8 +647,8 @@ export class App {
     void this.audio.story('homecoming')
   }
   /** Leaves the finished campaign for the first Quantum floor. */
-  async enterSeed() {
-    const r = await this.act({ type: 'descend' })
+  async enterSeed(expanded = false) {
+    const r = await this.act(expanded ? { type: 'descend', expanded } : { type: 'descend' })
     if (!r.ok) return
     this.nav.reset()
     this.phase = 'transfer'

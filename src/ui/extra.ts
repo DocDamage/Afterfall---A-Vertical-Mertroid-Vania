@@ -35,7 +35,7 @@ export function placeName(C: Content, G: GameState): string {
   const R = G.run!
   const p = R.af ? placeOf(C, R, R.ord) : null
   if (!p) return ''
-  if (p.hidden) return BOSS[p.hidden]!.name
+  if (p.hidden) return C.worlds[p.world]?.name ?? ''
   if (p.annex) return BRANCH[p.annex]!.name
   return WORLD[p.world] || p.world === 'station' ? C.worlds[p.world]!.name : ''
 }

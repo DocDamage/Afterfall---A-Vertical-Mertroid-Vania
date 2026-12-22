@@ -416,6 +416,15 @@ input:focus {
   width: 570px;
   max-height: 620px;
 }
+.s-title .list.dense {
+  top: 380px;
+  max-height: 660px;
+  gap: 8px;
+}
+.s-title .list.dense .btn {
+  min-height: 54px;
+  padding-block: 6px;
+}
 .s-title .foot {
   position: absolute;
   right: 72px;

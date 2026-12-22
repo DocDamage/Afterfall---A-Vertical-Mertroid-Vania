@@ -58,6 +58,14 @@ function setSlots(G: GameState, primary: string, reserve: string) {
   Object.assign(R.af.s, { primary, reserve })
 }
 
+/** A weapon chosen at the forge becomes the first one. When it was the second one, both trade places. */
+export function setFirst(G: GameState, id: string) {
+  const s = G.run?.af?.s
+  const first = s?.primary ?? G.af!.primary
+  const second = s?.reserve ?? G.af!.reserve
+  setSlots(G, id, second === id ? (first === id ? '' : first) : second)
+}
+
 /** Applies one expansion command. A refusal never changes state. */
 export function applyAf(G: GameState, cmd: AfCommand, C: Content): Result {
   const k = G.af
