@@ -231,6 +231,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     await t.open()
     await t.load(into(8, 'station', 0))
     await t.until(`app.view.ready(app.G) && app.G.run.tick > 30`, 'the Station')
+    await t.until(`app.audio.after.bank?.current?.cue.id === 'station'`, 'the Station has its music at once', 20000)
     await t.key('F8')
     await t.until(`app.nav.top?.id === 'photo'`, 'photo mode')
     const tick = await t.ev<number>(`app.G.run.tick`)

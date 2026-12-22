@@ -11,7 +11,11 @@ import { chromium, type Browser } from 'playwright-core'
 import { digest } from '../src/content/hash.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { open as unseal } from '../src/save/envelope.ts'
+import { fullContent } from '../src/afterfall/registry.ts'
+import { climb, into } from './after-fuzz.ts'
 import { C, Lane, role, when } from './lane.ts'
+
+const LIB = { plain: C, full: fullContent() }
 
 const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/vertical-vania.exe')
 if (!existsSync(exe)) {
@@ -97,6 +101,13 @@ const keep = (t: Lane) => {
   lane.failures.push(...t.failures)
   lane.problems.push(...t.problems)
 }
+/** The window may be gone before the key is let go. Whether the program ended is checked afterwards. */
+const quit = async (t: Lane) => {
+  await t.to('quit')
+  await t.key('Enter').catch((e: unknown) => {
+    if (!/closed/.test(String(e))) throw e
+  })
+}
 const disk = (name = 'slot-1.json') => readFileSync(join(saves, name), 'utf8')
 const run = `(({hint,...r})=>r)(app.G.run)`
 
@@ -123,7 +134,7 @@ try {
   await t.press('suspend')
   await t.until(`app.phase === 'title' && !app.busy`, 'the title')
   const kept = await t.ev<GameState['run']>(run)
-  const file = await unseal(disk(), C, 1)
+  const file = await unseal(disk(), LIB, 1)
   t.ok(file.ok, 'the save file passes its own checks')
   t.ok(!existsSync(join(saves, 'slot-1.json.tmp')), 'no temporary file is left behind')
   t.ok(existsSync(join(saves, 'slot-1.json.bak')), 'a backup exists')
@@ -165,7 +176,7 @@ try {
   lane.checks++
   if (!(await gone(p))) lane.failures.push('the program did not end after its window was closed')
   await b.close().catch(() => {})
-  const closed = await unseal(disk(), C, 1)
+  const closed = await unseal(disk(), LIB, 1)
   lane.checks++
   if (!closed.ok || (closed.env.payload.run?.tick ?? 0) <= kept!.tick + 60)
     lane.failures.push('closing did not keep the latest moment of the descent')
@@ -180,10 +191,45 @@ try {
   t.ok(first.includes('The previous one was restored'), 'the player is told')
   t.same(await t.focus(), 'resume', 'the backup still offers Resume')
   // Quit from the menu.
-  await t.press('quit')
+  await quit(t)
   keep(t)
   lane.checks++
   if (!(await gone(p))) lane.failures.push('Quit did not end the program')
+  await b.close().catch(() => {})
+
+  // A save of version 1.0.0 becomes a save of the expansion, and the original stays on the disk.
+  rmSync(saves, { recursive: true, force: true })
+  mkdirSync(saves)
+  const old = readFileSync(new URL('./fixtures/saves/base-1.0.0-rest.json', import.meta.url), 'utf8')
+  writeFileSync(join(saves, 'slot-1.json'), old)
+  ;({ t, p, b } = await open())
+  t.same(await t.focus(), 'resume', 'the older descent can go on')
+  await t.ev(`app.commit()`)
+  await t.until(`!app.busy`, 'the first save of the expansion')
+  const grown = await unseal(disk(), LIB, 1)
+  t.ok(grown.ok && grown.env.schema === 3 && grown.env.payload.after, 'the save has the new format')
+  t.ok((await t.ev<string>(`app.store.original(1)`)) === old, 'the original file is kept, byte for byte')
+  // Rooms of the expansion with their packed music, on the way down and on the way up.
+  const seen = media.ok
+  for (const [name, G, music] of [
+    ['station', into(8, 'station', 0), 'station'],
+    ['annex', into(3, 'annex.bellspring', 0), ''],
+    ['climb', climb('lake'), ''],
+  ] as const) {
+    await t.load(G)
+    await t.until(`app.view.ready(app.G) && app.G.run.tick % 60 === 0`, name, 30000)
+    if (music) await t.until(`app.audio.after.bank?.current?.cue.id === '${music}'`, `the music of ${name}`, 30000)
+    await t.shot(name)
+    await t.key('Escape')
+    await t.until(`app.nav.top?.id === 'pause'`, 'pause')
+    await t.press('suspend')
+    await t.until(`app.phase === 'title' && !app.busy`, 'the title')
+  }
+  t.ok(media.ok > seen + 20, `${media.ok - seen} packaged files of the expansion arrived`)
+  await quit(t)
+  keep(t)
+  lane.checks++
+  if (!(await gone(p))) lane.failures.push('Quit did not end the program after the expansion')
   await b.close().catch(() => {})
 } catch (e) {
   lane.failures.push(e instanceof Error ? e.message : String(e))

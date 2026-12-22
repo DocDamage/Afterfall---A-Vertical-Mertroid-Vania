@@ -49,9 +49,8 @@ export class Director {
         this.audio = a
         a.volumes(this.mix)
         await this.join()
-        if (this.want) void this.enter(this.want, this.mode)
-        else if (this.late) this.late()
-        this.late = null
+        if (this.late) this.catchUp()
+        else if (this.want) void this.enter(this.want, this.mode)
         await a.warm(WARM)
       } catch (e) {
         this.onError(e instanceof Error ? e.message : String(e))
@@ -61,12 +60,19 @@ export class Director {
   }
   /** Work that was asked for before a gesture allowed any sound. */
   private late: (() => void) | null = null
+  private catchUp() {
+    const f = this.late
+    this.late = null
+    f?.()
+  }
   /** Announces the expansion. Its files are opened with the first gesture and decoded only when needed. */
   async extend(media: string) {
     if (this.after) return
     this.after = new AfterAudio(media + 'afterfall/audio/', (c) => this.onCaption(c))
     this.after.rumble = (s, ms) => this.onRumble(s, ms)
-    if (this.audio) await this.join()
+    if (!this.audio) return
+    await this.join()
+    this.catchUp()
   }
   private async join() {
     if (!this.after || !this.audio || this.after.bank) return
@@ -92,6 +98,7 @@ export class Director {
   }
   async enter(world: string, mode: Mode = 'explore', offset = 0) {
     this.want = world
+    this.late = null
     this.mode = mode
     if (!this.audio || this.world === world) {
       if (this.audio && this.world === world) this.set(mode)
@@ -202,10 +209,18 @@ export class Director {
       return
     }
     if (spot) void this.after!.enter(spot, mode, G)
-    if (WORLD[w] || w === 'station') return
+    // The courier may arrive before the files of the expansion are open. The place is then chosen again.
+    const later = this.after && !this.after.bank ? () => this.place(this.G!, C, offset) : null
+    if (WORLD[w] || w === 'station') {
+      if (this.world) this.audio?.leave(0.38)
+      this.world = this.want = ''
+      this.late = later
+      return
+    }
     const back = this.saved && this.saved.world === w ? this.saved.phase : offset
     if (w !== 'reaper' && this.saved?.world === w) this.saved = null
     void this.enter(w, mode, back)
+    this.late = later
   }
 
   private G: GameState | null = null

@@ -84,10 +84,7 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../public");
         let own = std::env::temp_dir().join(format!("vertical-vania-media-{}", std::process::id()));
         fs::create_dir_all(own.join("audio")).unwrap();
-        for (i, name) in ["audio/combat/scythe.open.wav", "afterfall/audio/music/god/motif.wav"]
-            .iter()
-            .enumerate()
-        {
+        for (i, name) in ["audio/combat/scythe.open.wav", "afterfall/audio/fx/swap.wav"].iter().enumerate() {
             let raw = fs::read(root.join(name)).unwrap();
             fs::write(own.join(format!("audio/{i}.wav.pk")), wave::pack(&raw).unwrap()).unwrap();
             let r = serve(&own, &format!("/audio/{i}.wav"));
