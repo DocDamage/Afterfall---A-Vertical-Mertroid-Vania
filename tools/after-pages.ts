@@ -40,6 +40,7 @@ const PAGES: [string, string][] = [
   ...D.modes.map((m): [string, string] => [`mode-${m.id}`, `nav.push(ui.mode('${m.id}'))`]),
   ['stats', 'nav.push(ui.stats())'],
   ['archive', 'nav.push(ui.archive(() => {}))'],
+  ['pictures', `app.G.af.p.seen = ['mobius', 'garden', 'clock']; app.G.af.notes.push('mobius.0', 'mobius.3', 'garden.1'); nav.push(ui.archive(() => {})); nav.top.tab(2)`],
   ['bestiary', 'nav.push(ui.bestiary(() => {}))'],
   ['stall', 'nav.push(ui.stall())'],
   ...D.bosses.slice(0, 2).map((b): [string, string] => [`hidden-${b.id}`, `nav.push(ui.hidden('${b.id}'))`]),

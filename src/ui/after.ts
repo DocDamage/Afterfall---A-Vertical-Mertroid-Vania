@@ -28,6 +28,7 @@ import { idle, type Control } from '../input/frame.ts'
 import { equipCost } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
 import { art, h } from './dom.ts'
+import { moveName } from './extra.ts'
 import { STORY } from './hud.ts'
 import type { Screen } from './nav.ts'
 import { ACTION, DURATION, ENEMY, keyName, NUM, T } from './text.ts'
@@ -854,6 +855,27 @@ export class AfterScreens {
       ], [this.btn({ key: 'end', label: ch.score.every((v) => v >= STYLE_GOAL) ? 'Finish' : 'End the attempt' }, () => void app.after.leave())]),
     } // prettier-ignore
   }
+  /** The authored routes of one weapon. The chosen one is shown step by step during practice. */
+  routes(weapon: string): Screen {
+    const { app } = this
+    const C = app.full!
+    const pop = () => this.nav.pop('routes')
+    const list = C.routes.filter((r) => r.weapon === weapon)
+    const own = armory(app.G)
+    const now = app.after.guide?.name
+    return {
+      id: 'routes', first: `r-${Math.max(0, list.findIndex((r) => r.name === now))}`, back: pop,
+      build: () => this.s.panel('Practice routes', '', h('span', { class: 'quiet' }, C.weapons[weapon as 'scythe'].name), [this.s.list(
+        this.btn({ key: 'none', label: 'No route', on: !now }, () => app.after.learn(null)),
+        ...list.map((r, i) => {
+          const lack = r.steps.map((k) => k.split('.')[0]!).find((w) => !own.includes(w))
+          const steps = r.steps.map((k) => moveName(C, k)).join(' → ')
+          const b = this.btn({ key: `r-${i}`, label: r.name, on: r.name === now, why: lack ? `Needs the ${C.weapons[lack as 'scythe'].name}.` : undefined }, () => app.after.learn(r))
+          if (!lack) b.querySelector('.lab')!.append(h('small', { class: 'why' }, steps))
+          return b
+        }))], [this.s.back(T.back, pop)]),
+    } // prettier-ignore
+  }
   /** Pause page of practice. Weapons change by starting the same place again. */
   practice(): Screen {
     const { app } = this
@@ -885,6 +907,7 @@ export class AfterScreens {
           pair(this.btn({ key: 'boxes', label: 'Collision shapes', on: app.debug }, () => { app.debug = !app.debug; if (!app.debug) app.hud.diag(''); this.nav.refresh() }), this.btn({ key: 'inputs', label: 'Input history', on: app.inputs }, () => { app.inputs = !app.inputs; this.nav.refresh() })),
           arm('first', 'First weapon', p, own.filter((w) => w !== r), (w) => [w, r]),
           arm('second', 'Second weapon', r, ['', ...own.filter((w) => w !== p)], (w) => [p, w]),
+          this.btn({ key: 'route', label: 'Practice route', note: app.after.guide?.name ?? 'None' }, () => this.nav.push(this.routes(p))),
           pair(this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())), this.btn({ key: 'leave', label: 'Leave practice' }, () => void app.after.leaveDrill()))))
       },
     } // prettier-ignore
@@ -925,9 +948,9 @@ export class AfterScreens {
 
   archive(close: () => void): Screen {
     let at = 0
-    const names = ['Journal', 'Letters', 'Goals', 'Records']
+    const names = ['Journal', 'Letters', 'Pictures', 'Goals', 'Records']
     const go = (i: number) => {
-      at = (i + 4) % 4
+      at = (i + 5) % 5
       this.nav.refresh()
     }
     return {
@@ -936,7 +959,7 @@ export class AfterScreens {
         const j = journal(this.P)
         return this.s.panel('Archive', 'wide', this.s.tabs(names, at, go), [
           h('p', { class: 'brass' }, `Afterfall ${j.percent}% · ${j.earned} of ${j.total}`),
-          h('div', { class: 'scroll col', style: { gap: '22px' } }, ...(at === 0 ? this.journal() : at === 1 ? this.letters() : at === 2 ? this.goals() : this.records()) as Node[]),
+          h('div', { class: 'scroll col', style: { gap: '22px' } }, ...(at === 0 ? this.journal() : at === 1 ? this.letters() : at === 2 ? this.pictures() : at === 3 ? this.goals() : this.records()) as Node[]),
         ], [this.s.back(T.back, close)])
       },
     } // prettier-ignore
@@ -969,6 +992,20 @@ export class AfterScreens {
         : h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, `Below the vault of ${this.app.C.worlds[b.from]!.name}.`))),
       ...(['letter', 'chorus', 'rest'] as const).filter((e) => this.P.endings.includes(e)).map((e) => h('div', null, h('h3', null, TALE.endings[e].name), h('p', { class: 'quiet' }, TALE.endings[e].lines.join(' ')))),
       ...D.quantum.filter((q) => this.P.seen.includes(q.id)).map((q) => h('div', null, h('h3', null, q.name), h('p', { class: 'quiet' }, `${LAWS[q.id]![0]} ${WORLD[q.id]!.power}: ${LAWS[q.id]![1]}`))),
+    ]
+  } // prettier-ignore
+  /** Side rewards of the expanded floors: each uncovers one quarter of that world's picture. */
+  private pictures(): Kid[] {
+    const has = (id: string, n: number) => this.K.notes.includes(`${id}.${n}`)
+    const n = D.quantum.reduce((s, q) => s + [0, 1, 2, 3].filter((i) => has(q.id, i)).length, 0)
+    return [
+      h('p', { class: 'quiet' }, `${n} of ${D.quantum.length * 4}. Each floor of an expanded world hides one piece where its rule is used to the full.`),
+      ...D.quantum.filter((q) => this.P.seen.includes(q.id) || [0, 1, 2, 3].some((i) => has(q.id, i))).map((q) => {
+        const k = [0, 1, 2, 3].map((i) => has(q.id, i))
+        const got = k.filter(Boolean).length
+        return h('div', null, h('h3', null, q.name, h('span', { class: 'quiet num' }, `  ${got} of 4`)),
+          h('div', { class: 'quarters', role: 'img', 'aria-label': `${got} of 4 pieces found` }, got ? this.pic(`scenes/${q.id}.webp`) : null, ...k.map((f) => h('i', { class: f ? 'got' : '' }, f ? null : '?'))))
+      }),
     ]
   } // prettier-ignore
   private goals(): Kid[] {

@@ -1163,6 +1163,35 @@ body[dir='rtl'] .extra .style {
   border-radius: 4px;
   background: rgb(6 13 20 / 0.7);
 }
+.quarters {
+  position: relative;
+  width: min(100%, 640px);
+  aspect-ratio: 16 / 9;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgb(6 13 20);
+}
+.quarters .shot {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  max-height: none;
+}
+.quarters i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font: 40px var(--serif);
+  color: var(--quiet);
+  background: rgb(10 20 30);
+  outline: 1px solid rgb(255 255 255 / 0.12);
+}
+.quarters i.got {
+  background: none;
+  outline: 0;
+}
 .viewer {
   display: block;
   width: 100%;

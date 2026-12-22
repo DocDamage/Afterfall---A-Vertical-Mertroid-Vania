@@ -108,6 +108,27 @@ test('U every expansion page names its rows, explains refusals and takes the foc
     audit(name)
   }
 }, 20000)
+test('U a side reward uncovers its quarter of the picture of that world', () => {
+  const k = app.G.af!
+  const old = [...k.notes]
+  k.notes = ['garden.1', 'garden.3', 'memory.wind']
+  k.p.seen = ['mobius', 'garden', 'library']
+  open(app.after.ui.archive(() => {}))
+  app.nav.top!.tab!(1)
+  app.nav.top!.tab!(1)
+  audit('pictures')
+  const q = [...document.querySelectorAll('.quarters')]
+  expect(q).toHaveLength(3)
+  expect(
+    q.filter((e) => e.querySelector('img')),
+    'a picture is only loaded once a piece is found',
+  ).toHaveLength(1)
+  const garden = q.find((e) => e.querySelector('img'))!
+  expect(garden.querySelector('img')!.getAttribute('src')).toMatch(/scenes\/garden\.webp$/)
+  expect([...garden.querySelectorAll('i')].map((i) => i.className === 'got')).toEqual([false, true, false, true])
+  expect(document.body.textContent).toContain('2 of 40')
+  k.notes = old
+})
 test('U the same pages work for a save that has only begun', () => {
   const ui = app.after.ui
   for (const make of [() => ui.board(() => {}), () => ui.archive(() => {}), () => ui.bestiary(() => {}), () => ui.arsenal(() => {}), ...D.modes.map((m) => () => ui.mode(m.id))]) {
@@ -196,8 +217,20 @@ test('U practice has its own pause page: single steps, Soul, weapons, and nothin
   expect(app.where).toBe('drill')
   expect(R().af!.s.primary).not.toBe(primary)
   expect(R().af!.s.reserve).toBe(reserve)
+  // A route that ends with another weapon brings that weapon along.
+  await app.after.startDrill({ kind: 'training', id: 'training', arms: ['greatsword', 'scythe'] })
+  await flush()
+  app.pause()
+  await click('route')
+  audit('routes')
+  expect(keys().filter((k) => k.startsWith('r-'))).toHaveLength(2)
+  await click('r-0')
+  await flush()
+  expect(app.after.guide?.name).toMatch(/into/)
+  expect([R().af!.s.primary, R().af!.s.reserve]).toEqual(['greatsword', 'spear'])
   app.pause()
   await click('leave')
+  expect(app.after.guide).toBeNull()
   expect(app.where).toBe('')
   expect(app.main).toEqual(before)
 }) // prettier-ignore

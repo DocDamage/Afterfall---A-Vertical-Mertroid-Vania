@@ -9,12 +9,10 @@ import { h } from './dom.ts'
 import { tr } from './locale.ts'
 
 export interface Show { timer: boolean; ghost: boolean } // prettier-ignore
-export interface Beside { wall: { ms: number; marks: number } | null; forecast: { name: string; warning: string } | null; ghost: GameState | null } // prettier-ignore
+export interface Beside { wall: { ms: number; marks: number } | null; forecast: { name: string; warning: string } | null; ghost: GameState | null; guide?: { name: string; steps: readonly string[]; at: number; done: number } | null } // prettier-ignore
 const NAMES: Record<string, string> = Object.fromEntries(techniques.map((t) => [t.key, t.name]))
-const MOVES: Record<string, string> = {
-  open: 'Cut', return: 'Return', finish: 'Finisher', air: 'Air cut', turn: 'Turn', drop: 'Drop', launch: 'Lift', rush: 'Rush', end: 'Rush end', charge: 'Charge',
-  wall: 'Wall cut', sweep: 'Sweep', counter: 'Counter', hook: 'Hook', pogo: 'Plunge', skill: 'Skill', super: 'Super', parry: 'Parry', bounce: 'Bounce', kill: 'Finish',
-} // prettier-ignore
+/** Actions that count for Style without being an attack of their own. */
+const MOVES: Record<string, string> = { counter: 'Counter', pogo: 'Plunge', skill: 'Skill', super: 'Super', parry: 'Parry', bounce: 'Bounce', kill: 'Finish' } // prettier-ignore
 const EVENT = Object.fromEntries(D.events.map((e) => [e.id, e]))
 /** Minutes, seconds and tenths of simulated or real time. */
 export const clockText = (ms: number) => {
@@ -22,10 +20,13 @@ export const clockText = (ms: number) => {
   const m = Math.floor(t / 600)
   return `${m}:${String(Math.floor(t / 10) % 60).padStart(2, '0')}.${t % 10}`
 }
-export const moveName = (C: Content, key: string) => {
-  const m = C.moves[key]
-  return NAMES[key] ?? MOVES[key] ?? (m ? (MOVES[m.id] ?? m.id[0]!.toUpperCase() + m.id.slice(1)) : key)
-}
+/** How each kind of attack is asked for. */
+const HOW: Record<string, string> = {
+  open: '{strike}', return: '{strike}', finish: '{strike}', air: '{strike} in the air', turn: '{strike}', drop: '{strike}', launch: 'Up + {strike}', rush: '{dash}, then {strike}',
+  end: 'Down + {strike}', charge: 'Hold {strike}, then let go', wall: 'Jump off a wall, then {strike}', sweep: 'Slide, then {strike}', counter: 'Parry, then {strike}',
+  hook: '{hook}, then {strike}', pogo: 'Down + {strike} in the air', skill: 'Hold {hook} + {strike}', super: '{super}',
+} // prettier-ignore
+export const moveName = (C: Content, key: string) => NAMES[key] ?? MOVES[key] ?? C.moves[key]?.label ?? key
 /** Name shown for the present place, or an empty text where the original name is right. */
 export function placeName(C: Content, G: GameState): string {
   const R = G.run!
@@ -59,6 +60,18 @@ export class Extra {
     const e = this.e
     this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.form, e.law, e.task), e.style, e.clock) // prettier-ignore
   }
+  /** The practice route that is being learned: its steps, the next one, and how to ask for it. */
+  private route(C: Content, g: NonNullable<Beside['guide']>): Node[] {
+    const next = g.steps[g.at]
+    const from = g.steps[g.at - 1]?.split('.')[0]
+    const [w, id = ''] = next?.split('.') ?? []
+    const how = `${from && w !== from ? '{swap}, then ' : ''}${HOW[id] ?? ''}`
+    return [
+      h('b', { class: 'brass' }, g.name),
+      h('span', null, ...g.steps.flatMap((k, i) => [i ? ' → ' : '', h('span', { class: i < g.at ? 'soul' : i === g.at ? '' : 'dim' }, moveName(C, k))])),
+      h('span', null, ...(next ? how.split(/(\{\w+\})/).map((p) => (p.startsWith('{') ? this.glyph(p.slice(1, -1) as Action) : p)) : ['Done']), g.done ? ` · ${g.done}×` : ''),
+    ]
+  } // prettier-ignore
   private set(k: string, v: unknown, f: () => void) {
     if (this.was[k] === v) return
     this.was[k] = v
@@ -129,16 +142,28 @@ export class Extra {
     // Event of this circle, or the one that waits below
     const ev = a.ev && a.ev.state !== 'forfeit' && a.ev.state !== 'skip' ? a.ev : null
     const soon = !ev && by.forecast
-    this.set('task', ev ? `${ev.id}${ev.state}${ev.n}` : soon ? `f${soon.name}` : '', () => {
-      e.task.hidden = !ev && !soon
-      if (ev) {
+    const lead = by.guide
+    this.set(
+      'task',
+      lead
+        ? `g${lead.name}${lead.at}${lead.done}${device}`
+        : ev
+          ? `${ev.id}${ev.state}${ev.n}`
+          : soon
+            ? `f${soon.name}`
+            : '',
+      () => {
+        e.task.hidden = !ev && !soon && !lead
+        if (lead) return e.task.replaceChildren(...this.route(C, lead))
+        if (ev) {
         const d = EVENT[ev.id]!
         const done = ev.state === 'done'
         const line = done ? 'Done' : `${d.goal}${ev.need > 1 ? ` ${ev.n}/${ev.need}` : ''}`
         e.task.replaceChildren(h('b', { class: 'brass' }, d.name), h('span', null, line))
         if (done || ev.n > 0) this.say(`${d.name}. ${line}`)
       } else if (soon) e.task.replaceChildren(h('b', { class: 'brass' }, `Ahead: ${soon.name}`), h('span', null, soon.warning)) // prettier-ignore
-    })
+      },
+    )
 
     // Style
     const live = R.act - q.last < 360 && q.style > 0

@@ -4,6 +4,7 @@ import { idle, type InputFrame } from '../input/frame.ts'
 import { openTrace, type Trace } from '../input/trace.ts'
 import { applyCommand } from '../meta/commands.ts'
 import { step } from '../sim/step.ts'
+import { Guide } from './guide.ts'
 import { context } from '../sim/kit.ts'
 import type { Geo } from '../world/geo.ts'
 import type { GameEvent, GameState } from '../sim/types.ts'
@@ -13,7 +14,7 @@ import { floorDoor } from '../afterfall/floors.ts'
 import { cast } from '../afterfall/release.ts'
 import { claimDaily, modeLock, newAttempt, newDrill, reportBack, STYLE_GOAL, type Drill } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
-import { BRANCH, MODE } from '../afterfall/state.ts'
+import { BRANCH, MODE, WORLD } from '../afterfall/state.ts'
 import type { Challenge } from '../afterfall/types.ts'
 import { BRANCHES, FACILITY, LAWS, NEWS, TALE, TROPHIES } from '../afterfall/words.ts'
 import { direction, setLocale } from '../ui/locale.ts'
@@ -276,8 +277,18 @@ export class After {
   againDrill(arms = this.lastDrill?.arms) {
     if (this.lastDrill) void this.startDrill({ ...this.lastDrill, ...(arms ? { arms } : {}) })
   }
+  /** Chooses a practice route. One that ends with another weapon puts that weapon into the second place. */
+  learn(r: { name: string; steps: string[] } | null) {
+    this.guide = r && new Guide(r.name, r.steps)
+    const s = this.app.G.run?.af?.s
+    const other = r?.steps.map((k) => k.split('.')[0]!).find((w) => w !== s?.primary)
+    if (s && other && other !== s.reserve) this.againDrill([s.primary, other])
+    else this.app.unpause()
+  }
+  guide: Guide | null = null
   leaveDrill() {
     const { app } = this
+    this.guide = null
     const h = this.home
     this.home = null
     app.apart = h?.apart ?? null
@@ -377,6 +388,7 @@ export class After {
     else if (a === 'mode' && b === 'expedition') hud.toast('All nine letters are answered. The descent may go on.', 4200)
     else if (a === 'arena' && b === 'end') hud.toast(`Style ${e.n}`, 2600)
     else if (a === 'puzzle' && BRANCH[b]) hud.toast(`${BRANCH[b].rescue} is waiting below`, 3000)
+    else if (a === 'note' && WORLD[b]) hud.toast('A piece of a picture for the journal', 2600)
     else if (NEWS[e.id]) hud.toast(NEWS[e.id]!, 2000)
   }
   private weather(b: string, c: string, n: number) {
@@ -573,6 +585,7 @@ export class After {
       wall: this.wall.id === R.af.ch?.id ? this.wall : null,
       forecast: R.af.ev ? null : forecast(context(app.C, app.G, idle())),
       ghost: this.racer?.G ?? null,
+      guide: app.where === 'drill' ? this.guide : null,
     })
     app.view.after?.ghost(this.racer?.G ?? null)
     void dt
@@ -580,6 +593,7 @@ export class After {
   }
   /** Runs after each simulation step of the present state. */
   tick(_f: InputFrame, _ev: readonly GameEvent[]) {
+    if (this.guide && this.app.where === 'drill' && this.guide.see(this.app.G.run!.p.atk)) this.app.audio.ui('Confirm')
     const r = this.racer
     if (!r) return
     // Choices take no time, so every one in a row is applied before the next input.

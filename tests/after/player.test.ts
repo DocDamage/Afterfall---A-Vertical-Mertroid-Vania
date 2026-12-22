@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'vitest'
+import { Guide } from '../../src/app/guide.ts'
+import type { Atk } from '../../src/sim/types.ts'
 import { GAME_BINDS, assisted, defaults } from '../../src/app/settings.ts'
 import { rail } from '../../src/afterfall/hooks.ts'
 import { achievements, journal } from '../../src/afterfall/kit/records.ts'
@@ -105,6 +107,36 @@ describe('records', () => {
     const own = F.routes.filter((r) => D.weapons.some((w) => w.id === r.weapon))
     expect(own).toHaveLength(16)
     for (const r of own) for (const s of r.steps) expect(F.moves[s], s).toBeDefined()
+  })
+  test('a route follows attacks in order, forgives a pause and starts over after a wrong one', () => {
+    const r = F.routes.find((x) => x.weapon === 'greatsword')!
+    const g = new Guide(r.name, r.steps)
+    const cast = (key: string) => {
+      const atk = { key } as Atk
+      const end = g.see(atk)
+      expect(g.see(atk), 'one attack counts once').toBe(false)
+      g.see(null)
+      return end
+    }
+    expect(r.steps).toEqual(['greatsword.launch', 'greatsword.open', 'greatsword.pogo', 'spear.open'])
+    cast('greatsword.launch')
+    cast('greatsword.open')
+    expect(g.at).toBe(2)
+    cast('greatsword.open')
+    expect(g.at).toBe(0)
+    cast('greatsword.launch')
+    expect(cast('greatsword.launch')).toBe(false)
+    expect(g.at).toBe(1)
+    for (let i = 0; i < 200; i++) g.see(null)
+    expect(g.at).toBe(0)
+    expect(r.steps.map(cast)).toEqual([false, false, false, true])
+    expect(g.done).toBe(1)
+  })
+  test('a real pair of attacks in the ring moves the route on', () => {
+    const L = ring('greatsword', 'spear')
+    const g = new Guide('x', ['greatsword.open', 'greatsword.skill'])
+    L.go(4, { strike: true }, 0, (r) => (g.see(r.P.atk), false))
+    expect(g.at).toBe(1)
   })
   test('the journal counts 52 items and the ten goals are granted once each', () => {
     const p = newKeep(newProfile()).p
