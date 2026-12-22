@@ -271,3 +271,26 @@ test('U a floor or an annex can be started again from the pause menu, a plain ro
   expect(app.G.run!.af!.fx!.q.energy).toBe(2)
   expect(app.nav.open).toBe(false)
 })
+test('U vibration follows its slider, stays short, is never stacked and stops with play', () => {
+  const plays: { duration: number; strongMagnitude: number }[] = []
+  let resets = 0
+  const vibrationActuator = {
+    playEffect: (_: string, o: (typeof plays)[number]) => (plays.push(o), Promise.resolve('complete')),
+    reset: () => (resets++, Promise.resolve('complete')),
+  }
+  const pad = { index: 0, connected: true, buttons: [], axes: [], vibrationActuator }
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] })
+  Object.assign(app, { padIndex: 0 })
+  app.sampler.device = 'key'
+  app.shakePad(1, 50)
+  expect(plays, 'a keyboard player feels nothing').toHaveLength(0)
+  app.sampler.device = 'pad'
+  app.shakePad(0, 50)
+  expect(plays, 'a slider at zero is silent').toHaveLength(0)
+  app.shakePad(3, 900)
+  app.shakePad(1, 50)
+  expect(plays).toEqual([expect.objectContaining({ duration: 150, strongMagnitude: 1 })])
+  app.phase = 'playing'
+  window.dispatchEvent(new Event('blur'))
+  expect(resets).toBeGreaterThan(0)
+})
