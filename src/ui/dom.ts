@@ -1,3 +1,5 @@
+import { tr } from './locale.ts'
+
 /** Tiny element builder. Text is always set as text, never as markup. */
 type Child = Node | string | number | false | null | undefined | Child[]
 type Props = Record<string, unknown>
@@ -13,16 +15,18 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     else if (k === 'style') Object.assign(e.style, v)
     else if (k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v as EventListener)
     else if (k.startsWith('--')) e.style.setProperty(k, String(v))
+    else if (k === 'aria-label' || k === 'alt') e.setAttribute(k, tr(String(v)))
     else e.setAttribute(k, v === true ? '' : String(v))
   }
-  add(e, kids)
+  // Names of keys and typed text are never translated.
+  add(e, kids, props?.class !== 'key' && props?.lang === undefined)
   return e
 }
-export function add(e: Element, kids: Child[]) {
+export function add(e: Element, kids: Child[], words = true) {
   for (const c of kids) {
     if (c === false || c === null || c === undefined) continue
-    if (Array.isArray(c)) add(e, c)
-    else e.append(c instanceof Node ? c : String(c))
+    if (Array.isArray(c)) add(e, c, words)
+    else e.append(c instanceof Node ? c : words ? tr(String(c)) : String(c))
   }
 }
 

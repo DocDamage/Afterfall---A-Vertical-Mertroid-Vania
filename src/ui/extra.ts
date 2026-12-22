@@ -6,6 +6,7 @@ import type { Content } from '../content/load.ts'
 import type { Action } from '../input/frame.ts'
 import type { GameState } from '../sim/types.ts'
 import { h } from './dom.ts'
+import { tr } from './locale.ts'
 
 export interface Show { timer: boolean; ghost: boolean } // prettier-ignore
 export interface Beside { wall: { ms: number; marks: number } | null; forecast: { name: string; warning: string } | null; ghost: GameState | null } // prettier-ignore
@@ -111,7 +112,7 @@ export class Extra {
     })
     this.set('formBar', pct, () => ((e.form.querySelector('i') as HTMLElement).style.width = `${Math.max(0, pct)}%`))
     const count = on ? `${Math.ceil((q.until - R.act) / 120)} s` : wait ? `rests ${Math.ceil((q.readyAt - R.act) / 120)} s` : `${Math.floor(q.charge)}%` // prettier-ignore
-    this.set('formN', count, () => (e.form.lastElementChild!.textContent = count))
+    this.set('formN', count, () => (e.form.lastElementChild!.textContent = tr(count)))
 
     // Floor law
     const f = a.fx && a.fx.ord === R.ord && WORLD[a.fx.id] ? a.fx : null
@@ -154,7 +155,7 @@ export class Extra {
         e.style.dataset.g = mark
       })
       this.set('styleBar', fill, () => ((e.style.querySelector('.meter i') as HTMLElement).style.width = `${fill}%`))
-      this.set('trick', q.trick.join(), () => (e.style.lastElementChild!.textContent = q.trick.map((t) => moveName(C, t)).join(' · '))) // prettier-ignore
+      this.set('trick', q.trick.join(), () => (e.style.lastElementChild!.textContent = q.trick.map((t) => tr(moveName(C, t))).join(' · '))) // prettier-ignore
     }
 
     // Challenge clock

@@ -12,6 +12,7 @@ import type { GameState } from '../sim/types.ts'
 import { floorOf, REAPER_ORD } from '../world/route.ts'
 import { art, h } from './dom.ts'
 import { Extra, placeName, type Beside, type Show } from './extra.ts'
+import { tr } from './locale.ts'
 import { ASK, METRES, NUM } from './text.ts'
 
 type Story = Record<string, { arrival: string; memory: string; transition: string; phases: string[] }>
@@ -63,8 +64,8 @@ export class Hud {
     const inner = e.face.firstElementChild as HTMLElement
     Object.assign(inner.style, { left: '15px', top: '15px' })
     root.append(
-      e.face, e.hp, e.soul, e.soulN,
-      h('div', { class: 'tools' }, e.dash, e.hook, e.grav, e.sup),
+      h('div', { class: 'corner' }, e.face, e.hp, e.soul, e.soulN,
+        h('div', { class: 'tools' }, e.dash, e.hook, e.grav, e.sup)),
       h('div', { class: 'where' }, e.place, e.deep,
         h('div', { class: 'purse' }, art('shard', 34), h('span', { class: 'quiet' }, 'Carried'), e.pouch),
         h('div', { class: 'purse bank' }, art('bell', 34), h('span', { class: 'quiet' }, 'Secured'), e.bank),
@@ -90,7 +91,7 @@ export class Hud {
   }
   badge(text: string) {
     this.set('badge', text, () => {
-      this.el.badge.textContent = text
+      this.el.badge.textContent = tr(text)
       this.el.badge.hidden = !text
     })
   }
@@ -113,7 +114,7 @@ export class Hud {
     s.n += n
     s.at = now
     s.until = now + 2000
-    s.el.textContent = `+${NUM(s.n)} shards`
+    s.el.textContent = tr(`+${NUM(s.n)} shards`)
   }
   caption(text: string, x: number) {
     const t = `${x < -3 ? '◂ ' : ''}${text}${x > 3 ? ' ▸' : ''}`
@@ -157,7 +158,7 @@ export class Hud {
   }
   /** Text with {action} markers replaced by the current device's glyphs. */
   rich(text: string): (Node | string)[] {
-    return text.split(/(\{\w+\})/).map((p) => (p.startsWith('{') ? this.glyph(p.slice(1, -1) as Action) : p))
+    return text.split(/(\{\w+\})/).map((p) => (p.startsWith('{') ? this.glyph(p.slice(1, -1) as Action) : tr(p)))
   }
 
   /** Retires old messages, also while a menu or the title is open. */
@@ -219,7 +220,7 @@ export class Hud {
     const where = own || (R.ord === REAPER_ORD ? world.title : world.name)
     const side = R.ord >= SIDE
     this.set('place', `${where}${f}${R.ord}`, () => {
-      e.place.textContent = where
+      e.place.textContent = tr(where)
     })
     const deep = depthOf(R)
     const loop = 1 + Math.floor(R.ord / 6)
@@ -230,7 +231,7 @@ export class Hud {
           ? `Loop +${loop} · Rest`
           : `Loop +${loop} · Floor ${(f % 5) + 1}/5`
     this.set('deep', `${side}${Math.round(deep)}${extra}`, () => {
-      e.deep.replaceChildren(side ? '' : METRES(deep), ...(extra ? [h('br'), extra] : []))
+      e.deep.replaceChildren(side ? '' : METRES(deep), ...(extra ? [h('br'), tr(extra)] : []))
     })
     this.set('pouch', R.pouch, () => (e.pouch.textContent = NUM(R.pouch)))
     this.set('bank', G.profile.secured, () => (e.bank.textContent = NUM(G.profile.secured)))
@@ -250,7 +251,7 @@ export class Hud {
     const q = P.sup !== null && !R.over && !R.ask ? (R.af ? peek(S, () => prompt(S)) : prompt(S)) : null
     const near = q ? this.promptText(G, C, q.kind, q.i) : ''
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
-      if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), ` ${near}`))
+      if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), h('span', { class: 'say' }, ` ${near}`)))
       else if (this.hint) e.line.replaceChildren(h('span', null, ...this.rich(this.hint)))
       else e.line.replaceChildren()
     })
@@ -282,7 +283,7 @@ export class Hud {
     })
     if (!b) return
     this.set('bossPhase', b.phase, () => {
-      e.querySelector('.phase')!.textContent = (STORY[b.id]?.phases ?? BOSS[b.id.slice(7)]?.phases)?.[b.phase] ?? ''
+      e.querySelector('.phase')!.textContent = tr((STORY[b.id]?.phases ?? BOSS[b.id.slice(7)]?.phases)?.[b.phase] ?? '')
     })
     this.set('bossHp', b.hp, () => {
       ;(e.querySelector('.bar i') as HTMLElement).style.width = `${(100 * Math.max(0, b.hp)) / b.max}%`

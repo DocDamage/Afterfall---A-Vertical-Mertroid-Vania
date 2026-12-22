@@ -471,10 +471,12 @@ export class App {
     void this.audio.story('seal')
     this.setTale('To the keeper below')
   }
+  private taleText = ''
   setTale(text: string) {
     this.tale.hidden = !text
-    if (this.tale.textContent !== text) {
-      this.tale.textContent = text
+    if (this.taleText !== text) {
+      this.taleText = text
+      this.tale.replaceChildren(h('span', null, text))
       if (text) this.hud.announce(text)
     }
   }
@@ -483,7 +485,7 @@ export class App {
     const e = this.skipNote
     if (e.hidden === !!text) {
       e.hidden = !text
-      if (text) e.replaceChildren(this.menuGlyph('confirm'), ` ${text}`, h('i', { class: 'hold' }))
+      if (text) e.replaceChildren(this.menuGlyph('confirm'), h('span', null, ` ${text}`), h('i', { class: 'hold' }))
     }
     if (text) e.style.setProperty('--k', String(Math.min(1, k)))
   }

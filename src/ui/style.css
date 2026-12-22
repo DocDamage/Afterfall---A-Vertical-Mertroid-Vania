@@ -7,6 +7,8 @@
   --soul: #55dfd7;
   --hurt: #ff7866;
   --t: 1;
+  --hud: 1;
+  --cap: 1;
   --serif: Georgia, 'Times New Roman', serif;
   --sans: system-ui, 'Segoe UI', sans-serif;
 }
@@ -561,7 +563,7 @@ dd {
 }
 .face {
   position: absolute;
-  left: 72px;
+  inset-inline-start: 72px;
   top: 52px;
   width: 90px;
   height: 90px;
@@ -580,7 +582,7 @@ dd {
 }
 .hp {
   position: absolute;
-  left: 178px;
+  inset-inline-start: 178px;
   top: 54px;
   display: flex;
   gap: 7px;
@@ -608,7 +610,7 @@ dd {
 }
 .soulbar {
   position: absolute;
-  left: 178px;
+  inset-inline-start: 178px;
   top: 108px;
   width: 300px;
   height: 12px;
@@ -624,14 +626,14 @@ dd {
 }
 .soulnum {
   position: absolute;
-  left: 490px;
+  inset-inline-start: 490px;
   top: 97px;
   font-size: 22px;
   color: var(--soul);
 }
 .tools {
   position: absolute;
-  left: 178px;
+  inset-inline-start: 178px;
   top: 132px;
   display: flex;
   gap: 14px;
@@ -665,9 +667,11 @@ dd {
 }
 .where {
   position: absolute;
-  right: 72px;
+  inset-inline-end: 72px;
   top: 50px;
-  text-align: right;
+  text-align: end;
+  transform-origin: 100% 0;
+  scale: var(--hud);
   font-size: 24px;
   line-height: 1.3;
 }
@@ -704,6 +708,8 @@ dd {
   top: 40px;
   width: 760px;
   text-align: center;
+  transform-origin: 50% 0;
+  scale: min(var(--hud), 1.15);
 }
 .bossbar.low {
   top: 946px;
@@ -766,7 +772,7 @@ dd {
   text-align: center;
   font-size: calc(28px * var(--t));
 }
-.line span {
+.line > span {
   background: rgb(8 18 28 / 0.84);
   border: 1px solid var(--bronze);
   border-radius: 6px;
@@ -780,7 +786,7 @@ dd {
   right: 360px;
   top: 821px;
   text-align: center;
-  font-size: calc(26px * var(--t));
+  font-size: calc(26px * var(--t) * var(--cap));
 }
 .caption span {
   background: rgb(4 10 16 / 0.86);
@@ -792,8 +798,8 @@ dd {
 }
 .toasts {
   position: absolute;
-  right: 72px;
-  top: 470px;
+  inset-inline-end: 72px;
+  top: calc(230px + 240px * var(--hud));
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -828,6 +834,192 @@ dd {
   background: rgb(4 10 16 / 0.8);
   padding: 12px 16px;
 }
+/* Afterfall display */
+.corner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 72px 52px;
+  scale: var(--hud);
+}
+.dim {
+  color: var(--quiet);
+  opacity: 0.75;
+}
+.extra[hidden],
+.extra [hidden] {
+  display: none !important;
+}
+.extra .left {
+  position: absolute;
+  inset-inline-start: 72px;
+  top: calc(52px + 136px * var(--hud));
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 21px;
+  line-height: 1.3;
+  transform-origin: 0 0;
+  scale: var(--hud);
+}
+.extra .arms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+.extra .arms:empty {
+  display: none;
+}
+.extra .form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.extra .form .bar {
+  width: 132px;
+  height: 10px;
+  border: 2px solid var(--brass);
+  border-radius: 6px;
+  background: rgb(6 13 20 / 0.6);
+}
+.extra .form .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brass);
+}
+.extra .form small {
+  font-size: 18px;
+  color: var(--quiet);
+}
+.extra .form.ready .lab,
+.extra .form.on .lab {
+  color: var(--brass);
+}
+.extra .form.on .bar i {
+  background: var(--paper);
+}
+.extra .task {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px 8px;
+  border-inline-start: 4px solid var(--brass);
+  background: rgb(8 18 28 / 0.62);
+}
+.extra .task b {
+  font: 24px/1.25 var(--serif);
+}
+.extra .style {
+  position: absolute;
+  inset-inline-end: 72px;
+  top: calc(54px + 236px * var(--hud));
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transform-origin: 100% 0;
+  scale: var(--hud);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.extra .style b {
+  font: bold 68px/1 var(--serif);
+  color: var(--quiet);
+}
+.extra .style b,
+.extra .style small {
+  text-align: end;
+}
+.extra .style[data-g='B'] b,
+.extra .style[data-g='A'] b {
+  color: var(--paper);
+}
+.extra .style[data-g^='S'] b {
+  color: var(--brass);
+}
+.extra .style .meter {
+  width: 140px;
+  height: 6px;
+  margin: 4px 0 6px;
+  border-radius: 3px;
+  background: rgb(6 13 20 / 0.7);
+}
+.extra .style .meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--brass);
+}
+.extra .style small {
+  font-size: 18px;
+}
+.timer {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.25;
+  transform-origin: 50% 0;
+  scale: min(var(--hud), 1.25);
+}
+.timer b {
+  font: 600 38px/1.15 var(--sans);
+}
+.timer small {
+  font-size: 19px;
+  color: #dbe6e6;
+}
+.bossbar:not([hidden]) ~ .extra .timer {
+  top: calc(40px + 92px * min(var(--hud), 1.15));
+}
+/* A large display leaves no room between the corners, so the guardian moves to the lower edge. */
+body.large .bossbar {
+  top: 920px;
+  display: flex;
+  flex-direction: column-reverse;
+}
+body.large .bossbar[hidden] {
+  display: none;
+}
+body.large .bossbar .phase {
+  display: none;
+}
+body.large .bossbar:not([hidden]) ~ .extra .timer {
+  top: 40px;
+}
+body.box .caption span,
+body.box .tale span,
+body.box .speech {
+  background: #000;
+}
+body[dir='rtl'] .corner {
+  transform-origin: calc(100% - 72px) 52px;
+}
+body[dir='rtl'] .extra .left {
+  transform-origin: 100% 0;
+}
+body[dir='rtl'] .where,
+body[dir='rtl'] .extra .style {
+  transform-origin: 0 0;
+}
+
+/* Illustrated scenes. The canvas fills the window behind the interface. */
+#cinema {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #0b1523;
+}
+#cinema[hidden] {
+  display: none;
+}
 .tale {
   position: absolute;
   left: 200px;
@@ -838,6 +1030,13 @@ dd {
   text-shadow:
     0 2px 14px #000,
     0 0 4px #000;
+}
+.skip .hold {
+  display: block;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--brass) calc(var(--k) * 100%), rgb(255 241 207 / 0.25) 0);
 }
 .wait {
   position: absolute;
@@ -876,10 +1075,115 @@ dd {
   margin: 0 auto;
 }
 
+/* Conversations */
+.talk {
+  position: relative;
+  width: 1560px;
+  height: 1000px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.talk .faces {
+  position: absolute;
+  left: 50%;
+  bottom: 250px;
+  width: 1500px;
+  height: 560px;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.talk .words {
+  position: relative;
+  width: 1240px;
+  padding: 30px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: rgb(14 27 41 / 0.95);
+  border: 2px solid var(--bronze);
+  border-radius: 6px;
+}
+.speech {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: calc(31px * var(--t) * var(--cap)) / 1.4 var(--serif);
+}
+.speech b {
+  font: 600 calc(22px * var(--t)) / 1.2 var(--sans);
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  width: 1500px;
+  margin-bottom: 24px;
+}
+.choices .card {
+  background: rgb(14 27 41 / 0.95);
+  justify-content: space-between;
+}
+.shot {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: rgb(6 13 20 / 0.7);
+}
+.viewer {
+  display: block;
+  width: 100%;
+  max-height: 430px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: radial-gradient(circle at 50% 40%, #31465c, #101c2a 75%);
+}
+.viewer.dark {
+  filter: brightness(0) opacity(0.6);
+}
+.ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.ticks .got {
+  color: var(--brass);
+}
+.photo {
+  position: absolute;
+  inset: 0;
+}
+.photo .vignette {
+  position: absolute;
+  inset: -400px -1200px;
+  opacity: 0;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, transparent 38%, rgb(4 9 14) 78%);
+  pointer-events: none;
+}
+.photo .strip {
+  position: absolute;
+  inset-inline-start: 72px;
+  bottom: 60px;
+  width: 420px;
+  padding: 20px;
+  background: rgb(8 18 28 / 0.86);
+  border: 1px solid var(--bronze);
+  border-radius: 6px;
+}
+
+body.contrast .talk .words,
+body.contrast .choices .card,
+body.contrast .extra .task {
+  background: #000;
+  border-color: #fff;
+}
 body.contrast .btn,
 body.contrast .panel,
 body.contrast .card,
-body.contrast .line span,
+body.contrast .line > span,
 body.contrast .toast {
   background: #000;
   border-color: #fff;

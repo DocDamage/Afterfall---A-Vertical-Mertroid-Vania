@@ -23,12 +23,12 @@ import {
   TROPHIES,
 } from '../afterfall/words.ts'
 import { idle, type Control } from '../input/frame.ts'
-import { equipCost, placeName } from '../meta/commands.ts'
+import { equipCost } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
 import { art, h } from './dom.ts'
 import { STORY } from './hud.ts'
 import type { Screen } from './nav.ts'
-import { ACTION, DURATION, ENEMY, keyName, METRES, NUM, T } from './text.ts'
+import { ACTION, DURATION, ENEMY, keyName, NUM, T } from './text.ts'
 
 type Kid = Node | string | null | false | undefined | Kid[]
 const NODES: [string, string, number, string][] = [
@@ -1076,11 +1076,4 @@ export class AfterScreens {
         this.btn({ key: 'back', label: 'Close' }, end))),
     } // prettier-ignore
   }
-
-  /** Short line for the title and the pause menu. */
-  place_(): string {
-    const R = this.app.G.run
-    return R ? placeName(this.app.C, R) : ''
-  }
-  static metres = METRES
 }

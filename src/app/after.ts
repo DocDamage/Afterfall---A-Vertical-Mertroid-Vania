@@ -16,6 +16,7 @@ import { annexOf } from '../afterfall/pocket.ts'
 import { BRANCH, MODE } from '../afterfall/state.ts'
 import type { Challenge } from '../afterfall/types.ts'
 import { BRANCHES, FACILITY, LAWS, NEWS, TALE, TROPHIES } from '../afterfall/words.ts'
+import { direction, setLocale } from '../ui/locale.ts'
 import { AfterScreens } from '../ui/after.ts'
 import { Cinema } from '../view/cinema.ts'
 
@@ -101,8 +102,11 @@ export class After {
     b.style.setProperty('--hud', String(s.hud / 100))
     b.style.setProperty('--cap', String(s.capSize / 100))
     b.classList.toggle('box', s.capBox)
+    // Three corners at full size only fit beside the guardian bar up to this point.
+    b.classList.toggle('large', s.hud > 115)
     b.classList.toggle('timed', s.timer)
-    b.dir = s.locale === 'mirror' ? 'rtl' : 'ltr'
+    setLocale(s.locale)
+    b.dir = direction()
   }
   rules(s: Settings): AfCommand {
     return { type: 'af', do: 'rules', dmg: s.dmg, guard: s.guard, ledge: s.ledge }
@@ -544,6 +548,7 @@ export class After {
         this.cinema.talk(c, { id: t.id, mood: t.mood, talking: !t.mine }, { mood: 'neutral', talking: t.mine }, t.at, this.app.settings.calm) // prettier-ignore
       else if (!this.app.nav.has('talk')) this.talking = null
     }
+    if (this.app.nav.has('bestiary')) this.app.view.after?.viewer()
     const R = this.app.G?.run
     if (R?.af?.ch && this.app.phase === 'playing' && R.act > 0 && this.wall.id === R.af.ch.id && !R.over) this.wall.ms += dt * 1000
   }
