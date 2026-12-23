@@ -1,6 +1,6 @@
 /**
  * Photographs the living world in the running game and joins the pictures to contact sheets.
- *   node tools/living-capture.ts OUT [--only tell,rare,meet,space,near,odd,hub,iri,move,foe,death,page] [--ids a,b] [--set '{}'] [--big]
+ *   node tools/living-capture.ts OUT [--only tell,rare,meet,space,near,odd,hub,iri,move,foe,death,page,flourish,weather] [--ids a,b] [--set '{}'] [--big]
  */
 import { mkdirSync, readFileSync } from 'node:fs'
 import { mindOf } from '../src/living/foes.ts'
@@ -130,6 +130,24 @@ const SHOTS: Record<string, () => Shot[]> = {
       if (p === 'sit' || p === 'sleep') s.lw.seat = { key: 'here', x: s.P.x }
       return shot(`iri-${p}`, s, { wait: 260, code: `app.G.run.af.lw.pose='${p}'` })
     }), // prettier-ignore
+  flourish: () =>
+    ['scythe', 'fangs', 'cleaver', 'whip', 'greatsword', 'spear', 'bells', 'gauntlets', 'grimoire', 'thread', 'hourglass', 'razor'].map((id) => {
+      const s = at('limbo.lesson').stand(0, 1)
+      s.R.weapon = id as never
+      s.go(30)
+      s.lw.pose = 'inspect'
+      s.lw.leis = 1
+      return shot(`flourish-${id}`, s, { wait: 90, code: `const a = app.G.run.af.lw; a.pose = 'inspect'; a.leis = 1; a.quiet = 72` })
+    }), // prettier-ignore
+  weather: () =>
+    [0, 2, 4].map((i) => {
+      const s = living(1, undefined, { side: 'station' })
+      s.R.hold = 0
+      s.go(40)
+      s.lw.hub = STAGE * i + 600
+      s.stand(-14, i === 2 ? 0 : 1)
+      return shot(`weather-${i / 2}`, s, { wait: 900 })
+    }),
   terrain: () =>
     ['limbo.lesson', 'lust.lesson', 'wrath.lesson', 'limbo.vault', 'wrath.vault', 'greed.lesson'].map((t) => {
       const s = at(t).stand(0, 1)

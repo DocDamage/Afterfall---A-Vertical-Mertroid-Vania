@@ -44,6 +44,7 @@ await run('unit tests', [bin('vitest/vitest.mjs'), 'run', '--reporter=dot'])
 await Promise.all([
   run('recordings', ['tools/replay.ts']),
   run('new recordings', ['tools/after-witness.ts', '--check']),
+  run('living recordings', ['tools/living-witness.ts', '--check']),
   run('random play', ['tools/after-fuzz.ts', release ? '900' : '300']),
   run('texts', ['tools/strings.ts']),
 ])

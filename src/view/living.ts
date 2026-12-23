@@ -706,6 +706,26 @@ export class LivingView {
     const t = this.v.o.calm ? 0 : this.v.time
     return { x: p.x0 + 1.5 + Math.sin(t * 0.7) * 0.5, y: p.y + 1.5 + Math.sin(t * 1.3) * 0.3 }
   }
+  /** The weather behind one lit or dark window of the Station. Called when that window has been drawn. */
+  pane(x: number, loft: number, i: number) {
+    if (!this.w) return
+    const { v } = this
+    const sky = weather(this.w.a.hub)
+    if (!sky) return
+    const [tint, a] = sky === 1 ? [0x35607f, 0.42] : [0xdfe8ea, 0.5]
+    v.fill(x - 0.47, loft + 4.3, x + 0.47, loft + 5.2, tint, a)
+    // The pointed upper part of the pane, in thin strips.
+    for (let n = 0; n < 8; n++) {
+      const w = 0.47 * Math.sqrt(1 - ((n + 0.5) / 8) ** 1.6)
+      v.fill(x - w, loft + 5.2 + n * 0.08, x + w, loft + 5.28 + n * 0.08, tint, a)
+    }
+    if (sky === 1)
+      for (let n = 0; n < 7; n++) {
+        const q = (n * 0.37 + i * 0.21 + (v.o.calm ? 0 : v.time * 1.6)) % 1
+        const rx = x - 0.4 + ((n * 0.29) % 0.82)
+        v.fill(rx, loft + 5.2 - q * 0.7, rx + 0.025, loft + 5.4 - q * 0.7, 0xe4f2fa, 0.85)
+      }
+  }
   /** The latest death in this very room: the outline of its last seconds, the weapon beside it and the cause. */
   private before(S: S, g: Geo, k: Life) {
     const l = k.last
@@ -759,20 +779,19 @@ export class LivingView {
       }
       if (n >= 9) this.foot('wave', x + 3.6, floor + 2.4, 1.6)
     }
-    // The weather stays outside the nine bays. Pennants, puddles by the door and lamps answer it.
+    // The weather stays behind the panes of the nine bays. Pennants, puddles by the door and lamps answer it.
     const sky = weather(t)
     AF.branches.forEach((_, i) => {
       const x = -18 + i * 4.5
-      if (sky === 1) for (let n = 0; n < 7; n++) {
-        const q = (n * 0.37 + i * 0.21 + (v.o.calm ? 0 : v.time * 1.6)) % 1
-        const rx = x - 0.65 + ((n * 0.19) % 1.3)
-        v.line(rx, loft + 6.1 - q * 1.9, rx - 0.06, loft + 5.8 - q * 1.9, 0.03, 0xcfe6f4, 0.75)
+      const px = x + 2.25
+      const sway = v.o.calm ? 0 : Math.sin(v.time * 1.4 + i) * 0.12
+      for (let n = 0; n < 16; n++) {
+        const [c, w] = [px + (sway * n) / 16, 0.24 * (1 - n / 16)]
+        v.fill(c - w, loft - 0.35 - 0.04 * (n + 1), c + w, loft - 0.35 - 0.04 * n, [0xd9a441, 0x5f86a8, 0x9fb09a][sky]!, 0.95)
       }
-      else if (sky === 2) for (const s of [-0.3, 0.3]) v.kit('glow', x + s + (v.o.calm ? 0 : 0.2 * Math.sin(v.time * 0.3 + i)), loft + 4.7, 1.5, 1.3, { tint: 0xdfe8ea, a: 0.55 })
-      const [px, sway] = [x + 2.25, v.o.calm ? 0 : Math.sin(v.time * 1.4 + i) * 0.05]
-      for (let n = 0; n < 5; n++) v.fill(px - 0.24 * (1 - n / 5) + sway * n * 0.3, loft - 0.35 - 0.13 * (n + 1), px + 0.24 * (1 - n / 5) + sway * n * 0.3, loft - 0.35 - 0.13 * n, [0xd9a441, 0x5f86a8, 0x9fb09a][sky]!, 0.95)
     })
-    if (sky === 1) for (const x of [-22.6, -21.4, 21.8]) v.kit('glow', x, floor + 0.04, 1.8, 0.22, { tint: 0xa9d4ea, a: 0.8 })
+    if (sky === 1)
+      for (const x of [-22.6, -21.4, 21.8]) v.kit('glow', x, floor + 0.04, 1.8, 0.22, { tint: 0xa9d4ea, a: 0.8 })
     if (sky) for (const x of [-20, 20]) v.kit('glow', x, floor + 3, 4.6, 4.6, { tint: AMBER, a: 0.22, add: 1 })
     for (const s of PLACES) {
       const y = top + s.y
@@ -981,7 +1000,7 @@ export class LivingView {
     const glow = (gx: number, gy: number, s: number, tint: number, al: number) => v.kit('glow', gx, gy, s, s, { tint, a: al, add: 1 })
     switch (R.weapon as string) {
       case 'scythe':
-        return glow(x + f * (0.5 + 0.9 * Math.sin(t * 3)), y + 0.4 + 0.9 * Math.cos(t * 3), 0.7, IVORY, 0.8 * wave)
+        return glow(x + f * (0.45 + 0.3 * Math.sin(t * 3)), y + 0.5 + 0.35 * Math.cos(t * 3), 0.7, IVORY, 0.8 * wave)
       case 'fangs':
         for (const s of [-1, 1]) v.line(x + f * 0.9 - s * 0.35, y - 0.1, x + f * 0.9 + s * 0.35, y + 0.7, 0.05, IVORY, 0.6 * wave)
         return
@@ -992,8 +1011,8 @@ export class LivingView {
         return this.dot(x + f * 0.9 + 0.4 * Math.sin(t * 25) * (1 - t), y - 0.5, 0.12, AMBER, 0.9)
       case 'greatsword':
         // The window in the blade catches a sunbeam.
-        v.line(x + f * 0.8, y + 0.8, x + f * 2.6, y + 3.4, 0.35, 0xffe7a8, 0.28 * wave)
-        return glow(x + f * 0.8, y + 0.8, 1.1, 0xffe7a8, 0.8 * wave)
+        v.line(x + f * 0.8, y + 0.3, x + f * 2.6, y + 3.2, 0.35, 0xffe7a8, 0.28 * wave)
+        return glow(x + f * 0.8, y + 0.3, 1.1, 0xffe7a8, 0.8 * wave)
       case 'spear': {
         const q = this.secret(S)
         v.line(x + f * (0.4 + t * 1.6), y + 1 + 0.25 * Math.sin(t * 9), x + f * (0.75 + t * 1.6), y + 1.12 + 0.25 * Math.sin(t * 9), 0.09, 0xf4f1e6, 0.9 * wave)

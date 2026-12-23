@@ -756,6 +756,7 @@ export class AfterView {
       const lit = p.letters.includes(b.id)
       if (lit) v.kit('glow', x, loft + 5, 5, 5, { tint: AMBER, a: 0.25, add: 1 })
       this.obj(lit ? 'window.lit' : 'window.dark', x, loft + 5, 5.6, { t: v.time * 120 + i * 40 }, { a: 0.95 })
+      this.quiet.pane(x, loft, i)
     })
     // Lamps, then market tables, answer the third and the sixth letter.
     if (n.tier >= 2) for (const x of [-14, -2, 6, 13]) {
