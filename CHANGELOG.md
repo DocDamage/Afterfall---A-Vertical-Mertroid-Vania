@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- Improved courier and warning visibility, menu focus, scrolling and currency icons. Combat quiets the backdrop and shortens arrival text.
+- Storms follow flash strength and background depth. Zero particles hides supplemental animations while gameplay warnings stay visible.
+- Fixed concurrent audio playback exceeding the shared voice limit. Added credits for Epic Stock Media and Pozac.
+- Added verified private media restoration, a continuous Abyss memory check and a first-seal traversal test.
+
+A new face for every page and a much fuller world of small sounds and lights.
+
+- The display, title, pause page, settings, shops, equipment, map, archive and endings follow the living manuscript design, with twelve painted places behind the pages
+- 561 supplied one-shot sounds: footsteps for every world, a swing and a contact for each of the 24 weapons, voices for 20 kinds of creatures, guardians, doors, finds, side places and menus
+- 298 supplied pixel effects: contacts, dust, shots, guardians, finds, auras, menu lights and weather for every world. Reduced motion and the particle setting apply to all of them
+
 ## 1.4.0
 
 The Abyss. New expanded campaigns fall through one shaft of thirty thousand metres. It is on from the start and can be switched off under Settings. Descents that began without it keep their route and rules, and every earlier recording still plays tick for tick.

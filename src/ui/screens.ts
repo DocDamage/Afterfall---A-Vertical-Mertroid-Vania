@@ -97,7 +97,7 @@ export class Screens {
     return {
       id: 'boot',
       back: () => {},
-      build: () => h('div', { class: 'boot', 'aria-label': T.boot }, art('bell', 260), h('h2', null, T.boot)),
+      build: () => h('div', { class: 'boot', 'aria-label': T.boot }, h('h2', null, T.boot), h('i', { class: 'spin' })),
     }
   }
   noStorage(): Screen {
@@ -168,6 +168,7 @@ export class Screens {
       id: 'title',
       first: app.G.run ? 'resume' : 'begin',
       back: () => {},
+      ...(app.settings.living.front === 'village' && app.world.life ? { scene: '' } : {}),
       build: () => {
         const p = this.P
         const R = app.G.run
@@ -192,7 +193,7 @@ export class Screens {
         }
         const rows: Kid[] = [
           R &&
-            this.btn({ key: 'resume', label: T.resume, note: placeName(this.C, R).split(' · ')[0] }, () =>
+            this.btn({ key: 'resume', label: T.proceed, note: placeName(this.C, R).split(' · ')[0] }, () =>
               app.resume(),
             ),
           this.btn({ key: 'begin', label: T.begin }, go),
@@ -202,16 +203,17 @@ export class Screens {
               if (R) app.nav.push(this.confirm(T.abandon, [placeName(this.C, R)], 'Abandon', open))
               else open()
             }),
-          ...this.beyond(),
           this.btn({ key: 'slots', label: T.slots }, () => app.nav.push(this.slots())),
+          ...this.beyond(),
           this.btn({ key: 'settings', label: T.settings }, () => app.nav.push(this.settings())),
           this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => app.world.hymn())),
           app.platform.desktop && this.btn({ key: 'quit', label: T.quit }, () => void app.quit()),
         ]
-        return h('div', { 'aria-label': T.title },
-          h('div', { class: 'logo' }, h('h1', null, 'Vertical Vania'), h('p', { class: 'sub' }, 'A letter for the keeper below')),
+        const name = app.full ? 'Afterfall' : T.title
+        return h('div', { 'aria-label': name },
+          h('div', { class: 'logo' }, h('h1', null, name), h('p', { class: 'sub' }, 'A letter for the keeper below')),
           h('div', { class: `list scroll col ${rows.filter(Boolean).length > 8 ? 'dense' : ''}` }, ...(rows as Node[])),
-          h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
+          h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), R ? h('div', null, placeName(this.C, R)) : null, h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
             app.stranded ? h('div', { class: 'hurt' }, 'A saved descent needs its content pack') : null),
         ) // prettier-ignore
       },
@@ -231,6 +233,10 @@ export class Screens {
         this.btn({ key: `go-${m}`, label: `Continue ${ui.modeName(m)}` }, () => void app.after.resumeMode(m)),
       ),
       known && this.btn({ key: 'board', label: 'Challenges' }, () => app.nav.push(ui.board(pop('board')))),
+      known &&
+        this.btn({ key: 'archive', label: 'Archive' }, () =>
+          app.nav.push(k.letter === 1 ? ui.archive(pop('archive')) : this.journal()),
+        ),
       k.letter === 1
         ? this.btn({ key: 'station', label: 'The Last Station' }, () => void app.after.startVisit())
         : known &&
@@ -450,6 +456,7 @@ export class Screens {
         return seal ? [row, { ...row, ...seal, key: `${w}-seal`, why: undefined, seal: true }] : [row]
       })
     }
+    const scene = mode === 'quantum' ? 'nadir' : 'tower'
     let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
     let seed = crypto.getRandomValues(new Uint32Array(1))[0]!
     const k = app.full ? app.G.af : undefined
@@ -464,7 +471,7 @@ export class Screens {
     const rules = (ub ? app.unbound : app.full) ?? this.C
     let equip = p.equip.map((e) => ({ ...e }))
     return {
-      id: 'prepare', first: 'start', back: () => nav.pop('prepare'),
+      id: 'prepare', first: 'start', scene, back: () => nav.pop('prepare'),
       ...(p.quantum ? { tab: () => {
         nav.pop('prepare')
         nav.push(this.prepare(mode === 'campaign' ? 'quantum' : 'campaign'))
@@ -593,23 +600,25 @@ export class Screens {
     const { app } = this
     if (app.where === 'drill') return app.after.ui.practice()
     const nav = app.nav
+    const inFight = !!app.G.run?.boss && app.G.run.boss.mode !== 'dead'
     return {
-      id: 'pause', first: 'resume', back: () => app.unpause(),
+      // A suspended fight stays in sight. Everywhere else the ferry waits.
+      id: 'pause', first: 'resume', back: () => app.unpause(), ...(inFight ? { scene: '' } : {}),
       build: () => {
         const R = app.G.run!
-        const inFight = !!R.boss && R.boss.mode !== 'dead'
-        return this.panel('Paused', 'wide', h('span', { class: 'quiet' }, placeName(this.C, R)), [
+        const foe = inFight && R.boss ? [this.C.bosses[R.boss.id]?.name, STORY[R.boss.id]?.phases[R.boss.phase]].filter(Boolean).join(' · ') : ''
+        return this.panel('Paused', 'wide', h('span', { class: 'quiet' }, foe || placeName(this.C, R)), [
           h('div', { class: 'two' },
             h('div', { class: 'scroll col', 'data-column': '' },
               this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
-              this.btn({ key: 'map', label: 'Tether map' }, () => nav.push(this.map(() => nav.pop('map')))),
+              this.btn({ key: 'map', label: 'Map' }, () => nav.push(this.map(() => nav.pop('map')))),
               this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
               app.deep.chart?.on || R.af?.ab ? this.btn({ key: 'chronicle', label: `The shaft${app.deep.dot ? ' •' : ''}` }, () => nav.push(app.deep.ui.chronicle(() => nav.pop('chronicle')))) : null,
               app.free.live ? this.btn({ key: 'codex', label: `Codex${app.free.dot ? ' •' : ''}` }, () => nav.push(app.free.ui.codex(() => nav.pop('codex')))) : null,
               app.free.canRest() ? this.btn({ key: 'home', label: 'Go home for a while' }, () => void app.free.goHome()) : null,
-              this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
+              this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               app.full && R.af ? app.after.ui.anew() : null,
               app.world.ui.way(),
               app.world.live && R.check && R.check !== 'due' ? this.btn({ key: 'restart', label: 'Begin this fight again' }, () => { const p = app.world.book.restart(); if (p) nav.push(p) }) : null,
@@ -617,7 +626,7 @@ export class Screens {
               app.world.shot ? this.btn({ key: 'shot', label: 'Save the victory picture' }, () => void app.world.saveShot()) : null,
               app.full && R.af ? this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => { app.unpause(); app.after.photo() }) : null,
               app.full && R.af ? app.after.ui.pass() : null,
-              this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),
+              this.btn({ key: 'suspend', label: 'Return to title', note: 'Keeps this descent' }, () => void app.suspend()),
               this.btn({ key: 'retire', label: 'Retire', danger: true }, () => nav.push(this.confirm('End this descent?', [
                 `${NUM(R.pouch)} carried shards will be lost. No Echo is left behind.`, `${NUM(this.P.secured)} secured shards are kept.`,
               ], 'End descent', () => void app.retire()))),
@@ -776,12 +785,12 @@ export class Screens {
     const s = JSON.parse(JSON.stringify(app.settings)) as Settings
     app.apply(s)
     const names = [
-      'Audio',
-      'Video',
-      'Access',
-      'Assist',
+      'Sound',
+      'Display',
+      'Accessibility',
+      'Assists',
       'Controls',
-      'Content',
+      'Packs',
       ...(app.living ? ['Living World'] : []),
       ...(app.unbound ? ['Unbound'] : []),
     ]
@@ -859,9 +868,10 @@ export class Screens {
       const set = (v: number) => {
         const n = Math.max(lo, Math.min(hi, Math.round(v / 5) * 5))
         if (n === s[key]) return
+        const dir = Math.sign(n - s[key])
         s[key] = n
         app.apply(s)
-        app.audio.ui('Move')
+        app.audio.ui('Adjust', { dir })
         // A small shake of the row shows the strength. Zero and reduced motion stay still.
         if (key === 'shake' && n && !s.calm)
           el.animate(
@@ -903,7 +913,7 @@ export class Screens {
       if (note) b.querySelector('.lab')!.append(h('small', { class: 'why' }, note))
       b.dataset.adjust = ''
       b.addEventListener('adjust', (e) => {
-        app.audio.ui('Move')
+        app.audio.ui('Adjust', { dir: (e as CustomEvent<number>).detail })
         set((e as CustomEvent<number>).detail)
       })
       return b
@@ -925,7 +935,7 @@ export class Screens {
       () => [
         pick('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Warnings and collision edges are identical at every level'),
         pick('fps', 'Frame rate', [[0, 'Display rate'], [60, '60'], [30, '30']]), pick('fullscreen', 'Fullscreen', onOff, 'F11 also switches at any time'),
-        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), pick('crisp', 'Lock character quality', onOff, 'Characters, enemies and warnings always stay at full painted detail. Resolution and its automatic mode then only change the painted distance'), slider('hud', 'Display size', 80, 160),
+        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), pick('crisp', 'Lock character quality', onOff, 'Characters, enemies and warnings always stay at full painted detail. Resolution and its automatic mode then only change the painted distance'), this.look(s, change), slider('hud', 'Display size', 80, 160),
         slider('parallax', 'Background depth'), slider('particles', 'Particles'),
         ...(more ? [pick('timer', 'Speedrun timer', onOff, 'Active time, pauses and splits during a challenge'), pick('ghost', 'Best attempt as a ghost', onOff, 'Only in challenges that you have finished before')] : []),
         pick('locale', 'Text', [['en', 'English'], ['pseudo', 'Test: long text'], ['mirror', 'Test: right to left']], 'The two tests show how translations will fit'),
@@ -946,7 +956,8 @@ export class Screens {
       () => [
         h('div', { class: 'row' }, this.btn({ key: 'ctx-game', label: 'Gameplay', on: ctx === 'game' }, () => { ctx = 'game'; nav.refresh() }), this.btn({ key: 'ctx-menu', label: 'Menus', on: ctx === 'menu' }, () => { ctx = 'menu'; nav.refresh() }),
           this.btn({ key: 'ctx-reset', label: 'Restore defaults' }, () => { Object.assign(s, ctx === 'game' ? { game: defaults().game } : { menu: defaults().menu }); change() })),
-        ...Object.keys(s[ctx]).filter((a) => more || ctx === 'menu' || !(EXTRA_ACTIONS as readonly string[]).concat('skill').includes(a)).map((a) => h('div', { class: 'row' }, h('span', { class: 'what' }, ctx === 'game' ? ACTION[a as Control] : MENUS[a as keyof typeof MENUS]),
+        h('div', { class: 'row bind top', 'aria-hidden': 'true' }, h('span', { class: 'what' }, 'Action'), ...['Key 1', 'Key 2', 'Pad 1', 'Pad 2'].map((t) => h('span', null, t))),
+        ...Object.keys(s[ctx]).filter((a) => more || ctx === 'menu' || !(EXTRA_ACTIONS as readonly string[]).concat('skill').includes(a)).map((a) => h('div', { class: 'row bind' }, h('span', { class: 'what' }, ctx === 'game' ? ACTION[a as Control] : MENUS[a as keyof typeof MENUS]),
           ...[0, 1, 2, 3].map((slot) => {
             const code = (s[ctx] as Record<string, Bind>)[a]![slot]!
             const on = wait?.a === a && wait.slot === slot
@@ -999,11 +1010,28 @@ export class Screens {
         take(code === 'Delete' ? '' : pair)
         return true
       },
-      build: () => this.panel(T.settings, 'wide', null, [this.tabs(names, at, go), this.list(...pages[at]!().filter((x) => x !== null))], [
+      build: () => this.panel(T.settings, at === 4 ? 'wide' : '', this.tabs(names, at, go), [this.list(...pages[at]!().filter((x) => x !== null))], [
         save(), this.btn({ key: 'cancel', label: T.cancel }, undo),
       ]),
     } // prettier-ignore
   }
+  /** Two ways to draw the display during play. */
+  private look(s: Settings, change: () => void) {
+    const v = s.living
+    const turn = () => {
+      v.look = v.look === 'plain' ? 'painted' : 'plain'
+      change()
+    }
+    const b = this.btn({ key: 'look', label: 'Display style', note: `◂ ${v.look === 'plain' ? 'Plain signs' : 'Painted'} ▸` }, turn)
+    b.querySelector('.lab')!.append(h('small', { class: 'why' }, 'High contrast always uses plain signs'))
+    b.dataset.adjust = ''
+    b.addEventListener('adjust', () => {
+      this.app.audio.ui('Adjust')
+      turn()
+    })
+    return b
+  } // prettier-ignore
+
   // Content packs
 
   async readPacks(raw: string | null): Promise<Pack[]> {
@@ -1412,7 +1440,7 @@ export class Screens {
       },
       build: () => {
         roll.replaceChildren(
-          h('h2', null, T.title), h('p', { class: 'quiet' }, `Version ${this.app.version}`),
+          h('h2', null, this.app.full ? 'Afterfall' : T.title), h('p', { class: 'quiet' }, `${T.title} · Version ${this.app.version}`),
           ...notices.roles.flatMap(([a, b]) => [h('h3', null, a!), h('p', { class: 'quiet' }, b!)]),
           h('h3', null, 'Open-source software'), ...notices.packages.map((p) => h('p', { class: 'quiet' }, `${p.name} ${p.version} · ${p.license}`)),
           h('h3', null, 'License notices'), ...notices.packages.map((p) => h('pre', null, `${p.name} ${p.version}\n\n${p.text}`)),

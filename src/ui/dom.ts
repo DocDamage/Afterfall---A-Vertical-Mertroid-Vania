@@ -34,6 +34,8 @@ let media = './'
 export const setMedia = (base: string) => {
   media = base
 }
+/** Full address of a supplied picture. A style that is read from a variable needs one. */
+export const picture = (path: string) => new URL(media + path, document.baseURI).href
 type Cell = [string, number, number]
 /** Cells of the 512-pixel sheets used by the interface. */
 const HUD = [

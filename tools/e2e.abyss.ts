@@ -93,6 +93,15 @@ async function down(t: Lane, js: string) {
 /** Keeps the courier alive. These lanes prove the way, and other checks prove the fights. */
 const keep = `(window.alive = setInterval(() => { const R = app.G.run; if (R && !R.over) R.hp = Math.max(R.hp, 6) }, 30))`
 
+async function bellsAt(t: Lane, n: number) {
+  for (const x of Descent.targets(0, n)) {
+    await go(t, x)
+    await t.tap('KeyJ', `${at}.cleared.includes(${n}) || ${at}.progress & ${1 << Descent.targets(0, n).indexOf(x)}`, `the bell at ${x}`) // prettier-ignore
+    await t.page.waitForTimeout(300)
+  }
+  await t.until(`app.G.af.ab.seals[0] === ${n}`, 'the seal to break')
+}
+
 export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
   /** A fresh slot takes the shaft: letter, bridge, first ledges, suspend in the air, restart and the same place again. */
   async abfirst(t) {
@@ -109,8 +118,17 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
     await t.shot('ledge')
     await t.until(`app.hud.hint.length > 0`, 'help for the ledge', 15000)
     t.ok(!/\{\w+\}/.test(await t.ev<string>(`document.querySelector('#hud').innerText`)), 'controls are shown as keys')
-    for (const way of ['KeyA', 'KeyD', 'KeyA'])
-      await t.hold([way], `${at}.on !== null && ${at}.on !== ${await t.ev<number>(`${at}.on ?? -1`)}`, 'the next ledge', 15000).catch(() => {}) // prettier-ignore
+    const start = await t.ev<number>(at + '.on')
+    const seal = first(0)
+    for (let row = start; row <= seal;) {
+      if (row === seal) await bellsAt(t, seal)
+      await t.until('!app.nav.open && !app.busy && !app.G.run.p.atk && app.G.run.p.sup !== null', 'ready to drop')
+      const y = await t.ev<number>('app.G.run.p.y')
+      await t.hold(['KeyS', 'Space'], 'app.G.run.p.y < ' + (y - 1.5), 'drop through the open ledge')
+      await t.until(at + '.on !== null && ' + at + '.on > ' + row, 'land deeper in the shaft', 6000)
+      row = await t.ev<number>(at + '.on')
+    }
+    t.ok(await t.ev(at + '.on > ' + seal), 'land below the first seal')
     await smooth(t, 'the first ledges')
     await t.page.waitForTimeout(400)
     await t.pause()
@@ -123,7 +141,11 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
     await t.key('Enter')
     await t.until(`app.nav.top?.id === 'pause'`, 'pause on return')
     await t.key('Enter')
-    await t.until(`!app.nav.open && app.G.run.act > 0`, 'play to go on')
+    await t.until(
+      `!app.nav.open && app.here && !app.hud.root.hidden && app.G.run.act > ${await t.ev<number>('app.G.run.act')}`,
+      'play to go on',
+      40000,
+    )
     await t.shot('again')
   },
 
@@ -175,12 +197,7 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
     const L = deep(1).put(n, 0)
     L.press(0, 20)
     await t.load(L.G)
-    for (const x of Descent.targets(0, n)) {
-      await go(t, x)
-      await t.tap('KeyJ', `${at}.cleared.includes(${n}) || ${at}.progress & ${1 << Descent.targets(0, n).indexOf(x)}`, `the bell at ${x}`) // prettier-ignore
-      await t.page.waitForTimeout(300)
-    }
-    await t.until(`app.G.af.ab.seals[0] === ${n}`, 'the seal to break')
+    await bellsAt(t, n)
     await t.shot('broken')
     await t.until(`!app.busy`, 'the save')
     await t.pause()

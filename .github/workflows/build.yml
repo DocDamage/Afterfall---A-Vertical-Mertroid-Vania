@@ -1,5 +1,4 @@
-# Expects this folder to be the root of the repository. In a larger repository, move this file to the top and set
-# defaults.run.working-directory. The media in public/ is about 2.7 GB and should be stored with Git LFS.
+# Private game assets are restored from a lock-verified snapshot.
 name: build
 on:
   push:
@@ -17,7 +16,11 @@ jobs:
         with: { lfs: true }
       - uses: actions/setup-node@v5
         with: { node-version: 26, cache: npm }
+      - run: npm run media:restore
+        env:
+          VV_MEDIA_URL: ${{ secrets.VV_MEDIA_URL }}
       - run: npm ci
+      - run: npm run assets:release
       - run: npm run verify
       - run: npm run desktop:test
       - if: failure()
@@ -44,6 +47,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libssl-dev
+      - run: npm run media:restore
+        env:
+          VV_MEDIA_URL: ${{ secrets.VV_MEDIA_URL }}
       - run: npm ci
       # Signing is used only when its credentials are configured for the repository. Without them the packages are unsigned test builds.
       - run: npm run desktop:build -- --bundles ${{ matrix.bundle }}

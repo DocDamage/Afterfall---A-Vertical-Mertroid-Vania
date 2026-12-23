@@ -86,6 +86,7 @@ export class LivingApp {
       b.style.setProperty(`--z-${p}`, String(v.sizes[p] / 100))
     }
     b.classList.toggle('no-boss', !v.bossBar)
+    b.classList.toggle('plain', v.look === 'plain' || s.contrast)
     for (const k of ['guard', 'avoid', 'special'] as const) b.style.setProperty(`--${k}`, SWATCHES[v[k]])
   }
 

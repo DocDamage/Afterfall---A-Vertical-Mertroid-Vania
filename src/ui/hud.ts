@@ -1,6 +1,7 @@
 import type { Content } from '../content/load.ts'
 import story from '../content/story.json' with { type: 'json' }
 import type { Action } from '../input/frame.ts'
+import type { SparkName } from './sparks.ts'
 import { context, geoFor } from '../sim/kit.ts'
 import { BIT, idle } from '../input/frame.ts'
 import { peek } from '../afterfall/hooks.ts'
@@ -16,7 +17,7 @@ import { depthOf } from '../sim/shade.ts'
 import { ASKS, region } from '../abyss/words.ts'
 import type { GameState } from '../sim/types.ts'
 import { floorOf, REAPER_ORD } from '../world/route.ts'
-import { art, h } from './dom.ts'
+import { h, picture } from './dom.ts'
 import { Extra, placeName, type Beside, type Show } from './extra.ts'
 import { tr } from './locale.ts'
 import { ASK, METRES, NUM } from './text.ts'
@@ -30,12 +31,13 @@ export class Hud {
   readonly root: HTMLElement
   private live: HTMLElement
   private el = {
-    face: h('div', { class: 'face' }, art('bell', 60, 'inner'), art('portrait', 90)),
+    face: h('div', { class: 'face' }),
     hp: h('div', { class: 'hp' }),
+    hpN: h('div', { class: 'hpnum num', 'aria-hidden': 'true' }),
     soul: h('div', { class: 'soulbar' }, h('i')),
     soulN: h('div', { class: 'soulnum num' }),
-    dash: h('span', { class: 'arc' }, h('i', null, '»')),
-    hook: h('span', { class: 'arc' }, h('i', null, '⌁')),
+    dash: h('span', { class: 'arc dash' }, h('i', null, '»')),
+    hook: h('span', { class: 'arc hook' }, h('i', null, '⌁')),
     grav: h('span', { class: 'grav' }),
     sup: h('span', { class: 'sup soul' }),
     place: h('b'),
@@ -72,19 +74,22 @@ export class Hud {
     this.root = root
     this.live = live
     const e = this.el
-    const inner = e.face.firstElementChild as HTMLElement
-    Object.assign(inner.style, { left: '15px', top: '15px' })
+    const sheets = {
+      vellum: picture('ui/hud/vellum.webp'), clasp: picture('ui/hud/bell.webp'), socket: picture('ui/hud/socket.webp'),
+      fluid: picture('ui/hud/soul.webp'), dash: picture('ui/hud/dash.webp'), hook: picture('ui/hud/hook.webp'),
+    } // prettier-ignore
+    for (const [k, url] of Object.entries(sheets)) root.style.setProperty(`--${k}`, `url("${url}")`)
     const name = (text: string) => {
       const el = h('span', { class: 'quiet' }, text)
       this.labels.push([el, text])
       return el
     }
     root.append(
-      h('div', { class: 'corner' }, e.face, e.hp, e.soul, e.soulN,
+      h('div', { class: 'corner' }, h('div', { class: 'skin' }), e.hp, e.face, e.soul, e.soulN, e.hpN,
         h('div', { class: 'tools' }, e.dash, e.hook, e.grav, e.sup)),
       h('div', { class: 'where' }, e.place, e.deep,
-        h('div', { class: 'purse' }, art('shard', 34), name('Carried'), e.pouch),
-        h('div', { class: 'purse bank' }, art('bell', 34), name('Secured'), e.bank),
+        h('div', { class: 'purse' }, h('i', { class: 'sig shard' }), name('Carried'), e.pouch),
+        h('div', { class: 'purse bank' }, h('i', { class: 'sig bell' }), name('Secured'), e.bank),
         h('div', { class: 'reso' }, e.sweep, name('Resonance'), e.reso)),
       e.boss, e.arrive, e.line, e.caption, e.diag,
     ) // prettier-ignore
@@ -218,6 +223,10 @@ export class Hud {
     }
   }
   /** Runs once per displayed frame of play. */
+  /** Small lights at a part of the display. */
+  spark: (name: SparkName, at: Element | undefined, size: number) => void = () => {}
+  /** What the display last showed, so that a loss or a gain can be told from a new descent. */
+  private last = { run: '', hp: 0, soul: 0, pouch: 0 }
   update(G: GameState, C: Content, dt: number, device: string) {
     const R = G.run
     if (!R) return
@@ -231,18 +240,27 @@ export class Hud {
         ...Array.from({ length: Math.max(st.maxHp, R.hp) }, (_, i) =>
           h('span', {
             class: `pip ${i < R.hp ? 'on' : ''} ${i >= Math.max(0, R.hp - guard) && i < R.hp ? 'guard' : ''}`,
+            '--i': i,
           }),
         ),
       )
+      e.hpN.textContent = `${R.hp}/${st.maxHp}`
       e.hp.setAttribute('aria-label', `Health ${R.hp} of ${st.maxHp}`)
-      const wide = Math.max(st.maxHp, R.hp)
-      e.hp.style.gap = wide > 12 ? '3px' : '7px'
+      // Six hearts are painted on the sheet. Any other number is drawn as signs.
+      const all = Math.max(st.maxHp, R.hp)
+      e.hp.classList.toggle('six', all === 6)
+      e.hp.classList.toggle('crowd', all > 22)
+      for (const el of [e.hp, e.face]) el.classList.toggle('last', R.hp === 1 && st.maxHp > 1)
+      const old = this.last.run === R.id ? this.last.hp : R.hp
+      if (R.hp < old) this.spark('wound', e.hp.children[R.hp], 3)
+      else if (R.hp > old) this.spark('heal', e.hp.children[R.hp - 1], 2.6)
     })
     const soul = Math.floor(R.soul)
     this.set('soul', soul, () => {
       ;(e.soul.firstElementChild as HTMLElement).style.width = `${soul}%`
       e.soulN.textContent = String(soul)
       e.face.classList.toggle('full', soul >= 100)
+      if (soul >= 100 && this.last.run === R.id && this.last.soul < 100) this.spark('full', e.face, 2.6)
     })
     this.set('sup', `${soul >= 100}${device}`, () => {
       if (soul >= 100) e.sup.replaceChildren(this.glyph('super'), ` ${C.weapons[R.weapon].super}`)
@@ -280,9 +298,16 @@ export class Hud {
           ? `Loop +${loop} · Rest`
           : `Loop +${loop} · Floor ${(f % 5) + 1}/5`)
     this.set('deep', `${side}${Math.round(deep)}${extra}`, () => {
-      e.deep.replaceChildren(side ? '' : METRES(deep), ...(extra ? [h('br'), tr(extra)] : []))
+      e.deep.replaceChildren(
+        side ? '' : METRES(deep),
+        ...(extra ? [h('br'), h('span', { class: 'region' }, extra)] : []),
+      )
     })
-    this.set('pouch', R.pouch, () => (e.pouch.textContent = NUM(R.pouch)))
+    this.set('pouch', R.pouch, () => {
+      e.pouch.textContent = NUM(R.pouch)
+      if (this.last.run === R.id && R.pouch >= this.last.pouch + 5) this.spark('purse', e.pouch, 2)
+    })
+    this.last = { run: R.id, hp: R.hp, soul, pouch: R.pouch }
     this.set('bank', G.profile.secured, () => (e.bank.textContent = NUM(G.profile.secured)))
     this.set('reso', R.reso.toFixed(2), () => (e.reso.textContent = `×${R.reso.toFixed(2)}`))
     const sweep = R.reso > st.resoMin + 0.001 ? Math.round((100 * R.grace) / 540) : 0
@@ -290,7 +315,11 @@ export class Hud {
     this.boss(G, C, S)
     if (this.arriveLeft > 0) {
       this.arriveLeft -= dt
-      if (R.boss && R.boss.mode !== 'intro') this.arriveLeft = Math.min(this.arriveLeft, 0.2)
+      if (
+        (R.boss && R.boss.mode !== 'intro') ||
+        R.foes.some((f) => f.ord === R.ord && (f.mode === 'tell' || f.mode === 'act'))
+      )
+        this.arriveLeft = Math.min(this.arriveLeft, 0.2)
     }
     e.arrive.hidden = this.arriveLeft <= -0.6
     if (this.arriveLeft <= 0) {

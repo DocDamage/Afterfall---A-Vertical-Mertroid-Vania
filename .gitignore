@@ -8,3 +8,7 @@ tools/packer/target
 src-tauri/gen/schemas
 test-output
 reports
+
+/public/
+*.vvmedia
+*.vvmedia.partial

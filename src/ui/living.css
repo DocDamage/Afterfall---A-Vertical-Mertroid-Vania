@@ -9,10 +9,11 @@
   font: italic calc(28px * var(--t)) / 1.4 var(--serif);
   text-align: center;
   color: #2b1d12;
-  background: #efe1bf;
-  border: 2px solid #b99455;
-  border-radius: 3px;
-  box-shadow: 0 8px 26px rgb(4 10 16 / 0.5);
+  background: #e2d0ab;
+  border: 2px solid #897044;
+  box-shadow:
+    0 8px 26px rgb(10 7 7 / 0.6),
+    inset 0 0 40px rgb(98 75 53 / 0.35);
   text-shadow: none;
   white-space: pre-line;
 }
@@ -41,8 +42,7 @@
   width: 1500px;
   max-height: 900px;
   object-fit: cover;
-  border: 14px solid #efe1bf;
-  border-radius: 4px;
+  border: 14px solid #e2d0ab;
 }
 .dream p {
   position: absolute;
@@ -51,18 +51,15 @@
   padding: 12px 30px 16px;
   font: italic calc(32px * var(--t)) / 1.4 var(--serif);
   text-align: center;
-  background: rgb(8 18 28 / 0.86);
-  border-radius: 6px;
+  background: rgb(var(--umber-rgb) / 0.9);
 }
 .vista {
   display: block;
   width: 100%;
   max-width: 1040px;
-  margin: 0 auto;
   aspect-ratio: 16 / 9;
   background: var(--ink);
-  border: 2px solid var(--bronze);
-  border-radius: 6px;
+  outline: 1.5px solid var(--bronze);
 }
 .lens .vista {
   border-radius: 50%;
@@ -71,10 +68,7 @@
   object-fit: cover;
 }
 .screen:has(> .panel.low) {
-  align-items: flex-end;
-}
-.panel.low {
-  margin-bottom: 40px;
+  justify-content: flex-end;
 }
 .panel > .vista,
 .panel > .lens {
@@ -89,9 +83,11 @@
   max-height: 900px;
   margin: 0;
   padding: 24px;
-  background: rgb(14 27 41 / 0.92);
-  border: 2px solid var(--bronze);
-  border-radius: 6px;
+}
+/* It hangs beside the courier at its own height. */
+.photo .strip.quietly {
+  inset-inline-start: auto;
+  bottom: auto;
 }
 .keyboard {
   display: grid;
@@ -106,8 +102,20 @@
   gap: 8px;
   height: 260px;
   padding: 14px 6px;
+  text-align: center;
   color: #2b1d12;
-  background: #efe1bf;
+  background: linear-gradient(#efe1bf, #cdb88e);
+}
+.btn.bellkey .mark {
+  display: none;
+}
+.btn.bellkey::before {
+  inset-inline: 0;
+  bottom: -8px;
+}
+.btn.bellkey:focus {
+  outline: 4px solid var(--crimson);
+  outline-offset: 3px;
 }
 .btn.bellkey small {
   font-size: calc(19px * var(--t));
@@ -121,7 +129,7 @@
 }
 .btn.bellkey.mute {
   color: var(--quiet);
-  background: repeating-linear-gradient(135deg, rgb(8 18 28 / 0.9) 0 10px, rgb(38 52 66 / 0.9) 10px 20px);
+  background: repeating-linear-gradient(135deg, rgb(23 16 15 / 0.92) 0 10px, rgb(58 45 36 / 0.92) 10px 20px);
 }
 .btn.bellkey.mute small {
   color: var(--quiet);
@@ -140,30 +148,20 @@
   bottom: 330px;
   padding: 2px 16px 4px;
   font: italic calc(26px * var(--t)) / 1.35 var(--serif);
-  background: rgb(6 13 20 / 0.58);
-  border-radius: 6px;
+  background: rgb(var(--umber-rgb) / 0.66);
 }
 .extra .trick:empty,
 .extra .trick.gone {
   display: none;
 }
 
-/* Parts of the display. Every part has its own size and its own switch. */
-.corner .face {
-  scale: var(--z-hp, 1);
-  transform-origin: 0 0;
-}
-.corner .hp {
-  scale: var(--z-hp, 1);
-  transform-origin: 0 100%;
-}
+/* Parts of the display. Every part has its own size and its own switch. The sheet with the hearts grows as one, and the
+   fluid in its channel can stand out further. */
 .corner .soulbar {
-  scale: var(--z-soul, 1) 1;
-  transform-origin: 0 0;
+  scale: 1 var(--z-soul, 1);
 }
 .corner .soulnum {
   scale: var(--z-soul, 1);
-  translate: calc(300px * (var(--z-soul, 1) - 1)) 0;
   transform-origin: 0 50%;
 }
 .extra .style {
@@ -183,7 +181,7 @@
   scale: var(--z-prompts, 1);
   transform-origin: 50% 100%;
 }
-.no-hp #hud :is(.face, .hp),
+.no-hp #hud :is(.skin, .face, .hp, .hpnum),
 .no-soul #hud :is(.soulbar, .soulnum),
 .no-style #hud .extra .style,
 .no-clock #hud .timer,
@@ -192,6 +190,10 @@
 .no-prompts #hud .line,
 .no-boss #hud .bossbar {
   display: none;
+}
+/* Without its fluid the sheet ends above the channel. */
+.no-soul:not(.no-hp) #hud .skin {
+  clip-path: inset(-10px -10px 38px -20px);
 }
 /* The long way down has no display at all. */
 .silent #hud :is(.corner, .where, .extra, .bossbar, .toasts, .arrive) {
@@ -234,15 +236,15 @@ input.seed.words {
   display: block;
   width: 100%;
   max-height: 460px;
-  background: rgb(6 13 20 / 0.7);
-  border: 2px solid var(--bronze);
+  background: rgb(var(--umber-rgb) / 0.75);
+  outline: 1.5px solid rgb(152 122 78 / 0.6);
 }
 .plans figcaption {
   margin-top: 6px;
   font-size: calc(21px * var(--t));
 }
 .plans .shelf {
-  fill: #7d94a3;
+  fill: #7f8f8c;
 }
 .plans .stroke {
   stroke: var(--hurt);
@@ -266,9 +268,11 @@ input.seed.words {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background: rgb(8 18 28 / 0.86);
-  border: 2px solid var(--bronze);
-  border-radius: 6px;
+  background: rgb(var(--umber-rgb) / 0.92);
+  border-block: 1.5px solid var(--parch);
+}
+.reel .btn {
+  font-size: calc(26px * var(--r));
 }
 .reel[hidden] {
   display: none;

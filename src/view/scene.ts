@@ -17,6 +17,7 @@ import { HALF } from '../afterfall/station.ts'
 import { REAPER_ORD, refAt } from '../world/route.ts'
 import { isShaft } from '../abyss/state.ts'
 import { AbyssView } from './abyss/view.ts'
+import { PackView } from './pack.ts'
 import { AfterView } from './after.ts'
 import { geoOf, type Geo, type GeoPlat, type GeoProp } from '../world/geo.ts'
 import { bossPose, courierPose, foePose, type Pose } from './anim.ts'
@@ -82,11 +83,13 @@ export class View {
   readonly after: AfterView
   /** Pictures of the thirty kilometres. They rest unless a descent takes the shaft. */
   readonly abyss: AbyssView
+  /** Supplied pixel effects and weather. */
+  readonly pack: PackView
   private gl: THREE.WebGLRenderer
   private cam = new THREE.OrthographicCamera(-16, 16, 9, -9, -1, 1)
   private scene = new THREE.Scene()
   b = new Batch()
-  private C: Content
+  C: Content
   o: ViewOptions
   /** World units visible, at least 32 by 18. */
   vw = 32
@@ -108,6 +111,7 @@ export class View {
   lens: { zoom: number; x: number; y: number } | null = null
   /** Clock value of the last drawn warning. */
   private alarm = -9
+  private combatShade = 0
   /** Middle of the picture in the world. */
   x = 0
   y = 0
@@ -131,6 +135,8 @@ export class View {
     this.assets = new Assets(base, o.quality)
     this.after = new AfterView(this)
     this.abyss = new AbyssView(this)
+    this.pack = new PackView(this)
+    void this.pack.load()
     this.assets.extra = (look) => [...this.after.files(look), ...this.abyss.files(look)]
     this.assets.setWorlds(C)
     this.scene.add(this.b.mesh)
@@ -147,6 +153,7 @@ export class View {
   }
   private restore = () => {
     this.lost = false
+    this.pack.clear()
     this.abyss.reset()
     const far = this.far
     this.setScenery(1)
@@ -373,6 +380,7 @@ export class View {
     this.assets.sweep(
       (p) =>
         keep.has(p) ||
+        this.pack.keep(p) ||
         /art\/shared\/(objects|materials|particles)/.test(p) ||
         (p.startsWith('actors/courier') && !p.includes('page-1')),
     )
@@ -386,6 +394,7 @@ export class View {
     const fx = this.fx
     const calm = this.o.calm
     this.abyss.react(events)
+    this.pack.react(events, G)
     for (const e of events) {
       const g = R?.p.g ?? 1
       switch (e.kind) {
@@ -610,6 +619,12 @@ export class View {
       this.fill(a, b, a + t, d, tint, al)
       this.fill(c - t, b, c, d, tint, al)
     }
+    // Dark keyline keeps the colored boundary readable on bright paintings.
+    const ink = 0.04
+    this.fill(x0 - ink, y0 - ink, x1 + ink, y0, 0x100913, 0.85)
+    this.fill(x0 - ink, y1, x1 + ink, y1 + ink, 0x100913, 0.85)
+    this.fill(x0 - ink, y0, x0, y1, 0x100913, 0.85)
+    this.fill(x1, y0, x1 + ink, y1, 0x100913, 0.85)
     box(x0, y0, x1, y1, 0.95)
     if (m > 0.02) box(x0 - m, y0 - m, x1 + m, y1 + m, 0.5)
   }
@@ -649,6 +664,7 @@ export class View {
     this.clock += dt
     if (playing) {
       this.fx.step(dt)
+      this.pack.step(dt)
       this.debris.step(dt)
       this.after.step(dt)
     }
@@ -656,6 +672,7 @@ export class View {
     else if (this.deadAt < 0) this.deadAt = this.clock
     if (R.base !== this.base) {
       this.fx.shift(R.base - this.base)
+      this.pack.shift(R.base - this.base)
       this.after.shift(R.base - this.base)
       this.debris.clear()
       this.base = R.base
@@ -693,6 +710,13 @@ export class View {
       if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
       this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL, () => this.abyss.far(S, this.blend))
     })
+    // Keep the backdrop behind the action without darkening ledges or telegraphs.
+    const danger =
+      R.boss || this.warning || R.foes.some((f) => f.ord === R.ord && (f.mode === 'tell' || f.mode === 'act'))
+    const target = danger ? (this.o.contrast ? 0.29 : 0.19) : 0
+    if (playing) this.combatShade += (target - this.combatShade) * (1 - Math.exp(-dt * (danger ? 9 : 3)))
+    if (this.combatShade > 0.002)
+      this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0x070e18, this.combatShade)
     this.abyss.edges(S, hall ? HALF : WALL)
     this.abyss.lens(true)
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
@@ -702,18 +726,31 @@ export class View {
     for (const n of seen) this.dangers(S, n.g, n.s.ord)
     this.abyss.near(S)
     this.after.free.dim(S, cx, cy)
+    if (!isShaft(R.ord)) this.pack.weather(S, playing ? dt : 0, false)
+    if (playing) this.pack.feet(S, dt)
 
-    for (const f of R.foes) this.foe(S, f, alpha)
+    for (const f of R.foes) {
+      this.foe(S, f, alpha)
+      this.pack.dizzy(f, lerp(f.px, f.x, alpha), lerp(f.py, f.y, alpha))
+    }
     if (R.boss) {
       this.guardian(S, R.boss, alpha)
+      this.pack.dizzy(R.boss, lerp(R.boss.px, R.boss.x, alpha), lerp(R.boss.py, R.boss.y, alpha))
       this.tells(S, R.boss)
     }
     this.shade(S)
     for (const p of R.posts)
       this.object('spear', p.x, p.y + 0.9, 2.1, { rot: -Math.PI * 0.75, a: Math.min(1, (400 - p.t) / 30) })
+    // Impact bursts stay behind the courier and the original projectile silhouettes.
+    this.pack.draw()
+    this.pack.courier(S, lerp(R.p.px, R.p.x, alpha), lerp(R.p.py, R.p.y, alpha))
     this.courier(S, alpha)
     this.abyss.over(S)
-    for (const q of R.shots) this.shot(q, alpha, R.boss)
+    for (const q of R.shots) {
+      const y = lerp(q.py, q.y, alpha)
+      if (this.onView(y, 4)) this.pack.shot(q, lerp(q.px, q.x, alpha), y)
+      this.shot(q, alpha, R.boss)
+    }
     this.fx.draw(this.b, this.assets.sheet('art/shared/particles.json'), (i) =>
       this.assets.get(`art/shared/particles-${i}.webp`),
     )
@@ -722,6 +759,7 @@ export class View {
     this.abyss.veil(S)
     this.rubble(w)
     this.motes(w, cy)
+    if (!isShaft(R.ord)) this.pack.weather(S, 0, true)
     this.after.cutouts(w, this.blend, cy, cx, 1)
     this.thread(S)
     if (R.hp <= 1 && !R.over) {
@@ -1250,6 +1288,7 @@ export class View {
           for (let i = 0; i < h.w / 2; i++)
             this.object('bile', q.x0 + 1 + i * 2, h.y + 9 * (1 - k * k) + 0.6, 0.7, { a: 0.9 })
         } else if (ph === 'live') {
+          this.pack.danger('bile', q.x0, q.x1, h.y)
           this.warn(area, 1, 0xc8e69a, true)
           for (let i = 0; i < h.w; i++)
             this.object('bile', q.x0 + 0.5 + i, h.y + 0.35 + Math.sin(clock * 5 + i) * 0.05, 1.15)
@@ -1266,6 +1305,7 @@ export class View {
                 add: 0.35,
                 a: 0.95,
               })
+          this.pack.danger('flame', q.x0, q.x1, q.y0)
         } else
           for (let x = q.x0 + 0.5; x < q.x1; x += 1.4)
             this.kit('dot', x, q.y0 + 0.15, 0.24, 0.24, { tint: 0xff9a60, a: 0.7 })
@@ -1692,7 +1732,7 @@ export class View {
           add: 0.5,
         })
     const safe = P.inv > 0 && !P.dash && !P.sup2 && R.over !== 'dead'
-    const a = safe ? (calm ? 0.72 : 0.55 + 0.45 * Math.abs(Math.sin(this.clock * 16))) : 1
+    const a = safe ? (calm ? 0.85 : 0.78 + 0.22 * Math.abs(Math.sin(this.clock * 16))) : 1
     const face = pose.clip === 'wallSlide' ? (x < 0 ? -1 : 1) : (P.atk?.face ?? P.sup2?.face ?? P.face)
     if (P.charge > 0 || P.charged > 0)
       this.kit('glow', x, y, 2.6, 2.6, { tint: AMBER, a: P.charged > 0 ? 0.6 : Math.min(0.4, P.charge / 60), add: 1 })
@@ -1714,6 +1754,9 @@ export class View {
           this.clip(R.weapon, (t / len) * 7.9, cx, cy, size, { rot, flipX: back, a: 0.95, add: 0.25 })
       }
     }
+    // A narrow lit edge on the silhouette opposite the scarf.
+    const edge = this.o.contrast ? 0.055 : 0.035
+    body(pose, x + face * edge, face, { a: a * (this.o.contrast ? 0.9 : 0.52), flash: 1 })
     body(pose, x, face, { a, tint: this.abyss.stain(S) }, true)
     if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
     if (P.glide > 0 && !calm && R.act % 3 === 0 && Math.random() < 0.4)

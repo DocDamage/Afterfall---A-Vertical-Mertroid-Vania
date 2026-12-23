@@ -1,6 +1,12 @@
 # Vertical Vania
 
-A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
+A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. Git holds the source, tests, tools and desktop shell. The licensed media stays in a separate private snapshot.
+
+## Restoring game media
+
+Keep the private .vvmedia snapshot beside the checkout. Run `npm run media:restore` before the first build, or pass its location with `npm run media:restore -- "path/to/snapshot.vvmedia"`. Node reads the index in tools/assets.lock.json, checks the byte length and SHA-256 of every file and refuses to replace changed files. A second restore verifies the existing tree. Run `npm run assets:release` after installing dependencies.
+
+To capture a new approved media revision, update the lock, review the provenance and run `npm run media:save`. Back up the matching snapshot and Git revision together in private storage. Never publish the snapshot. CI needs an access-controlled HTTPS download in the VV_MEDIA_URL repository secret. Only run media builds in a trusted checkout. Forks without credentials cannot restore private media.
 
 ## Run it
 
@@ -89,6 +95,7 @@ The **Abyss** makes the descent of new expanded campaigns one shaft of thirty th
 | Command | What it does |
 |---|---|
 | `npm run dev`, `desktop:dev` | Browser or desktop development with reload |
+| `node --expose-gc tools/abyss/memory.ts` | Replay all ten legs in one process and measure retained heap and save size |
 | `npm run build` | Type check, web bundle and media in `dist/` |
 | `npm run verify` | Types, lint, content, assets, unit tests, recordings, web build and a browser smoke test |
 | `npm run release:check` | `verify` plus the whole play test, the soak, release asset rules, version and package checks |

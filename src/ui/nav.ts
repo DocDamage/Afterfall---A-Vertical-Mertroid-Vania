@@ -1,3 +1,4 @@
+import type { Hint, Press } from '../input/press.ts'
 import { h } from './dom.ts'
 
 export interface Screen {
@@ -17,6 +18,8 @@ export interface Screen {
   /** Shown over live play rather than a menu backdrop. */
   clear?: boolean
   onClose?: () => void
+  /** Painted place behind the page, when it is not the usual one. Empty keeps live play in sight. */
+  scene?: string
 }
 export type Dir = 'up' | 'down' | 'left' | 'right'
 interface Layer { s: Screen; el: HTMLElement; focus: string } // prettier-ignore
@@ -26,7 +29,7 @@ export class Nav {
   readonly root: HTMLElement
   private stack: Layer[] = []
   private held: { dir: Dir; since: number; next: number } | null = null
-  sound: (k: 'Move' | 'Confirm' | 'Back') => void = () => {}
+  sound: (k: Press, at: Hint) => void = () => {}
   changed: () => void = () => {}
   announce: (text: string) => void = () => {}
   constructor(root: HTMLElement) {
@@ -44,6 +47,15 @@ export class Nav {
   get top(): Screen | null {
     return this.stack[this.stack.length - 1]?.s ?? null
   }
+  /** The open pages from the lowest to the topmost. */
+  get layers(): readonly { s: Screen; el: HTMLElement }[] {
+    return this.stack
+  }
+  /** Tells the sound which control of which page was used. */
+  cue(k: Press, key = this.at()?.dataset.key ?? '', more: Hint = {}) {
+    const s = this.top
+    this.sound(k, { screen: s?.id ?? '', key, over: !!s?.over, ...more })
+  }
   get open() {
     return this.stack.length > 0
   }
@@ -55,6 +67,7 @@ export class Nav {
     this.root.append(el)
     this.stack.push({ s, el, focus: s.first ?? '' })
     this.settle()
+    this.cue('Open')
   }
   private make(s: Screen) {
     const body = s.build()
@@ -181,11 +194,11 @@ export class Nav {
     if (best) {
       best.focus({ preventScroll: true })
       best.scrollIntoView({ block: 'nearest' })
-      this.sound('Move')
+      this.cue('Move')
       return true
     }
     if ((dir === 'left' || dir === 'right') && top.tab) {
-      this.sound('Move')
+      this.cue('Tab')
       top.tab(dir === 'left' ? -1 : 1)
       return true
     }
@@ -213,12 +226,12 @@ export class Nav {
   back() {
     const top = this.top
     if (!top) return
-    this.sound('Back')
+    this.cue('Back')
     top.back()
   }
   tab(d: 1 | -1) {
     if (!this.top?.tab) return
-    this.sound('Move')
+    this.cue('Tab')
     this.top.tab(d)
   }
 }
@@ -249,11 +262,11 @@ export function makeButton(nav: Nav) {
     ) // prettier-ignore
     b.addEventListener('click', () => {
       if (o.why) {
-        nav.sound('Back')
+        nav.cue('Locked', o.key)
         nav.announce(o.why)
         return
       }
-      nav.sound('Confirm')
+      nav.cue('Confirm', o.key, { danger: !!o.danger })
       act()
     })
     return b

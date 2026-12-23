@@ -31,6 +31,7 @@ import {
   coatName, DECOR_LINES, FORM_LINES, JOURNAL, LESSONS, POWER_LINES, RANK_NAME, RELIC_CLUE, SCARF, speciesName, UNDER, WEAPON, weaponName,
 } from '../unbound/words.ts' // prettier-ignore
 import { h } from './dom.ts'
+import { MODE_SCENE } from './folio.ts'
 import type { Screen } from './nav.ts'
 import { NUM, T } from './text.ts'
 
@@ -548,7 +549,7 @@ export class UnboundScreens {
     const go = () => void app.after.startMode(id, { weapon, boss, again })
     const start = () => (live ? this.nav.push(this.s.confirm('Replace the open attempt?', ['Its progress ends without a record.'], 'Start again', go)) : go())
     return {
-      id: 'mode', first: live ? 'resume' : 'start', back: pop,
+      id: 'mode', first: live ? 'resume' : 'start', back: pop, scene: MODE_SCENE[id] ?? 'tower',
       build: () => {
         const key = id === 'forge' ? `forge.${weapon}` : id === 'flawless' ? `flawless.${boss}` : id
         const u = k.ub!

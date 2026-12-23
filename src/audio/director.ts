@@ -9,6 +9,8 @@ import { AbyssAudio } from './abyss.ts'
 import { after, shaftRun } from '../abyss/state.ts'
 import { refAt } from '../world/route.ts'
 import { LivingAudio } from './living.ts'
+import type { Hint, Press } from '../input/press.ts'
+import { PackAudio } from './pack.ts'
 import { room, tapped } from './tap.ts'
 import { UnboundAudio } from './unbound.ts'
 import { createAudio, type Mode, type VerticalAudio, type Voice } from './verticalAudio.js'
@@ -45,6 +47,8 @@ export class Director {
   unbound: UnboundAudio | null = null
   /** Bells, screams and blood of the shaft. */
   abyss: AbyssAudio | null = null
+  /** One-shots for steps, doors, blows, creatures, finds and every control of the menus. */
+  pack: PackAudio | null = null
   private rooms: ((under: boolean, hall: boolean) => void)[] = []
   onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
@@ -91,6 +95,7 @@ export class Director {
     this.living.heart = this.heart
     this.unbound = new UnboundAudio(media + 'unbound/audio/', this.after, (c) => this.onCaption(c))
     this.abyss = new AbyssAudio(media + 'abyss/', this.after, (c) => this.onCaption(c))
+    this.pack = new PackAudio(media + 'pack/', this.after)
     this.living.tempo = (w) =>
       this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
     this.living.env = (u, h) => this.rooms.forEach((f) => f(u, h))
@@ -106,7 +111,7 @@ export class Director {
       this.jukebox = new Jukebox(this.audio, this.after, this.living, this.unbound)
       const b = this.after.bank!
       this.rooms.push(room(b.ctx, b.buses.music!, b.buses.master!))
-      await this.living?.attach()
+      await Promise.all([this.living?.attach(), this.pack?.attach()])
     } catch {
       this.onError('The expansion has no sound')
     }
@@ -206,8 +211,11 @@ export class Director {
     if (!this.muted)
       this.guard(() => this.audio?.play(event, id, x, ticks === undefined ? undefined : (ticks * 100) / this.rate))
   }
-  ui(kind: 'Move' | 'Confirm' | 'Back') {
-    this.guard(() => this.audio?.cue(`fx/ui${kind}0`))
+  /** Answers a control. A page that opens has no older sound of its own. */
+  ui(kind: Press, hint?: Hint) {
+    if (this.pack?.ui(kind, hint) || kind === 'Open') return
+    const old = kind === 'Locked' ? 'Back' : kind === 'Tab' || kind === 'Adjust' ? 'Move' : kind
+    this.guard(() => this.audio?.cue(`fx/ui${old}0`))
   }
   /** Long single pieces for story scenes. The previous one stops. */
   async story(id: 'seal' | 'seed' | 'homecoming' | 'credits') {
@@ -330,6 +338,8 @@ export class Director {
     for (const e of events) {
       this.living?.react(e, G, C, place)
       if (e.kind === 'af' && /^living\.(scene|left|train)\b/.test(e.id)) this.place(G, C)
+      // The supplied one-shots lie beside the tuned sounds, or take the place of a plain one.
+      const own = !!this.pack?.react(e, G, C)
       if (this.abyss?.react(e)) continue
       if (this.unbound?.react(e, G)) continue
       if (
@@ -346,7 +356,8 @@ export class Director {
           once('move', 'jump', e.x)
           break
         case 'land':
-          once('step', e.id === 'ice' || e.id === 'iceGate' ? 'Ice' : R && this.planks(R, C) ? 'Wood' : 'Stone', e.x)
+          if (!own)
+            once('step', e.id === 'ice' || e.id === 'iceGate' ? 'Ice' : R && this.planks(R, C) ? 'Wood' : 'Stone', e.x)
           if (e.n > 20) {
             once('move', 'land', e.x)
             this.buzz(35)
@@ -360,7 +371,7 @@ export class Director {
           once('glide', '', e.x)
           break
         case 'dash':
-          once('dash', '', e.x)
+          if (!own) once('dash', '', e.x)
           break
         case 'hook':
           if (e.id !== 'release') once('hook', '', e.x)
@@ -409,13 +420,13 @@ export class Director {
           if (e.id === 'gust') once('gust', '', e.n * 8)
           break
         case 'crumble':
-          if (e.id === 'shake') once('crumble', '', e.x)
+          if (e.id === 'shake' && !own) once('crumble', '', e.x)
           break
         case 'break':
-          if (['crack', 'crackHit', 'shrine', 'seal', 'phase'].includes(e.id)) once('crumble', '', e.x)
+          if (!own && ['crack', 'crackHit', 'shrine', 'seal', 'phase'].includes(e.id)) once('crumble', '', e.x)
           break
         case 'gate':
-          once('gate', '', e.x)
+          if (!own) once('gate', '', e.x)
           if (e.id === 'open') this.set('explore')
           break
         case 'lock':
@@ -448,7 +459,7 @@ export class Director {
           if (e.id.startsWith('altar')) once('altar', '', e.x)
           break
         case 'shard':
-          if (performance.now() - this.lastShard > 80) {
+          if (!own && performance.now() - this.lastShard > 80) {
             this.lastShard = performance.now()
             once('shard', '', e.x)
           }
@@ -463,6 +474,13 @@ export class Director {
   private buzz(ms: number) {
     this.onRumble((this.mix.rumble ?? 0) / 100, ms)
   }
+  /** What lies under the feet. Ice sounds like ice in every circle. */
+  private ground(R: NonNullable<GameState['run']>, C: Content, ice: boolean) {
+    if (ice) return 'treachery'
+    const tid = R.rooms[R.ord]?.tid ?? ''
+    if (tid === 'ub.home') return 'wrath'
+    return placeOf(C, R, R.ord)?.annex === 'bellspring' ? 'cistern' : (C.rooms[tid]?.world ?? '')
+  }
   private planks(R: NonNullable<GameState['run']>, C: Content) {
     return C.rooms[R.rooms[R.ord]?.tid ?? '']?.world === 'wrath'
   }
@@ -473,6 +491,7 @@ export class Director {
     this.G = G
     this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
     this.unbound?.tick(G, C)
+    this.pack?.tick(G, C)
     this.abyss?.tick(G)
     if (this.living?.bank && R.af?.lw) {
       this.living.tick(G, C, placeOf(C, R, R.ord)?.world ?? '')
@@ -485,7 +504,9 @@ export class Director {
       if (this.stride > 1.75) {
         this.stride = 0
         const ice = p.mat === 'ice' || p.mat === 'iceGate'
-        if (!this.unbound?.step(G, C, ice)) this.play('step', ice ? 'Ice' : this.planks(R, C) ? 'Wood' : 'Stone', p.x)
+        const own = this.pack?.ready && this.pack.step(this.ground(R, C, ice), p.x)
+        if (!own && !this.unbound?.step(G, C, ice))
+          this.play('step', ice ? 'Ice' : this.planks(R, C) ? 'Wood' : 'Stone', p.x)
       }
     } else if (p.sup === null) this.stride = 1.2
     if (this.mode === 'explore' || this.mode === 'combat') {

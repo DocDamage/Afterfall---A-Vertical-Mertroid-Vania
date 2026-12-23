@@ -14,6 +14,8 @@ import { geoFor } from '../sim/kit.ts'
 import { step } from '../sim/step.ts'
 import type { GameEvent, GameState } from '../sim/types.ts'
 import { h, setMedia } from '../ui/dom.ts'
+import { Folio } from '../ui/folio.ts'
+import { Sparks } from '../ui/sparks.ts'
 import { Hud, STORY } from '../ui/hud.ts'
 import { Nav, type Dir, type Screen } from '../ui/nav.ts'
 import { Screens } from '../ui/screens.ts'
@@ -93,6 +95,8 @@ export class App {
   settings: Settings
   phase: Phase = 'boot'
   readonly nav: Nav
+  readonly folio: Folio
+  readonly sparks = new Sparks()
   readonly hud: Hud
   readonly screens: Screens
   view!: View
@@ -157,14 +161,32 @@ export class App {
     this.skipNote = h('div', { class: 'skip', hidden: true })
     this.veil = dom.veil
     this.hud = new Hud(hud, live)
-    dom.frame.append(hud, this.tale, this.wait, this.skipNote, menu, this.hud.notices, live)
     this.hud.glyph = (a) => this.glyph(a)
     this.after = new After(this)
     this.world = new LivingApp(this)
     this.free = new UnboundApp(this)
     this.deep = new AbyssApp(this)
     this.nav = new Nav(menu)
-    this.nav.sound = (k) => this.audio.ui(k)
+    this.folio = new Folio(this.nav, (a) => this.menuGlyph(a))
+    this.nav.changed = () => this.folio.update()
+    dom.frame.append(
+      hud,
+      this.tale,
+      this.wait,
+      this.skipNote,
+      this.folio.back,
+      menu,
+      this.folio.legend,
+      this.sparks.el,
+      this.hud.notices,
+      live,
+    )
+    this.nav.sound = (k, at) => {
+      this.audio.ui(k, at)
+      this.sparks.press(k, at)
+    }
+    this.hud.spark = (name, at, k) => this.sparks.over(name, at, k)
+    void this.sparks.load()
     this.nav.announce = (t) => this.hud.announce(t)
     this.audio = new Director(platform.media + 'audio/', this.settings)
     this.audio.onCaption = ({ text, x, key }) => {
@@ -181,6 +203,9 @@ export class App {
     const fit = () => {
       const k = Math.min(innerWidth / 1920, innerHeight / 1080)
       dom.frame.style.transform = `scale(${k})`
+      // The picture behind a page fills the window, also where the frame ends.
+      dom.frame.style.setProperty('--vw', `${innerWidth / k}px`)
+      dom.frame.style.setProperty('--vh', `${innerHeight / k}px`)
       this.view?.resize()
     }
     addEventListener('resize', fit)
@@ -224,6 +249,8 @@ export class App {
   async boot(canvas: HTMLCanvasElement) {
     this.nav.reset(this.screens.boot())
     this.view = new View(canvas, this.C, this.platform.media, this.viewOptions())
+    this.view.pack.onBolt = (x) =>
+      this.phase === 'playing' && this.audio.pack?.play(['effect.thunder-short|effect.thunder', -15], x)
     this.view.onLost = (lost) => {
       if (lost) {
         this.pause()
@@ -457,6 +484,7 @@ export class App {
     Object.assign(this.sampler, { dead: s.dead / 100, flipX: s.flipX, flipY: s.flipY, repeat: s.repeat })
     this.view?.setOptions(this.viewOptions())
     this.rescale()
+    this.sparks.on = !s.calm && !s.contrast && s.particles > 0 && s.living.look !== 'plain'
     this.audio.volumes(s)
     this.audio.pulse(s.living.heart)
     this.audio.rate = s.rate
@@ -606,8 +634,9 @@ export class App {
   play(paused = false) {
     this.hush()
     this.phase = 'playing'
-    this.hud.root.hidden = false
+    this.hud.root.hidden = true
     this.hud.clear()
+    this.view.pack.clear()
     this.sampler.flush()
     this.clock.reset()
     this.view.fx.clear()
@@ -1130,6 +1159,7 @@ export class App {
       : this.after.replaying
         ? 'Playback. Pause to stop it.'
         : this.hints.text || this.free.note || this.deep.note || this.deep.hint
+    this.hud.root.hidden = false
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
     if (now - this.swept > 2000) {

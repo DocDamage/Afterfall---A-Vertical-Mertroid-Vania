@@ -51,6 +51,7 @@
       "../public/art": "media/art",
       "packed/audio": "media/audio",
       "../public/ui": "media/ui",
+      "../public/pack": "media/pack",
       "../public/painted/actors": "media/painted/actors",
       "../public/painted/portraits": "media/painted/portraits",
       "../public/painted/sharp": "media/painted/sharp",

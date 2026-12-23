@@ -30,6 +30,7 @@ import { idle, type Control } from '../input/frame.ts'
 import { equipCost } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
 import { art, h } from './dom.ts'
+import { MODE_SCENE } from './folio.ts'
 import { moveName } from './extra.ts'
 import { STORY } from './hud.ts'
 import type { Screen } from './nav.ts'
@@ -782,7 +783,7 @@ export class AfterScreens {
       else go()
     }
     return {
-      id: 'mode', first: live ? 'resume' : 'start', back: pop,
+      id: 'mode', first: live ? 'resume' : 'start', back: pop, scene: MODE_SCENE[id] ?? 'tower',
       build: () => {
         const best = k.best[marathon ? 'rush.marathon' : id]
         const soft = k.best[`${marathon ? 'rush.marathon' : id}.assisted`]

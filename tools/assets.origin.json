@@ -8,7 +8,7 @@
     "terms": "Supplied by the project owner for use in Vertical Vania."
   },
   "ui": {
-    "origin": "Vector icons authored for the project (Art integration.md, Provenance and packaging).",
+    "origin": "Vector icons authored for the project (Art integration.md, Provenance and packaging). ui/scene and ui/hud are the painted places and the living display of the supplied interface designs (UI/stitch_afterfall_metroidvania_gameplay_frame.zip), cut out and cleaned by tools/ui/art.mjs.",
     "terms": "Supplied by the project owner for use in Vertical Vania."
   },
   "audio": {
@@ -34,5 +34,25 @@
   "abyss": {
     "origin": "The Abyss package, the cumulative edition of The Long Descent with the Living Hell foundation: painted chapters, visions, creatures, organs, relics and five sounds made for this update (Abyss/START HERE.md, ABYSS.md, manifest.json). tools/abyss/art.mjs repacks the paintings into sheets and clears the pale paper around the organs. The sounds are the supplied files.",
     "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "pack": {
+    "origin": "Third-party one-shot sounds and pixel effects supplied by the project owner (SFX/One_Shots, 561 takes; VFX/vfx packs, nine packs with 298 effects). Converted by tools/pack/sfx.mjs and tools/pack/vfx.mjs: cut, evened in loudness, packed into sheets, mist softened. Sources identified from pack names and ESM_MVG audio metadata.",
+    "terms": "The project owner confirms purchase for game use on Fab (sound) and itch.io (visual effects). Ship integrated effects only. Keep standalone libraries private.",
+    "permissions": {
+      "sfx": {
+        "creator": "Epic Stock Media",
+        "store": "Fab (Unreal Engine Marketplace)",
+        "title": "Metroidvania Game",
+        "url": "https://epicstockmedia.itch.io/metroidvania-game",
+        "gameUse": true
+      },
+      "vfx": {
+        "creator": "Pozac",
+        "store": "itch.io",
+        "title": "Combat Effects 1–7, 11 and 20",
+        "url": "https://pozac.itch.io/combat-effects-20-weather-2d-pixel-art-vfx-pack",
+        "gameUse": true
+      }
+    }
   }
 }

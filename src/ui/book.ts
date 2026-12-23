@@ -350,7 +350,7 @@ export class BookScreens {
       if (note) b.querySelector('.lab')!.append(h('small', { class: 'why' }, note))
       b.dataset.adjust = ''
       b.addEventListener('adjust', (e) => {
-        app.audio.ui('Move')
+        app.audio.ui('Adjust', { dir: (e as CustomEvent<number>).detail })
         go((e as CustomEvent<number>).detail)
       })
       add(b, [label, note, now].flatMap((t) => [t, tr(t)]).join(' '))
@@ -375,6 +375,7 @@ export class BookScreens {
     pick<typeof v.numbers>('numbers', 'Damage numbers', [['off', 'Off'], ['crit', 'Only strong hits'], ['all', 'All']], v.numbers, (x) => (v.numbers = x)) // prettier-ignore
     pick<typeof v.bars>('bars', 'Enemy health', [['off', 'Off'], ['aim', 'Only the target'], ['hurt', 'Only the wounded'], ['all', 'All']], v.bars, (x) => (v.bars = x)) // prettier-ignore
     flag('bossBar', 'Guardian health')
+    pick<typeof v.front>('front', 'Picture of the title', [['gate', 'The gate'], ['village', 'The village']], v.front, (x) => (v.front = x), 'The village shows your progress') // prettier-ignore
     const tones = (Object.keys(SWATCHES) as Swatch[]).map((c) => [c, TONE[c]] as [Swatch, string])
     for (const [key, label] of [['guard', 'Colour: can be parried'], ['avoid', 'Colour: must be left'], ['special', 'Colour: special']] as const) {
       pick(key, label, tones, v[key], (x) => (v[key] = x), 'Shapes and signs stay the same')

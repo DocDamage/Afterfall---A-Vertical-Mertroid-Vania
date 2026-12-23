@@ -128,6 +128,10 @@ const LIVING = {
   numbers: z.enum(['off', 'crit', 'all']),
   bars: z.enum(['off', 'aim', 'hurt', 'all']),
   bossBar: z.boolean(),
+  /** Painted hearts on their sheet, or the same display drawn with plain signs. */
+  look: z.enum(['painted', 'plain']),
+  /** Picture behind the title. The village shows every sign of progress. */
+  front: z.enum(['gate', 'village']),
   guard: swatch,
   avoid: swatch,
   special: swatch,
@@ -152,7 +156,7 @@ const LIVING = {
 export type LivingSettings = { [K in keyof typeof LIVING]: z.infer<(typeof LIVING)[K]> }
 export const livingDefaults = (): LivingSettings => ({
   v: 1, parts: { hp: true, soul: true, style: true, clock: true, quest: true, map: true, prompts: true },
-  sizes: { hp: 100, soul: 100, style: 100, clock: 100, quest: 100, map: 100, prompts: 100 }, numbers: 'crit', bars: 'hurt', bossBar: true,
+  sizes: { hp: 100, soul: 100, style: 100, clock: 100, quest: 100, map: 100, prompts: 100 }, numbers: 'crit', bars: 'hurt', bossBar: true, look: 'painted', front: 'gate',
   guard: 'ivory', avoid: 'coral', special: 'violet', capture: false, hints: 'gentle', shade: true, best: false, battery: true, seen: true, heart: 70,
   moth: true, idle: true, dream: true, blood: false, scars: true, odd: [],
 }) // prettier-ignore

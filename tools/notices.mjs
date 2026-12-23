@@ -16,10 +16,21 @@ const packages = ship.map((name) => {
     text: readFileSync(new URL(file, dir), 'utf8').replace(/\r/g, '').trim(),
   }
 })
+// The title letters are a file of their own, not a package.
+packages.push({
+  name: 'Cinzel',
+  version: 'SemiBold',
+  license: 'OFL-1.1',
+  text: readFileSync(new URL('../src/ui/fonts/Cinzel-OFL.txt', import.meta.url), 'utf8')
+    .replace(/\r/g, '')
+    .trim(),
+})
 const roles = [
   ['Design, story and game direction', 'Contributor names have not been supplied with this build'],
   ['Artwork and animation', 'Supplied Vertical Vania art pack'],
   ['Score and sound', 'Supplied Vertical Vania audio pack'],
+  ['Sound effects', 'Epic Stock Media — Metroidvania Game'],
+  ['Pixel effects and weather', 'Pozac — Combat Effects 1–7, 11 and 20'],
   ['Programming and testing', 'Built with Claude Code'],
 ]
 writeFileSync(
@@ -58,6 +69,7 @@ const line = '-'.repeat(72)
 writeFileSync(
   new URL('../THIRD_PARTY_NOTICES.txt', import.meta.url),
   [
+    'Game assets licensed separately\nEpic Stock Media — Metroidvania Game (https://epicstockmedia.itch.io/metroidvania-game)\nPozac — Combat Effects 1–7, 11 and 20 (https://pozac.itch.io/)',
     'Vertical Vania uses the following open source packages.',
     'The game itself:\n' + packages.map((p) => `  ${p.name} ${p.version}  ${p.license}`).join('\n'),
     'The desktop window (Windows, macOS and Linux together):\n' +

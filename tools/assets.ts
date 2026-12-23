@@ -275,12 +275,28 @@ else for (const s of cries) if (!existsSync(`${deepKit}${s}.wav`) || createHash(
 // 8. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
-  { origin: string; terms: string }
+  {
+    origin: string
+    terms: string
+    permissions?: Record<string, { creator: string; title: string; url: string; gameUse: boolean }>
+  }
 >
 for (const top of new Set(files.map((f) => f.split('/')[0]!)))
   if (!origin[top]?.origin || !origin[top].terms) bad.push(`no recorded origin for public/${top}`)
 const notices = JSON.parse(readFileSync(here('../src/content/notices.json'), 'utf8')) as {
+  roles: string[][]
   packages: { name: string; version: string; text: string }[]
+}
+if (release) {
+  for (const [name, entry] of Object.entries(origin)) {
+    if (/unconfirmed|to be confirmed|pending|unresolved/i.test(entry.terms)) bad.push('unresolved permission: ' + name)
+  }
+  for (const kind of ['sfx', 'vfx']) {
+    const grant = origin.pack?.permissions?.[kind]
+    if (grant?.gameUse !== true || !grant.creator || !grant.title || !grant.url?.startsWith('https://'))
+      bad.push('missing game permission: ' + kind)
+    else if (!notices.roles.some(([, credit]) => credit?.includes(grant.creator))) bad.push('missing credit: ' + kind)
+  }
 }
 const deps = Object.keys(
   (JSON.parse(readFileSync(here('../package.json'), 'utf8')) as { dependencies: Record<string, string> }).dependencies,

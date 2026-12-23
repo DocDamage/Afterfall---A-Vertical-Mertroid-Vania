@@ -31,6 +31,8 @@ export type SharedName = (typeof SHARED)[number]
  */
 function scaleOf(path: string, q: Quality, crisp: boolean): number {
   if (crisp && path.startsWith('actors/')) return 1
+  // The drawn effects are small already. Soft edges let them sit in the painted world.
+  if (path.startsWith('pack/')) return 1
   // Painted plates of the Unbound update are drawn close to their own size.
   if (path.startsWith('unbound/')) return q === 'low' ? 0.6 : 1
   if (path.startsWith('abyss/')) return { low: 0.5, medium: 0.75, high: 1 }[q]
@@ -145,7 +147,8 @@ export class Assets {
         }
         if (this.tex.get(path) !== me) return bmp.close()
         // Figures keep smaller copies at every quality, so fine lines stay calm in motion.
-        const mips = path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky'))
+        const mips =
+          path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky') && !path.startsWith('pack/'))
         me.tex = makeTex(bmp, mips, full)
         me.bytes = bmp.width * bmp.height * 4 * (mips ? 1.333 : 1)
         this.fresh.push(me.tex)
