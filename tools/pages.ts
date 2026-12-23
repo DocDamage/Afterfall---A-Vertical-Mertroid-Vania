@@ -58,7 +58,7 @@ export async function photographPages(
             const r = el.getBoundingClientRect()
             const text = (el.textContent ?? '').trim().slice(0, 40)
             if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).display !== 'inline') bad.push(`cut sideways: ${el.className || el.tagName} "${text}"`)
-            const scroller = el.closest('.scroll')
+            const scroller = el.closest('.scroll, [data-pane]')
             if (!scroller && (r.right > W + 1 || r.left < -1 || r.bottom > H + 1 || r.top < -1)) bad.push(`outside: ${el.className || el.tagName} "${text}"`)
             if (scroller && (r.right > scroller.getBoundingClientRect().right + 2)) bad.push(`past its column: ${el.className || el.tagName} "${text}"`)
           }

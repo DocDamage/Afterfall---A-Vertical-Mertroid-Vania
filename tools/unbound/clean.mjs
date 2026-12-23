@@ -69,7 +69,18 @@ JOBS['afterfall/npc_bellspring'] = { ...PAPER, line: true }
 for (const k of ['npc_balcony', 'npc_root', 'form_wrath', 'form_envy']) JOBS[`afterfall/${k}`] = { ...PAPER }
 JOBS.b18 = { line: true }
 JOBS.old5 = { haze: 150, veil: 60, lo: 238, sat: 10, area: 60, rim: 1 }
-JOBS.old6 = { haze: 150, veil: 48, lo: 238, sat: 10, area: 60, rim: 2 }
+JOBS.old6 = {
+  haze: 150,
+  veil: 48,
+  lo: 238,
+  sat: 10,
+  area: 60,
+  rim: 2,
+  zones: [
+    { box: [627, 512, 768, 768], lo: 256, sat: 0 },
+    { box: [896, 512, 1024, 768], lo: 256, sat: 0 },
+  ],
+}
 JOBS.e7 = { haze: 150, veil: 60, lo: 232, sat: 14, area: 40, rim: 2 }
 JOBS['afterfall/event_invader'] = { haze: 165, lo: 214, sat: 26, area: 20, rim: 2 }
 
@@ -126,13 +137,19 @@ export async function finish(file, o) {
       if (a < 250 && p[i * 4 + 3] === 255) done.solid++
     }
   }
+  const zone = (i) => o.zones?.find(({ box: [a, b, c, d] }) => i % W >= a && i % W < c && i >= b * W && i < d * W)
   if (o.haze)
     for (let i = 0; i < n; i++)
-      if (p[i * 4 + 3] > 0 && p[i * 4 + 3] < 236 && lo(i) >= o.haze && hi(i) - lo(i) <= (o.veil ?? 34)) {
+      if (
+        !(zone(i)?.lo > 255) &&
+        p[i * 4 + 3] > 0 &&
+        p[i * 4 + 3] < 236 &&
+        lo(i) >= o.haze &&
+        hi(i) - lo(i) <= (o.veil ?? 34)
+      ) {
         p[i * 4 + 3] = 0
         done.haze++
       }
-  const zone = (i) => o.zones?.find(({ box: [a, b, c, d] }) => i % W >= a && i % W < c && i >= b * W && i < d * W)
   const paper = () => {
     const seen = new Uint8Array(n)
     const is = (i) => {
