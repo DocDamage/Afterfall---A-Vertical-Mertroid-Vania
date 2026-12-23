@@ -6,7 +6,7 @@ import { forecast, offer } from '../afterfall/events.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
 import { journal } from '../afterfall/kit/records.ts'
 import { isMode, MODES } from '../unbound/list.ts'
-import { FAMILY } from '../unbound/state.ts'
+import { FAMILY, isOwn } from '../unbound/state.ts'
 import { modeLock, readCode, shareCode, STYLE_GOAL } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
 import { armory, able, BOSS, BRANCH, MODE, WORLD } from '../afterfall/state.ts'
@@ -1085,7 +1085,7 @@ export class AfterScreens {
           .join(', ')
       const order = ['surface', ...D.branches.map((b) => b.from), 'nadir', 'refraction', 'tidal', 'echo', 'reaper']
       const all: Beast[] = [
-        ...Object.values(app.C.enemies).map((e) => ({
+        ...Object.values(app.C.enemies).filter((e) => !isOwn(e.id)).map((e) => ({
           id: e.id,
           name: ENEMY[e.id]?.name ?? e.id,
           seen: p.bestiary.includes(e.id) || this.K.sight.includes(e.id),

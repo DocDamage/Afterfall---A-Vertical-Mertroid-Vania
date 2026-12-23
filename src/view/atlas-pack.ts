@@ -21,7 +21,7 @@ export const folder = (rig: string) =>
   rig === 'wonder'
     ? 'living/motion/wonder'
     : rig.startsWith('living:')
-      ? `painted/living/${rig.slice(7)}`
+      ? `painted/sharp/living/${rig.slice(7)}`
       : rig.startsWith('ub:')
         ? `unbound/sets/${rig.slice(3)}`
         : `${['objects', 'signals'].includes(rig) ? 'afterfall/motion' : 'painted/afterfall'}/${rig}`

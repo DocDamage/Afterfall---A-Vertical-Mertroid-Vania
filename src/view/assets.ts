@@ -28,7 +28,10 @@ export type SharedName = (typeof SHARED)[number]
  * Upload scale. Large cells that are always shown small are halved everywhere. Medium matches one texel to one pixel at
  * 1080p, which keeps two whole circles and their guardians inside 256 MiB.
  */
-function scaleOf(path: string, q: Quality): number {
+function scaleOf(path: string, q: Quality, crisp: boolean): number {
+  if (crisp && path.startsWith('actors/')) return 1
+  // Painted plates of the Unbound update are drawn close to their own size.
+  if (path.startsWith('unbound/')) return q === 'low' ? 0.6 : 1
   if (/objects-|materials-|art\/[a-z]+\/props/.test(path)) return 0.5
   if (q === 'high' || path.startsWith('actors/courier')) return 1
   if (/particles-|\/sky|actors\/nadir/.test(path)) return 0.5
@@ -46,6 +49,8 @@ const KEEP = 6000
 export class Assets {
   readonly base: string
   quality: Quality
+  /** Every figure keeps all of its painted pixels. */
+  crisp = true
   kit: Tex
   json = new Map<string, unknown>()
   private tex = new Map<string, Entry>()
@@ -117,7 +122,7 @@ export class Assets {
         if (!r.ok) throw new Error(String(r.status))
         const blob = await r.blob()
         const opt: ImageBitmapOptions = { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }
-        const k = scaleOf(path, this.quality)
+        const k = scaleOf(path, this.quality, this.crisp)
         const used = this.used(path)
         const small = (w: number, h: number): ImageBitmapOptions =>
           k === 1

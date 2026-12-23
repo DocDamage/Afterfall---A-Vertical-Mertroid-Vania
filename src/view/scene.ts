@@ -10,6 +10,8 @@ import { shadePos } from '../sim/shade.ts'
 import { shotAt } from '../sim/shots.ts'
 import type { Boss, Foe, GameEvent, GameState, Shot } from '../sim/types.ts'
 import { placeOf } from '../afterfall/looks.ts'
+import { warnOf } from '../unbound/foes.ts'
+import { isOwn } from '../unbound/state.ts'
 import { inSide, SIDE } from '../afterfall/state.ts'
 import { HALF } from '../afterfall/station.ts'
 import { REAPER_ORD, refAt } from '../world/route.ts'
@@ -23,6 +25,7 @@ import { Effects } from './fx.ts'
 import { KIT, type KitName } from './kit.ts'
 import { BORROW, lookOf } from './looks.ts'
 import { QUIET, type QuietOptions } from './living.ts'
+import { skyOf } from './unbound.ts'
 
 export interface ViewOptions {
   quality: Quality
@@ -35,6 +38,8 @@ export interface ViewOptions {
   particles: number
   /** Preferences of the living world. */
   quiet?: QuietOptions
+  /** Characters keep their full painted detail, whatever happens to the scenery. */
+  crisp?: boolean
 }
 /** World size of a full atlas cell. Chosen so painted feet and heads match the collision bodies. */
 const CELL: Record<string, number> = {
@@ -146,7 +151,8 @@ export class View {
     this.assets.setWorlds(C)
   }
   setOptions(o: ViewOptions) {
-    const q = o.quality !== this.o.quality
+    const q = o.quality !== this.o.quality || (o.crisp ?? true) !== this.assets.crisp
+    this.assets.crisp = this.after.free.crisp = o.crisp ?? true
     this.o = { ...o }
     this.after.quiet.o = o.quiet ?? QUIET
     this.fx.cap = { high: 160, medium: 80, low: 32 }[o.quality]
@@ -222,7 +228,11 @@ export class View {
 
   /** Name of the scenery of a room. Original rooms use their own world. */
   private look(G: GameState, ord: number): string {
-    return lookOf(placeOf(this.C, G.run!, ord))
+    const tid =
+      ord >= SIDE
+        ? (G.run!.rooms[ord]?.tid ?? refAt(this.C, G.run!.mode, G.run!.seed, G.run!.route, ord)?.tid ?? '')
+        : ''
+    return (tid && skyOf(tid)) || lookOf(placeOf(this.C, G.run!, ord))
   }
   /** Kinds and guardians that a room can really show, after the rules of a mode have changed them. */
   private swap(G: GameState, tid: string, ord: number) {
@@ -257,13 +267,15 @@ export class View {
         for (const a of needs(this.C, id, this.swap(G, id, o))) actors.add(a)
         for (const a of this.after.quiet.cast(G, id)) actors.add(a)
       }
-      return { worlds: [...worlds], actors: [...actors] }
+      return { worlds: [...worlds], actors: [...actors].filter((k) => !isOwn(k)), own: [...actors].filter(isOwn) }
     }
     const a = list(now)
-    for (const f of R.foes) if (!a.actors.includes(f.kind)) a.actors.push(f.kind)
+    for (const f of R.foes) if (!isOwn(f.kind) && !a.actors.includes(f.kind)) a.actors.push(f.kind)
     const rooms = (ords: number[]) => ords.map((o): [string, number] => [tid(o), o]).filter(([t]) => t)
+    const later = list([...here, ...ahead])
     const extra = this.after.wants(G, this.C, rooms(now), rooms([...here, ...ahead]))
-    return { now: { ...a, packs: extra.now }, next: { ...list([...here, ...ahead]), packs: extra.next }, whip: R.weapon === 'whip' || R.af?.s.reserve === 'whip' } // prettier-ignore
+    const free = this.after.free.wants(G, this.C, rooms(now), rooms([...here, ...ahead]), a.own, later.own)
+    return { now: { ...a, packs: [...extra.now, ...free.now] }, next: { ...later, packs: [...extra.next, ...free.next] }, whip: R.weapon === 'whip' || R.af?.s.reserve === 'whip' } // prettier-ignore
   }
   ready(G: GameState): boolean {
     const w = this.wants(G)
@@ -554,7 +566,14 @@ export class View {
     this.alarm = this.clock
     // Open ivory diamond answers to a parry. A crossed coral triangle must be avoided.
     const tint = this.swatch(parry ? IVORY : CORAL)
-    this.clip(parry ? 'parry' : 'danger', Math.min(7, k * 8), x, y, parry ? 1.7 : 1.8, tint === IVORY || tint === CORAL ? {} : { tint, gray: 0.7 })
+    this.clip(
+      parry ? 'parry' : 'danger',
+      Math.min(7, k * 8),
+      x,
+      y,
+      parry ? 1.7 : 1.8,
+      tint === IVORY || tint === CORAL ? {} : { tint, gray: 0.7 },
+    )
   }
 
   // Frame
@@ -611,6 +630,7 @@ export class View {
     for (const n of seen) this.after.dress(S, n.g, n.s.ord)
     for (const n of seen) this.dressing(S, n.g, n.s.ord)
     for (const n of seen) this.dangers(S, n.g, n.s.ord)
+    this.after.free.dim(cx, cy)
 
     for (const f of R.foes) this.foe(S, f, alpha)
     if (R.boss) {
@@ -1274,18 +1294,25 @@ export class View {
     const x = lerp(f.px, f.x, al) + this.after.quiet.offset(S, f)
     const y = lerp(f.py, f.y, al)
     const d = this.C.enemies[f.kind]!
+    const own = isOwn(f.kind)
+    const wait = own ? warnOf(S, f) : Math.max(12, Math.round(d.tell * S.st.q.tell))
     if (!this.onView(y, -0.5) && f.mode === 'tell' && Math.abs(y - S.P.y) < 14) {
       // An attack from outside the picture is announced at its edge.
       const up = y > this.y
-      const left = 1 - f.t / Math.max(12, Math.round(d.tell * S.st.q.tell))
+      const left = Math.max(0, 1 - f.t / wait)
       const ey = this.y + (up ? 1 : -1) * (this.vh / 2 - (up ? 2.6 : 0.9))
       this.kit('arrow', x, ey, 1.1, 0.9, { rot: up ? Math.PI : 0, tint: d.attack === 'slam' ? CORAL : IVORY, a: 0.95 })
       this.fill(x - 0.8, ey - 0.75, x - 0.8 + 1.6 * left, ey - 0.62, d.attack === 'slam' ? CORAL : IVORY, 0.9)
     }
-    if (!this.onView(y, 3)) return
+    if (!this.onView(y, own ? 5 : 3)) return
+    if (own && this.after.free.foe(S, f, x, y)) {
+      this.after.foe(S, f, x, y)
+      if (!this.after.free.bar(S, f, x, y) && f.tag !== 'perch') this.bar(S, f, x, y)
+      return
+    }
     const g = S.near.find((n) => n.s.ord === f.ord)?.g.g ?? 1
     const float = FLOAT.has(f.kind)
-    const k = f.mode === 'tell' ? f.t / Math.max(12, Math.round(d.tell * S.st.q.tell)) : 0
+    const k = f.mode === 'tell' ? f.t / wait : 0
     if (f.mode === 'tell') {
       // Aim previews use the same locked point as the release.
       if (d.attack === 'slam')
@@ -1342,15 +1369,16 @@ export class View {
   private guardian(S: S, b: Boss, al: number) {
     const x = lerp(b.px, b.x, al)
     const y = lerp(b.py, b.y, al)
-    if (this.after.boss(S, b, x, y)) return
+    if (this.after.boss(S, b, x, y)) return this.after.free.parts(S, b, x)
     const float = FLOAT.has(b.id)
     // Contact shadow. Only a real body casts one.
     if (b.y - b.size / 2 < b.by + 8) this.kit('glow', x, b.by + 0.06, b.size * 1.3, 0.5, { tint: 0, a: 0.6 })
     const a = b.mode === 'dead' ? Math.max(0, 1 - Math.max(0, b.t - 110) / 40) : 1
-    this.rig(b.id, bossPose(b, this.clock), x, float ? y : y - b.size / 2, b.face, 1, {
-      a,
-      flash: b.hurtT > 4 ? 0.4 : 0,
-    })
+    if (!this.after.free.boss(S, b, x, y))
+      this.rig(b.id, bossPose(b, this.clock), x, float ? y : y - b.size / 2, b.face, 1, {
+        a,
+        flash: b.hurtT > 4 ? 0.4 : 0,
+      })
     if (b.mode === 'stagger') {
       this.kit('ring', x, y, 6, 6, { tint: CYAN, a: 0.5 + 0.3 * Math.sin(this.clock * 6) })
       if (b.id === 'nadir' && !b.shell) this.object('bellShell', x, y + b.size / 2 + 1, 1.7)
@@ -1361,6 +1389,7 @@ export class View {
         this.fill(Math.min(inner, s * 14.2), b.by - 2, Math.max(inner, s * 14.2), b.by + 18, 0x100e1b, 0.82)
         this.line(inner, b.by - 1, inner, b.by + 18, 0.14, AMBER, 0.95)
       }
+    this.after.free.parts(S, b, x)
   }
   private tells(S: S, b: Boss) {
     if (this.after.tells(S, b)) return
@@ -1440,6 +1469,7 @@ export class View {
     const x = lerp(q.px, q.x, al)
     const y = lerp(q.py, q.y, al)
     if (!this.onView(y, 4)) return
+    if (this.after.free.shot(q, x, y)) return
     if (q.wait > 0) {
       if (q.art === 'dart' || q.art === 'bile') this.kit('ring', x, y, 0.9, 0.9, { tint: CORAL, a: 0.6 })
       return
@@ -1543,10 +1573,12 @@ export class View {
     const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
     const feet = y - P.g * 0.8
     const own = this.after
+    const dye = own.free.dye(S.G)
     if (!own.ground(S, x, feet) && P.sup !== null)
       this.kit('glow', x, feet - P.g * 0.02, 1.5, 0.3, { tint: 0, a: 0.55 })
     // The expansion draws the body when the present weapon, form or action has its own artwork.
-    const body = (p: Pose, bx: number, dir: number, o: Look, main = false, g = P.g) => {
+    const body = (p: Pose, bx: number, dir: number, q: Look, main = false, g = P.g) => {
+      const o = dye ? { ...q, dye } : q
       if (own.body(S, p, bx, feet, dir, g, o, main)) return
       const scarf = main ? this.scarf(p, bx, feet, dir, g) : null
       if (main) own.over(S, false, bx, feet, dir, g, scarf)
@@ -1556,8 +1588,9 @@ export class View {
     if (P.hook) {
       // Slack hangs in a bow. A rope that has just gone taut swings once and is still after a fifth of a second.
       const slack = own.quiet.w ? Math.max(0, P.hook.r - Math.hypot(P.hook.x - x, P.hook.y - y)) : 0
-      const hum = own.quiet.w && P.hook.t < 24 && !this.o.calm ? 0.16 * Math.sin(P.hook.t * 0.8) * (1 - P.hook.t / 24) : 0
-      this.cable(x, y + P.g * 0.4, P.hook.x, P.hook.y, Math.min(0.8, slack / 2) * P.g, hum)
+      const hum =
+        own.quiet.w && P.hook.t < 24 && !this.o.calm ? 0.16 * Math.sin(P.hook.t * 0.8) * (1 - P.hook.t / 24) : 0
+      this.cable(x + P.face * 0.34, y + P.g * 0.72, P.hook.x, P.hook.y, Math.min(0.8, slack / 2) * P.g, hum)
     }
     for (const d of R.decoys)
       this.rig('courier', { clip: 'dash', k: 0.5 }, d.x, d.y - P.g * 0.8, P.face, P.g, {
@@ -1579,8 +1612,7 @@ export class View {
       this.kit('glow', x, y, 2.6, 2.6, { tint: AMBER, a: P.charged > 0 ? 0.6 : Math.min(0.4, P.charge / 60), add: 1 })
     if (R.aegis > 0) this.kit('ring', x, y, 2.5, 2.5, { tint: CYAN, a: 0.6 })
     own.mirror(S, () => body(pose, x, face, { a: 0.3 }, false, P.g < 0 ? 1 : -1))
-    body(pose, x, face, { a }, true)
-    if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
+    // Light of a blow lies behind the figure, so the painted pose always stays readable.
     if (P.atk) {
       const m = this.C.moves[P.atk.key]!
       const t = P.atk.t - m.windup
@@ -1596,6 +1628,8 @@ export class View {
           this.clip(R.weapon, (t / len) * 7.9, cx, cy, size, { rot, flipX: back, a: 0.95, add: 0.25 })
       }
     }
+    body(pose, x, face, { a }, true)
+    if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
     if (P.glide > 0 && !calm && R.act % 3 === 0 && Math.random() < 0.4)
       this.fx.spawn('wind', x + (Math.random() - 0.5) * 2, y + 1, {
         size: 1.6,
@@ -1620,7 +1654,10 @@ export class View {
       const l = Math.hypot(bx - ax, by - ay) || 1
       const at = (k: number) => {
         const b = 4 * k * (1 - k)
-        return [ax + (bx - ax) * k - ((by - ay) / l) * hum * b, ay + (by - ay) * k + ((bx - ax) / l) * hum * b - sag * b] as const
+        return [
+          ax + (bx - ax) * k - ((by - ay) / l) * hum * b,
+          ay + (by - ay) * k + ((bx - ax) / l) * hum * b - sag * b,
+        ] as const
       }
       for (let i = 0; i < 6; i++) this.cable(...at(i / 6), ...at((i + 1) / 6))
       return

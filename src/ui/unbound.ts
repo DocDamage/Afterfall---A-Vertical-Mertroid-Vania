@@ -68,6 +68,10 @@ export class UnboundScreens {
     return b
   }
   /** A still picture from a packed sheet. It is drawn as soon as the sheet is there. */
+  /** Picture of a weapon. The older twelve and the relics have a page each. */
+  arm(i: number, cls: string, w: number, height: number) {
+    return this.still(i < 12 ? 'arsenal' : 'relic', String(i % 12), cls, w, height)
+  }
   still(set: string, frame: string, cls = 'viewer', w = 640, height = 480) {
     return h('canvas', {
       class: cls,
@@ -152,7 +156,7 @@ export class UnboundScreens {
     const used = this.k.used[w] ?? 0
     return [
       h('div', { class: 'two' }, this.choose(mine, now, set),
-        h('div', { class: 'card arms' }, h('div', { class: 'row' }, this.still('arsenal', String(FAMILY.indexOf(w)), 'icon', 192, 192), h('div', null, h('h3', null, weaponName(w)), h('p', { class: 'quiet' }, WEAPON[w] ?? ''), h('p', { class: 'brass' }, `Rank ${r}${next && !this.free ? ` · ${NUM(next.left)} hits to rank ${next.rank}` : ''}`))),
+        h('div', { class: 'card arms' }, h('div', { class: 'row' }, this.arm(FAMILY.indexOf(w), 'icon', 192, 192), h('div', null, h('h3', null, weaponName(w)), h('p', { class: 'quiet' }, WEAPON[w] ?? ''), h('p', { class: 'brass' }, `Rank ${r}${next && !this.free ? ` · ${NUM(next.left)} hits to rank ${next.rank}` : ''}`))),
           ...SLOTS.map((t, i) => {
             const open = r >= t.rank
             const done = Math.floor(used / 2 ** i) % 2 === 1
@@ -250,7 +254,7 @@ export class UnboundScreens {
         const a = this.app.G.run!.af!.s
         const on = a.primary === w || a.reserve === w
         return this.s.panel(weaponName(w), 'slim', h('span', { class: 'quiet' }, 'Relic weapon'), [
-          h('div', { class: 'gift' }, this.still('arsenal', String(i), 'viewer', 480, 360)),
+          h('div', { class: 'gift' }, this.arm(i, 'viewer', 480, 360)),
           h('p', null, WEAPON[w]!), h('p', { class: 'quiet' }, this.weaponLine(w)), h('p', { class: 'quiet' }, `${decor[c % 12]} was in the parcel as well. It waits in your room.`),
         ], [
           this.btn({ key: 'take', label: 'Take it as second weapon', on, why: on ? 'Already in your hands.' : undefined }, () => void this.swapIn(w)), this.s.back(on ? 'Leave' : 'Keep it for later', close),
@@ -275,7 +279,7 @@ export class UnboundScreens {
         const has = k.keys.includes(23)
         const n = k.master.filter((m) => m >= 3).length
         return this.s.panel('The hook beside the door', 'slim', null, [
-          has || scarfReady(k) ? h('div', { class: 'gift' }, this.still('arsenal', '23', 'viewer', 480, 360)) : null,
+          has || scarfReady(k) ? h('div', { class: 'gift' }, this.arm(23, 'viewer', 480, 360)) : null,
           h('p', null, has ? 'The Red Scarf is yours. The hook stays free for the next courier.' : 'A red scarf hangs here. It is warm, as if somebody had just taken it off. It does not let go yet.'),
           has ? null : this.s.facts([['Guardian powers', `${k.power.length} of 22`], ['Mastered forms', `${n} of 7`]]),
         ], [this.s.back('Leave', close)])
@@ -336,7 +340,9 @@ export class UnboundScreens {
       build: () => {
         const k = this.k
         const put = (act: 'coat' | 'scarf', n: number) => void app.free.set({ act, n }).then((r) => r.ok && this.nav.refresh())
-        return this.s.panel('The mirror', 'wide', null, [h('div', { class: 'two' },
+        const look = this.still('hero_quiet', '0', 'viewer', 420, 420)
+        look.dataset.dye = String(k.coat + 8 * k.scarf)
+        return this.s.panel('The mirror', 'wide', null, [look, h('div', { class: 'two' },
           h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Coat'), ...[0, 1, 2, 3, 4, 5].map((i) => this.btn({ key: `coat-${i}`, label: coatName(i), on: k.coat === i, why: i < coats(k) ? undefined : `After ${NUM(i * 60)} fallen creatures. ${NUM(k.kills)} so far.` }, () => put('coat', i)))),
           h('div', { class: 'scroll col', 'data-column': '' }, h('h3', null, 'Scarf'), ...SCARF.map((n, i) => this.btn({ key: `scarf-${i}`, label: n, on: k.scarf === i, why: i < scarves(k) ? undefined : `After ${i * 3} guardian powers. ${k.power.length} so far.` }, () => put('scarf', i)))),
         ), h('p', { class: 'quiet' }, 'A touch of colour. It never changes a number.')], [this.s.back('Leave', close)])

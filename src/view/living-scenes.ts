@@ -40,7 +40,7 @@ export class LivingScenes {
     const t = v.assets.get('living/paint/bridge.webp')
     const s = v.assets.quality === 'low' ? 0.4 : 0.7
     const p = q.host.packs.want({ key: 'won.title', rig: 'wonder', clips: ['train', 'wave', 'home', 'lamp', 'firefly', 'village', 'spark'], scale: s })
-    const iri = q.host.packs.want({ key: 'iri.title', rig: 'living:iri_quiet', clips: ['sit'], scale: s })
+    const iri = q.host.packs.want({ key: 'iri.title', rig: 'living:iri_quiet', clips: ['sit'], scale: 1 })
     if (!t) return false
     if (probe) return true
     on.forEach((o, i) => (this.lit[i] = clamp((this.lit[i] ?? (o ? 1 : 0)) + (o ? dt : -dt) / 1.5, 0, 1)))

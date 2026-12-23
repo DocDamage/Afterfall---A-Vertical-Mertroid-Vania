@@ -4,7 +4,7 @@ import { checkPack } from '../content/load.ts'
 import type { Pack, BaseWeapon } from '../content/schema.ts'
 import { baseContent } from '../content/base.ts'
 import { arsenal } from '../unbound/modes.ts'
-import { isRelic } from '../unbound/state.ts'
+import { isOwn, isRelic } from '../unbound/state.ts'
 import { armory, isExtra } from '../afterfall/state.ts'
 import { EXTRA_ACTIONS, type Control } from '../input/frame.ts'
 import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
@@ -726,7 +726,7 @@ export class Screens {
               ? h('div', null, h('h3', null, w.name), h('p', { class: 'quiet' }, STORY[w.id]?.memory ?? ''))
               : h('div', { class: 'quiet' }, h('h3', null, w.id === 'reaper' ? '???' : w.name), h('p', null, w.id === 'reaper' ? 'A sealed door hides this one.' : w.id === 'nadir' ? 'It rests with the last guardian.' : 'Not found yet.')))
             : at === 1
-              ? [...Object.values(this.C.enemies).map((e) => this.foe(e.id, p.bestiary.includes(e.id))), ...Object.values(this.C.bosses).filter((b) => this.C.worlds[b.id]).map((b) => p.bestiary.includes(b.id)
+              ? [...Object.values(this.C.enemies).filter((e) => !isOwn(e.id)).map((e) => this.foe(e.id, p.bestiary.includes(e.id))), ...Object.values(this.C.bosses).filter((b) => this.C.worlds[b.id]).map((b) => p.bestiary.includes(b.id)
                 ? h('div', null, h('h3', null, b.name), h('p', { class: 'quiet' }, `Guardian of ${this.C.worlds[b.id]?.name}. ${b.hp} health in ${b.phases.length} phases: ${(STORY[b.id]?.phases ?? []).join(', ')}.`))
                 : h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, b.id === 'reaper' ? 'Unknown.' : `Waits in ${this.C.worlds[b.id]?.name}.`)))]
               : LESSONS.map((l) => h('div', null, h('h3', null, l.title), h('p', { class: 'quiet' }, ...app.hud.rich(l.text), p.hints.includes(l.id) ? '  ✓' : '')))

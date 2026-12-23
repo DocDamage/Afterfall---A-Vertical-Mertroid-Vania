@@ -105,7 +105,7 @@ const parts: Record<string, () => void> = {
       const G = rich()
       const k = G.af!
       if (isRelic(id)) k.ub!.first = id
-      else k.primary = id
+      else k.primary = id as 'scythe'
       if (w < 4) G.profile.weapon = id as 'scythe'
       k.ub!.cast = w % 22
       const q = w % 3 === 2

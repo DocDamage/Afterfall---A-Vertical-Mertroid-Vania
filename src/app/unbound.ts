@@ -26,6 +26,7 @@ import {
   WHY,
 } from '../unbound/words.ts'
 import { UnboundScreens } from '../ui/unbound.ts'
+import { dyePixels } from '../view/dye.ts'
 import type { App } from './app.ts'
 import type { Settings } from './settings.ts'
 
@@ -313,7 +314,8 @@ export class UnboundApp {
   /** Draws one painted cell into a page. Sheets stay in memory only while a few pages need them. */
   private paint(c: HTMLCanvasElement) {
     const id = c.dataset.set!
-    const key = `${id}/${c.dataset.frame}`
+    const dye = Number(c.dataset.dye ?? 0)
+    const key = `${id}/${c.dataset.frame}/${dye}`
     if (c.dataset.done === key) return
     const base = `${this.app.platform.media}unbound/sets/${id}/`
     if (!this.rigs.has(id)) {
@@ -340,6 +342,11 @@ export class UnboundApp {
     g.imageSmoothingQuality = 'high'
     // The outer rim of a cell may hold a hair of its neighbour.
     g.drawImage(im, x + 3, y + 3, w - 6, h - 6, (c.width - w * s) / 2, (c.height - h * s) / 2, w * s, h * s)
+    if (dye) {
+      const d = g.getImageData(0, 0, c.width, c.height)
+      dyePixels(d.data, dye, c.width, c.height)
+      g.putImageData(d, 0, 0)
+    }
     c.dataset.done = key
   } // prettier-ignore
 

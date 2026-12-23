@@ -139,7 +139,8 @@ describe('saves with the living world', () => {
     const { r } = await round(pay({ ...G, run: null }, { nightmare: a.G }))
     if (r.status !== 'ok') throw Error('lost')
     expect(Object.keys(r.env.payload.after!.slots)).toEqual(['nightmare'])
-    expect(r.notes).toEqual([])
+    // Nothing was repaired or dropped. The only message says that this record is older than the Unbound update.
+    expect(r.notes).toEqual(['This save is from before the Unbound update. An exact copy of it is kept.'])
   })
 })
 

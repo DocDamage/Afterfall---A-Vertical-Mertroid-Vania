@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { DYE } from './dye.ts'
 
 export interface Tex {
   w: number
@@ -10,11 +11,13 @@ const VERT = `
 attribute vec4 geo; attribute vec4 tint; attribute vec4 mode;
 varying vec2 vUv; varying vec4 vTint; varying vec4 vMode;
 void main(){ vUv = geo.zw; vTint = tint; vMode = mode; gl_Position = projectionMatrix * viewMatrix * vec4(geo.xy, 0.0, 1.0); }`
-// Textures are premultiplied on upload. mode = additive, flash, desaturate, unused.
+// Textures are premultiplied on upload. mode = additive, flash, desaturate, cloth colours.
 const FRAG = `
 uniform sampler2D map; varying vec2 vUv; varying vec4 vTint; varying vec4 vMode;
+${DYE}
 void main(){
   vec4 t = texture2D(map, vUv);
+  if (vMode.w > 0.0 && t.a > 0.01) t.rgb = dye(t.rgb / t.a, floor(vMode.w * 255.0 + 0.5), vUv) * t.a;
   float g = dot(t.rgb, vec3(0.299, 0.587, 0.114));
   vec3 c = mix(t.rgb, vec3(g), vMode.z) * vTint.rgb;
   c = mix(c, vec3(t.a), vMode.y) * vTint.a;
@@ -67,6 +70,8 @@ export interface Look {
   add?: number
   flash?: number
   gray?: number
+  /** Cloth colours of the courier: coat + 8 × scarf. */
+  dye?: number
 }
 const NONE: Look = {}
 const MAX = 8192
@@ -172,6 +177,7 @@ export class Batch {
       this.mode[k] = add
       this.mode[k + 1] = flash
       this.mode[k + 2] = gray
+      this.mode[k + 3] = o.dye ?? 0
     }
     this.n++
   }

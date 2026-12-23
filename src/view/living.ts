@@ -3,6 +3,7 @@ import { live } from '../afterfall/events.ts'
 import { D as AF } from '../afterfall/kit/rules.ts'
 import { FLOOR, LOFT, STALLS } from '../afterfall/station.ts'
 import type { Content } from '../content/load.ts'
+import { isRelic } from '../unbound/state.ts'
 import { idle } from '../input/frame.ts'
 import { approachId, doorX, LANE } from '../living/bosses.ts'
 import { foeKey } from '../living/foes.ts'
@@ -178,11 +179,12 @@ export class LivingView {
   wants(G: GameState, C: Content, here: [string, number][], ahead: [string, number][]): { now: Ask[]; next: Ask[] } {
     if (!G.run?.af?.lw || !G.af?.lw) return { now: [], next: [] }
     const s = SCALE[this.v.assets.quality]
+    const hero = this.host.free.crisp ? 1 : s
     const now: Ask[] = [
-      { key: 'iri.quiet', rig: 'living:iri_quiet', clips: POSES, scale: s },
-      { key: `iri.${G.run.weapon}`, rig: `living:iri_${G.run.weapon}`, clips: ARMED, scale: s },
+      { key: 'iri.quiet', rig: 'living:iri_quiet', clips: POSES, scale: hero },
       { key: 'won.foe', rig: 'wonder', clips: [...FOE, 'steam', 'firefly', 'spark'], scale: s },
     ]
+    if (!isRelic(G.run.weapon)) now.push({ key: `iri.${G.run.weapon}`, rig: `living:iri_${G.run.weapon}`, clips: ARMED, scale: hero })
     if (this.o.moth) now.push({ key: 'won.moth', rig: 'wonder', clips: MOTH, scale: s })
     for (const [t] of here) now.push(...this.part(C, t, G))
     return { now, next: ahead.flatMap(([t]) => this.part(C, t, G)) }
