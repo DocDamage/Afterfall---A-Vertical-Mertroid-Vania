@@ -1,9 +1,13 @@
 # Bugs
 
 ## Open
-None recorded.
+- The built Edge memory test exceeds the 10% process growth budget on repeated Quantum runs. Run `node tools/soak.ts --view 10 --built` after building. See [the verification report](docs/REVIEW.md) for the measurements. The cause is unresolved.
 
 ## Fixed
+- Storm lightning ignored flash strength and one weather tile never advanced its lightning timer.
+- Several simultaneous audio decodes could overrun the shared voice limit.
+- The HUD could display empty counters while loading a suspended game.
+- The opening traversal test ignored failed attempts to leave the first seal.
 - Entry jump on the bridge hit an invisible ceiling.
 - Scripted placement in an inverted room dropped the courier straight into the current.
 - Resonance lost 0.001 on the tick of a hit, so 2.00 became 1.449 instead of 1.45.
