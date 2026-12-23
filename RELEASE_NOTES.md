@@ -1,6 +1,6 @@
 # Vertical Vania 1.3.0 release notes
 
-@@PACKAGE@@
+This version brings Unbound and, for everyone who comes from 1.1.0, the Living World, which never had a package of its own. The Windows installer is made and tested. macOS and Linux packages are not made.
 
 ## Before you install
 - The Windows package is **not signed**. Windows may show a warning from SmartScreen. Compare the file with `SHA256SUMS` before you run it.

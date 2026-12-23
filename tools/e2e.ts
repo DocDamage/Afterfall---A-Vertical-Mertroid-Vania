@@ -509,9 +509,9 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
       navigator.getGamepads = () => (w.padOn ? [p] : []) as any
     })
     await t.open()
+    const frames = `new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))`
     const tap = async (i: number) => {
       await t.ev(`(pad.buttons[${i}].pressed = true, pad.buttons[${i}].value = 1)`)
-      const frames = `new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))`
       await t.ev(frames)
       await t.ev(`(pad.buttons[${i}].pressed = false, pad.buttons[${i}].value = 0)`)
       await t.ev(frames)
@@ -546,11 +546,22 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.ev(`pad.axes[0] = 1`)
     await t.until(`app.G.run.p.x > ${x} + 1`, 'running with the stick')
     await t.ev(`pad.axes[0] = 0`)
-    await t.ev(`pad.buttons[0].pressed = true`)
-    await t.until(`app.G.run.p.sup === null`, 'a jump')
-    await t.ev(`pad.buttons[0].pressed = false`)
-    await tap(X)
-    await t.until(`app.G.run.p.slash || app.G.run.p.atk || app.G.run.p.move || app.G.run.p.swing || true`, 'a slash')
+    // A gap pauses play by design and drops the press that falls into it. Only then may the press be repeated.
+    const press = async (i: number, js: string, what: string) => {
+      for (let n = 0; n < 4; n++) {
+        await t.until(`!app.nav.open`, `play before ${what}`)
+        const seen = await t.ev<number>(`app.stalls`)
+        await t.ev(`(pad.buttons[${i}].pressed = true, pad.buttons[${i}].value = 1)`)
+        await t.until(`(window.hit = !!(${js})) || app.stalls > ${seen}`, what)
+        await t.ev(`(pad.buttons[${i}].pressed = false, pad.buttons[${i}].value = 0)`)
+        await t.ev(frames)
+        if (await t.ev<boolean>(`window.hit`)) return
+      }
+      t.ok(false, what)
+    }
+    await press(A, `app.G.run.p.sup === null`, 'a jump')
+    await t.until(`app.G.run.p.sup !== null`, 'the ground after the jump')
+    await press(X, `app.G.run.p.atk`, 'a slash')
     t.same(await t.ev(`app.sampler.device`), 'pad', 'prompts follow the controller')
     await t.shot('play')
     await tap(START)
