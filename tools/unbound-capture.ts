@@ -3,6 +3,7 @@
  *   node tools/unbound-capture.ts OUT [--only arms,slots,moves,forms,foes,bosses,rooms,home,fx] [--ids a,b] [--set '{}'] [--big] [--near 7]
  */
 import { D } from '../src/afterfall/kit/rules.ts'
+import { enterSide } from '../src/afterfall/pocket.ts'
 import { SPAN } from '../src/unbound/travel.ts'
 import { SPECIES } from '../src/unbound/species.ts'
 import { FAMILY } from '../src/unbound/state.ts'
@@ -170,6 +171,24 @@ const SHOTS: Record<string, () => Shot[]> = {
     const t = free(ord('limbo.rest'), { G: rich((g) => void Object.assign(g.af!.ub!, { coat: 1, scarf: 1 })) }).visit('ub.home').go(60) // prettier-ignore
     return [shot('home-full', s), shot('home-dye', t)]
   },
+  /** The new tenants of an annex whose letter is home. */
+  annex: () =>
+    D.branches.map((b, i) => {
+      const s = free(ord(`${b.from}.vault`), { seed: 70 + i })
+      enterSide(s.ctx(), `annex.${b.id}`, -7.5, -4)
+      s.go(40)
+      const f = s.R.foes[0]!
+      s.put(f.x > 0 ? f.x0 + 1 : f.x1 - 1, f.sy + 0.8)
+      s.P.face = f.x > 0 ? 1 : -1
+      return shot(`annex-${b.id}`, s.go(4), { wait: 700 })
+    }),
+  /** The same place in each of the four weathers. */
+  air: () =>
+    range(4).map((n) => {
+      const s = free(ord('wrath.trial')).go(60)
+      s.ub.weather = n
+      return shot(`air-${n}`, s, { wait: 900 })
+    }),
   letters: () =>
     [0, 9, 19, 28, 33, 43, 52, 57, 66, 72, 73, 74, 80, 81].map((n) => {
       const s = contest(

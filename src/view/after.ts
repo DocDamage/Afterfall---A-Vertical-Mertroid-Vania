@@ -1634,7 +1634,7 @@ export class AfterView {
     if (!this.on || !S.R.af) return
     const { v } = this
     if (S.R.af.ev && live(S)) this.weatherFront(S)
-    this.free.front()
+    this.free.front(S)
     if (this.quiet.w) this.quiet.front(S, x, y, playing ? dt : 0)
     else if (S.G.af!.letter === 1 && !S.R.over) this.moth(S, x, y, playing ? dt : 0)
     const r = this.racer?.run

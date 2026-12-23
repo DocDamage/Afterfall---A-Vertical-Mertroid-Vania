@@ -28,7 +28,7 @@ export const MOVE_HELP = [
   'Skates level over floors, gaps and burning ground.',
   'Turns gravity over for half a second. Undersides become floors.',
   'Appears behind the nearest enemy. Pressed again it goes on to the next one.',
-  'Slows a fall for a second. Attacks stay free.',
+  'Slows a fall for a second. In a wind it lifts you instead. Attacks stay free.',
   'Jumps from one wall far toward the other one.',
   'Marks this place. The second press returns to it with the old speed.',
   'Opens the scarf and floats. Wind lifts it.',

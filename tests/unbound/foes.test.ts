@@ -1,4 +1,6 @@
 import { chai, describe, expect, it } from 'vitest'
+import { D } from '../../src/afterfall/kit/rules.ts'
+import { enterSide, leaveSide } from '../../src/afterfall/pocket.ts'
 import { bosses, enemies } from '../../src/unbound/kit/content.mjs'
 import { spawnFoe } from '../../src/sim/foes.ts'
 import { kindOf } from '../../src/unbound/state.ts'
@@ -96,7 +98,7 @@ describe('creatures in the descent', () => {
   it('meets every species of the nine circles within a few descents and keeps old enemies beside them', () => {
     const CIRCLES = ['limbo', 'lust', 'gluttony', 'greed', 'wrath', 'heresy', 'violence', 'fraud', 'treachery']
     CIRCLES.forEach((c, i) => {
-      const G = plainStart()
+      const G = plainStart((g) => (g.af!.p.letters = []))
       const seen = new Set<string>()
       for (let seed = 1; seed < 14; seed++) {
         const L = free(ord(`${c}.trial`), { G: structuredClone({ ...G, run: null }), seed })
@@ -111,6 +113,56 @@ describe('creatures in the descent', () => {
       expect([...seen].some((k) => !k.startsWith('ub')), c).toBe(true)
     })
   }) // prettier-ignore
+  it('sends the creatures of the annexes through the open lift once its letter is home', () => {
+    const G = plainStart()
+    const seen = (home: string[]) => {
+      const out = new Set<number>()
+      for (let seed = 1; seed < 30; seed++) {
+        G.af!.p.letters = home as never
+        const L = free(ord('lust.trial'), { G: structuredClone({ ...G, run: null }), seed })
+        for (const f of L.R.foes) if (f.kind.startsWith('ub') && f.ord === L.R.ord) out.add(Number(f.kind.slice(2)))
+      }
+      return [...out]
+    }
+    expect(seen([]).every((i) => i < 54)).toBe(true)
+    const here = D.branches.find((b) => b.from === 'lust')!.id
+    expect(seen([here]).some((i) => i >= 66 && i < 78)).toBe(true)
+    expect(seen([here]).some((i) => i >= 6 && i < 12)).toBe(true)
+  })
+  it('gives every one of the twelve species of the annexes a place in normal play', () => {
+    const G = plainStart()
+    G.af!.p.letters = D.branches.map((b) => b.id) as never
+    G.af!.open = D.branches.map((b) => b.id) as never
+    const seen = new Set<number>()
+    for (let seed = 1; seed < 4; seed++)
+      for (const b of D.branches) {
+        const L = free(ord(`${b.from}.vault`), { G: structuredClone({ ...G, run: null }), seed })
+        enterSide(L.ctx(), `annex.${b.id}`, -7.5, -4)
+        L.go(40)
+        const here = L.R.foes.filter((f) => f.tag === 'tenant')
+        expect(here.length, b.id).toBeGreaterThan(0)
+        for (const f of here) {
+          const id = Number(f.kind.slice(2))
+          expect(id >= 66 && id < 78).toBe(true)
+          seen.add(id)
+          G.af!.ub!.slain[id] = 1 + (G.af!.ub!.slain[id] ?? 0)
+        }
+        // They come once in a descent, and nobody has to fight them to leave.
+        L.R.foes = []
+        leaveSide(L.ctx())
+        L.go(40)
+        enterSide(L.ctx(), `annex.${b.id}`, -7.5, -4)
+        L.go(40)
+        expect(L.R.foes.filter((f) => f.tag === 'tenant')).toHaveLength(0)
+      }
+    expect([...seen].sort((x, y) => x - y)).toEqual(range(12, 66))
+  })
+  it('keeps an annex quiet while its letter waits', () => {
+    const L = free(ord('limbo.vault'), { G: plainStart((g) => (g.af!.p.letters = [])) })
+    enterSide(L.ctx(), 'annex.bellspring', -7.5, -4)
+    L.go(40)
+    expect(L.R.foes).toHaveLength(0)
+  })
   it('leaves the lesson as it was', () => {
     const L = free(ord('limbo.lesson'), { G: plainStart() })
     expect(L.R.foes.every((f) => !f.kind.startsWith('ub') || f.ord !== L.R.ord)).toBe(true)

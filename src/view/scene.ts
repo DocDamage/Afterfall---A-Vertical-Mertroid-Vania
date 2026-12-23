@@ -104,8 +104,9 @@ export class View {
   lens: { zoom: number; x: number; y: number } | null = null
   /** Clock value of the last drawn warning. */
   private alarm = -9
-  private x = 0
-  private y = 0
+  /** Middle of the picture in the world. */
+  x = 0
+  y = 0
   private wide = [32, 18]
 
   constructor(canvas: HTMLCanvasElement, C: Content, base: string, o: ViewOptions) {

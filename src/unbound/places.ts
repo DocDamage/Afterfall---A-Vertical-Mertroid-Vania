@@ -9,6 +9,7 @@ import type { Atk, Foe } from '../sim/types.ts'
 import type { Move } from '../content/schema.ts'
 import { slotOf, loopOf, REAPER_ORD } from '../world/route.ts'
 import { keeperOf, partOf, SEAL_AT, TRACKS } from './rooms.ts'
+import { tenants } from './foes.ts'
 import { SPECIES } from './species.ts'
 import {
   CHAPTERS,
@@ -343,6 +344,10 @@ export function begin(S: S) {
   const id = sideId(S)
   const at = partOf(id)
   if (id !== 'ub.arena' && !S.geo.room.id.startsWith('ub.f') && S.geo.room.id !== 'ub.arena') a.trial = null
+  if (id.startsWith('annex.')) {
+    const branch = id.slice(6)
+    if (S.G.af!.p.letters.includes(branch) && once(k, `tenant/${S.R.id}/${branch}`)) tenants(S, branch)
+  }
   if (!at) return
   a.runes = at.part === 'under' && k.solved.includes(at.c) ? [0, 1, 2] : []
   if (at.part === 'a' || at.part === 'b') a.trial = trial(`den:${keeperOf(at.c, at.part)}`)

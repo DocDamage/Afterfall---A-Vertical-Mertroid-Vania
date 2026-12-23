@@ -1,6 +1,7 @@
 /* Painted cast */
 import type { Content } from '../content/load.ts'
 import { hiddenId } from '../afterfall/bosses.ts'
+import { sideId } from '../afterfall/pocket.ts'
 import { plain, SIDE } from '../afterfall/state.ts'
 import { BODIES } from '../sim/foes.ts'
 import { HY, type S } from '../sim/kit.ts'
@@ -977,8 +978,31 @@ export class FreeView {
 
   // Above the figures
 
-  front() {
+  /** Wind and falling ash, so the weather of a descent can be seen. The other two kinds are still air. */
+  private air(kind: number) {
+    if (kind !== 1 && kind !== 2) return
+    const { v } = this
+    const wind = kind === 1
+    const n = ({ high: 42, medium: 28, low: 14 }[v.assets.quality] * v.o.particles) / 100
+    // With reduced motion the marks stay where they are and only say what kind of air this is.
+    const t = v.o.calm ? 0 : v.time
+    const w = v.vw + 4
+    const h = v.vh + 4
+    const wrap = (x: number, m: number) => (((x % m) + m) % m) - m / 2
+    for (let i = 0; i < n; i++) {
+      const r = (k: number) => Math.abs(Math.sin((i + k) * 91.7 + 3.1) * 9301.3) % 1
+      const deep = 0.5 + r(0.1) * 0.6
+      const x = wrap(r(0.4) * w + t * (wind ? 15 : 0.5) * deep - v.x * deep, w)
+      const y = wrap(r(0.7) * h + t * (wind ? 0.9 : -4.2) * deep - v.y * deep + (wind ? Math.sin(t * 1.3 + i) * 0.5 : 0), h)
+      if (wind) v.kit('white', v.x + x, v.y + y, 2.6 * deep, 0.05, { tint: 0xffe7b8, a: 0.5 * deep, rot: 0.06 })
+      else v.kit('dot', v.x + x, v.y + y, 0.17 * deep, 0.21 * deep, { tint: 0xffe7b8, a: 0.75 * deep })
+    }
+  } // prettier-ignore
+
+  front(S: S) {
     if (!this.w) return
+    // Rooms with a roof of their own have no weather.
+    if (!/^(station|training|ub\.home|living)/.test(sideId(S))) this.air(this.w.a.weather)
     for (const p of this.pops) this.light(p.row, p.t / p.n, p.x, p.y, p.size, { rot: p.rot, a: p.a }, p.face)
   }
 }

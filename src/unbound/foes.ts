@@ -1,6 +1,6 @@
 import { hostile } from '../afterfall/arms.ts'
 import { owned } from '../afterfall/events.ts'
-import { hash } from '../afterfall/kit/rules.ts'
+import { D, hash } from '../afterfall/kit/rules.ts'
 import { plain } from '../afterfall/state.ts'
 import type { Move } from '../content/schema.ts'
 import { threaten, type Contact } from '../sim/combat.ts'
@@ -720,7 +720,15 @@ const KEEP = /(\.lesson|\.vault|^bridge|^surface|^training|^station|^hidden|^ub\
 /** Gives a part of the ordinary spawns to the species of the chapter. Unseen ones come first. */
 export function convert(S: S, f: Foe) {
   const w = on(S)
-  if (!w || isOwn(f.kind) || f.summon || f.kind === 'fly' || (f.tag !== 'optional' && f.tag !== 'required') || owned(S, f)) return
+  if (
+    !w ||
+    isOwn(f.kind) ||
+    f.summon ||
+    f.kind === 'fly' ||
+    (f.tag !== 'optional' && f.tag !== 'required') ||
+    owned(S, f)
+  )
+    return
   const { R } = S
   const room = S.C.rooms[R.rooms[f.ord]?.tid ?? '']
   const m = R.af!.ch?.mode
@@ -729,11 +737,29 @@ export function convert(S: S, f: Foe) {
   if (c < 0) return
   const n = hash(`${R.seed}:${f.ord}:${f.seq}:${plain(room.id)}`)
   if (n % 3 === 0 && m !== 'eclipse') return
-  const pool = SPECIES.filter((s) => s.rank === 0 && s.world === c && room3(f, s))
-  if (!pool.length) return
+  // Once the letter of a circle is home, its lift stands open and the creatures of the annexes come through.
+  const open = c < 9 && D.branches.some((b) => b.from === room.world && S.G.af!.p.letters.includes(b.id))
+  const s = pickFor(S, f, open && n % 4 === 1 ? 10 : c, n)
+  if (s) become(S, f, s)
+}
+/** The species of a chapter that suits a place best. The ones that were not beaten yet come first. */
+function pickFor(S: S, f: Foe, c: number, n: number): Species | undefined {
+  const { k } = on(S)!
   const fly = FLYING.has(f.kind)
-  const score = (s: Species) => (w.k.slain[s.id] ?? 0) * 4 + (s.fly === fly ? 0 : 6) + (R.foes.some((o) => o.kind === kindOf(s.id)) ? 5 : 0) + ((n >>> 4) + s.id * 7) % 5
-  become(S, f, [...pool].sort((p, q) => score(p) - score(q) || p.id - q.id)[0]!)
+  const score = (s: Species) => (k.slain[s.id] ?? 0) * 4 + (s.fly === fly ? 0 : 6) + (S.R.foes.some((o) => o.kind === kindOf(s.id)) ? 5 : 0) + ((n >>> 4) + s.id * 7) % 5
+  return SPECIES.filter((s) => s.rank === 0 && s.world === c && room3(f, s)).sort((p, q) => score(p) - score(q) || p.id - q.id)[0]
+} // prettier-ignore
+/** An annex whose letter is home has new tenants on its shelves, once in every descent. */
+export function tenants(S: S, branch: string) {
+  const { R } = S
+  if (practice(S) || !S.G.af!.p.letters.includes(branch)) return
+  S.geo.plats.slice(1, -1).forEach((p, i) => {
+    if (p.mat !== 'stone' || i % 2 !== R.seed % 2) return
+    const n = hash(`${R.seed}:${branch}:${i}`)
+    const f = spawnFoe(S, { kind: n % 3 ? 'gargoyle' : 'wisp', x: (p.x0 + p.x1) / 2, sy: p.y, ord: R.ord, tag: 'tenant', seq: 30 + i })
+    const s = pickFor(S, f, 10, n)
+    if (s) become(S, f, s)
+  })
 } // prettier-ignore
 const room3 = (f: Foe, s: Species) => f.x1 - f.x0 >= s.body[0] + 1.2
 export function become(S: S, f: Foe, s: Species) {
