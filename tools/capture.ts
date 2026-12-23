@@ -1,19 +1,20 @@
 /**
  * Photographs the running game at chosen moments of the recorded routes.
  *   node tools/capture.ts OUT [--url http://127.0.0.1:5188] [--size 1280x720] [--only lust,wrath] [--at role[:ticks],...] [--set '{"calm":true}']
- * Needs a development server. Uses the installed Edge or Chrome without opening a window.
+ * Starts its own development server unless --url names one, and uses the installed Edge without opening a window.
  */
 import { mkdirSync, readFileSync } from 'node:fs'
-import { chromium, type Page } from 'playwright-core'
+import type { Page } from 'playwright-core'
 import { baseContent } from '../src/content/base.ts'
 import { play, type Trace } from '../src/input/trace.ts'
 import type { GameState } from '../src/sim/types.ts'
+import { launch, onlyPainted } from './lane.ts'
 import { DIR } from './witness.ts'
 
 const args = process.argv.slice(2)
 const opt = (n: string, d: string) => (args.includes(n) ? args[args.indexOf(n) + 1]! : d)
 const out = args[0] ?? 'captures'
-const url = opt('--url', 'http://127.0.0.1:5188')
+const url = opt('--url', '')
 const [w, h] = opt('--size', '1280x720').split('x').map(Number) as [number, number]
 const set = JSON.parse(opt('--set', '{}')) as object
 const only = opt('--only', 'surface,limbo').split(',')
@@ -69,28 +70,25 @@ export async function show(page: Page, G: GameState, set: object = {}) {
   await page.waitForTimeout(550)
 }
 export async function open(size: [number, number], where = url) {
-  const browser = await chromium.launch({
-    channel: 'msedge',
-    headless: true,
-    args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'],
-  })
+  const { browser, close, url: base } = await launch(where, false)
   const page = await browser.newPage({ viewport: { width: size[0], height: size[1] } })
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
+  onlyPainted(page, (t) => errors.push(t))
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.push(m.text()))
-  await page.goto(where)
+  await page.goto(base)
   await page.waitForFunction(
     () => (window as unknown as { app?: { phase: string } }).app?.phase === 'title',
     undefined,
     { timeout: 60000 },
   )
-  return { browser, page, errors }
+  return { close, page, errors }
 }
 
 if (process.argv[1]?.endsWith('capture.ts')) {
   mkdirSync(out, { recursive: true })
   const all = only.flatMap(moments)
-  const { browser, page, errors } = await open([w, h])
+  const { close, page, errors } = await open([w, h])
   for (const s of all) {
     await show(page, s.G, set)
     await page.screenshot({ path: `${out}/${s.name}.jpg`, type: 'jpeg', quality: 82 })
@@ -102,5 +100,5 @@ if (process.argv[1]?.endsWith('capture.ts')) {
   })
   console.log('renderer', gpu)
   if (errors.length) console.log('page problems:\n' + [...new Set(errors)].join('\n'))
-  await browser.close()
+  await close()
 }
