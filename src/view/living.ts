@@ -335,9 +335,9 @@ export class LivingView {
     say('shade', still && bright > this.glow * 1.35 && !boss)
     say('reflection', world === 'fraud' && still && a.still > 30, true)
     say('cold', world === 'treachery' && still && R.act % 1440 < 90)
-    say('wind', world === 'lust' && P.sup !== null && S.near.some((n) => n.s.ord === R.ord && n.g.hazards.some((h) => h.kind === 'wind' && Math.abs(P.y - h.y) < h.h / 2)) && S.room.t % 486 > 294, true)
+    say('wind', world === 'lust' && P.sup !== null && S.near.some((n) => n.s.ord === R.ord && n.g.hazards.some((h) => h.kind === 'wind' && Math.abs(P.x - h.x) < h.w / 2 + 2 && Math.abs(P.y - h.y) < h.h / 2 + 3.5)) && S.room.t % 486 > 294, true)
     say('brink', edge && a.still > 48, true)
-    say('firefly', !!fly && still && a.still > 90)
+    say('firefly', !!fly && Math.hypot(fly.x - P.x, fly.y - P.y) < 2 && still && a.still > 90)
     say('breath', R.hp === 1 && S.st.maxHp > 1 && still, true)
     say('wipe', S.room.lock === 2 && !R.foes.length && still && a.still > 90 && this.kicks.some((q) => R.act - q.t < 2400))
     say('awe', boss?.mode === 'intro' && boss.size > 3.2 && P.sup !== null, true)
@@ -353,8 +353,8 @@ export class LivingView {
     // Metal answers in four directions, ice in splinters, water in rings where somebody comes out of it.
     const ground = P.sup === null ? '' : (P.mat ?? '')
     if (P.dash && P.sup !== null && P.dash.t % 12 === 1) {
-      if (/metal|iron|steel|gold|bronze/.test(ground)) for (let i = 0; i < 4; i++) this.mote(P.x, P.y - HY, (i < 2 ? -1 : 1) * (2 + (i % 2) * 3), 2 + (i % 2) * 3, 0.4, 0.07, 0xffd27d, P.y - HY, true)
-      if (/ice|glass/.test(ground) || world === 'treachery') for (let i = 0; i < 6; i++) this.mote(P.x, P.y - HY, (i - 2.5) * 1.6, 3, 0.5, 0.08, 0xdff4ff, P.y - HY, true)
+      if (ground === 'gate') for (let i = 0; i < 4; i++) this.mote(P.x, P.y - HY, (i < 2 ? -1 : 1) * (2 + (i % 2) * 3), 2 + (i % 2) * 3, 0.4, 0.07, 0xffd27d, P.y - HY, true)
+      if (/^ice/.test(ground) || world === 'treachery') for (let i = 0; i < 6; i++) this.mote(P.x, P.y - HY, (i - 2.5) * 1.6, 3, 0.5, 0.08, 0xdff4ff, P.y - HY, true)
     }
     const wet = under(S)
     if (this.wet && !wet) for (const s of [2, 3.2]) this.host.pop('world.ripple', P.x, P.y, { size: s, life: 0.6, add: 0.3 })
@@ -432,7 +432,7 @@ export class LivingView {
           break
         case 'parry':
           this.storm = 18
-          for (let i = 0; i < 6; i++) this.mote(e.x, e.y, (rnd(e.seq + i) - 0.5) * 9, 2 + rnd(e.seq * 3 + i) * 5, 0.6, 0.09, IVORY, P.y - HY, true)
+          for (let i = 0; i < 6; i++) this.mote(e.x, e.y, (rnd(e.seq + i) - 0.5) * 9, 0.5 + rnd(e.seq * 3 + i) * 3, 0.9, 0.09, IVORY, P.y - HY, true)
           break
         case 'land':
           this.lands++
@@ -466,7 +466,7 @@ export class LivingView {
     this.v.jolt(heavy ? 0.6 : 0.2, heavy ? 3 : 1)
     if (this.o.blood && f && !['wisp', 'gargoyle', 'sentinel'].includes(f.kind)) for (let i = 0; i < 3; i++) this.mote(e.x, e.y, dx * (2 + rnd(e.seq + i) * 3), 1 + rnd(e.seq * 7 + i) * 2, 0.5, 0.07, 0x8a3324, e.y - 1)
     if (this.o.numbers === 'off') return
-    const big = !!P.sup2 || !!S.R.af?.exec || e.n >= 1.5 * Number(S.C.moves[`${R.weapon}.open`]?.damage ?? 1e9) * S.st.dmg
+    const big = !!P.sup2 || !!S.R.af?.exec || e.n >= 1.5 * (S.C.weapons[R.weapon]?.damage ?? 1e9) * S.st.dmg
     if (this.o.numbers === 'crit' && !big) return
     const id = f?.id ?? (R.boss ? 'boss' : '')
     const had = this.nums.find((n) => n.id === id && R.act - n.at < 6)
