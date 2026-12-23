@@ -207,8 +207,8 @@ export class UnboundApp {
         this.teach('hunter')
         break
       case 'part': {
-        const b = bosses[Number(more)]
-        hud.toast(`${b ? `The ${b.part} breaks` : 'A part breaks'}`, 2400)
+        const b = bosses[Number(arg)]
+        hud.toast(`${b ? `The ${b.part}` : 'A part'} breaks ${['above', 'in the middle', 'below'][Number(more)] ?? ''}`.trim(), 2400)
         break
       }
       case 'guard':
@@ -369,6 +369,7 @@ export class UnboundApp {
       'ub.mural': () => ui.mural(n), 'ub.parcel': () => ui.parcel(n), 'ub.scarf': () => ui.scarfHook(), 'ub.den': () => ui.den(String(q?.p ?? 'a')), 'ub.pass': () => ui.pass(),
       'ub.mirror': () => ui.wardrobe(app.closeAsk), 'ub.train': () => ui.training(app.closeAsk), 'ub.item0': () => ui.arsenal(app.closeAsk), 'ub.item10': () => ui.codex(app.closeAsk), 'ub.item11': () => ui.rooms(),
     }[kind] // prettier-ignore
+    if (['ub.mural', 'ub.parcel', 'ub.scarf'].includes(kind)) app.hud.hush()
     if (open) return app.nav.push(open())
     void app.act({ type: 'close' })
   }

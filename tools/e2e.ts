@@ -14,6 +14,7 @@ import { geoFor } from '../src/sim/kit.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { AFTER } from './e2e.after.ts'
 import { LIVING } from './e2e.living.ts'
+import { UNBOUND } from './e2e.unbound.ts'
 import { C, Lane, launch, role, trace, when } from './lane.ts'
 
 const args = process.argv.slice(2)
@@ -25,6 +26,7 @@ const run = `(({hint,...r})=>r)(app.G.run)`
 const LANES: Record<string, (t: Lane) => Promise<void>> = {
   ...AFTER,
   ...LIVING,
+  ...UNBOUND,
   /** Fresh slot, opening, movement, pause pages, remapping, focus loss, suspend, reload and resume. */
   async first(t) {
     await t.open()
@@ -91,7 +93,10 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     // The session recording reproduces the exact state outside the browser.
     await t.pause()
     const rec = await t.ev<{ tr: Trace; d: GameState }>(`({tr: app.trace(), d: app.G})`)
-    const again = play(contentOf({ plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent() }, rec.tr), rec.tr)
+    const again = play(
+      contentOf({ plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent() }, rec.tr),
+      rec.tr,
+    )
     t.same(digest(again.run), digest(rec.d.run), 'the session recording replays to the same descent')
     t.ok(rec.tr.ticks > 100, `the recording holds ${rec.tr.ticks} ticks`)
     // Suspend, restart and continue.
@@ -156,7 +161,9 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.ev(`app.stall = -1e9`)
     // Closing the game now must not lose or repeat the ledger.
     await t.until(`!app.busy`, 'the death to be stored')
-    await t.open()
+    const over = () => t.ev<string>(`app.store.exportSlot(app.slot).then((s) => JSON.parse(s).payload?.run?.over ?? '', () => '')`) // prettier-ignore
+    for (let i = 0; i < 100 && !(await over()); i++) await t.page.waitForTimeout(50)
+    await t.again()
     await t.key('Enter')
     await t.until(`app.phase === 'ledger' && app.nav.top?.id === 'summary'`, 'the summary', 20000)
     await t.shot('summary')
@@ -251,7 +258,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.page.waitForTimeout(700)
     await t.shot('armed')
     const spent = await t.ev(`[app.G.profile.secured, app.G.profile.weapons, app.G.run.weapon]`)
-    await t.open()
+    await t.again()
     t.same(
       await t.ev(`[app.G.profile.secured, app.G.profile.weapons, app.G.run.weapon]`),
       spent,
@@ -298,7 +305,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.key('Escape')
     await t.until(`app.nav.top?.id === 'victory'`, 'the victory page again')
     // Closing here keeps the clear and offers the same page again.
-    await t.open()
+    await t.again()
     t.same(await t.ev(`app.G.profile.clears`), 1, 'clears after a restart')
     await t.key('Enter')
     await t.until(`app.phase === 'ending'`, 'the ending again', 20000)

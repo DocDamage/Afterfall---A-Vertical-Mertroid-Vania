@@ -22,7 +22,7 @@ Every `T` for moves, places, station, foes and achievements runs a second time a
 | B2 | Any input ends a pose on the same tick, without a hold | verified | T hub |
 | B3 | Never beside an enemy, in danger, on a moving floor or in a timed climb | verified | T hub, T places |
 | B4 | Dream picture for 1,440 ticks, once per rest, with its own music | verified | P iri, E lwsound (music) |
-| B5 | Thirteen reactions with a cooldown of 360 ticks | implemented | Looked at in pictures. No test for each single trigger |
+| B5 | Thirteen reactions with a cooldown of 360 ticks | verified | Every trigger and the pause in `tests/living/gestures.test.ts` |
 | B6 | Draw, inspect, sheathe and victory for twelve weapons, each with its own gesture | verified | P flourish (all twelve), P iri |
 | B7 | Sounds of draw, sheathe, page, glass, leather and bells while inspecting | implemented | Files checked in E lwsound. Not judged by ear |
 
@@ -33,7 +33,7 @@ Every `T` for moves, places, station, foes and achievements runs a second time a
 | C2 | Longer jump buffer and ledge grace, wall jump keeps momentum, corner help | verified | T moves, R |
 | C3 | Lock of 8 ticks, bank empties on a wound | verified | T moves |
 | C4 | Marked slopes, water, ringing bells and reinforced walls stand in every circle | verified | T moves (one free place for everything in every room), P terrain |
-| C5 | Dust, sparks, splinters, ripples, air ribbons, scarf snap, rope sag | implemented | Rope looked at. Sparks, splinters and ripples were not photographed one by one |
+| C5 | Dust, sparks, splinters, ripples, air ribbons, scarf snap, rope sag | verified | Sparks, splinters and rings in `gestures.test.ts` and photographed. Rope looked at |
 
 ## 01 · Combat and foes
 | ID | Requirement | Status | Evidence |
@@ -116,19 +116,19 @@ Every `T` for moves, places, station, foes and achievements runs a second time a
 | Q4 | Battery warning | blocked | Shown from the browser's report. No real battery was run down to 15% |
 | Q5 | Lost controller | verified | E pad with a simulated controller. No physical one |
 | Q6 | Size and visibility of each display | verified | E lwbook |
-| Q7 | Damage numbers | implemented | P foe |
-| Q8 | Shake slider with preview | implemented | The row shakes by the chosen strength. No lane moves this slider |
-| Q9 | Enemy bars | implemented | P foe |
+| Q7 | Damage numbers | verified | Lane `lwcomfort`: all, off. `gestures.test.ts`: strong hits, merging, limit |
+| Q8 | Shake slider with preview | verified | Lane `lwcomfort` moves the slider: the row shakes, and stays still with reduced motion |
+| Q9 | Enemy bars | verified | Lane `lwcomfort` reads the bar of a wounded creature under three settings |
 | Q10 | Three warning colours with contrast outline | verified | E lwbook |
 | Q11 | Map notes | verified | E lwquiet (written, kept after a restart, plain text) |
-| Q12 | Victory picture, off by default | implemented | Runs as a download. A folder of one's own needs a browser or program that offers it |
+| Q12 | Victory picture, off by default | verified | Lane `lwcomfort` wins, saves and opens the PNG. A folder of one’s own needs a browser or program that offers it |
 | Q13 | Recent finds | verified | E lwsecret, T book |
 | Q14 | Upgrade comparison | verified | E lwfight |
 | Q15 | Training inputs | verified | E lwdrill |
 | Q16 | Searchable moves | verified | E lwbook |
 | Q17 | Combination previews | verified | T book (64 recordings), E lwbook |
 | Q18 | Map of falls | verified | T book, E lwbook |
-| Q19 | Personal best and ghost | implemented | Rules in `npm test`. Not raced by a lane |
+| Q19 | Personal best and ghost | verified | Rules in `npm test`. Lane `lwcomfort` records an attempt and lets it run beside the next one |
 | Q20 | Circle completion in three groups | verified | T book |
 | Q21 | Hints off, gentle, direct | verified | E lwbook, T book |
 

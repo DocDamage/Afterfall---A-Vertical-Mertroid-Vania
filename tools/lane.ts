@@ -152,6 +152,12 @@ export class Lane {
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
     await this.watch()
   }
+  /** Opens the page again, as after a restart, and reads the note that a state from older recordings brings. */
+  async again() {
+    await this.open()
+    if ((await this.screen()) === 'note') await this.key('Enter')
+    await this.until(`app.nav.top?.id === 'title'`, 'the title without a note')
+  }
   /**
    * Screenshots and a busy test machine can cause gaps that pause play by design. Those pauses are counted and closed.
    * While `holding` is set the test itself is about to pause, and that pause must stay. Needed again after a reload.

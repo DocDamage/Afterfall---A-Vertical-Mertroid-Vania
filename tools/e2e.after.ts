@@ -96,8 +96,8 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
     t.same(await t.ev(`app.G.run.af ?? null`), null, 'the old descent keeps its rules')
     await t.hold(['KeyA'], `app.G.run.p.face < 0`, 'moving')
     await t.ev(`app.commit()`)
-    // The living world adds its own part to the same save, which is format 4.
-    t.same((await stored(t)).schema, 4, 'the new format')
+    // The later updates add their own parts to the same save, which is format 5.
+    t.same((await stored(t)).schema, 5, 'the new format')
     t.ok((await t.ev<string>(`app.store.original(1)`)) === text, 'the older save is kept byte for byte')
     await t.open()
     t.same(await t.ev(`app.G.profile.bossClears`), was.profile.bossClears, 'progress after a restart')

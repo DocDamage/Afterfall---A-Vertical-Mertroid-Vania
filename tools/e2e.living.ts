@@ -1,5 +1,5 @@
 /** Play-test lanes of the Living World. Each one uses the real page, the real loop and real key presses. */
-import { readFileSync } from 'node:fs'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { play, type Trace } from '../src/input/trace.ts'
 import { planOf } from '../src/living/places.ts'
 import { begin } from '../src/living/scene.ts'
@@ -26,6 +26,92 @@ async function journal(t: Lane) {
 }
 
 export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
+  /** Comfort that only the page can show: the shake preview, numbers, health bars, the victory picture and the ghost. */
+  async lwcomfort(t) {
+    await t.open()
+    await t.press('settings')
+    await t.until(`app.nav.top?.id === 'settings'`, 'the settings')
+    const there = () => t.ev<boolean>(`!!document.querySelector('[data-key="shake"]')`)
+    for (let i = 0; i < 9 && !(await there()); i++) await t.key('PageDown')
+    await t.to('shake')
+    const moves = () => t.ev<number>(`document.querySelector('[data-key="shake"]').getAnimations().filter((a) => !(a instanceof CSSTransition)).length`) // prettier-ignore
+    const was = await t.ev<number>(`app.settings.shake`)
+    await t.key('ArrowLeft')
+    t.ok((await t.ev<number>(`app.settings.shake`)) < was, 'the slider follows its key')
+    t.ok((await moves()) > 0, 'the row shakes')
+    await t.page.waitForTimeout(400)
+    await t.ev(`(app.settings.calm = true)`)
+    await t.key('ArrowLeft')
+    t.same(await moves(), 0, 'reduced motion keeps it still')
+    await t.ev(`(app.settings.calm = false)`)
+
+    // One creature, one blow, three settings of the numbers.
+    const fight = async (numbers: string, bars: string) => {
+      const s = living(ord('limbo.lesson')).stand(0, 1)
+      s.R.foes = [s.foe(1.4)]
+      await t.load(s.G)
+      await t.ev(`(app.settings.living.numbers = '${numbers}', app.settings.living.bars = '${bars}', app.settings.living.odd = [], app.apply(app.settings))`) // prettier-ignore
+      await t.page.waitForTimeout(800)
+      await t.ev(`(window.most = 0, window.watchNumbers = setInterval(() => { most = Math.max(most, app.view.after.quiet.nums.length) }, 8))`)
+      await t.tap('KeyJ', `app.G.run.foes[0].hp < 400`, 'a blow that lands')
+      await t.page.waitForTimeout(150)
+      await t.shot(`numbers-${numbers}`)
+      return t.ev<number>(`(clearInterval(watchNumbers), most)`)
+    }
+    t.ok((await fight('all', 'all')) > 0, 'a number for every blow')
+    t.same(await fight('off', 'off'), 0, 'no number')
+    const kinds = await t.ev<boolean[]>(`(() => {
+      const f = app.G.run.foes[0], q = app.view.after.quiet, S = { G: app.G, R: app.G.run, P: app.G.run.p, C: app.C }
+      return ['off', 'hurt', 'all'].map((k) => { app.settings.living.bars = k; app.apply(app.settings); return q.bar(S, f) })
+    })()`)
+    t.same(kinds, [false, true, true], 'the health bar of a wounded creature')
+
+    // The picture of a first victory, saved from the pause page.
+    await t.ev(`(app.settings.living.capture = true, app.apply(app.settings))`)
+    const b = living(ord('limbo.boss'))
+    b.go(900, {}, 0, (r) => !!r.R.boss && r.R.boss.mode !== 'intro' && r.P.sup !== null)
+    b.R.boss!.hp = 1
+    b.P.x = b.R.boss!.x - 2
+    b.P.face = 1
+    await t.load(b.G)
+    for (let i = 0; i < 60 && !(await t.ev<boolean>(`!!app.world.shot`)); i++) {
+      await t.ev(`(app.G.run.hp = Math.max(app.G.run.hp, 6))`)
+      const dx = await t.ev<number>(`app.G.run.boss && app.G.run.boss.hp > 0 ? app.G.run.boss.x - app.G.run.p.x : 0`)
+      if (!dx) {
+        await t.page.waitForTimeout(150)
+        continue
+      }
+      const k = dx > 0 ? 'KeyD' : 'KeyA'
+      await t.page.keyboard.press(k, { delay: Math.min(400, 20 + Math.abs(dx) * 60) })
+      await t.key('KeyJ')
+      await t.page.waitForTimeout(120)
+    }
+    t.ok(await t.ev(`!!app.world.shot`), 'a picture is kept')
+    await t.until(`app.phase === 'playing' && !app.busy`, 'play after the victory', 20000)
+    await t.pause()
+    const file = t.page.waitForEvent('download', { timeout: 15000 })
+    await t.press('shot')
+    const path = await (await file).path()
+    const png = readFileSync(path)
+    t.ok(png.length > 100000 && png.subarray(1, 4).toString() === 'PNG', `a picture of ${png.length} bytes`)
+    copyFileSync(path, 'reports/e2e/lwcomfort-victory.png')
+    t.same(await t.ev(`app.world.shot`), null, 'it is offered once')
+
+    // A finished attempt runs beside the next one.
+    await t.open()
+    await t.ev(`app.after.startMode('flight')`)
+    await t.until(`app.where === 'flight' && app.view.ready(app.G)`, 'the first attempt', 30000)
+    await t.hold(['KeyD'], `app.G.run.act > 150`, 'a run')
+    await t.ev(`app.after.keepGhost('flight')`)
+    await t.ev(`app.after.suspend()`)
+    await t.until(`app.phase === 'title' && !app.busy`, 'the title', 20000)
+    await t.ev(`((app.settings.ghost = true), app.after.startMode('flight'))`)
+    await t.until(`app.where === 'flight' && app.view.ready(app.G) && !!app.after.racer`, 'the ghost', 30000)
+    await t.until(`app.G.run.act > 60`, 'a moment')
+    t.ok(await t.ev(`app.after.racer.G.run.p.x > app.G.run.p.x + 1`), 'the ghost runs ahead alone')
+    await t.shot('ghost')
+  },
+
   /** Surface and all of Limbo from an empty profile, then the shops, a restart of the page and the way on. */
   async lwroute(t) {
     await t.open()
@@ -268,7 +354,7 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
     // Settings
     await t.press('settings')
     await t.until(`app.nav.top?.id === 'settings'`, 'the settings')
-    await t.key('PageUp')
+    for (let i = 0; i < 3 && !(await t.ev(`/Search this page/.test(document.querySelector('#menu').innerHTML)`)); i++) await t.key('PageUp') // prettier-ignore
     await t.until(`/Search this page/.test(document.querySelector('#menu').innerHTML)`, 'the page of the living world')
     await t.shot('settings')
     await t.to('find')

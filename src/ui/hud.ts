@@ -140,6 +140,10 @@ export class Hud {
     while (this.notes.length > 5) this.notes.shift()!.el.remove()
     this.announce(text)
   }
+  /** Takes the present notes away, because the page that opens now says the same. */
+  hush() {
+    for (const n of this.notes.splice(0)) n.el.remove()
+  }
   shards(n: number) {
     const now = performance.now()
     const s = this.shard
