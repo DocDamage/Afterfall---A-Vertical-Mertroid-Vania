@@ -22,6 +22,7 @@ import { Debris } from './debris.ts'
 import { Effects } from './fx.ts'
 import { KIT, type KitName } from './kit.ts'
 import { BORROW, lookOf } from './looks.ts'
+import { QUIET, type QuietOptions } from './living.ts'
 
 export interface ViewOptions {
   quality: Quality
@@ -32,6 +33,8 @@ export interface ViewOptions {
   flash: number
   parallax: number
   particles: number
+  /** Preferences of the living world. */
+  quiet?: QuietOptions
 }
 /** World size of a full atlas cell. Chosen so painted feet and heads match the collision bodies. */
 const CELL: Record<string, number> = {
@@ -145,6 +148,7 @@ export class View {
   setOptions(o: ViewOptions) {
     const q = o.quality !== this.o.quality
     this.o = { ...o }
+    this.after.quiet.o = o.quiet ?? QUIET
     this.fx.cap = { high: 160, medium: 80, low: 32 }[o.quality]
     if (q) {
       this.assets.quality = o.quality
@@ -251,6 +255,7 @@ export class View {
         if (!id) continue
         worlds.add(this.look(G, o))
         for (const a of needs(this.C, id, this.swap(G, id, o))) actors.add(a)
+        for (const a of this.after.quiet.cast(G, id)) actors.add(a)
       }
       return { worlds: [...worlds], actors: [...actors] }
     }
@@ -501,7 +506,8 @@ export class View {
   }
 
   /** Exact danger area with hatching and a boundary that closes as time runs out. */
-  warn(q: Box, k: number, tint: number, live = false) {
+  warn(q: Box, k: number, tone: number, live = false) {
+    const tint = this.swatch(tone)
     const x0 = Math.max(q.x0, -16)
     const x1 = Math.min(q.x1, 16)
     const { y0, y1 } = q
@@ -530,7 +536,14 @@ export class View {
     box(x0, y0, x1, y1, 0.95)
     if (m > 0.02) box(x0 - m, y0 - m, x1 + m, y1 + m, 0.5)
   }
-  strip(ax: number, ay: number, bx: number, by: number, w: number, k: number, tint: number) {
+  /** A warning in the player's own colour. The shapes and icons stay the same. */
+  private swatch(tint: number): number {
+    const q = this.o.quiet
+    if (!q) return tint
+    return (tint === IVORY ? q.guard : tint === CORAL ? q.avoid : q.special) || tint
+  }
+  strip(ax: number, ay: number, bx: number, by: number, w: number, k: number, tone: number) {
+    const tint = this.swatch(tone)
     this.line(ax, ay, bx, by, w, tint, 0.1 + 0.1 * k)
     const l = Math.hypot(bx - ax, by - ay) || 1
     const nx = (-(by - ay) / l) * (w / 2)
@@ -540,7 +553,8 @@ export class View {
   glyph(parry: boolean, x: number, y: number, k: number) {
     this.alarm = this.clock
     // Open ivory diamond answers to a parry. A crossed coral triangle must be avoided.
-    this.clip(parry ? 'parry' : 'danger', Math.min(7, k * 8), x, y, parry ? 1.7 : 1.8)
+    const tint = this.swatch(parry ? IVORY : CORAL)
+    this.clip(parry ? 'parry' : 'danger', Math.min(7, k * 8), x, y, parry ? 1.7 : 1.8, tint === IVORY || tint === CORAL ? {} : { tint, gray: 0.7 })
   }
 
   // Frame
@@ -576,7 +590,8 @@ export class View {
     this.trauma = Math.max(0, this.trauma - dt * 10)
     this.white = Math.max(0, this.white - dt * 5)
     this.frame(this.lens?.zoom ?? 1)
-    const hall = S.geo.room.id === 'station'
+    const hall = S.geo.room.id === 'station' || S.geo.room.id === 'living.mothcity'
+    this.after.quiet.dead = R.over === 'dead' ? this.clock - this.deadAt : 0
     const reach = hall ? Math.max(0, HALF + 1.4 - this.vw / 2) : 0
     const cx = Math.max(-reach, Math.min(reach, hall ? lerp(R.p.px, R.p.x, alpha) : 0)) + (this.lens?.x ?? 0)
     const cy = lerp(R.pcam, R.cam, alpha) + (this.lens?.y ?? 0)
@@ -1256,7 +1271,7 @@ export class View {
   // Actors
 
   private foe(S: S, f: Foe, al: number) {
-    const x = lerp(f.px, f.x, al)
+    const x = lerp(f.px, f.x, al) + this.after.quiet.offset(S, f)
     const y = lerp(f.py, f.y, al)
     const d = this.C.enemies[f.kind]!
     if (!this.onView(y, -0.5) && f.mode === 'tell' && Math.abs(y - S.P.y) < 14) {
@@ -1307,7 +1322,7 @@ export class View {
       }
     }
     const lift = float ? 0 : -g * ((f.kind === 'sentinel' ? 2.2 : 1.4) / 2)
-    if (this.after.foe(S, f, x, y)) return this.bar(f, x, y)
+    if (this.after.foe(S, f, x, y)) return this.bar(S, f, x, y)
     const jit = f.hurtT > 7 ? Math.sin(f.hurtT * 3) * 0.05 : 0
     if (f.kind === 'fly') this.kit('hex', x, y, 1.9, 1.9, { tint: IVORY, a: 0.95 })
     this.rig(f.kind, foePose(f, this.C, this.clock), x + jit, y + lift, f.face, g, {
@@ -1315,10 +1330,11 @@ export class View {
       flash: f.hurtT > 6 ? 0.55 : 0,
     })
     if (f.mode === 'tell') this.glyph(d.attack !== 'slam', x, y + g * (f.kind === 'sentinel' ? 2.1 : 1.65), k)
-    this.bar(f, x, y)
+    this.after.quiet.foe(S, f, x, y)
+    this.bar(S, f, x, y)
   }
-  private bar(f: Foe, x: number, y: number) {
-    if (f.hp < f.max) {
+  private bar(S: S, f: Foe, x: number, y: number) {
+    if (this.after.quiet.bar(S, f)) {
       this.fill(x - 0.7, y + 1.32, x + 0.7, y + 1.44, 0x0e1b29, 0.8)
       this.fill(x - 0.7, y + 1.32, x - 0.7 + (1.4 * Math.max(0, f.hp)) / f.max, y + 1.44, CORAL, 1)
     }

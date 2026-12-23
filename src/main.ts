@@ -1,4 +1,5 @@
 import './ui/style.css'
+import './ui/living.css'
 import { App } from './app/app.ts'
 import { findPlatform } from './app/platform.ts'
 

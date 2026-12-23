@@ -14,10 +14,23 @@ import { mine } from '../living/hooks.ts'
 import { GREETINGS, NAMES } from '../living/hub.ts'
 import { D, RARE } from '../living/state.ts'
 import type { Life, Live } from '../living/types.ts'
-import { APPROACH, CLUES, DREAM_LINE, ERA, HEARD, JUDGE, MOVES, READING, SCARF_NAMES, SPACE, TELL_SAY } from '../living/words.ts'
+import {
+  APPROACH,
+  CLUES,
+  DREAM_LINE,
+  ERA,
+  HEARD,
+  JUDGE,
+  MOVES,
+  READING,
+  SCARF_NAMES,
+  SPACE,
+  TELL_SAY,
+} from '../living/words.ts'
 import { h } from '../ui/dom.ts'
 import { LivingScreens } from '../ui/living.ts'
 import { NUM } from '../ui/text.ts'
+import type { QuietOptions } from '../view/living.ts'
 import type { App } from './app.ts'
 import { HUD_PARTS, SWATCHES, type Settings } from './settings.ts'
 
@@ -66,6 +79,16 @@ export class LivingApp {
     }
     b.classList.toggle('no-boss', !v.bossBar)
     for (const k of ['guard', 'avoid', 'special'] as const) b.style.setProperty(`--${k}`, SWATCHES[v[k]])
+  }
+
+  /** What the picture needs to know. The supplied warning colours stay exactly as they were painted. */
+  look(s: Settings): QuietOptions {
+    const v = s.living
+    const tint = (k: keyof typeof SWATCHES, base: string) => (k === base ? 0 : parseInt(SWATCHES[k].slice(1), 16))
+    return {
+      moth: v.moth, idle: v.idle, blood: v.blood, scars: v.scars, shade: v.shade, numbers: v.numbers, bars: v.bars, odd: v.odd,
+      guard: tint(v.guard, 'ivory'), avoid: tint(v.avoid, 'coral'), special: tint(v.special, 'violet'),
+    } // prettier-ignore
   }
 
   // Commands
@@ -263,7 +286,10 @@ export class LivingApp {
     const dx = x - this.app.G.run!.p.x
     if (id === 'lust') {
       const who = this.speaker()
-      this.app.hud.caption(`The wind${who ? `, in ${who}’s voice` : ''}: “${GREETINGS[k.heard] ?? 'We saved your chair.'}”`, dx)
+      this.app.hud.caption(
+        `The wind${who ? `, in ${who}’s voice` : ''}: “${GREETINGS[k.heard] ?? 'We saved your chair.'}”`,
+        dx,
+      )
     } else if (TELL_SAY[id]) this.app.hud.caption(TELL_SAY[id], dx)
   }
   era(phase: number) {
@@ -316,6 +342,8 @@ export class LivingApp {
       this.sheet.hidden = true
     }
     this.sleepwalk()
+    const s = this.live?.scene
+    document.body.classList.toggle('silent', s?.id === 'descent' && !s.st.done && this.app.phase === 'playing')
     for (const c of document.querySelectorAll<HTMLCanvasElement>('#menu canvas.vista')) this.vista(c, dt)
   }
   /** The dream of a courier who has not moved for ten minutes. One picture, once, gone with the first key. */

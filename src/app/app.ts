@@ -397,7 +397,7 @@ export class App {
   private viewOptions() {
     const s = this.settings
     return {
-      quality: s.quality, calm: s.calm, contrast: s.contrast, shake: s.shake, flash: s.flash, parallax: s.parallax, particles: s.particles,
+      quality: s.quality, calm: s.calm, contrast: s.contrast, shake: s.shake, flash: s.flash, parallax: s.parallax, particles: s.particles, quiet: this.world.look(s),
     } // prettier-ignore
   }
   /** Puts a settings object into effect without saving it. */

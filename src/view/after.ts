@@ -35,6 +35,7 @@ import { fetchTwice } from './fetch.ts'
 import { Furniture } from './furniture.ts'
 import { freeTex, makeTex, type Look, type Tex } from './batch.ts'
 import { BORROW, lookOf } from './looks.ts'
+import { LivingView } from './living.ts'
 import type { View } from './scene.ts'
 import { Traces, WET } from './traces.ts'
 
@@ -146,7 +147,7 @@ export class AfterView {
   private racer: GameState | null = null
   private wings = { x: 0, y: 0, vx: 0, face: 1, ready: false }
   private words = new Map<string, Tex>()
-  private wood = new Furniture()
+  readonly wood = new Furniture()
   private stage: Record<string, Sheet> = {}
   private traces = new Traces()
   /** Hair, scarf and coat of the courier, in model pixels. */
@@ -155,8 +156,11 @@ export class AfterView {
   private beat = 0
   /** Scenery of the present room. */
   private here = ''
+  /** Pictures of the living world on top of the expansion. */
+  readonly quiet: LivingView
   constructor(v: View) {
     this.v = v
+    this.quiet = new LivingView(v, this)
     this.packs = new Atlases(v.assets.base, () => v.assets.fresh)
   }
   async start() {
@@ -175,6 +179,7 @@ export class AfterView {
     this.wood.clear()
     this.pops = []
     this.traces.clear()
+    this.quiet.reset()
   }
 
   // What has to be loaded
@@ -266,7 +271,8 @@ export class AfterView {
     for (const [t, o] of here) now.push(...this.rooms(C, t, o, G))
     const next: Ask[] = []
     for (const [t, o] of ahead) next.push(...this.rooms(C, t, o, G))
-    return { now, next }
+    const q = this.quiet.wants(G, C, here, ahead)
+    return { now: [...now, ...q.now], next: [...next, ...q.next] }
   }
 
   // Helpers
@@ -275,7 +281,7 @@ export class AfterView {
   private pack(rig: string, clip: string): Pack | null {
     return this.packs.find(rig, clip)
   }
-  private obj(
+  obj(
     clip: string,
     x: number,
     y: number,
@@ -287,7 +293,7 @@ export class AfterView {
     return this.mid('objects', clip, x, y, size, q, o, face)
   }
   /** Draws a frame with the middle of its visible part on a point. */
-  private mid(rig: string, clip: string, x: number, y: number, size: number, q: Time = { t: 0 }, o: Look = {}, face = 1) {
+  mid(rig: string, clip: string, x: number, y: number, size: number, q: Time = { t: 0 }, o: Look = {}, face = 1) {
     const p = this.pack(rig, clip)
     const f = p?.clips[clip]?.frames[0]
     if (!p || !f) return
@@ -312,7 +318,7 @@ export class AfterView {
     if (wide) return tall / Math.max(...c.frames.map((f) => f.off[2]))
     return tall / c.frames[0]!.off[3]
   }
-  private npc(id: string, clip: string, x: number, fy: number, face: number, o: Look = {}) {
+  npc(id: string, clip: string, x: number, fy: number, face: number, o: Look = {}) {
     const p = this.packs.get(`npc.${id}`)
     if (!p) return
     const cycle = Math.floor(this.v.time / 3 + D.branches.findIndex((b) => b.id === id) * 1.7)
@@ -358,7 +364,7 @@ export class AfterView {
     }
     this.v.b.quad(t, 0, 0, t.w, t.h, x, y, (h * t.w) / t.h, h, { tint, a })
   }
-  private pop(clip: string, x: number, y: number, o: Partial<Pop> = {}) {
+  pop(clip: string, x: number, y: number, o: Partial<Pop> = {}) {
     if (this.pops.length >= this.v.fx.cap) this.pops.shift()
     this.pops.push({ rig: 'signals', clip, x, y, vx: 0, vy: 0, size: 3, rot: 0, face: 1, t: 0, life: 0.45, tint: 0xffffff, a: 1, add: 0, ...o })
   } // prettier-ignore
@@ -369,6 +375,7 @@ export class AfterView {
   shift(dy: number) {
     for (const p of this.pops) p.y += dy
     this.wings.y += dy
+    this.quiet.shift(dy)
   }
   step(dt: number) {
     for (const p of this.pops) {
@@ -377,6 +384,7 @@ export class AfterView {
       p.y += p.vy * dt
     }
     this.pops = this.pops.filter((p) => p.t < p.life)
+    this.quiet.step(dt)
   }
   ghost(G: GameState | null) {
     this.racer = G
@@ -389,7 +397,9 @@ export class AfterView {
     if (!this.on || !R?.af) return
     const w = R.weapon
     const v = this.v
-    this.traces.react(events, context(C, G, idle()), this.here)
+    const now = context(C, G, idle())
+    this.traces.react(events, now, this.here)
+    this.quiet.react(events, now)
     for (const e of events) {
       if (e.kind === 'hit' && e.n > 0 && isExtra(w)) this.pop(`${w}.hit`, e.x, e.y, { size: 4.2, face: R.p.face })
       else if (e.kind === 'land' && e.n > 24) this.pop('world.landing', e.x, e.y - R.p.g * 0.7, { size: 3 })
@@ -538,6 +548,7 @@ export class AfterView {
   // Scenery
 
   backdrop(look: string, a: number, cy: number, along: number, cx: number): boolean {
+    if (this.quiet.w && this.shaft?.(cx, cy)) return true
     const b = BORROW[look]
     const p = this.painting(look)
     if (!b?.paint || !p) return false
@@ -587,6 +598,8 @@ export class AfterView {
     }
   } // prettier-ignore
   private zoom = 1
+  /** Replaces the scenery for a place that has no walls. */
+  private shaft: ((cx: number, cy: number) => boolean) | null = null
   motes(look: string, cy: number, cx: number): boolean {
     const b = BORROW[look]
     if (!b) return false
@@ -670,6 +683,7 @@ export class AfterView {
       v.kit('glow', q.x, q.fy + 0.8, 2.6, 2.6, { tint: CYAN, a: 0.3, add: 1 })
       v.object('memory', q.x, q.fy + 0.12, 1.3)
     }
+    this.quiet.behind(S, g, ord)
     if (id === 'station') return this.hub(S, g)
     if (!here) return
     if (id.startsWith('annex.')) this.annex(S, g)
@@ -775,7 +789,10 @@ export class AfterView {
             sprite(v.b, guest, anim, { t: v.o.calm ? 0 : v.time * 120 }, s.x - 1.65, y, 1.86, 1, 1, { a: 0.72, gray: 0.2 })
           }
           this.stallArt(S, s.id, s.x, y)
-        this.npc(b.id, near ? 'talk' : 'work', s.x + 1.3, y, near ? face(s.x + 1.3) : -1)
+        // Residents with a day of their own are drawn where they are. A card on the desk keeps the service open.
+        if (this.quiet.residents) {
+          if (this.quiet.away(S, b.id)) this.wood.put(v.b, 'page', s.x + 0.9, y + 0.95, {}, 0.34)
+        } else this.npc(b.id, near ? 'talk' : 'work', s.x + 1.3, y, near ? face(s.x + 1.3) : -1)
         continue
       }
       if (s.id === 'bell') {
@@ -1446,8 +1463,10 @@ export class AfterView {
     const a = R.af
     this.now = R.act
     this.special = null
+    this.quiet.frame(S)
     if (!this.on || !a) return
     this.here = lookOf(placeOf(S.C, R, R.ord))
+    this.shaft = (cx, cy) => this.quiet.scenes.shaft(S, cx, cy)
     this.beat = clamp((R.act - this.lived) / 120, 0, 0.1)
     this.lived = R.act
     this.traces.walk(S, this.here)
@@ -1472,6 +1491,8 @@ export class AfterView {
       const t = this.packs.get(`tech.${w}`)
       if (t?.clips[clip]) return { p: t, clip, q }
     }
+    const quiet = main && !this.special && !a.s.active ? this.quiet.suit(S, pose) : null
+    if (quiet) return quiet
     const [who, verb] = pose.clip.split('.')
     if (verb) {
       const m = S.C.moves[pose.clip]
@@ -1629,6 +1650,7 @@ export class AfterView {
     if (a.tech.use === 'angel' || a.tech.use === 'ninth') v.kit('hex', x, y, 2.6, 2.6, { tint: IVORY, a: 0.9 })
     if (S.G.af!.p.skills[S.R.weapon]?.includes('legend') && !v.o.calm && Math.abs(P.vx) > 7) v.kit('glow', x - Math.sign(P.vx) * 0.8, y, 2.2, 0.9, { tint: AMBER, a: 0.35, add: 1 })
     for (const q of a.bolts) this.bolt(q)
+    this.quiet.around(S, x, y)
   } // prettier-ignore
   private bolt(q: Bolt) {
     const { v } = this
@@ -1660,7 +1682,8 @@ export class AfterView {
     if (!this.on || !S.R.af) return
     const { v } = this
     if (S.R.af.ev && live(S)) this.weatherFront(S)
-    if (S.G.af!.letter === 1 && !S.R.over) this.moth(S, x, y, playing ? dt : 0)
+    if (this.quiet.w) this.quiet.front(S, x, y, playing ? dt : 0)
+    else if (S.G.af!.letter === 1 && !S.R.over) this.moth(S, x, y, playing ? dt : 0)
     const r = this.racer?.run
     if (r && this.racer && r.ord === S.R.ord && r.rooms[r.ord]?.tid === S.R.rooms[S.R.ord]?.tid) {
       const p = r.p

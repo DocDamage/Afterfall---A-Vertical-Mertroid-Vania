@@ -61,11 +61,13 @@ export function waterOf(g: Geo): Water | null {
   if (WATERS.has(g.room.world) && ['lesson', 'vault', '0', '1', '2', '3'].includes(part) && g.g > 0) {
     let best = 5
     const rows = shelvesOf(g)
+    // Water never crosses a marked slope.
+    const s = slopeOf(g)
     for (let i = 0; i + 1 < rows.length; i++) {
       const a = rows[i]!
       const b = rows[i + 1]!
       const y = (a.y + b.y) / 2 + 0.6
-      if (a.y - b.y < 6) continue
+      if (a.y - b.y < 6 || (s && s.y0 > y && s.y1 < y)) continue
       // The open side of the upper shelf.
       for (const [x0, x1] of [[a.x1 + 0.4, 13.8], [-13.8, a.x0 - 0.4]] as const)
         if (x1 - x0 > best) {

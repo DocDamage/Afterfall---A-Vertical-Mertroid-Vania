@@ -14,13 +14,20 @@ interface Rig {
   clips: Record<string, { frames: string[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] }>
 } // prettier-ignore
 const EMPTY = 6
+/** Folder of a supplied rig below the media folder. */
+export const folder = (rig: string) =>
+  rig === 'wonder'
+    ? 'living/motion/wonder'
+    : rig.startsWith('living:')
+      ? `painted/living/${rig.slice(7)}`
+      : `${['objects', 'signals'].includes(rig) ? 'afterfall/motion' : 'painted/afterfall'}/${rig}`
 
 /**
  * Cuts the empty margins from the drawings of some clips and packs what remains into one small picture. The supplied
  * sheets give every drawing a full square cell, which would need several times the graphics memory.
  */
 export async function pack(o: Order, load: (url: string) => Promise<Response> = fetchTwice): Promise<Packed> {
-  const dir = `${o.base}${['objects', 'signals'].includes(o.rig) ? 'afterfall/motion' : 'painted/afterfall'}/${o.rig}/`
+  const dir = `${o.base}${folder(o.rig)}/`
   const res = await load(`${dir}rig.json`)
   if (!res.ok) throw new Error(`${o.rig} (${res.status})`)
   const rig = (await res.json()) as Rig
