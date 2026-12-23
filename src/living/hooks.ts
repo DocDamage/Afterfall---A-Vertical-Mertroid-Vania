@@ -10,7 +10,7 @@ import { HY, sign, type S } from '../sim/kit.ts'
 import { bossBox } from '../sim/boss.ts'
 import { rise, type Intent } from '../sim/player.ts'
 import type { Player } from '../sim/types.ts'
-import { slotOf } from '../world/route.ts'
+import { REAPER_ORD, slotOf } from '../world/route.ts'
 import { approachPrompt, ninthTurn, onward, stepApproach, stepWeight, weightHook } from './bosses.ts'
 import { command } from './commands.ts'
 import { blocks, free, meet, pained, spare, think, yielding } from './foes.ts'
@@ -331,7 +331,7 @@ export const living: Hooks = {
     const door = w.a.door
     w.a.door = ''
     if (door === 'leave') leave(S, w.k, w.a)
-    else if (door === 'onward') onward(S, w.k, w.a)
+    else if (door === 'onward' && onward(S, w.k, w.a) && sideId(S).startsWith('hidden.')) guard(S)
     return true
   },
   entered(S, first) {
@@ -354,6 +354,7 @@ export const living: Hooks = {
     inner.entered(S, first)
     a.run.room = roomKey(S)
     enter(S, k, a, first)
+    if (first && S.geo.room.role === 'boss' && S.R.boss?.mode === 'intro' && S.R.ord !== REAPER_ORD) guard(S)
   },
   late(S) {
     hooks.late(S)
@@ -362,6 +363,9 @@ export const living: Hooks = {
     const { k, a } = w
     // Side rooms open without the usual arrival, so a change is noticed here.
     if (a.tid !== S.geo.room.id || a.at !== S.R.ord) enter(S, k, a, false)
+    const { R } = S
+    // The way back to the arena door closes with the fight.
+    if (R.check && R.check !== 'due' && !R.over && (!R.boss || R.boss.mode === 'dead')) R.check = null
     if (sideId(S) === '') stepPlace(S, k, a)
     else {
       a.t++
@@ -386,6 +390,14 @@ export const living: Hooks = {
     announce(S, w.k, was)
   },
   command,
+  retried(S) {
+    // The introduction was seen. One tick is left of it, so the first attack follows its ordinary path.
+    const { boss: b, af } = S.R
+    if (!active(S) || b?.mode !== 'intro') return
+    b.t = Math.max(b.t, b.n - 2)
+    if (af!.hb?.mode === 'intro') af!.hb.t = Math.max(af!.hb.t, af!.hb.n - 2)
+    S.R.hold = Math.max(S.R.hold, 12)
+  },
   ended(G, how) {
     const k = G.af?.lw
     const a = G.run?.af?.lw
@@ -398,6 +410,11 @@ export const living: Hooks = {
     hooks.ended(G, how)
   },
 } // prettier-ignore
+
+/** Remembers the doorstep of a guardian, unless the attempt forbids a second try. */
+export function guard(S: S) {
+  if (!hooks.refuse(S.G, 'phase')) S.R.check = 'due'
+}
 
 const steps = new WeakMap<S, { face: 1 | -1 | 0; before: { vx: number; u: number; g: 1 | -1 } }>()
 

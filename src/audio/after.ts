@@ -56,6 +56,10 @@ export class AfterAudio {
   private was: { key: string; t: number; landed: boolean } | null = null
   private quiet = 0
   private lastForm = ''
+  /** How dense the fight is and how much of it is left. Only the living world listens to it. */
+  private fight: { drums: number; lead: number } | null = null
+  private foes = { key: '', n: 0 }
+  private last = 0
   /** Set while a story scene or the music room owns the music. */
   held = ''
   rumble: (strength: number, ms: number) => void = () => {}
@@ -110,9 +114,17 @@ export class AfterAudio {
   private levels(s: Spot, hp: number, engaged: boolean): number[] {
     if (s.id === 'station') return [1, +(s.rescues >= 3), +(s.rescues >= 6), +(s.rescues >= 9)]
     if (s.boss && this.mode === 'win') return [1, 0, 1, 0]
-    if (s.boss) return [1, +engaged, +(hp <= 0.65), +(hp <= 0.3)]
+    if (s.boss && this.fight && s.id === 'god' && hp <= 0.1) {
+      // The choir goes out one voice after another, until only a heart is left.
+      this.last ||= performance.now()
+      const n = Math.floor((performance.now() - this.last) / (this.beat * 1000))
+      return [+(n < 3), +(n < 2), +(n < 1), 0]
+    }
+    this.last = 0
+    if (s.boss) return [1, +engaged * (this.fight?.drums ?? 1), +(hp <= 0.65), +(hp <= 0.3)]
     // The Colorless Kingdom gives one instrument back for every pigment.
     if (s.pigments !== null) return [1, s.pigments & 1, (s.pigments >> 1) & 1, (s.pigments >> 2) & 1]
+    if (this.fight && this.mode === 'combat') return [1, this.fight.drums, this.fight.lead, 1]
     return { explore: [1, 1, 1, 0], combat: [1, 1, 1, 1], boss: [1, 1, 1, 1], rest: [1, 0, 0.6, 0], win: [1, 0, 1, 0] }[this.mode] // prettier-ignore
   }
   private report(G: GameState): [number, boolean] {
@@ -296,7 +308,15 @@ export class AfterAudio {
         this.effect(`weapon.${w}.miss`, R.p.x)
       this.was = { key: at.key, t: at.t, landed: at.landed }
     } else this.was = null
-    if (this.spot.boss || this.spot.pigments !== null || this.spot.id === 'station') {
+    this.fight = null
+    if (R.af.lw) {
+      const alive = R.foes.filter((f) => f.ord === R.ord && f.hp > 0 && f.kind !== 'fly').length
+      const key = `${R.id}${R.ord}`
+      if (this.foes.key !== key || alive > this.foes.n) this.foes = { key, n: Math.max(1, alive) }
+      // Twelfths are fine enough, and the mix moves with the beat instead of every blow.
+      this.fight = { drums: 0.25 + 0.75 * (Math.min(12, R.af.s.combo) / 12), lead: Math.ceil((4 * alive) / this.foes.n) / 4 }
+    }
+    if (this.spot.boss || this.spot.pigments !== null || this.spot.id === 'station' || (this.fight && this.mode === 'combat' && R.act % 12 === 0)) {
       const s = this.spot
       if (s.pigments !== null) s.pigments = R.af.fx?.q.bits ?? s.pigments
       if (s.id === 'station') s.rescues = G.af!.p.letters.length

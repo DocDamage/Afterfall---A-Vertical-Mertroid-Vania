@@ -50,6 +50,7 @@ export class Extra {
     law: h('div', { class: 'law' }),
     style: h('div', { class: 'style' }, h('b'), h('span', { class: 'meter' }, h('i')), h('small')),
     clock: h('div', { class: 'timer num' }),
+    trick: h('div', { class: 'trick' }),
   } // prettier-ignore
   relabel() {
     this.was = {}
@@ -58,7 +59,7 @@ export class Extra {
     this.glyph = glyph
     this.say = say
     const e = this.e
-    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.form, e.law, e.task), e.style, e.clock) // prettier-ignore
+    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.form, e.law, e.task), e.style, e.trick, e.clock) // prettier-ignore
   }
   /** The practice route that is being learned: its steps, the next one, and how to ask for it. */
   private route(C: Content, g: NonNullable<Beside['guide']>): Node[] {
@@ -79,6 +80,14 @@ export class Extra {
   }
   clear() {
     this.was = {}
+    this.e.trick.textContent = ''
+  }
+  private trickAt = 0
+  trick(text: string) {
+    const e = this.e.trick
+    e.textContent = tr(text)
+    e.classList.remove('gone')
+    this.trickAt = performance.now() + 1100
   }
   hide() {
     if (!this.el.hidden) this.el.hidden = true
@@ -90,6 +99,10 @@ export class Extra {
     const e = this.e
     this.el.hidden = false
     const q = a.s
+    if (this.trickAt && performance.now() > this.trickAt) {
+      this.trickAt = 0
+      e.trick.classList.add('gone')
+    }
     const left = (at: number) => Math.max(0, Math.ceil((at - R.act) / 12) / 10)
 
     // Second weapon and technique

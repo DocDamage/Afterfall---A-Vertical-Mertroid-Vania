@@ -86,6 +86,62 @@ function table<K extends string>(base: Record<K, Bind>, raw: unknown): Record<K,
 }
 const shape = <K extends string>(d: Record<K, Bind>) => z.unknown().transform((v) => table(d, v))
 
+// Preferences of the living world. They carry their own version and never touch a descent.
+
+export const HUD_PARTS = ['hp', 'soul', 'style', 'clock', 'quest', 'map', 'prompts'] as const
+export type HudPart = (typeof HUD_PARTS)[number]
+/** Colors a player may choose for the three kinds of warning. All of them stay apart for common color vision differences. */
+export const SWATCHES = { ivory: '#fff1cf', gold: '#ffdda0', amber: '#ffb347', coral: '#ff7866', rose: '#ff8fb1', violet: '#c79bff', sky: '#8fd0ff', teal: '#55dfd7', lime: '#c8f08a' } as const // prettier-ignore
+export type Swatch = keyof typeof SWATCHES
+const swatch = z.enum(Object.keys(SWATCHES) as [Swatch, ...Swatch[]])
+const size = z.number().int().min(80).max(160)
+const odd = z.enum(['mobius', 'garden', 'fractal', 'library', 'negative', 'clock', 'nursery', 'color', 'dream', 'observer'])
+const LIVING = {
+  v: z.literal(1),
+  parts: z.strictObject(Object.fromEntries(HUD_PARTS.map((p) => [p, z.boolean()])) as Record<HudPart, z.ZodBoolean>),
+  sizes: z.strictObject(Object.fromEntries(HUD_PARTS.map((p) => [p, size])) as Record<HudPart, typeof size>),
+  numbers: z.enum(['off', 'crit', 'all']),
+  bars: z.enum(['off', 'aim', 'hurt', 'all']),
+  bossBar: z.boolean(),
+  guard: swatch,
+  avoid: swatch,
+  special: swatch,
+  capture: z.boolean(),
+  hints: z.enum(['off', 'gentle', 'direct']),
+  /** Shade of the last death on its way. */
+  shade: z.boolean(),
+  /** Own fastest descent as a translucent runner. */
+  best: z.boolean(),
+  battery: z.boolean(),
+  /** Seen story scenes end with one press. */
+  seen: z.boolean(),
+  heart: level,
+  moth: z.boolean(),
+  idle: z.boolean(),
+  dream: z.boolean(),
+  blood: z.boolean(),
+  scars: z.boolean(),
+  /** Quantum details that were switched off one by one. */
+  odd: z.array(odd).max(10),
+}
+export type LivingSettings = { [K in keyof typeof LIVING]: z.infer<(typeof LIVING)[K]> }
+export const livingDefaults = (): LivingSettings => ({
+  v: 1, parts: { hp: true, soul: true, style: true, clock: true, quest: true, map: true, prompts: true },
+  sizes: { hp: 100, soul: 100, style: 100, clock: 100, quest: 100, map: 100, prompts: 100 }, numbers: 'crit', bars: 'hurt', bossBar: true,
+  guard: 'ivory', avoid: 'coral', special: 'violet', capture: false, hints: 'gentle', shade: true, best: false, battery: true, seen: true, heart: 70,
+  moth: true, idle: true, dream: true, blood: false, scars: true, odd: [],
+}) // prettier-ignore
+/** Keeps every readable preference of an older or damaged file. */
+const livingPart = z.unknown().transform((raw): LivingSettings => {
+  const out = livingDefaults() as Record<string, unknown>
+  if (raw && typeof raw === 'object')
+    for (const [k, s] of Object.entries(LIVING)) {
+      const v = (s as z.ZodType).safeParse((raw as Record<string, unknown>)[k])
+      if (v.success) out[k] = v.data
+    }
+  return out as LivingSettings
+})
+
 export const settingsSchema = z.strictObject({
   master: level,
   music: level,
@@ -129,6 +185,7 @@ export const settingsSchema = z.strictObject({
   ghost: z.boolean(),
   scale: z.union([z.literal(0), z.literal(100), z.literal(85), z.literal(70)]),
   locale: z.enum(['en', 'pseudo', 'mirror']),
+  living: livingPart,
 })
 export type Settings = z.infer<typeof settingsSchema>
 
@@ -137,6 +194,7 @@ export const defaults = (calm = false): Settings => ({
   text: 100, contrast: false, calm, shake: 40, flash: 30, glideToggle: false, autoAim: true, rate: 100, half: false, packs: [],
   game: copy(GAME_BINDS), menu: copy(MENU_BINDS), dmg: 100, guard: 1, ledge: 0, repeat: false, flipX: false, flipY: false, dead: 18, hud: 100,
   capSize: 100, capBox: false, speaker: true, parallax: 100, particles: 100, rumble: 40, timer: false, ghost: false, scale: 0, locale: 'en',
+  living: livingDefaults(),
 }) // prettier-ignore
 
 /** Keeps every recognizable value and replaces the rest with defaults. */

@@ -639,7 +639,7 @@ export class AfterScreens {
           const has = this.P.seals.includes(b.id)
           return this.btn({ key: `s-${b.id}`, label: has ? b.name : 'Empty pedestal', note: has ? b.technique : '', why: has ? undefined : b.unlock }, () => this.nav.push(this.rematch(`hidden.${b.id}`, b.name, b.phases)))
         }),
-        h('h3', null, 'The first letter'), this.btn({ key: 'opening', label: 'Watch the opening again', why: this.app.where === 'drill' ? 'Not during practice.' : undefined }, () => this.app.after.opening(() => this.app.play())))),
+        ...this.app.world.ui.exhibits(), h('h3', null, 'The first letter'), this.btn({ key: 'opening', label: 'Watch the opening again', why: this.app.where === 'drill' ? 'Not during practice.' : undefined }, () => this.app.after.opening(() => this.app.play())))),
       ], [this.s.back('Leave', close)]),
     } // prettier-ignore
   }

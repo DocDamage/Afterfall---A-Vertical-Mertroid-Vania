@@ -304,7 +304,9 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       G.run.check = text
       // Commit identity must keep advancing across retries.
       G.run.seq = Math.max(G.run.seq, R.seq) + 1
-      refresh(context(C, G, idle()))
+      const again = context(C, G, idle())
+      refresh(again)
+      C.x?.retried?.(again)
       return { ok: true, receipt: `${R.id}/${R.tick}/phase`, events: [] }
     }
     case 'retire': {

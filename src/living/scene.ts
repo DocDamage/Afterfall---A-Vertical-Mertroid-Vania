@@ -211,6 +211,10 @@ export function sceneTouch(S: S, k: Life, a: Live, q: Ask): boolean {
       return true
     case 'living.plinth':
       return false
+    case 'living.page':
+      // The page is read by opening it. The words themselves need a menu.
+      if (s && !s.on) finish(S, k, a, s)
+      return false
     case 'living.sit':
       a.seat = { key: String(q.p), x: S.P.x }
       a.quiet = 0

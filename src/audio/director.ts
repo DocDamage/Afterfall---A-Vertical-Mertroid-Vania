@@ -2,8 +2,11 @@ import type { GameEvent, GameState } from '../sim/types.ts'
 import type { Content } from '../content/load.ts'
 import { geoFor } from '../sim/kit.ts'
 import { WORLD } from '../afterfall/state.ts'
+import { placeOf } from '../afterfall/looks.ts'
 import { AfterAudio, spotOf } from './after.ts'
 import { Jukebox } from './jukebox.ts'
+import { LivingAudio } from './living.ts'
+import { room, tapped } from './tap.ts'
 import { createAudio, type Mode, type VerticalAudio, type Voice } from './verticalAudio.js'
 
 export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean; rumble?: number } // prettier-ignore
@@ -32,6 +35,9 @@ export class Director {
   /** Music, ambience and effects of the expansion. Present once its files are known. */
   after: AfterAudio | null = null
   jukebox: Jukebox | null = null
+  /** Quiet spaces, bells, materials and the heart. Present with the expansion. */
+  living: LivingAudio | null = null
+  private rooms: ((under: boolean, hall: boolean) => void)[] = []
   onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
     this.base = base
@@ -42,11 +48,14 @@ export class Director {
     if (this.starting) return this.starting
     this.starting = (async () => {
       try {
-        const a = await createAudio(this.base, {
-          autoFocus: false,
-          caption: ({ key, text, x }) => this.onCaption({ key, text, x }),
-        })
+        const [a, tap] = await tapped(() =>
+          createAudio(this.base, {
+            autoFocus: false,
+            caption: ({ key, text, x }) => this.onCaption({ key, text, x }),
+          }),
+        )
         this.audio = a
+        if (tap) this.rooms.push(room(a.context, tap.music, tap.master))
         a.volumes(this.mix)
         await this.join()
         if (this.late) this.catchUp()
@@ -70,6 +79,10 @@ export class Director {
     if (this.after) return
     this.after = new AfterAudio(media + 'afterfall/audio/', (c) => this.onCaption(c))
     this.after.rumble = (s, ms) => this.onRumble(s, ms)
+    this.living = new LivingAudio(media + 'living/', this.after, (c) => this.onCaption(c))
+    this.living.heart = this.heart
+    this.living.tempo = (w) => this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
+    this.living.env = (u, h) => this.rooms.forEach((f) => f(u, h))
     if (!this.audio) return
     await this.join()
     this.catchUp()
@@ -78,10 +91,19 @@ export class Director {
     if (!this.after || !this.audio || this.after.bank) return
     try {
       await this.after.attach(this.audio, this.mix)
-      this.jukebox = new Jukebox(this.audio, this.after)
+      this.jukebox = new Jukebox(this.audio, this.after, this.living)
+      const b = this.after.bank!
+      this.rooms.push(room(b.ctx, b.buses.music!, b.buses.master!))
+      await this.living?.attach()
     } catch {
       this.onError('The expansion has no sound')
     }
+  }
+  private heart = 0.7
+  /** Comfort level of the heartbeat, 0 to 100. */
+  pulse(v: number) {
+    this.heart = v / 100
+    if (this.living) this.living.heart = this.heart
   }
   volumes(m: Mix) {
     this.mix = m
@@ -138,6 +160,7 @@ export class Director {
     this.late = null
     this.audio?.leave(seconds)
     this.after?.leave(seconds)
+    this.living?.leave()
   }
   phase() {
     return this.audio?.status().phase ?? 0
@@ -197,6 +220,16 @@ export class Director {
             ? 'combat'
             : 'explore'
     if (w === 'reaper' && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
+    if (this.living?.place(G, C)) {
+      // A quiet space has its own score, or none. The older ones wait at their bar.
+      if (this.world) this.saved = { world: this.world, phase: this.phase() }
+      this.audio?.leave(0.38)
+      this.after?.leave(0.38)
+      this.world = this.want = ''
+      this.mode = mode
+      this.late = null
+      return
+    }
     const spot = this.after?.bank ? spotOf(C, G) : null
     this.after?.warm(G, C)
     if (spot?.id) {
@@ -223,6 +256,7 @@ export class Director {
     this.late = later
   }
 
+  private riding = false
   private G: GameState | null = null
   react(events: readonly GameEvent[], G: GameState, C: Content) {
     this.G = G
@@ -235,7 +269,12 @@ export class Director {
       this.play(event, id, x, ticks)
     }
     const technique = events.some((e) => e.kind === 'strike')
+    const place = (this.living?.bank && R && placeOf(C, R, R.ord)?.world) || ''
+    // A bell of the living world sounds in its own tone.
+    if (this.living?.bank && events.some((e) => e.kind === 'af' && e.id === 'living.toll')) done.add('bell')
     for (const e of events) {
+      this.living?.react(e, G, C, place)
+      if (e.kind === 'af' && /^living\.(scene|left|train)\b/.test(e.id)) this.place(G, C)
       if (
         this.after?.react(
           e,
@@ -326,7 +365,11 @@ export class Director {
           this.set('combat')
           break
         case 'intro':
-          if (!e.n) this.place(G, C)
+          if (!e.n) {
+            this.place(G, C)
+            // The circle hums its own four notes while its guardian wakes.
+            if (R?.af?.lw && this.audio?.manifest.worlds[e.id]) this.guard(() => this.audio?.cue(`${e.id}/motif`, { bus: 'music', volume: 0.4 }))
+          }
           break
         case 'victory':
           this.set('win')
@@ -371,6 +414,12 @@ export class Director {
     const p = R.p
     this.G = G
     this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
+    if (this.living?.bank && R.af?.lw) {
+      this.living.tick(G, C, placeOf(C, R, R.ord)?.world ?? '')
+      // The train leaves, and the Station takes its music back.
+      if (this.riding && !R.af.lw.train) this.place(G, C)
+      this.riding = R.af.lw.train > 0
+    }
     if (p.sup !== null && Math.abs(p.vx) > 1) {
       this.stride += Math.abs(p.vx) / 120
       if (this.stride > 1.75) {

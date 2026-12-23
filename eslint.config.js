@@ -29,6 +29,7 @@ export default tseslint.config(
       'src-tauri',
       'src/audio/verticalAudio.*',
       'src/audio/afterfall.js',
+      'src/audio/livingworld.js',
       'src/view/story.js',
       'src/view/animation.js',
       'src/afterfall/kit',

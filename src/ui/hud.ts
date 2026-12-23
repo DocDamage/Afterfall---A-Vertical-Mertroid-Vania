@@ -6,6 +6,9 @@ import { idle } from '../input/frame.ts'
 import { peek } from '../afterfall/hooks.ts'
 import { BOSS, SIDE } from '../afterfall/state.ts'
 import { FACILITY, PROMPT } from '../afterfall/words.ts'
+import { choose } from '../living/hooks.ts'
+import { spaceId } from '../living/rooms.ts'
+import { PROMPT as QUIET, USE } from '../living/words.ts'
 import { prompt } from '../sim/rooms.ts'
 import { depthOf } from '../sim/shade.ts'
 import type { GameState } from '../sim/types.ts'
@@ -14,6 +17,7 @@ import { art, h } from './dom.ts'
 import { Extra, placeName, type Beside, type Show } from './extra.ts'
 import { tr } from './locale.ts'
 import { ASK, METRES, NUM } from './text.ts'
+import { NAMES } from '../living/hub.ts'
 
 type Story = Record<string, { arrival: string; memory: string; transition: string; phases: string[] }>
 export const STORY = story as Story
@@ -162,6 +166,10 @@ export class Hud {
     this.was = { badge: this.was.badge }
     this.more.clear()
   }
+  /** Name of a rare movement, beside the combo. */
+  trick(text: string) {
+    this.more.trick(text)
+  }
   /** Expansion display. Without a state it disappears. */
   extra(G: null): void
   extra(G: GameState, C: Content, s: Show, by: Beside): void
@@ -261,13 +269,18 @@ export class Hud {
       this.arriveLeft = Math.max(-1, this.arriveLeft - dt)
       e.arrive.style.opacity = '0'
     }
-    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? peek(S, () => prompt(S)) : prompt(S)) : null
-    const near = q ? this.promptText(G, C, q.kind, q.i) : ''
+    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? choose(S, peek(S, () => prompt(S))) : prompt(S)) : null
+    const near = !q ? '' : q.kind.startsWith('living.') ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id) : this.promptText(G, C, q.kind, q.i)
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
       if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), h('span', { class: 'say' }, ` ${near}`)))
       else if (this.hint) e.line.replaceChildren(h('span', null, ...this.rich(this.hint)))
       else e.line.replaceChildren()
     })
+  }
+  private quietText(kind: string, p: string, room: string): string {
+    if (kind === 'living.use') return USE[spaceId(room)] ?? QUIET[kind]!
+    if (kind === 'living.talk') return `Speak with ${NAMES[p] ?? ''}`
+    return QUIET[`${kind}:${p}`] ?? QUIET[kind] ?? ''
   }
   private promptText(G: GameState, C: Content, kind: string, i: number): string {
     const R = G.run!

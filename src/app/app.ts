@@ -25,7 +25,10 @@ import { newKeep, syncKeep } from '../afterfall/state.ts'
 import type { Launch } from '../afterfall/modes.ts'
 import { Cloud } from '../save/cloud.ts'
 import { RULES } from '../afterfall/registry.ts'
+import { livingContent } from '../living/registry.ts'
+import { newLife, OPEN_MODES } from '../living/state.ts'
 import { After } from './after.ts'
+import { LivingApp } from './living.ts'
 import { Clock, TICK } from './clock.ts'
 import { Hints } from './hints.ts'
 import { volatile, type Platform } from './platform.ts'
@@ -40,7 +43,7 @@ const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'deat
 /** Longest input recording that is kept in memory, well over an hour of busy play. */
 const RECORDED = 120000
 /** Expansion moments with a permanent result. */
-const KEPT = /^(rescue|seal|event\.done|mode|trophy|latch|note)\b/
+const KEPT = /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare))\b/
 const TALES: [number, string][] = [
   [0, ''],
   [120, 'The letter holds a single musical rest.'],
@@ -54,6 +57,8 @@ export class App {
   /** Rules of the original game, and of the game with the expansion when this build has it. */
   plain: Content
   full: Content | null
+  /** The expansion with the living world on top. Saves that never used it stay with the rules above. */
+  living: Content | null
   packs: Pack[] = []
   store!: Store
   slot: SlotId = 1
@@ -67,6 +72,7 @@ export class App {
   /** A practice copy, or a walk through the Station that shares the durable progress. Neither is ever stored. */
   apart: GameState | null = null
   readonly after: After
+  readonly world: LivingApp
   legacy: string | undefined
   settings: Settings
   phase: Phase = 'boot'
@@ -121,6 +127,7 @@ export class App {
     this.version = version
     this.plain = baseContent()
     this.full = EXPANSION ? fullContent() : null
+    this.living = this.full && livingContent()
     this.settings = defaults(matchMedia('(prefers-reduced-motion: reduce)').matches)
     this.sampler = new Sampler(this.settings.game)
     setMedia(platform.media)
@@ -135,6 +142,7 @@ export class App {
     dom.frame.append(hud, this.tale, this.wait, this.skipNote, menu, this.hud.notices, live)
     this.hud.glyph = (a) => this.glyph(a)
     this.after = new After(this)
+    this.world = new LivingApp(this)
     this.nav = new Nav(menu)
     this.nav.sound = (k) => this.audio.ui(k)
     this.nav.announce = (t) => this.hud.announce(t)
@@ -174,7 +182,14 @@ export class App {
   /** Rules of the present descent. A descent from before the expansion keeps its own to the end. */
   get C(): Content {
     const R = this.G?.run
-    return !this.full || (R && R.rev === this.plain.revision) ? this.plain : this.full
+    if (!this.full) return this.plain
+    if (R) return [this.plain, this.full, this.living].find((c) => c?.revision === R.rev) ?? this.full
+    return (this.G?.af?.lw && this.living) || this.full
+  }
+  /** Rules for a new descent. Seeded contests and saves with the living world switched off keep the earlier ones. */
+  rules(mode = ''): Content {
+    const on = this.living && this.main.af?.lw?.on && (!mode || mode === 'visit' || OPEN_MODES.includes(mode))
+    return (on ? this.living : this.full) ?? this.plain
   }
 
   // Startup
@@ -258,7 +273,11 @@ export class App {
     this.main = p
       ? { profile: p.profile, run: x?.status === 'ok' && x.stranded ? null : p.run }
       : { profile: newProfile(), run: null }
-    if (this.full) this.main.af = p?.after?.keep ?? newKeep(this.main.profile)
+    if (this.full) {
+      this.main.af = p?.after?.keep ?? newKeep(this.main.profile)
+      // An addition only. Nothing that the save already holds is changed by it.
+      this.main.af.lw ??= newLife(true)
+    }
     this.sides = p?.after?.slots ?? {}
     this.legacy = x?.status === 'ok' ? x.env.payload.legacy : undefined
     this.fresh = x?.status !== 'ok'
@@ -266,11 +285,12 @@ export class App {
     await this.store.backend.setMeta('slot', String(slot)).catch(() => {})
   }
   get lib() {
-    return this.full ? { plain: this.plain, full: this.full } : this.plain
+    return this.full ? { plain: this.plain, full: this.full, living: this.living! } : this.plain
   }
   useLibrary(packs: Pack[]) {
     this.plain = baseContent(packs)
     this.full = EXPANSION ? fullContent(packs) : null
+    this.living = this.full && livingContent(packs)
     this.view.setContent(this.C)
     this.store.setContent(this.lib)
     this.readyKey = ''
@@ -280,7 +300,7 @@ export class App {
     const on = this.packs.filter((p) => ids.includes(p.id))
     if (Object.values(this.sides).some((g) => g.run)) return 'Finish or abandon the open challenge first.'
     if (this.G.run) {
-      const C = this.C === this.plain || !this.full ? baseContent(on) : fullContent(on)
+      const C = (this.C === this.living ? livingContent : this.C === this.full ? fullContent : baseContent)(on)
       const r = applyCommand(this.G, { type: 'rescan' }, C)
       if (!r.ok) return r.why
     }
@@ -301,6 +321,7 @@ export class App {
     // A walk through the Station shares the durable progress, and a restored phase may have replaced its objects.
     if (this.where === 'visit' && this.apart)
       Object.assign(this.main, { profile: this.apart.profile, af: this.apart.af })
+    this.share()
     const p: Payload = { profile: this.main.profile, settings: this.settings, run: this.main.run }
     if (this.main.af) p.after = { keep: this.main.af, slots: this.sides }
     const x = this.slots[this.slot]
@@ -308,6 +329,12 @@ export class App {
     if (!p.run && x?.status === 'ok' && x.stranded) p.run = x.env.payload.run
     if (this.legacy) p.legacy = this.legacy
     return p
+  }
+  /** The living world remembers the player, not one descent, so every open attempt writes into the same ledger. */
+  share() {
+    const g = this.sides[this.where]
+    const mine = this.where && !this.apart && OPEN_MODES.includes(this.where) ? g?.af?.lw : null
+    if (mine && this.main.af) this.main.af.lw = mine
   }
   /** Writes now and waits. Play is held for as long as this takes. */
   async commit(): Promise<boolean> {
@@ -334,7 +361,7 @@ export class App {
     this.slots[slot] = {
       status: 'ok', notes: [], stranded: x?.status === 'ok' && x.stranded && !this.main.run,
       env: {
-        schema: this.full ? 3 : 2, gameVersion: this.version, contentRevision: (this.full ?? this.plain).revision, slot, slotGeneration: st?.generation ?? 1, commitNumber: st?.commit ?? 0,
+        schema: this.main.af?.lw ? 4 : this.full ? 3 : 2, gameVersion: this.version, contentRevision: (this.full ?? this.plain).revision, slot, slotGeneration: st?.generation ?? 1, commitNumber: st?.commit ?? 0,
         savedAtUtc: new Date().toISOString(), payload: { ...p }, checksum: '',
       },
     } // prettier-ignore
@@ -381,6 +408,7 @@ export class App {
     Object.assign(this.sampler, { dead: s.dead / 100, flipX: s.flipX, flipY: s.flipY, repeat: s.repeat })
     this.view?.setOptions(this.viewOptions())
     this.audio.volumes(s)
+    this.audio.pulse(s.living.heart)
     this.audio.rate = s.rate
     this.clock.rate = s.rate
     document.body.style.setProperty('--t', String(s.text / 100))
@@ -388,6 +416,7 @@ export class App {
     document.body.classList.toggle('calm', s.calm)
     document.body.classList.toggle('big', s.text === 150)
     this.after.apply(s)
+    this.world.apply(s)
   }
   async keepSettings(s: Settings) {
     this.apply(s)
@@ -451,7 +480,7 @@ export class App {
         noAim: !s.autoAim,
         ...(this.full && o.af ? { af: o.af } : {}),
       },
-      this.full ?? this.plain,
+      this.rules(),
     )
     if (!r.ok) return this.hud.toast(r.why)
     this.summary = null
@@ -600,9 +629,16 @@ export class App {
     this.rec?.command(cmd)
     if (r.events.length) this.react(r.events)
     this.after.settle()
+    this.world.settle()
     const ok = await this.commit()
     if (ok && say) this.hud.toast(say)
     return r
+  }
+  /** Records a change that was made outside `act`. Rules that do not know it begin a new recording. */
+  noted(cmd: Command) {
+    if (!this.G.run || !this.rec) return
+    if (this.G.run.rev === this.living?.revision) this.rec.command(cmd)
+    else this.record()
   }
   /** The same, for a page that explains a refusal itself. */
   actQuiet(cmd: Command) {
@@ -720,7 +756,7 @@ export class App {
     const R = this.G.run!
     const g = geoFor(this.C, R, R.ord)!
     const w = this.C.worlds[g.room.world]!
-    if (this.after.greets(g)) return
+    if (this.after.greets(g) || this.world.greets(g.room.id)) return
     if (!force && this.greeted === `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`) return
     this.greeted = `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`
     if (g.room.role !== 'sanctuary') this.hud.arrive(w.name, w.title, STORY[w.id]?.arrival ?? '')
@@ -733,6 +769,7 @@ export class App {
     this.view.react(events, this.G)
     this.audio.react(events, this.G, this.C)
     this.after.react(events)
+    this.world.react(events)
     for (const e of events) {
       switch (e.kind) {
         case 'shard':
@@ -784,6 +821,7 @@ export class App {
     const R = this.G.run!
     const s = this.screens
     if (R.ask.startsWith('af.')) return this.after.ask(R.ask, R.askAt)
+    if (R.ask.startsWith('living.')) return this.world.ask(R.ask, R.askAt)
     switch (R.ask) {
       case 'bell': {
         const i = Number(R.askAt.split(':')[1])
@@ -848,6 +886,7 @@ export class App {
       this.nav.tick(now)
       this.hud.age(now)
       this.after.frame(now, dt)
+      this.world.frame(now, dt)
       this.run(now, dt)
     } catch (e) {
       this.crash(e)
@@ -880,9 +919,11 @@ export class App {
       case 'dying':
         this.stall += dt
         if (G.run && this.view.ready(G)) this.view.render(G, 1, dt, true)
-        if (this.stall > 0.5) this.cover(0.85, 0.4)
-        if (this.stall > 0.95 && !this.busy) {
+        // The moth says goodbye first, where it is there. Any press goes on at once.
+        if (this.stall > 0.5 && this.stall > this.world.mourning(this.stall) - 0.45) this.cover(0.85, 0.4)
+        if (this.stall > Math.max(0.95, this.world.mourning(this.stall)) && !this.busy) {
           this.stall = -1e9
+          this.world.wake()
           this.hud.root.hidden = true
           if (this.G.run?.check && !this.C.x?.refuse(this.G, 'phase')) this.nav.reset(this.screens.phaseChoice())
           else void this.endRun()
@@ -938,6 +979,10 @@ export class App {
     this.seq = Math.max(this.seq, this.seqLen)
   }
 
+  /** Ends the farewell after a defeat. */
+  private hurry() {
+    if (this.stall > 0.2) this.stall = Math.max(this.stall, 60)
+  }
   /** True when the artwork for the current rooms is on the graphics card. */
   private get here() {
     const R = this.G.run!
@@ -1021,6 +1066,7 @@ export class App {
     if (this.rec && this.rec.items.length > RECORDED) this.rec = null
     const ev = step(G, f, this.C)
     this.after.tick(f, ev)
+    this.world.tick(f)
     this.audio.tick(G, this.C)
     if (ev.length) this.react(ev)
     this.hints.update(G, this.C, ev)
@@ -1157,6 +1203,7 @@ export class App {
         if (this.menuAction(e.code, [0, 1])) this.skip()
         return
       }
+      if (this.phase === 'dying' && this.menuAction(e.code, [0, 1])) this.hurry()
       this.system(this.sampler.keyDown(e.code))
     })
     addEventListener('keyup', (e) => {
@@ -1173,6 +1220,7 @@ export class App {
     addEventListener('pointerup', () => this.after.press(false))
     addEventListener('click', () => {
       if (this.phase === 'opening' || this.phase === 'ending') this.skip()
+      else if (this.phase === 'dying') this.hurry()
     })
     const away = () => {
       this.sampler.clear()
@@ -1193,6 +1241,7 @@ export class App {
         this.padIndex = -1
         this.sampler.pad(null)
         this.sampler.clear()
+        this.still()
         this.pause()
         this.hud.toast('Controller disconnected')
       }
@@ -1298,6 +1347,7 @@ export class App {
       if (down.some((c) => this.menuAction(c, [2, 3]))) this.skip()
       return
     }
+    if (this.phase === 'dying' && down.some((c) => this.menuAction(c, [2, 3]))) this.hurry()
     let mask = 0
     for (const a of ACTIONS) if (this.settings.game[a].slice(2).some((c) => down.includes(c))) mask |= BIT[a]
     this.system(mask)

@@ -591,6 +591,7 @@ export class Screens {
               this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
               app.full && R.af ? app.after.ui.anew() : null,
+              app.world.ui.way(),
               app.full && R.af ? this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => { app.unpause(); app.after.photo() }) : null,
               app.full && R.af ? app.after.ui.pass() : null,
               this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),

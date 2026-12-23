@@ -2,6 +2,8 @@ import { assisted, WANTED, type Settings } from './settings.ts'
 import type { App } from './app.ts'
 import { idle, type InputFrame } from '../input/frame.ts'
 import { openTrace, type Trace } from '../input/trace.ts'
+import type { Content } from '../content/load.ts'
+import { OPEN_MODES } from '../living/state.ts'
 import { applyCommand } from '../meta/commands.ts'
 import { step } from '../sim/step.ts'
 import { Guide } from './guide.ts'
@@ -47,8 +49,10 @@ interface Scene {
   held: number
   ready: boolean
   done: () => void
+  /** Stable name under which this scene is remembered. */
+  key: string
 }
-interface Racer { G: GameState; items: Trace['items']; i: number; n: number; prior: number; tick: number } // prettier-ignore
+interface Racer { C: Content; G: GameState; items: Trace['items']; i: number; n: number; prior: number; tick: number } // prettier-ignore
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 const SKIP = 0.6
 
@@ -147,7 +151,10 @@ export class After {
     const day = new Date().toISOString().slice(0, 10)
     const k = main.af!
     const official = mode === 'daily' && !k.daily.some((d) => d.day === day)
-    const g = newAttempt(app.full!, main, {
+    const C = app.rules(mode)
+    // A second story copy is continued, so it must hold the present ledger before the new descent reads it.
+    if (app.sides[mode]) this.join(app.sides[mode], mode)
+    const g = newAttempt(C, main, {
       mode, id, seed, day, official, marathon: !!o.marathon, rate: s.rate, assist: assisted(s), noAim: !s.autoAim, ...(o.weapon ? { weapon: o.weapon } : {}),
     }, app.sides[mode]) // prettier-ignore
     if (typeof g === 'string') return app.hud.toast(g)
@@ -156,14 +163,21 @@ export class After {
     app.apart = null
     app.where = mode
     app.sides[mode] = g
-    applyCommand(g, this.rules(s), app.full!)
+    this.join(g, mode)
+    applyCommand(g, this.rules(s), C)
     this.wall = { id, ms: 0, marks: 0 }
     await this.enter(mode)
+  }
+  /** One ledger of the living world per profile. An attempt that may use it never keeps an older copy. */
+  private join(g: GameState, mode: string) {
+    const lw = this.app.main.af?.lw
+    if (lw && g.af && OPEN_MODES.includes(mode)) g.af.lw = lw
   }
   async resumeMode(mode: string) {
     const { app } = this
     if (!app.sides[mode]?.run) return
     app.payload()
+    this.join(app.sides[mode], mode)
     app.apart = null
     app.where = mode
     await this.enter(mode, true)
@@ -240,10 +254,11 @@ export class After {
     app.ghost = copy(G)
     if (mode === 'plus') {
       // The second story copy keeps its own profile and Echo between descents.
-      if (R.over === 'dead') applyCommand(G, { type: 'settle' }, app.full!)
-      else if (R.over === 'won') applyCommand(G, { type: 'finish' }, app.full!)
-      else applyCommand(G, { type: 'retire' }, app.full!)
-    } else delete app.sides[mode]
+      applyCommand(G, { type: R.over === 'dead' ? 'settle' : R.over === 'won' ? 'finish' : 'retire' }, app.C)
+    } else {
+      app.C.x?.ended(G, R.over === 'dead' ? 'settle' : 'retire')
+      delete app.sides[mode]
+    }
     app.where = ''
     if (!(await app.commit())) return
     app.showResult(this.ui.result(this.outcome))
@@ -305,11 +320,11 @@ export class After {
     const { profile, af } = app.main
     const g: GameState = { profile, run: null, ...(af ? { af } : {}) }
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!
-    const r = applyCommand(g, { type: 'begin', id: `visit-${Date.now().toString(36)}`, seed, mode: 'campaign', start: 0, rate: app.settings.rate, af: { visit: true } }, app.full!) // prettier-ignore
+    const r = applyCommand(g, { type: 'begin', id: `visit-${Date.now().toString(36)}`, seed, mode: 'campaign', start: 0, rate: app.settings.rate, af: { visit: true } }, app.rules('visit')) // prettier-ignore
     if (!r.ok) return app.hud.toast(r.why)
     app.apart = g
     app.where = 'visit'
-    applyCommand(g, this.rules(app.settings), app.full!)
+    applyCommand(g, this.rules(app.settings), app.C)
     app.record()
     if (!(await app.commit())) return
     app.nav.reset()
@@ -481,9 +496,11 @@ export class After {
 
   // Story scenes
 
+  private seen = ''
   play(seq: string[], lines: [number, string][], done: () => void, hole = false) {
     const { app } = this
-    const scene: Scene = { seq, age: 0, lines, hole, held: 0, ready: false, done }
+    const scene: Scene = { seq, age: 0, lines, hole, held: 0, ready: false, done, key: this.seen || `cinema.${seq[0]}` }
+    this.seen = ''
     this.scene = scene
     app.phase = 'cinema'
     app.nav.reset()
@@ -501,6 +518,7 @@ export class After {
   }
   /** The three opening panels, then the bridge through a pinprick. */
   opening(done: () => void) {
+    this.seen = 'cinema.opening'
     void this.app.audio.scene('seal')
     this.play(['seal', 'open', 'moth'], [[0, TALE.seal], [240, TALE.open], [480, TALE.moth]], done, true) // prettier-ignore
   }
@@ -516,6 +534,7 @@ export class After {
       t += this.cinema.book[s]?.ticks ?? 144
     }
     TALE.endings[id].lines.forEach((l, i) => lines.push([t + i * 230, l]))
+    this.seen = `cinema.${id}`
     void this.app.audio.scene(id)
     this.play(seq, lines, done)
   } // prettier-ignore
@@ -524,6 +543,7 @@ export class After {
     const s = this.scene
     if (!s) return
     this.scene = null
+    void app.world.watched(s.key)
     app.setTale('')
     app.skipHint('')
     app.audio.hush()
@@ -557,8 +577,10 @@ export class After {
     }
     const hold = this.keyHeld !== '' || app.sampler.holds('interact') || app.padHolds()
     s.held = hold && s.age > 24 ? s.held + dt : 0
-    app.skipHint(s.age > 24 ? 'Hold to skip' : '', s.held / SKIP)
-    if (s.held >= SKIP || s.age >= all) this.finishScene()
+    // A scene that was seen to its end before gives way to a single press.
+    const known = app.world.knows(s.key)
+    app.skipHint(s.age > 24 ? (known ? 'Skip' : 'Hold to skip') : '', known ? 0 : s.held / SKIP)
+    if (s.held >= SKIP || (known && s.held > 0) || s.age >= all) this.finishScene()
   }
 
   // Per frame and per tick
@@ -599,13 +621,13 @@ export class After {
     // Choices take no time, so every one in a row is applied before the next input.
     let it = r.items[r.i]
     while (it && !Array.isArray(it)) {
-      applyCommand(r.G, it, this.app.full!)
+      applyCommand(r.G, it, r.C)
       it = r.items[++r.i]
     }
     if (!it || !r.G.run || r.G.run.over) return void (this.racer = null)
     const [held, n, x, y] = it
     const f = { ...idle(r.G.run.tick + 1), held, x: x ?? (held & 2 ? 127 : 0) - (held & 1 ? 127 : 0), y: y ?? (held & 4 ? 127 : 0) - (held & 8 ? 127 : 0), pressed: (held & ~r.prior) >>> 0, released: (r.prior & ~held) >>> 0 } // prettier-ignore
-    step(r.G, f, this.app.full!)
+    step(r.G, f, r.C)
     r.prior = held
     if (++r.n >= n) {
       r.n = 0
@@ -613,7 +635,7 @@ export class After {
     }
   }
   private ghostKey(key: string) {
-    return `ghost.${this.app.slot}.${key}.${this.app.full!.revision.slice(0, 12)}`
+    return `ghost.${this.app.slot}.${key}.${this.app.C.revision.slice(0, 12)}`
   }
   private async keepGhost(key: string) {
     const t = this.app.trace()
@@ -629,8 +651,9 @@ export class After {
     if (!raw) return
     try {
       const t = JSON.parse(raw) as Trace
-      if (t.rev !== app.full!.revision) return
-      this.racer = { G: openTrace(app.full!, t), items: t.items, i: 0, n: 0, prior: 0, tick: 0 }
+      const { C } = app
+      if (t.rev !== C.revision) return
+      this.racer = { C, G: openTrace(C, t), items: t.items, i: 0, n: 0, prior: 0, tick: 0 }
     } catch {
       this.racer = null
     }

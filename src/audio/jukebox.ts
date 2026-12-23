@@ -1,6 +1,7 @@
 import { D } from '../afterfall/kit/rules.ts'
 import type { GameState } from '../sim/types.ts'
 import type { AfterAudio } from './after.ts'
+import type { LivingAudio } from './living.ts'
 import type { Mode, VerticalAudio } from './verticalAudio.js'
 
 export interface Piece { id: string; title: string } // prettier-ignore
@@ -23,9 +24,18 @@ export class Jukebox {
   private known: Piece[] = []
   /** Called when a piece ends by itself, so an open page can show what follows. */
   onChange: () => void = () => {}
-  constructor(base: VerticalAudio, after: AfterAudio) {
+  private readonly third: LivingAudio | null
+  constructor(base: VerticalAudio, after: AfterAudio, third: LivingAudio | null = null) {
     this.base = base
     this.after = after
+    this.third = third
+  }
+  /** A piece of the living world, which has a player of its own. */
+  private get quiet() {
+    return !!this.now && this.now.id.startsWith('living.')
+  }
+  private hum() {
+    this.third?.show(this.paused ? '' : this.now!.id.slice(7), this.layers.map((l) => +l.on))
   }
   private get old() {
     return !!this.now && this.now.id.startsWith('base.')
@@ -39,7 +49,8 @@ export class Jukebox {
     if (G.profile.quantum) for (const w of ['refraction', 'tidal', 'echo']) past.add(w)
     if (G.profile.threads || G.profile.kills > 200) past.add('reaper')
     const order = D.quantum.length ? Object.values(this.base.manifest.worlds) : []
-    this.known = [...extra, ...order.filter((w) => past.has(w.id)).map((w) => ({ id: `base.${w.id}`, title: `${w.name} · ${w.title}` }))] // prettier-ignore
+    const record = G.af?.lw?.scenes.includes('chamber') ? [{ id: 'living.chamber', title: 'The Bell Chamber' }] : []
+    this.known = [...record, ...extra, ...order.filter((w) => past.has(w.id)).map((w) => ({ id: `base.${w.id}`, title: `${w.name} · ${w.title}` }))] // prettier-ignore
     return this.known
   }
   begin() {
@@ -54,6 +65,7 @@ export class Jukebox {
     clearTimeout(this.timer)
     this.ticket++
     if (this.old) this.base.leave(0.4)
+    this.third?.show('')
     this.now = null
     this.after.release()
   }
@@ -63,7 +75,9 @@ export class Jukebox {
     const mine = ++this.ticket
     clearTimeout(this.timer)
     if (this.old && !id.startsWith('base.')) this.base.leave(0.38)
-    if (!this.old && id.startsWith('base.')) this.after.bank?.stop(0.38)
+    if (!this.old && !id.startsWith('living.')) this.after.bank?.stop(0.38)
+    if (id.startsWith('living.')) this.after.bank?.stop(0.38)
+    else this.third?.show('')
     this.now = piece
     this.paused = false
     this.at = 0
@@ -71,6 +85,9 @@ export class Jukebox {
       if (this.old) {
         this.layers = MOODS.map(([, name], i) => ({ name, on: i === 0 }))
         await this.base.enter(id.slice(5), 'explore')
+      } else if (this.quiet) {
+        this.layers = STEMS.map((name) => ({ name, on: true }))
+        this.hum()
       } else {
         this.layers = STEMS.map((name) => ({ name, on: true }))
         await this.after.bank!.play(id, [1, 1, 1, 1])
@@ -88,6 +105,7 @@ export class Jukebox {
       return
     }
     this.layers[i].on = !this.layers[i].on
+    if (this.quiet) return this.hum()
     if (!this.paused) this.after.bank!.mix(this.layers.map((l) => +l.on))
   }
   /** Leaves one layer alone in the room. Asking again brings the others back. */
@@ -96,6 +114,7 @@ export class Jukebox {
     if (this.old) return this.toggle(i)
     const alone = this.alone === i
     this.layers.forEach((l, j) => (l.on = alone || i === j))
+    if (this.quiet) return this.hum()
     if (!this.paused) this.after.bank!.mix(this.layers.map((l) => +l.on))
   }
   /** The only layer that plays, or -1. */
@@ -107,6 +126,7 @@ export class Jukebox {
   pause() {
     if (!this.now) return
     this.paused = !this.paused
+    if (this.quiet) return this.hum()
     if (this.old) {
       if (this.paused) {
         this.at = this.base.status().phase
@@ -130,7 +150,8 @@ export class Jukebox {
   private watch() {
     const w = this.old ? this.base.manifest.worlds[this.now!.id.slice(5)] : null
     const c = this.after.bank?.current?.cue
-    const length = w ? w.loopFrames / this.base.manifest.sampleRate : c ? c.loopEnd / 48000 : 0
+    const q = this.quiet ? this.third?.bank?.manifest.audio.music[this.now!.id.slice(7)] : null
+    const length = q ? q.loopEnd / 48000 : w ? w.loopFrames / this.base.manifest.sampleRate : c ? c.loopEnd / 48000 : 0
     const mine = this.ticket
     let left = length
     const step = () => {

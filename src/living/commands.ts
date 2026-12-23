@@ -22,7 +22,7 @@ import type { Life } from './types.ts'
 
 export type Act =
   | 'on' | 'moves' | 'slow' | 'ack' | 'card' | 'mark' | 'unmark' | 'heat' | 'best' | 'shot' | 'enter' | 'skip' | 'replay' | 'onward' | 'note' | 'relax'
-  | 'talk' | 'use' | 'follow' | 'prize' | 'pass' // prettier-ignore
+  | 'talk' | 'use' | 'follow' | 'prize' | 'pass' | 'seen' // prettier-ignore
 export interface LivingCommand { type: 'af'; do: 'living'; act: Act; id?: string; n?: number; x?: number; y?: number; text?: string } // prettier-ignore
 
 const no = (why: string): Result => ({ ok: false, why })
@@ -62,6 +62,10 @@ export function applyLiving(G: GameState, cmd: LivingCommand, C: Content): Resul
     case 'slow':
       k.slow = n === 1
       return quiet(`slow/${n}`)
+    case 'seen':
+      if (!/^cinema\.[\w.]{1,40}$/.test(id)) return no('Unknown scene.')
+      put(k.scenes, id, 64)
+      return quiet(`seen/${id}`)
     case 'ack':
       k.queue = k.queue.filter((v) => v !== id)
       return quiet(`ack/${id}`)

@@ -74,6 +74,8 @@ export interface Hooks {
   /** A reason that blocks an original command, or an empty string. */
   refuse(G: GameState, type: string): string
   echoless(G: GameState): boolean
+  /** After a guardian fight was put back to its checkpoint. */
+  retried?(S: S): void
   ended(G: GameState, how: 'settle' | 'retire' | 'finish'): void
 }
 export type { InputFrame, Player }
