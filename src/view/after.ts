@@ -39,6 +39,7 @@ import { LivingView } from './living.ts'
 import { figure, heroSets, put } from './hero.ts'
 import { FreeView } from './unbound.ts'
 import type { View } from './scene.ts'
+import { painted } from './painted.ts'
 import { Traces, WET } from './traces.ts'
 
 /** World units per model pixel. It gives every supplied figure the height of the original courier. */
@@ -1697,7 +1698,7 @@ export class AfterView {
     }
     const id = c.dataset.actor!
     const extra = id.startsWith('boss_')
-    const dir = extra ? `painted/afterfall/${id}/` : `painted/actors/${id}/`
+    const dir = painted(`${extra ? 'afterfall' : 'actors'}/${id}/`)
     const g = c.getContext('2d')!
     const s = this.stage[id]
     if (!s) {

@@ -54,6 +54,7 @@
       "../public/painted/actors": "media/painted/actors",
       "../public/painted/portraits": "media/painted/portraits",
       "../public/painted/sharp": "media/painted/sharp",
+      "../public/painted/clean": "media/painted/clean",
       "../public/painted/afterfall": "media/painted/afterfall",
       "packed/afterfall-audio": "media/afterfall/audio",
       "../public/afterfall/cinema": "media/afterfall/cinema",

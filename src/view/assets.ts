@@ -4,6 +4,7 @@ import { freeTex, makeTex, type Tex } from './batch.ts'
 import { fetchTwice } from './fetch.ts'
 import { makeKit } from './kit.ts'
 import { BORROW } from './looks.ts'
+import { painted } from './painted.ts'
 
 export type Rect = [number, number, number, number]
 export interface FrameDef { page: number; rect: Rect; pivot: [number, number]; sockets?: Record<string, [number, number]> } // prettier-ignore
@@ -70,7 +71,7 @@ export class Assets {
   }
   async data<T>(path: string): Promise<T> {
     if (!this.json.has(path)) {
-      const r = await fetchTwice(this.base + (path.startsWith('actors/') ? 'painted/' : '') + path)
+      const r = await fetchTwice(this.base + (path.startsWith('actors/') ? painted(path) : path))
       if (!r.ok) throw new Error(`${path} (${r.status})`)
       this.json.set(path, await r.json())
     }
@@ -118,7 +119,7 @@ export class Assets {
     const me = e
     me.job = (async () => {
       try {
-        const r = await fetchTwice(this.base + (path.startsWith('actors/') ? 'painted/' : '') + path)
+        const r = await fetchTwice(this.base + (path.startsWith('actors/') ? painted(path) : path))
         if (!r.ok) throw new Error(String(r.status))
         const blob = await r.blob()
         const opt: ImageBitmapOptions = { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }

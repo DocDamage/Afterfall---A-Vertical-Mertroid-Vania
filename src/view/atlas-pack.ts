@@ -1,5 +1,6 @@
 /* Painted cast */
 import { fetchTwice } from './fetch.ts'
+import { painted } from './painted.ts'
 export interface Order { base: string; rig: string; clips: string[]; scale: number; /** Leaves room around every drawing, so smaller copies of the picture never mix neighbours. */ mips?: boolean } // prettier-ignore
 /** One trimmed drawing. `at` is its place in the packed picture, `off` its place in the original cell from 0 to 1. */
 export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]>; /** World size of the full cell, for sets whose drawings were fitted one by one. */ size?: number; /** Empty packed pixels around the drawing that are drawn with it, for a soft edge. */ rim?: number } // prettier-ignore
@@ -29,7 +30,7 @@ export const folder = (rig: string) =>
       ? `painted/sharp/living/${rig.slice(7)}`
       : rig.startsWith('ub:')
         ? `unbound/sets/${rig.slice(3)}`
-        : `${['objects', 'signals'].includes(rig) ? 'afterfall/motion' : 'painted/afterfall'}/${rig}`
+        : `${['objects', 'signals'].includes(rig) ? `afterfall/motion/${rig}` : painted(`afterfall/${rig}`)}`
 
 /**
  * Cuts the empty margins from the drawings of some clips and packs what remains into one small picture. The supplied

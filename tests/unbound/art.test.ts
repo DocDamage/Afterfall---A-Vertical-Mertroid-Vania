@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { folder } from '../../src/view/atlas-pack.ts'
+import { CLEAN, painted } from '../../src/view/painted.ts'
 import { IDLE, OLD_FIGURES } from '../../tools/idle.mjs'
 
 /**
@@ -30,6 +31,19 @@ describe('every figure comes from the painted art', () => {
       for (const p of rig.pages) expect(existsSync(`public/painted/actors/${id}/${p}`), `${id}/${p}`).toBe(true)
     }
   })
+  it('prefers the finished copy of a painted sheet, and every copy is there with the same cells', () => {
+    expect(painted('actors/courier/rig.json')).toBe('painted/actors/courier/rig.json')
+    expect(painted('actors/greed/page-0.webp')).toBe('painted/clean/actors/greed/page-0.webp')
+    expect(folder('event_ghost')).toBe('painted/clean/afterfall/event_ghost')
+    for (const [k, ids] of Object.entries(CLEAN)) {
+      expect(readdirSync(`public/painted/clean/${k}`).sort()).toEqual([...ids].sort())
+      for (const id of ids) {
+        const rig = json<Rig>(`${painted(`${k}/${id}`)}/rig.json`)
+        expect(rig).toEqual(json<Rig>(`painted/${k}/${id}/rig.json`))
+        for (const p of rig.pages) expect(existsSync(`public/${painted(`${k}/${id}/${p}`)}`), `${id}/${p}`).toBe(true)
+      }
+    }
+  })
   it('never names an old figure in the source', () => {
     for (const [f, text] of src)
       for (const m of text.matchAll(/['"`/](actors\/|(?:afterfall|living)\/motion\/|afterfall\/portraits\/|iri_)[^'"`\s]*/g)) {
@@ -43,7 +57,7 @@ describe('every figure comes from the painted art', () => {
       }
     // The loader itself adds the painted folder to every actor, for the data and for the pictures.
     const loader = src.find(([f]) => f === 'src/view/assets.ts')![1]
-    expect(loader.match(/path\.startsWith\('actors\/'\) \? 'painted\/' : ''/g)).toHaveLength(2)
+    expect(loader.match(/path\.startsWith\('actors\/'\) \? painted\(path\) : path/g)).toHaveLength(2)
   }) // prettier-ignore
   it('draws no person and no moth from the older object sheet', () => {
     const view = src.filter(([f]) => /^src\/view\/living/.test(f)).map(([, t]) => t).join('\n')
