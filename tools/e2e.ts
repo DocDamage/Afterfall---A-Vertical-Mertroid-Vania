@@ -723,7 +723,9 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.until(`app.audio.audio?.context.state === 'running'`, 'the audio device', 20000)
     // The title has a score of its own since the Living World.
     await t.until(`app.audio.living?.now === 'title'`, 'the title music', 30000)
-    t.ok((await t.ev<number>(`level(1500)`)) > 0.005, 'the title is audible')
+    let loud = 0
+    for (let i = 0; i < 8 && loud <= 0.005; i++) loud = await t.ev<number>(`level(1000)`)
+    t.ok(loud > 0.005, 'the title is audible')
     await t.ev(`app.apply({...app.settings, mute: true})`)
     await t.page.waitForTimeout(500)
     t.ok((await t.ev<number>(`level(500)`)) < 0.002, 'mute is silent')

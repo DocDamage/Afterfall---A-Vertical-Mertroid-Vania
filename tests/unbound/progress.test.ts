@@ -172,6 +172,7 @@ describe('home', () => {
       L.R.hold = 0
     }
     expect(L.vault.visits).toBe(14)
+    expect(L.ub.weather).toBe((L.R.seed + 14) % 4)
     expect([...L.vault.loot].sort((a, b) => a - b)).toEqual(range(12))
     expect(L.vault.visitors).toBe(511)
     L.visit('ub.home').go(5)

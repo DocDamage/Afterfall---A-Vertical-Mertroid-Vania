@@ -15,7 +15,7 @@ import { command } from './commands.ts'
 import { convert, mourn, stepCreature, stung, wards } from './foes.ts'
 import { crown, stepGuardian, wearPart } from './guardians.ts'
 import { isOwnMode, ownEntered, ownFell, ownTransit, stepModes } from './modes.ts'
-import { batter, begin as arrive, fallen, follow, mine, stepPlaces, touch } from './places.ts'
+import { batter, begin as arrive, fallen, follow, mine, stepPlaces, touch, weatherOf } from './places.ts'
 import { FAMILY, isOwn, isRelic, newPost, newVault, on, OPEN, practice, tell } from './state.ts'
 import { stepTravel, stopTravel, travelKeys } from './travel.ts'
 
@@ -34,7 +34,7 @@ export const unbound: Hooks = {
     const m = R.af!.ch?.practice ? 'practice' : R.af!.ch?.mode
     if (!k.on || (m && !OPEN.includes(m))) return
     R.af!.ub = newPost()
-    R.af!.ub.weather = (R.seed + k.visits) % 4
+    R.af!.ub.weather = weatherOf(R.seed, k.visits)
     R.af!.ub.st = 100 + 5 * k.routes.length
     const own = (w: string) => isRelic(w) && (m === 'practice' || k.keys.includes(FAMILY.indexOf(w)))
     const s = R.af!.s

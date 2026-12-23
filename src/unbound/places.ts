@@ -285,12 +285,15 @@ export function gain(S: S, k: Vault, id: number) {
   discover(S, k, `relic:${id}`)
 }
 
-/** The courier's own room. Every visit brings one guest and one gift. */
+/** Weather from 0 to 3: 1 is wind, 2 is falling ash, the others are still air. It turns with every descent and every visit home. */
+export const weatherOf = (seed: number, visits: number) => (seed + visits) % 4
+/** The courier's own room. Every visit brings one guest, one gift and other weather. */
 export function home(S: S): boolean {
-  const { k } = on(S)!
+  const { k, a } = on(S)!
   if (!visit(S, 'ub.home')) return false
   if (practice(S)) return true
   k.visits++
+  a.weather = weatherOf(S.R.seed, k.visits)
   k.visitors |= 1 << (k.visits % 9)
   const gift = (k.visits * 5 + 1) % 12
   if (put(k.loot, gift)) discover(S, k, `decor:${gift}`)

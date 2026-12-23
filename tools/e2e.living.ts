@@ -244,7 +244,10 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
     await t.open()
     await t.key('ArrowDown')
     await t.until(`app.audio.living?.ready && app.audio.living.now === 'title'`, 'the new title music', 30000)
-    t.ok((await t.ev<number>(`level(1200)`)) > 0.004, 'the title is audible')
+    // The score fades in, and a busy machine decodes it late. It has eight seconds to be heard.
+    let loud = 0
+    for (let i = 0; i < 8 && loud <= 0.004; i++) loud = await t.ev<number>(`level(1000)`)
+    t.ok(loud > 0.004, 'the title is audible')
     const mute = await t.ev<string[]>(`(async () => {
       const a = app.audio.living, bad = []
       for (const id of Object.keys(a.bank.manifest.audio.effects)) {

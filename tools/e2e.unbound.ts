@@ -87,6 +87,10 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
     await own(t, rich())
     await t.ev(`app.after.startDrill({ kind: 'training', id: 'training' })`)
     await t.until(`app.where === 'drill' && app.view.ready(app.G)`, 'the practice hall', 30000)
+    await t.until(
+      `!app.nav.open && app.phase === 'playing' && !app.G.run.hold && app.G.run.act > 60`,
+      'control over Iri',
+    )
     const quiet = [1, 5, 8, 9]
     const began: number[] = []
     await t.ev(`(() => {
@@ -109,9 +113,8 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
         [m, !quiet.includes(m)] as const,
       )
       if (m === 2 || m === 7) await t.page.keyboard.down('KeyD')
-      await t.page.keyboard.press('KeyI', { delay: 60 })
       // A few need a creature, a wall or a weapon stroke. Those say so when it is missing.
-      await t.until(`moved.some((x) => x === 'ub.move:${m}' || x.startsWith('ub.travel.no'))`, `an answer to technique ${m}`, 5000) // prettier-ignore
+      await t.tap('KeyI', `moved.some((x) => x === 'ub.move:${m}' || x.startsWith('ub.travel.no'))`, `an answer to technique ${m}`, 5000) // prettier-ignore
       if (await t.ev(`moved.includes('ub.move:${m}')`)) began.push(m)
       if (m === 2 || m === 7) await t.page.keyboard.up('KeyD')
       await t.page.waitForTimeout(500)

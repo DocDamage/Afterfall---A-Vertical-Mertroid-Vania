@@ -78,6 +78,8 @@ describe('every figure comes from the painted art', () => {
     }
     for (const f of ['painted/actors/courier/rig.json', 'painted/afterfall/npc_ash/rig.json', 'painted/sharp/living/iri_quiet/rig.json', 'afterfall/motion/objects/rig.json', 'living/motion/wonder/rig.json', 'unbound/sets/hero/rig.json'])
       expect(IDLE.test(f), f).toBe(false)
+    // A finished web build, when there is one, holds none of them either.
+    if (existsSync('dist')) expect((readdirSync('dist', { recursive: true }) as string[]).filter((f) => /\.\w+$/.test(f) && OLD_FIGURES.test(f.replaceAll('\\', '/')))).toEqual([])
     const media = Object.keys((JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')) as { bundle: { resources: Record<string, string> } }).bundle.resources)
     for (const f of media) expect(OLD_FIGURES.test(`${f.replace('../public/', '')}/`), f).toBe(false)
   }) // prettier-ignore

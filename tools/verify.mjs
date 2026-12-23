@@ -46,6 +46,7 @@ await Promise.all([
   run('new recordings', ['tools/after-witness.ts', '--check']),
   run('living recordings', ['tools/living-witness.ts', '--check']),
   run('random play', ['tools/after-fuzz.ts', release ? '900' : '300']),
+  run('unbound play', ['tools/unbound-fuzz.ts', 'all', release ? '7' : '1']),
   run('texts', ['tools/strings.ts']),
 ])
 const built =
