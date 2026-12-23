@@ -17,6 +17,10 @@ export class Debris {
       this.lib = lib
       this.world = new lib.World({ x: 0, y: -30 })
       this.world.timestep = 1 / 60
+      // The first step of touching bodies translates the whole solver and takes about 50 ms. It happens here, unseen.
+      this.burst(0, 0, 1, 8)
+      for (let i = 0; i < 12; i++) this.world.step()
+      this.clear()
     } catch {
       // Rubble is decoration. Play continues without it.
       this.lib = null

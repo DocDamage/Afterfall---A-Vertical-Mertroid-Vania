@@ -45,8 +45,8 @@ async function sheet(id) {
         q.push(i)
       }
     }
-    for (let x = 0; x < W; x++) (visit(x), visit(x + W * (H - 1)))
-    for (let y = 0; y < H; y++) (visit(y * W), visit(y * W + W - 1))
+    for (let x = 0; x < W; x++) for (const i of [x, x + W * (H - 1)]) visit(i)
+    for (let y = 0; y < H; y++) for (const i of [y * W, y * W + W - 1]) visit(i)
     for (let j = 0; j < q.length; j++) for (const d of [1, -1, W, -W]) visit(q[j] + d)
     for (let i = 0; i < A.length; i++) if (!seen[i] && orig[i] > 225) A[i] = p[i * 4 + 3] = 255
   }
@@ -119,7 +119,10 @@ function owners({ A, W, H, cells }) {
       const own = new Int8Array(W * H).fill(-1)
       const rings = [[]]
       seeds.forEach((k, f) => {
-        for (const i of list[k]) ((own[i] = f), rings[0].push(i))
+        for (const i of list[k]) {
+          own[i] = f
+          rings[0].push(i)
+        }
       })
       for (let d = 0; d < rings.length; d++)
         for (const i of rings[d] ?? []) {
@@ -148,7 +151,7 @@ for (const id of SHEETS) {
     console.log(id, 'figures touch and were left as supplied')
     continue
   }
-  const { A, W, H, cells } = s
+  const { A, W, cells } = s
   for (let n = 0; n < 12; n++) {
     const [x0, y0, x1, y1] = cells[n]
     const meta = await sharp(`../Unbound/cuts/${id}/${n}.png`).metadata()

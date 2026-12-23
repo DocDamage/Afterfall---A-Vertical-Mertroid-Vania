@@ -1,13 +1,17 @@
 /**
  * Measures live play on this computer.
- *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living]
+ *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living | --unbound]
  * With --living the recordings of the Living World are used, with its places, moth, effects and music.
+ * With --unbound every circle is fought through with new weapons, techniques, powers and creatures, and each guardian once.
  * Recorded routes run at normal speed through the real loop. The report keeps the worst frames instead of averaging them away.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
 import { openTrace, type Trace } from '../src/input/trace.ts'
 import { livingContent } from '../src/living/registry.ts'
+import type { GameState } from '../src/sim/types.ts'
+import { FAMILY } from '../src/unbound/state.ts'
+import { B, free, ord, routeStart } from '../tests/unbound/util.ts'
 import { C, Lane, launch, trace } from './lane.ts'
 import { JOBS } from './living-witness.ts'
 import { jobs } from './witness.ts'
@@ -19,8 +23,34 @@ const quality = opt('--quality', 'medium')
 const [width, height] = opt('--size', '1920x1080').split('x').map(Number) as [number, number]
 const only = opt('--only', '')
 const living = args.includes('--living')
+const unbound = args.includes('--unbound')
 const L = living ? livingContent() : C
+const CIRCLES = ['limbo', 'lust', 'gluttony', 'greed', 'wrath', 'heresy', 'violence', 'fraud', 'treachery']
 const rec = (id: string): Trace => living ? JSON.parse(readFileSync(new URL(`./fixtures/living/${id}.json`, import.meta.url), 'utf8')) as Trace : trace(id) // prettier-ignore
+/** A fight with pressed buttons that never repeats itself for long: strings, charges, exchanges, techniques and powers. */
+function brawl(c: number, boss: boolean): { state: GameState; items: Trace['items'] } {
+  const w = 12 + ((c * 2 + (boss ? 1 : 0)) % 12)
+  const s = free(ord(`${CIRCLES[c]}.${boss ? 'boss' : 'lesson'}`), { weapon: FAMILY[w]!, reserve: FAMILY[c]! })
+  s.R.foes = []
+  if (!boss) {
+    s.stand(0, 0)
+    s.R.foes = [0, 1, 2, 3, 4, 5].map((i) => s.creature((c * 8 + i) % 72, [-3, -2, 2, 3, 4, -4][i]!))
+  }
+  // Invented creatures have high numbers. A file cannot hold a list with holes, so the list is filled up to them.
+  for (const m of Object.values(s.R.rooms)) while (m.spawn.length < 99) m.spawn.push(0)
+  let r = 7 + c * 31 + (boss ? 5 : 0)
+  const next = () => (r = (r * 48271) % 2147483647) / 2147483647
+  const acts = [32, 32, 32, B.heavy, B.heavy, B.art, B.travel, B.cycle, B.power, B.overdrive, B.finish, 64, 16]
+  const items: [number, number][] = []
+  for (let n = 0; n < 9 * 120;) {
+    const way = next() < 0.5 ? 1 : 2
+    const act = acts[Math.floor(next() * acts.length)]!
+    const long = act === B.heavy && next() < 0.4 ? 80 : 6
+    items.push([act | (next() < 0.4 ? way : 0), long], [next() < 0.7 ? way : 0, 14])
+    n += long + 14
+  }
+  return { state: s.G, items }
+}
 interface Sample { dt: number; cpu: number; sim: number; draw: number; draws: number; quads: number; mib: number; foes: number; shots: number; voices: number; at: string } // prettier-ignore
 
 const { browser, close, url } = await launch(
@@ -78,19 +108,37 @@ await t.page.evaluate(() => {
   requestAnimationFrame(loop)
 })
 const all: (Sample & { leg: string })[] = []
-const legs = (living ? JOBS.filter((j) => !j.plain) : jobs()).map((j) => j.id).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
+const legs = (unbound ? CIRCLES.flatMap((n, c) => [`${n}.fight`, `${n}.guardian`, ...(c < 9 ? [`${n}.route`] : [])]) : (living ? JOBS.filter((j) => !j.plain) : jobs()).map((j) => j.id)).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
 const end = Date.now() + minutes * 60000
 let i = 0
 let pauses = 0
 while (Date.now() < end) {
   const id = legs[i++ % legs.length]!
-  await t.load(openTrace(L, rec(id)), false)
-  await t.auto(rec(id), 0, 100)
+  if (unbound) {
+    const [name, kind] = id.split('.') as [string, string]
+    const c = CIRCLES.indexOf(name)
+    const own = kind === 'route' ? { state: routeStart(c), items: (JSON.parse(readFileSync(new URL(`../tests/unbound/routes/${c}.json`, import.meta.url), 'utf8')) as Trace).items } : brawl(c, kind === 'guardian') // prettier-ignore
+    await t.load(own.state, false)
+    await t.auto({ items: own.items } as Trace, 0, 100)
+    // Nobody falls before the time is over, so that every leg stays a fight.
+    if (kind !== 'route')
+      await t.ev(`(window.keep = setInterval(() => {
+        const R = app.G.run
+        if (!R || R.over) return
+        R.hp = Math.max(R.hp, 6)
+        R.soul = Math.max(R.soul, 80)
+        for (const f of R.foes) f.hp = Math.max(f.hp, f.max * 0.6)
+        if (R.boss) R.boss.hp = Math.max(R.boss.hp, R.boss.max * 0.4)
+      }, 100))`)
+  } else {
+    await t.load(openTrace(L, rec(id)), false)
+    await t.auto(rec(id), 0, 100)
+  }
   await t.page.waitForFunction(`left() === 0 || app.phase !== 'playing' || Date.now() > ${end}`, undefined, {
     timeout: 120000,
     polling: 200,
   })
-  await t.ev(`stopAuto()`)
+  await t.ev(`(stopAuto(), clearInterval(window.keep))`)
   all.push(...(await t.ev<Sample[]>(`samples.splice(0)`)).map((s) => ({ ...s, leg: id })))
   await t.until(`!app.busy`, 'the last save')
 }
@@ -107,6 +155,8 @@ const pct = (k: keyof Sample, p: number) => {
 }
 const row = (n: string, k: keyof Sample, d = 1) =>
   `| ${n} | ${[0.5, 0.95, 0.99, 1].map((p) => pct(k, p).toFixed(d)).join(' | ')} |`
+/** Textures that arrived since three frames before. */
+const grown = (s: Sample) => s.mib - (all[Math.max(0, all.indexOf(s as (typeof all)[number]) - 3)]?.mib ?? s.mib)
 const slow = [...all].sort((a, b) => b.dt - a.dt).slice(0, 12)
 const text = `# Performance capture
 
@@ -128,9 +178,11 @@ ${row('Enemies', 'foes', 0)}
 ${row('Projectiles', 'shots', 0)}
 ${row('Voices', 'voices', 0)}
 
-Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} (processor ${s.cpu.toFixed(1)} ms)`).join('; ')}
+The measuring browser keeps a copy of every download for its inspector. Four music stems of up to 19 MB then stop the page for 30 to 40 ms each. The same files in an Edge without inspector cause no long frame (measured 2026-12-23, 12 of 12 rounds at 17 to 19 ms).
+
+Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} (processor ${s.cpu.toFixed(1)} ms, textures ${grown(s) >= 0 ? '+' : ''}${grown(s).toFixed(0)} MiB)`).join('; ')}
 `
 mkdirSync('reports', { recursive: true })
-writeFileSync(`reports/performance-${living ? 'living-' : ''}${quality}.md`, text)
+writeFileSync(`reports/performance-${unbound ? 'unbound-' : living ? 'living-' : ''}${quality}.md`, text)
 console.log(text)
 if (t.problems.length) console.log([...new Set(t.problems)].join('\n'))
