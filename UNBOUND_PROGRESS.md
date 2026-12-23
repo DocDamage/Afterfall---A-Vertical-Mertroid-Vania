@@ -7,6 +7,8 @@ Newest entry first. The checklist with the state of every item is `UNBOUND_IMPLE
 - Compared the package's documents with the game once more. Four gaps were found and closed: playback of practice inputs with a list of blows, the twelve creatures of the Afterfall chapter in normal play, visible weather that also turns with a visit home, and old figure files that were still lying in the web build.
 - Tests added for hunters, legends, all nine controls on keyboard and simulated controller, playback and annex creatures.
 - Media lock renewed: 2,435 files. Windows installer built.
+- The complete release check passed in one run: 18 of 18.
+- The wish for a far deeper, seamless descent with more platforming is written down in `docs/DEPTH_PLAN.md`. Nothing of it is built.
 - Reports written: `UNBOUND_REPORT.md`, `docs/CHARACTER_ART.md`, `docs/PERFORMANCE.md`.
 
 ## 22 to 23 December 2026: art, sound and speed

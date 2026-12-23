@@ -80,4 +80,4 @@ Names like `arms` are files `tests/unbound/<name>.test.ts`. A lane is one part o
 | R4 | Audit of every character path, automated guard, new preview sheets | request | tested, seen | `art` tests, `docs/CHARACTER_ART.md`, `docs/previews` |
 | V1 | Unit, integration, replay, save and browser tests | request | tested | `TEST_RESULTS.md` |
 | V2 | Performance measurement and captures | request | tested, seen | `docs/PERFORMANCE.md`, `docs/screenshots` |
-| V3 | Production build, desktop build, documentation, reports | request | built | `TEST_RESULTS.md`, `README.md` |
+| V3 | Production build, desktop build, documentation, reports | request | tested | `TEST_RESULTS.md`: the packaged program is played by `tools/desktop.ts` |

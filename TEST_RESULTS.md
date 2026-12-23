@@ -6,18 +6,18 @@ Taken on branch `unbound` with `node tools/verify.mjs --release`, which runs eve
 | Check | Result |
 |---|---|
 | Types, lint, formatting | clean |
-| `npm test` | @@UNIT@@ |
+| `npm test` | 1,069 of 1,069 pass in 46 files |
 | Recordings of 1.0.0, 1.1.0 and 1.2.0 | all end in their stored state |
 | `node tools/unbound-fuzz.ts all 7` and further seeds | no findings |
 | Random descents of Afterfall | 59 saves written and read |
 | `npm run validate`, `npm run strings` | no problem, 2,281 texts |
 | `npm run assets:release` | 2,435 files present, unchanged, with recorded origin |
-| Play test in the finished web build | @@E2E@@ |
-| `npm run soak` | @@SOAK@@ |
-| Packaged Windows program | @@DESK@@ |
+| Play test in the finished web build | 1,062 checks in 38 lanes, none failed |
+| `npm run soak` | 100 simulated and 10 displayed loops: memory, page nodes, listeners and textures stay level |
+| Packaged Windows program | 62 of 62 checks: first start, play, hard stop, closing, damaged save, a save of 1.0.0, expansion rooms |
 | `node tools/perf.ts --unbound --built` | 1920×1080, medium and high, Intel Iris Xe: median 16.7 ms, 99% within 17.0 ms, longest 33.5 ms |
 
-Faults of the tests themselves that were found on the way: three lanes pressed a key or listened too early on a busy computer, and the desktop test still expected the save format of 1.1.0. All four were corrected.
+Faults of the tests themselves that were found on the way: four lanes pressed a key or listened too early on a busy computer, one of them also accepted any result for a slash, and the desktop test still expected the save format of 1.1.0. All were corrected. The last complete run after that had no failure.
 
 Looked at by eye in the running game: every weapon stance, form, creature, guardian, technique, page, route and home, in `docs/previews` and `docs/screenshots`.
 
