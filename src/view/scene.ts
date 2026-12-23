@@ -19,7 +19,7 @@ import { AfterView } from './after.ts'
 import { geoOf, type Geo, type GeoPlat, type GeoProp } from '../world/geo.ts'
 import { bossPose, courierPose, foePose, type Pose } from './anim.ts'
 import { Assets, needs, type Quality, type Rect, type SceneDef, type Sheet } from './assets.ts'
-import { Batch, type Look, type Tex } from './batch.ts'
+import { Batch, type Look, type Tex, texOf } from './batch.ts'
 import { Debris } from './debris.ts'
 import { Effects } from './fx.ts'
 import { KIT, type KitName } from './kit.ts'
@@ -141,6 +141,9 @@ export class View {
   }
   private restore = () => {
     this.lost = false
+    const far = this.far
+    this.setScenery(1)
+    this.setScenery(far)
     this.after.reset()
     this.assets.reset()
     this.fx.clear()
@@ -162,6 +165,52 @@ export class View {
       this.assets.reset()
     }
     this.resize()
+  }
+  /**
+   * Resolution of the painted distance alone. Characters, enemies, warnings and platforms keep the full picture, so a slow
+   * computer gives up detail where nobody stands. Below full size the distance is drawn once into a smaller picture.
+   */
+  setScenery(k: number) {
+    this.far = k
+    if (k === 1) {
+      this.farTex?.map.dispose()
+      this.farTarget?.dispose()
+      this.farTex = this.farTarget = null
+    }
+  }
+  get scenery() {
+    return this.far
+  }
+  private far = 1
+  private farTarget: THREE.WebGLRenderTarget | null = null
+  private farTex: Tex | null = null
+  private farBatch: Batch | null = null
+  private readonly farScene = new THREE.Scene()
+  /** Draws the distance into its own smaller picture and lays that under everything else. */
+  private distance(draw: () => void) {
+    if (this.far === 1) return draw()
+    const front = this.b
+    if (!this.farBatch) {
+      this.farBatch = new Batch()
+      this.farScene.add(this.farBatch.mesh)
+      this.farScene.matrixAutoUpdate = false
+    }
+    const w = Math.max(1, Math.round(this.canvas.width * this.far))
+    const h = Math.max(1, Math.round(this.canvas.height * this.far))
+    this.farTarget ??= new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, stencilBuffer: false })
+    if (this.farTarget.width !== w || this.farTarget.height !== h) this.farTarget.setSize(w, h)
+    this.farTex ??= texOf(this.farTarget.texture, w, h)
+    const far = Object.assign(this.farTex, { w, h })
+    this.b = this.farBatch
+    this.b.begin()
+    draw()
+    this.b.end()
+    this.b = front
+    this.gl.setRenderTarget(this.farTarget)
+    this.gl.render(this.farScene, this.cam)
+    this.gl.setRenderTarget(null)
+    const { x, y } = this.cam.position
+    this.b.quad(far, 0, 0, w, h, x, y, this.vw, this.vh, { flipY: true })
   }
   /** Render scale from the performance governor. */
   setScale(k: number) {
@@ -193,7 +242,7 @@ export class View {
   get stats(): FrameStats {
     return {
       quads: this.b.quads,
-      draws: this.b.draws,
+      draws: this.b.draws + (this.far === 1 ? 0 : (this.farBatch?.draws ?? 0)),
       bytes: this.assets.bytes + this.after.packs.bytes,
       textures: this.assets.count + this.after.packs.count,
     }
@@ -623,14 +672,16 @@ export class View {
     const [top, bottom] = this.span(G)
     const along = Math.max(0, Math.min(1, (top - cy) / Math.max(20, top - bottom)))
     this.after.frame(S)
-    if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
-    this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL)
+    this.distance(() => {
+      if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
+      this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL)
+    })
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
     for (const n of seen) this.structure(S, n.g, n.s.ord)
     for (const n of seen) this.after.dress(S, n.g, n.s.ord)
     for (const n of seen) this.dressing(S, n.g, n.s.ord)
     for (const n of seen) this.dangers(S, n.g, n.s.ord)
-    this.after.free.dim(cx, cy)
+    this.after.free.dim(S, cx, cy)
 
     for (const f of R.foes) this.foe(S, f, alpha)
     if (R.boss) {
@@ -1710,7 +1761,8 @@ export class View {
     if (this.after.motes(world, cy, this.x)) return
     const m = MOTE[BORROW[world]?.kit ?? world]
     if (!m || this.o.calm) return
-    const n = { high: 160, medium: 80, low: 32 }[this.o.quality] * 0.45 * (this.o.particles / 100)
+    const n =
+      { high: 160, medium: 80, low: 32 }[this.o.quality] * 0.45 * (this.o.particles / 100) * (this.far < 0.5 ? 0.5 : 1)
     const { vw, vh } = this
     for (let i = 0; i < n; i++) {
       const depth = 0.4 + hash(i) * 0.7

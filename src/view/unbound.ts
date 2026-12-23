@@ -509,7 +509,7 @@ export class FreeView {
     if (!this.light(w, 0.1, q.x, q.y, 1.6, { rot: face < 0 ? rot - Math.PI : rot }, face)) v.clip('orb', q.t / 4, q.x, q.y, 1.1)
   } // prettier-ignore
   /** An ultimate darkens the room, gathers its light behind the courier and lets it go toward the enemies. */
-  private scene(S: S, q: Fx) {
+  private scene(S: S, q: Fx, back = false) {
     const { v } = this
     const j = this.w!.a.judge
     const t = 1 - q.t / q.n
@@ -519,19 +519,23 @@ export class FreeView {
     const size = lerp(6, 13, clamp((t - 0.2) / 0.5, 0, 1))
     const at = clamp(x + S.P.face * (t < 0.5 ? 0 : 3 * Math.min(1, (t - 0.5) * 5)), -8, 8)
     const a = t < 0.9 ? 1 : (1 - t) * 10
-    if (!this.light(row, t < 0.24 ? 0.05 : t < 0.5 ? 0.3 : t < 0.84 ? 0.6 : 0.9, at, y + 1.6, size, { a: 0.95 * a }, S.P.face)) v.kit('ring', x, y, size, size, { tint: AMBER, a: 0.8 * a })
+    if (back) {
+      if (!this.light(row, t < 0.24 ? 0.05 : t < 0.5 ? 0.3 : t < 0.84 ? 0.6 : 0.9, at, y + 1.6, size, { a: 0.95 * a }, S.P.face)) v.kit('ring', x, y, size, size, { tint: AMBER, a: 0.8 * a })
+      return
+    }
     for (const b of [54, 66, 78]) {
       const u = (q.n - q.t - b) / 24
       if (u > 0 && u < 1) v.kit('ring', x, y, 18 * u + 2, 18 * u + 2, { tint: IVORY, a: 0.7 * (1 - u), add: 0.4 })
     }
   } // prettier-ignore
-  /** The darkening lies behind the figures. */
-  dim(x: number, y: number) {
+  /** The darkening and the painted light lie behind the figures, so neither the courier nor a warning is ever covered. */
+  dim(S: S, x: number, y: number) {
     const j = this.w?.a.judge
     if (!j) return
     const k = Math.min(1, j.t / 18, (108 - j.t) / 14)
     const { v } = this
     v.fill(x - v.vw, y - v.vh, x + v.vw, y + v.vh, 0x080d18, (v.o.calm ? 0.35 : 0.62) * Math.max(0, k))
+    for (const q of this.w!.a.fx) if (q.k === 'judge') this.scene(S, q, true)
   }
 
   // Creatures

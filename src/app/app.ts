@@ -47,7 +47,8 @@ const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'deat
 /** Longest input recording that is kept in memory, well over an hour of busy play. */
 const RECORDED = 120000
 /** Expansion moments with a permanent result. */
-const KEPT = /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare)|ub\.(new|wall|solved|route|letter|home|mastered))\b/
+const KEPT =
+  /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare)|ub\.(new|wall|solved|route|letter|home|mastered))\b/
 const TALES: [number, string][] = [
   [0, ''],
   [120, 'The letter holds a single musical rest.'],
@@ -197,7 +198,8 @@ export class App {
   }
   /** Rules for a new descent. Seeded contests and saves with the living world switched off keep the earlier ones. */
   rules(mode = ''): Content {
-    if (this.unbound && this.main.af?.ub?.on && (!mode || mode === 'visit' || mode === 'drill' || OPEN.includes(mode))) return this.unbound
+    if (this.unbound && this.main.af?.ub?.on && (!mode || mode === 'visit' || mode === 'drill' || OPEN.includes(mode)))
+      return this.unbound
     const on = this.living && this.main.af?.lw?.on && (!mode || mode === 'visit' || OPEN_MODES.includes(mode))
     return (on ? this.living : this.full) ?? this.plain
   }
@@ -312,7 +314,15 @@ export class App {
     const on = this.packs.filter((p) => ids.includes(p.id))
     if (Object.values(this.sides).some((g) => g.run)) return 'Finish or abandon the open challenge first.'
     if (this.G.run) {
-      const C = (this.C === this.unbound ? unboundContent : this.C === this.living ? livingContent : this.C === this.full ? fullContent : baseContent)(on)
+      const C = (
+        this.C === this.unbound
+          ? unboundContent
+          : this.C === this.living
+            ? livingContent
+            : this.C === this.full
+              ? fullContent
+              : baseContent
+      )(on)
       const r = applyCommand(this.G, { type: 'rescan' }, C)
       if (!r.ok) return r.why
     }
@@ -425,6 +435,7 @@ export class App {
     this.sampler.glideToggle = s.glideToggle
     Object.assign(this.sampler, { dead: s.dead / 100, flipX: s.flipX, flipY: s.flipY, repeat: s.repeat })
     this.view?.setOptions(this.viewOptions())
+    this.rescale()
     this.audio.volumes(s)
     this.audio.pulse(s.living.heart)
     this.audio.rate = s.rate
@@ -679,7 +690,9 @@ export class App {
     // A second press while the first one is written changes nothing.
     if (this.retrying) return
     this.retrying = true
-    const r = await this.act(restart ? { type: 'phase', restart } : { type: 'phase' }).finally(() => (this.retrying = false))
+    const r = await this.act(restart ? { type: 'phase', restart } : { type: 'phase' }).finally(
+      () => (this.retrying = false),
+    )
     if (!r.ok) return
     this.readyKey = ''
     this.play(false)
@@ -1152,7 +1165,14 @@ export class App {
     } else if (this.good > this.patience && this.level < 2) this.level++
     else return
     this.poor = this.good = this.settled = 0
-    if (!this.settings.scale) this.view.setScale([0.7, 0.85, 1][this.level]!)
+    this.rescale()
+  }
+  /** A chosen or automatic resolution. With locked characters it only changes the painted distance. */
+  private rescale() {
+    const { scale, crisp } = this.settings
+    const k = scale ? scale / 100 : (crisp ? [0.4, 0.55, 1] : [0.7, 0.85, 1])[this.level]!
+    this.view?.setScale(crisp ? 1 : k)
+    this.view?.setScenery(crisp ? k : 1)
   }
   private avg = 16.7
   private poor = 0
@@ -1172,7 +1192,7 @@ export class App {
       `pos ${R.p.x.toFixed(2)}, ${(R.p.y - R.base).toFixed(2)}  vel ${R.p.vx.toFixed(1)}, ${R.p.vy.toFixed(1)}`,
       `support ${R.p.sup ?? 'none'}  gravity ${R.p.g}`,
       `foes ${R.foes.length}  shots ${R.shots.length}  boss ${R.boss ? `${R.boss.mode} ${R.boss.key}` : 'none'}`,
-      `cpu ${this.frameMs.toFixed(2)} ms  worst frame ${this.worst.toFixed(0)} ms  stalls ${this.stalls}  scale ${this.view.renderScale}`,
+      `cpu ${this.frameMs.toFixed(2)} ms  worst frame ${this.worst.toFixed(0)} ms  stalls ${this.stalls}  scale ${this.view.renderScale}  distance ${this.view.scenery}`,
       `quads ${s.quads}  batches ${s.draws}  art ${(s.bytes / 1048576).toFixed(0)} MiB in ${s.textures}`,
       `packs ${this.settings.packs.join(', ') || 'none'}`,
       `save ${this.store.stamp(this.slot)?.commit ?? 0}${this.busy ? ' writing' : ''}`,

@@ -39,6 +39,10 @@ export function makeTex(
   map.generateMipmaps = mips
   map.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter
   map.needsUpdate = true
+  return texOf(map, size?.[0] ?? source.width, size?.[1] ?? source.height)
+}
+/** Lets the batch draw any texture, for example a picture that was rendered a moment ago. */
+export function texOf(map: THREE.Texture, w: number, h: number): Tex {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
@@ -51,7 +55,7 @@ export function makeTex(
     blendSrc: THREE.OneFactor,
     blendDst: THREE.OneMinusSrcAlphaFactor,
   })
-  return { w: size?.[0] ?? source.width, h: size?.[1] ?? source.height, map, mat }
+  return { w, h, map, mat }
 }
 export function freeTex(t: Tex) {
   t.map.dispose()

@@ -42,6 +42,13 @@ const TIME = (ticks: number) => {
 const FORM_KEYS = ['pride', 'greed', 'wrath', 'envy', 'lust', 'gluttony', 'sloth', 'unbound'] as const
 
 /** Pages of the Unbound layer. They read the vault and send commands, and never change anything themselves. */
+/** Ticks of the rules as seconds for people. */
+const sec = (t: number) => `${(t / 120).toFixed(2)} s`
+const plain = (x: string) =>
+  x
+    .replace(/(\d+) recovery ticks/g, (_, n) => `${sec(+n)} of recovery`)
+    .replace(/(\d+) ticks/g, (_, n) => `${+(+n / 120).toFixed(2)} s`)
+
 export class UnboundScreens {
   private readonly app: App
   constructor(app: App) {
@@ -89,7 +96,15 @@ export class UnboundScreens {
       this.nav.refresh()
     }
     return {
-      id, first, back: close, tab: (d) => go(at + d), scrub: (d) => (at >= 0 && !document.querySelector('#menu .screen:not([inert]) .scroll [data-key]') ? this.s.scroll(d) : false),
+      id, first, back: close, tab: (d) => go(at + d), scrub: (d) => {
+        const e = document.activeElement as HTMLElement | null
+        if (e?.dataset.pane !== undefined) {
+          const was = e.scrollTop
+          e.scrollTop += d * 110
+          return e.scrollTop !== was
+        }
+        return document.querySelector('#menu .screen:not([inert]) .scroll [data-key]') ? false : this.s.scroll(d)
+      },
       build: () => this.s.panel(title, 'wide', this.s.tabs(names, at, go), pages[at]!(), [...foot(), this.s.back(T.back, close)]),
     }
   } // prettier-ignore
@@ -99,7 +114,7 @@ export class UnboundScreens {
   private weaponLine(w: string) {
     const d = this.app.unbound!.weapons[w as 'scythe']
     const [a, b, c] = d.windActiveRecovery
-    return `Damage ${d.damage} · Reach ${d.reach} m · Timing ${a}/${b}/${c} ticks · ${d.super}`
+    return `Damage ${d.damage} · Reach ${d.reach} m · Strikes after ${sec(a)}, rests ${sec(b + c)} · ${d.super}`
   }
   arsenal(close: () => void): Screen {
     const { app } = this
@@ -156,7 +171,7 @@ export class UnboundScreens {
     const used = this.k.used[w] ?? 0
     return [
       h('div', { class: 'two' }, this.choose(mine, now, set),
-        h('div', { class: 'card arms' }, h('div', { class: 'row' }, this.arm(FAMILY.indexOf(w), 'icon', 192, 192), h('div', null, h('h3', null, weaponName(w)), h('p', { class: 'quiet' }, WEAPON[w] ?? ''), h('p', { class: 'brass' }, `Rank ${r}${next && !this.free ? ` · ${NUM(next.left)} hits to rank ${next.rank}` : ''}`))),
+        h('div', { class: 'card arms', tabindex: '0', 'data-key': 'pane', 'data-pane': '', 'data-column': '' }, h('div', { class: 'row' }, this.arm(FAMILY.indexOf(w), 'icon', 192, 192), h('div', null, h('h3', null, weaponName(w)), h('p', { class: 'quiet' }, WEAPON[w] ?? ''), h('p', { class: 'brass' }, `Rank ${r}${next && !this.free ? ` · ${NUM(next.left)} hits to rank ${next.rank}` : ''}`))),
           ...SLOTS.map((t, i) => {
             const open = r >= t.rank
             const done = Math.floor(used / 2 ** i) % 2 === 1
@@ -171,7 +186,7 @@ export class UnboundScreens {
     const found = this.k.pairs.length
     return [
       h('p', { class: 'quiet' }, ...this.app.hud.rich('Press {swap} while a string runs. Both weapons finish it together. Every pair of weapons has a finisher of its own.'), ` ${found} of 276 found.`),
-      h('div', { class: 'two' }, this.choose(mine, now, set), h('div', { class: 'card arms' }, h('h3', null, `${weaponName(w)} and…`), ...others.map((x) => {
+      h('div', { class: 'two' }, this.choose(mine, now, set), h('div', { class: 'card arms', tabindex: '0', 'data-key': 'pane', 'data-pane': '', 'data-column': '' }, h('h3', null, `${weaponName(w)} and…`), ...others.map((x) => {
         const p = pairOf(w, x)!
         const has = this.k.pairs.includes(p.id)
         const can = mine.includes(x)
@@ -201,7 +216,7 @@ export class UnboundScreens {
         const has = i === 7 ? formReady(k) || this.free : this.K.p.forms.includes(id as never)
         const j = D.forms.findIndex((x) => x.id === id)
         const b = this.btn({ key: `f-${id}`, label: has ? f.name : '???', on: this.K.form === id, note: has && i < 7 ? `Mastery ${Math.min(3, k.master[i] ?? 0)} of 3` : '', why: has ? undefined : i === 7 ? 'Asks for three marks in each of the seven forms.' : `Wakes with the letter of ${D.branches[j]?.name}.` }, () => void this.old({ do: 'form', id }, `${f.name} is ready`))
-        return has ? this.line(b, `${base ? `${base.advantage}. ${base.price}. ` : ''}${FORM_LINES[i]} Step: ${travel[f.travel]}. Finisher: ${f.finish}.`) : b
+        return has ? this.line(b, `${base ? `${plain(`${base.advantage}. ${base.price}`)}. ` : ''}${FORM_LINES[i]} Step: ${travel[f.travel]}. Finisher: ${f.finish}.`) : b
       })),
     ]
   } // prettier-ignore
@@ -389,7 +404,7 @@ export class UnboundScreens {
     const k = () => this.k
     const pages = [
       () => [h('p', { class: 'quiet' }, 'Practice happens in a copy. It lends every weapon, technique and power, and nothing of it is written.'), this.s.list(
-        this.line(this.btn({ key: 'ring', label: 'Dummies' }, () => drill('training', 'training')), 'One stands still, one strikes every 180 ticks and one floats.'),
+        this.line(this.btn({ key: 'ring', label: 'Dummies' }, () => drill('training', 'training')), 'One stands still, one strikes every one and a half seconds and one floats.'),
         this.btn({ key: 'boxes', label: 'Show collision shapes', on: app.debug }, () => { app.debug = !app.debug; if (!app.debug) app.hud.diag(''); this.nav.refresh() }),
         this.btn({ key: 'inputs', label: 'Show input history', on: app.inputs }, () => { app.inputs = !app.inputs; this.nav.refresh() }),
         h('h3', null, 'Lessons'), ...LESSONS.map((l) => h('p', { class: 'quiet' }, h('b', null, `${l.title}. `), ...app.hud.rich(l.text))),
@@ -484,7 +499,7 @@ export class UnboundScreens {
       const n = (a: number, b: number) => Object.keys(k.slain).filter((i) => Number(i) >= a && Number(i) <= b).length
       return [this.s.list(
         this.s.facts([['Relic weapons', `${k.keys.length} of 12`], ['Traversal techniques', `${k.moves.length} of 16`], ['Guardian powers', `${k.power.length} of 22`], ['Pair finishers', `${k.pairs.length} of 276`], ['Hidden routes', `${k.routes.length} of 11`], ['Crests', `${n(78, 95)} of 18`], ['Hunters', `${n(96, 104)} of 9`], ['Legends', `${n(105, 113)} of 9`], ['Gifts', `${k.loot.length} of 12`], ['Letters', k.clears ? `Delivered ${k.clears}×` : `${k.stage} of 88`]]),
-        h('h3', null, 'What they do'), h('p', { class: 'quiet' }, `Strength ${maxStrength(k)}. It returns ${2 * n(78, 95)}% faster. Powers cost ${powerCost(k)} Soul, form finishers ${finishCost(k)}.`),
+        h('h3', null, 'What they do'), h('p', { class: 'quiet' }, `Strength ${maxStrength(k)}.${n(78, 95) ? ` It returns ${2 * n(78, 95)}% faster.` : ''} Powers cost ${powerCost(k)} Soul, form finishers ${finishCost(k)}.`),
         h('h3', null, 'Newest finds'), ...(k.finds.length ? k.finds.slice(0, 12).map((f) => h('p', { class: 'quiet' }, this.findName(f))) : [h('p', { class: 'quiet' }, 'Nothing yet. The first inscription waits beside the lessons of Limbo.')]),
       )]
     }
@@ -566,7 +581,7 @@ export class UnboundScreens {
     return [
       k ? this.line(this.btn({ key: 'u-on', label: 'Unbound', on: k.on, note: k.on ? 'On' : 'Off' }, () => void app.free.set({ act: 'on', n: k.on ? 0 : 1 }).then(() => this.nav.refresh())), 'Holds for the next descent. A running one keeps its rules. Changes at once.') : null,
       flag('coach', 'Lessons and technique names', 'Every lesson appears once. Names appear until a technique has landed.'),
-      flag('crisp', 'Lock character quality', 'Characters stay at full painted detail at every quality level.'),
+      flag('crisp', 'Lock character quality', 'Characters, enemies and warnings always stay at full painted detail. Resolution then only changes the painted distance.'),
       this.btn({ key: 'u-again', label: 'Bring its usual controls back' }, () => { const d = defaults().game; for (const a of own) s.game[a] = d[a]; change() }),
       h('h3', null, 'Lessons'), ...LESSONS.map((l) => h('p', { class: 'quiet' }, h('b', null, `${l.title}. `), ...app.hud.rich(l.text))),
     ]

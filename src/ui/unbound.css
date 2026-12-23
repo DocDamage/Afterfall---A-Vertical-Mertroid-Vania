@@ -3,6 +3,10 @@
   gap: 2px;
   align-content: start;
 }
+.card.arms:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
 .icon {
   width: 132px;
   height: 132px;

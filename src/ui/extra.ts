@@ -8,6 +8,7 @@ import type { GameState } from '../sim/types.ts'
 import { bosses, travel } from '../unbound/kit/content.mjs'
 import { costOf } from '../unbound/travel.ts'
 import { maxStrength, powerCost } from '../unbound/state.ts'
+import { isMode } from '../unbound/list.ts'
 import { h } from './dom.ts'
 import { tr } from './locale.ts'
 
@@ -248,7 +249,7 @@ export class Extra {
       return
     }
     const ticks = R.act - ch.start
-    const name = ch.practice ? 'Practice' : MODE[ch.mode]!.title
+    const name = ch.practice ? 'Practice' : isMode(ch.mode) ? MODE[ch.mode]!.name : MODE[ch.mode]!.title
     const style = ch.mode === 'style'
     const main = style ? clockText(Math.max(0, ARENA_TICKS - ch.clock) / 0.12) : s.timer || ['ascent', 'rush', 'daily'].includes(ch.mode) ? clockText(ticks / 0.12) : '' // prettier-ignore
     const more = style
@@ -259,7 +260,9 @@ export class Extra {
           : ''
         : ch.mode === 'infinite'
           ? `Loop ${ch.arena + 1}`
-          : ''
+          : ch.mode === 'letters' || ch.mode === 'eclipse'
+            ? `${Math.min(88, ch.start + R.ord + 1)} of 88`
+            : ''
     const wall = s.timer && by.wall ? `with pauses ${clockText(by.wall.ms)}${by.wall.marks ? ` · resumed ${by.wall.marks}×` : ''}` : '' // prettier-ignore
     const g = s.ghost && by.ghost?.run ? by.ghost.run : null
     const ahead = g ? Math.round(R.deep0 - R.low - (g.deep0 - g.low)) : 0

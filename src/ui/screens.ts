@@ -904,7 +904,7 @@ export class Screens {
       () => [
         pick('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Warnings and collision edges are identical at every level'),
         pick('fps', 'Frame rate', [[0, 'Display rate'], [60, '60'], [30, '30']]), pick('fullscreen', 'Fullscreen', onOff, 'F11 also switches at any time'),
-        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), pick('crisp', 'Lock character quality', onOff, 'Characters stay at full painted detail at every quality level. Automatic resolution then leaves the picture alone and thins the scenery instead'), slider('hud', 'Display size', 80, 160),
+        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), pick('crisp', 'Lock character quality', onOff, 'Characters, enemies and warnings always stay at full painted detail. Resolution and its automatic mode then only change the painted distance'), slider('hud', 'Display size', 80, 160),
         slider('parallax', 'Background depth'), slider('particles', 'Particles'),
         ...(more ? [pick('timer', 'Speedrun timer', onOff, 'Active time, pauses and splits during a challenge'), pick('ghost', 'Best attempt as a ghost', onOff, 'Only in challenges that you have finished before')] : []),
         pick('locale', 'Text', [['en', 'English'], ['pseudo', 'Test: long text'], ['mirror', 'Test: right to left']], 'The two tests show how translations will fit'),
