@@ -398,6 +398,10 @@ export class UnboundScreens {
         const has = beaten(app.main).includes(i)
         return this.btn({ key: `b-${i}`, label: has || this.known(i) ? b.name : '???', note: has && k().parts[i] ? `Parts ${[1, 2, 4].filter((n) => (k().parts[i]! & n) > 0).length} of 3` : '', why: has ? undefined : 'Win once first.' }, () => this.nav.push(this.phases(i)))
       }))],
+      () => [h('p', { class: 'quiet' }, 'Every creature you have met can be called into the ring. It fights back, and it returns when it falls.'), this.s.list(...SPECIES.map((s, i) => {
+        const has = k().met.includes(i) || (k().slain[i] ?? 0) > 0
+        return this.btn({ key: `f-${i}`, label: has ? speciesName(i) : '???', note: s.rank ? RANK_NAME[s.rank]! : '', why: has ? undefined : 'Meet it first.' }, () => void app.after.startDrill({ kind: 'training', id: 'training', foe: i }))
+      }))],
       () => [h('p', { class: 'quiet' }, 'Den keepers, hunters and legends that have fallen once.'), this.s.list(...SPECIES.slice(78).map((_, j) => {
         const i = 78 + j
         const has = (k().slain[i] ?? 0) > 0
@@ -409,7 +413,7 @@ export class UnboundScreens {
         return this.line(this.btn({ key: `c-${c}`, label: n, note: has ? 'Eight letters' : '', why: has ? undefined : 'Deliver its letters first.' }, () => drill('story', String(c))), has ? JOURNAL[c] : '')
       }))],
     ]
-    return this.rows('ring', 'training', close, 'Practice', ['Ring', 'Guardians', 'Creatures', 'Chapters'], pages)
+    return this.rows('ring', 'training', close, 'Practice', ['Ring', 'Guardians', 'Creatures', 'Dens', 'Chapters'], pages)
   } // prettier-ignore
   /** Den in which a great creature can be met again. */
   private home(i: number): string {

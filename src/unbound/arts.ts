@@ -20,7 +20,22 @@ export const FORM_IDS = ['pride', 'greed', 'wrath', 'envy', 'lust', 'gluttony', 
 
 export function effect(S: S, k: FxKind, x: number, y: number, t: number, r: number, o: Partial<Fx> = {}): Fx {
   const a = S.R.af!.ub!
-  const q: Fx = { id: ++a.serial, k, a: S.R.weapon, x, y, vx: 0, vy: 0, t, n: t, r, dmg: 0, f: S.P.face, hits: [], ...o }
+  const q: Fx = {
+    id: ++a.serial,
+    k,
+    a: S.R.weapon,
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    t,
+    n: t,
+    r,
+    dmg: 0,
+    f: S.P.face,
+    hits: [],
+    ...o,
+  }
   a.fx.push(q)
   if (a.fx.length > 72) a.fx.shift()
   return q
@@ -46,7 +61,16 @@ export function stun(S: S, a: Post, f: Foe, n: number) {
   if (free) a.stuns[f.id] = S.R.act + n + 200
 }
 /** One hit per effect for everything inside a circle. */
-export function area(S: S, x: number, y: number, r: number, dmg: number, hits: string[], pre = '', quiet = true): number {
+export function area(
+  S: S,
+  x: number,
+  y: number,
+  r: number,
+  dmg: number,
+  hits: string[],
+  pre = '',
+  quiet = true,
+): number {
   return dmg > 0 ? zap(S, (b) => hitBall(b, x, y, r), Math.max(1, Math.round(dmg)), hits, { quiet, pre }) : 0
 }
 const bolt = (S: S, a: string, vx: number, vy: number, dmg: number, o: Partial<Fx> = {}) =>
@@ -290,7 +314,21 @@ export function beginJudge(S: S, name: string, dmg: number, form = -1) {
   P.atk = null
   P.chain = null
   a.judge = { a: name, t: 0, form, dmg }
-  a.fx.push({ id: ++a.serial, k: 'judge', a: name, x: P.x, y: P.y, vx: 0, vy: 0, t: SCENE, n: SCENE, r: 6, dmg: 0, f: P.face, hits: [] })
+  a.fx.push({
+    id: ++a.serial,
+    k: 'judge',
+    a: name,
+    x: P.x,
+    y: P.y,
+    vx: 0,
+    vy: 0,
+    t: SCENE,
+    n: SCENE,
+    r: 6,
+    dmg: 0,
+    f: P.face,
+    hits: [],
+  })
   tell(S, `judge:${name}`, P.x, P.y, form)
 }
 /** Holds the courier through an ultimate. Returns true while it runs. */

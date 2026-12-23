@@ -33,12 +33,17 @@ export const MOVE_HELP = [
   'Marks this place. The second press returns to it with the old speed.',
   'Opens the scarf and floats. Wind lifts it.',
 ] as const
+/**
+ * Strength for the next use. The first one costs its plain price, and every further use of the same technique without
+ * ground below adds that price again. Chains of different techniques stay cheap, a ladder of one technique does not.
+ */
+export const costOf = (a: Post, i: number) => costs[i]! * (1 + a.worn.filter((x) => x === i).length)
 /** Situation in which a technique starts at all. */
 export function can(S: S, a: Post, i: number): string {
   const { P } = S
   const wall = touching(S)
   if (i < 0 || i > 15) return 'none'
-  if (a.st < costs[i]! || a.cd > 0) return 'tired'
+  if (a.st < costOf(a, i) || a.cd > 0) return 'tired'
   if ((i === 4 || i === 11) && !targets(S, P.x, P.y, 9)[0]) return 'target'
   if ((i === 2 || i === 13) && !wall) return 'wall'
   if (i === 3 && roof(S) === null) return 'roof'
@@ -90,7 +95,7 @@ export function startTravel(S: S, i: number, free = false): boolean {
   const why = can(S, a, i)
   // A second press of the blink goes on along the marked line.
   const chain = i === 11 && a.move === 11 && a.mt > 0 && a.cd <= 6
-  if (why && !(chain && why === 'tired' && a.st >= costs[i]!)) {
+  if (why && !(chain && why === 'tired' && a.st >= costOf(a, i))) {
     tell(S, `travel.no:${why}`, P.x, P.y, i)
     return false
   }
@@ -105,7 +110,8 @@ export function startTravel(S: S, i: number, free = false): boolean {
   if (P.hook) detach(S)
   stopTravel(S)
   Object.assign(P, { dash: null, slide: null, small: false, ledge: null, climb: 0, glide: 0, fast: 0, cur: false })
-  if (!free) a.st -= costs[i]!
+  if (!free) a.st -= costOf(a, i)
+  if (!free && costs[i]! > 0 && a.worn.length < 24) a.worn.push(i)
   a.cd = PAUSE
   a.move = i
   a.mt = SPAN[i]!
@@ -237,8 +243,7 @@ function jumpTo(S: S, x: number, y: number) {
   P.x = P.px = clamp(x, -lim, lim)
   P.y = Math.min(y, (Number.isFinite(top) ? top : S.geo.top + 20) - HY)
   // A shelf below the arrival point carries the feet.
-  for (const p of S.sups)
-    if (P.x + HX > p.x0 && P.x - HX < p.x1 && Math.abs(P.y - p.y) < HY) P.y = p.y + P.g * HY
+  for (const p of S.sups) if (P.x + HX > p.x0 && P.x - HX < p.x1 && Math.abs(P.y - p.y) < HY) P.y = p.y + P.g * HY
   P.py = P.y
   airborne(S)
 }
@@ -286,6 +291,7 @@ export function stepTravel(S: S, I: Intent): boolean {
   const { a, k } = on(S)!
   const { P, st } = S
   // Strength comes back on the ground, twice as fast after a short rest.
+  if (P.sup !== null && a.mt === 0) a.worn = []
   if (P.sup !== null && a.mt === 0) a.st = Math.min(maxStrength(k), a.st + (a.cd > 0 ? 0.24 : 0.4) * (1 + 0.02 * crests(k)))
   if (a.air > 0) {
     a.air--
@@ -429,7 +435,6 @@ export function stepTravel(S: S, I: Intent): boolean {
       P.vy -= P.g * g * 0.8 * DT
       steer(50, 9)
       flipDrift(S)
-      if (--a.flip <= 0) done = true
       break
     case 12:
     case 15: {
@@ -476,7 +481,8 @@ function flipDrift(S: S) {
   }
   const c = ceiling(S)
   let top = Math.min(Number.isFinite(c) ? c : S.geo.top + 6, y0 + 40)
-  for (const p of S.sups) if (P.x > p.x0 && P.x < p.x1 && p.y - 0.5 >= y0 + HY - 0.01 && p.y - 0.5 < top) top = p.y - 0.5
+  for (const p of S.sups)
+    if (P.x > p.x0 && P.x < p.x1 && p.y - 0.5 >= y0 + HY - 0.01 && p.y - 0.5 < top) top = p.y - 0.5
   if (P.y + HY > top) {
     P.y = top - HY
     P.vy = 0

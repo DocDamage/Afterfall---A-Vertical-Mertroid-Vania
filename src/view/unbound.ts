@@ -309,7 +309,9 @@ export class FreeView {
   private sign(what: string, _arg: string, e: GameEvent, _more: string) {
     const { fx } = this.v
     if (what === 'ward' || what === 'answer') fx.spawn('shatter', e.x, e.y, { size: 1.7, tint: IVORY })
-    else if (what === 'open') fx.spawn('shatter', e.x, e.y, { size: 2.8 })
+    else if (what === 'second') {
+      fx.spawn('phaseBurst', e.x, e.y, { size: 6, tint: 0xff9a4d, add: 0.7 })
+    } else if (what === 'open') fx.spawn('shatter', e.x, e.y, { size: 2.8 })
     else if (what === 'blink') fx.spawn('dissolve', e.x, e.y, { size: 2.4 })
     else if (what === 'rage') fx.spawn('phaseBurst', e.x, e.y, { size: 4, tint: CORAL, add: 0.6 })
     else if (what === 'stole') fx.spawn('orb', e.x, e.y, { size: 1.6, vy: 2 })
@@ -614,7 +616,7 @@ export class FreeView {
       rot, flash: f.hurtT > 6 ? 0.5 : 0, a: away ? 0.28 : 1, gray: f.mode === 'stagger' ? 0.45 : 0,
       ...((a.slow > 0 || (a.stuns[f.id] ?? 0) - 200 > S.R.act) && f.mode === 'stagger' ? { tint: 0xc9dcff } : rage ? { tint: 0xffb8a4 } : {}),
     }
-    if (rage && !calm) v.kit('glow', x, y, high * 1.2, high * 1.2, { tint: CORAL, a: 0.25, add: 1 })
+    if ((rage || b?.two) && !calm) v.kit('glow', x, y, high * 1.2, high * 1.2, { tint: CORAL, a: 0.25, add: 1 })
     this.beastAt(p, clip, { t }, x + jit, s.fly ? y + (calm ? 0 : Math.sin(v.time * 3 + id) * 0.06) : feet, s.fly, f.face, g, o, 1 + breath)
     // A raised shield, a stance that answers and a shell are always marked in the same way.
     if (s.trait === 'brace' && b && b.guard > 0) v.line(x + f.face * (s.body[0] / 2 + 0.25), y - h * 0.45, x + f.face * (s.body[0] / 2 + 0.25), y + h * 0.45, 0.13, IVORY, 0.95)

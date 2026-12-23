@@ -22,7 +22,17 @@ const build = (id: string, world: string, role: string, height: number, p: Plan,
 } // prettier-ignore
 
 /** Three seals over the parcel, as in the source. Equal heights differ by a hair, because a shelf is named by its height. */
-const UNDER: Plan = { shelves: [[-6, 3.2, 4.4], [0, 4.8, 4.4], [6, 3.21, 4.4]], props: [['lantern', -9, 7], ['lantern', 9, 7]] }
+const UNDER: Plan = {
+  shelves: [
+    [-6, 3.2, 4.4],
+    [0, 4.8, 4.4],
+    [6, 3.21, 4.4],
+  ],
+  props: [
+    ['lantern', -9, 7],
+    ['lantern', 9, 7],
+  ],
+}
 export const SEAL_AT = [[-6, 3.2], [0, 4.8], [6, 3.21]] as const // prettier-ignore
 
 /** Twenty-two dens, two per chapter. Each one asks for another way to move around its keeper. */
@@ -125,7 +135,9 @@ export function pack(stage: number): number[] {
   const n = stage % 8
   if (n === 2 || n === 6) return c < 9 ? [78 + c * 2 + (n === 6 ? 1 : 0)] : [96 + ((c + n) % 9), 54 + (c - 9) * 12 + n]
   const base = c < 9 ? c * 6 : 54 + (c - 9) * 12
-  return [0, 1, 2].map((j) => base + (((n === 4 ? 3 : n) * 3 + j) % (c < 9 ? 6 : 12)))
+  // The two later chapters hold twelve species, so their four ordinary rooms share them without a repeat.
+  const q = c < 9 ? (n === 4 ? 3 : n) : n > 2 ? n - 1 : n
+  return [0, 1, 2].map((j) => base + ((q * 3 + j) % (c < 9 ? 6 : 12)))
 }
 const HIDDEN = ['courier', 'cathedral', 'angel', 'distance', 'unborn', 'archivist', 'ninth', 'god']
 /** Room of a letter. The sixth and the eighth of every chapter are the arenas that exist already. */
@@ -179,5 +191,6 @@ export function partOf(tid: string): { c: number; part: string } | null {
 }
 export const stageOf = (tid: string) => (tid.startsWith('ub.l.') ? Number(tid.slice(5)) : -1)
 /** Keeper of a den. Chapters without own minibosses are held by two hunters. */
-export const keeperOf = (c: number, part: string) => (c < 9 ? 78 + c * 2 + (part === 'b' ? 1 : 0) : pack(c * 8 + (part === 'b' ? 6 : 2))[0]!)
+export const keeperOf = (c: number, part: string) =>
+  c < 9 ? 78 + c * 2 + (part === 'b' ? 1 : 0) : pack(c * 8 + (part === 'b' ? 6 : 2))[0]!
 export type { Content }

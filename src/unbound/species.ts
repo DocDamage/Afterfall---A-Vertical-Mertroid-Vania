@@ -4,7 +4,8 @@ import { enemies } from './kit/content.mjs'
 export type Way =
   | 'duel' | 'shoot' | 'blink' | 'guard' | 'sentinel' | 'flee' | 'dive' | 'dash' | 'parry' | 'charm' | 'swarm' | 'summon' | 'burrow' | 'eat'
   | 'throw' | 'hunt' | 'slam' | 'mimic' | 'pull' | 'trap' | 'web' | 'copy' | 'sting' // prettier-ignore
-export type Trait = 'brace' | 'rally' | 'phase' | 'regen' | 'leap' | 'enrage' | 'spines' | 'burst' | 'thief' | 'split' | 'none'
+export type Trait =
+  'brace' | 'rally' | 'phase' | 'regen' | 'leap' | 'enrage' | 'spines' | 'burst' | 'thief' | 'split' | 'none'
 export interface Species {
   id: number
   name: string

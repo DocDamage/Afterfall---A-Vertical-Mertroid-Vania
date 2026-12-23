@@ -29,7 +29,20 @@ export const enemyDefs = () =>
   })
 
 const RANGED = new Set<Way>(['shoot', 'web', 'trap', 'throw', 'summon', 'sentinel', 'charm', 'flee', 'swarm'])
-const LONG = new Set<Way>(['shoot', 'web', 'trap', 'throw', 'sentinel', 'dive', 'dash', 'hunt', 'burrow', 'blink', 'summon', 'copy'])
+const LONG = new Set<Way>([
+  'shoot',
+  'web',
+  'trap',
+  'throw',
+  'sentinel',
+  'dive',
+  'dash',
+  'hunt',
+  'burrow',
+  'blink',
+  'summon',
+  'copy',
+])
 /** Active ticks of every way to attack. */
 const SPAN: Record<Way, number> = {
   duel: 34, shoot: 14, blink: 30, guard: 26, sentinel: 18, flee: 14, dive: 40, dash: 38, parry: 58, charm: 44, swarm: 16, summon: 16, burrow: 60, eat: 28,
@@ -38,7 +51,7 @@ const SPAN: Record<Way, number> = {
 
 export const brainOf = (a: Post, f: Foe): Brain =>
   (a.minds[f.id] ??= {
-    k: 0, step: hash(f.id) % 3, guard: SPECIES[speciesOf(f.kind)]!.trait === 'brace' ? 48 : 0, rally: 0, ax: f.x, ay: f.y, z: 0, cool: 60 + (hash(f.id) % 60),
+    k: 0, step: hash(f.id) % 3, guard: SPECIES[speciesOf(f.kind)]!.trait === 'brace' ? 48 : 0, rally: 0, ax: f.x, ay: f.y, two: false, z: 0, cool: 60 + (hash(f.id) % 60),
     got: 0, keep: '', kt: 0, kind: f.kind, x: f.x, y: f.y, sy: f.sy,
   }) // prettier-ignore
 export const wayOf = (s: Species, b: Brain): Way => s.ways[b.k % s.ways.length]!
@@ -365,7 +378,17 @@ export function stepCreature(S: S, f: Foe, list: Contact[]) {
   const view = arena || Math.abs(f.y - R.cam) < 11
   const passive = R.af!.ch?.practice === 'training' && !R.af!.ch.endless
   const way = wayOf(s, b)
-  const quick = (angry(s, f) ? 1.35 : 1) * (b.rally > 0 ? 1.4 : 1)
+  // Den keepers, hunters and legends change at half of their health: a loud pause, then faster and in pairs.
+  if (s.rank && !b.two && f.hp < f.max * 0.5 && b.z >= 0) {
+    b.two = true
+    b.rally = Math.max(b.rally, 90)
+    f.mode = 'recover'
+    f.t = 0
+    f.sx = f.x
+    f.lx = f.y
+    tell(S, `foe.second:${s.id}`, f.x, f.y)
+  }
+  const quick = (angry(s, f) ? 1.35 : 1) * (b.rally > 0 ? 1.4 : 1) * (b.two ? 1.2 : 1)
   habits(S, a, f, s, b, quick)
   if (b.z < 0) return leaping(S, f, s, b, g)
   switch (f.mode) {
@@ -442,12 +465,22 @@ export function stepCreature(S: S, f: Foe, list: Contact[]) {
       break
     }
     case 'recover': {
-      const n = Math.round(e.period * (s.rank ? 0.45 : 0.6))
+      // In the second phase every other blow is followed by the next one at once.
+      const chain = b.two && b.step % 2 === 1 && f.t < 24
+      const n = Math.round(e.period * (s.rank ? (b.two ? 0.36 : 0.45) : 0.6))
       if (s.fly) {
         const k = Math.min(1, f.t / (n * 0.8))
         f.y = f.lx + (f.hy - f.lx) * k
       }
-      if (++f.t >= n) {
+      if (chain && f.t === 23 && !passive && !s.fly && Math.abs(ty - f.y) < 3.2 && dist < 10) {
+        f.mode = 'tell'
+        f.t = 0
+        f.lx = tx
+        f.ly = ty
+        f.sx = f.x
+        aim(S, f, b, s)
+        emit(S, 'telegraph', f.kind, f.x, f.y, warnOf(S, f))
+      } else if (++f.t >= n) {
         f.mode = 'move'
         f.seen = angry(s, f) ? 40 : 0
       }
@@ -624,7 +657,8 @@ export function wards(S: S, f: Foe, m: Move): boolean {
     tell(S, `foe.ward:${f.id}`, f.x, f.y)
     return true
   }
-  if (s.trait !== 'brace' || b.guard <= 0 || !front || f.mode === 'stagger' || f.mode === 'act' || f.mode === 'recover') return false
+  if (s.trait !== 'brace' || b.guard <= 0 || !front || f.mode === 'stagger' || f.mode === 'act' || f.mode === 'recover')
+    return false
   b.guard -= hard ? 48 : 12
   if (b.guard > 0) return true
   b.guard = 0
@@ -682,7 +716,7 @@ export function mourn(S: S) {
 } // prettier-ignore
 
 /** Rooms whose original cast matters for a lesson, a story or a proof keep it. */
-const KEEP = /(\.lesson|\.vault|^bridge|^surface|violence\.trial|^training|^station|^hidden|^ub\.)/
+const KEEP = /(\.lesson|\.vault|^bridge|^surface|^training|^station|^hidden|^ub\.)/
 /** Gives a part of the ordinary spawns to the species of the chapter. Unseen ones come first. */
 export function convert(S: S, f: Foe) {
   const w = on(S)

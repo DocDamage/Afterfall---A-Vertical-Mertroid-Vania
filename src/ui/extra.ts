@@ -5,7 +5,8 @@ import { BOSS, BRANCH, FORMS, MODE, WORLD } from '../afterfall/state.ts'
 import type { Content } from '../content/load.ts'
 import type { Action } from '../input/frame.ts'
 import type { GameState } from '../sim/types.ts'
-import { bosses, costs, travel } from '../unbound/kit/content.mjs'
+import { bosses, travel } from '../unbound/kit/content.mjs'
+import { costOf } from '../unbound/travel.ts'
 import { maxStrength, powerCost } from '../unbound/state.ts'
 import { h } from './dom.ts'
 import { tr } from './locale.ts'
@@ -100,11 +101,11 @@ export class Extra {
       if (has) e.querySelector('.lab')!.replaceChildren(this.glyph('travel'), ` ${travel[k.move]}`)
     })
     const top = maxStrength(k)
-    this.set('freeBar', `${Math.round((a.st / top) * 100)}|${costs[k.move]}`, () => {
+    this.set('freeBar', `${Math.round((a.st / top) * 100)}|${costOf(a, k.move)}`, () => {
       const [i, b] = e.querySelectorAll<HTMLElement>('.go .bar > *')
       i!.style.width = `${(100 * a.st) / top}%`
-      b!.style.insetInlineStart = `${(100 * costs[k.move]!) / top}%`
-      e.children[0]!.classList.toggle('low', a.st < costs[k.move]!)
+      b!.style.insetInlineStart = `${(100 * costOf(a, k.move)) / top}%`
+      e.children[0]!.classList.toggle('low', a.st < costOf(a, k.move))
     })
     const power = k.cast >= 0 && (all || k.power.includes(k.cast)) ? k.cast : -1
     const poor = R.soul < powerCost(k)
@@ -165,7 +166,10 @@ export class Extra {
     // Form
     const id = q.active || k.form
     const on = !!q.active
-    const has = !!id && (FORMS.includes(id as never) || id === 'unbound') && (on || k.p.forms.includes(id as never) || id === 'unbound')
+    const has =
+      !!id &&
+      (FORMS.includes(id as never) || id === 'unbound') &&
+      (on || k.p.forms.includes(id as never) || id === 'unbound')
     const wait = !on && R.act < q.readyAt
     const part = on ? (q.until - R.act) / 720 : q.charge / 100
     const pct = has ? Math.round(Math.max(0, Math.min(1, part)) * 100) : -1

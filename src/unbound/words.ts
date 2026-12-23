@@ -94,7 +94,7 @@ export const HEARD: Record<string, string> = {
   'anchor.set': 'This place is kept', 'anchor.back': 'Back again', 'hint.mural': 'An inscription near here explains this seal', 'hint.wall': 'It gives way to heavy blows', 'hint.seals': 'Three seals hold the parcel. Ring them from left to right',
   'hint.shards': 'Needs 50 carried shards', 'hint.lid': 'The lid only breaks under a Meteor Dive', 'hint.bell': 'The door listens to a bell at the bottom', 'seal.wrong': 'Wrong order. The seals fall silent', solved: 'The parcel is free', bell: 'The door above opens for twelve seconds',
   'bell.late': 'The door has closed', lid: 'The lid breaks', refill: 'Health, Soul and strength restored', 'hunt.lost': 'The hunter has lost your trail', 'foe.stole': 'It took some of your shards. Catch it', 'foe.answer': 'It answered your blow',
-  'foe.caught': 'A chain holds you. Attack or dash to break free', surfed: 'Shot ridden', rest: 'Sitting down is allowed', 'stride.none': 'Only in a form',
+  'foe.second': 'It stops holding back', 'foe.caught': 'A chain holds you. Attack or dash to break free', surfed: 'Shot ridden', rest: 'Sitting down is allowed', 'stride.none': 'Only in a form',
 } // prettier-ignore
 /** Reason why a traversal technique did not start. */
 export const WHY: Record<string, string> = {

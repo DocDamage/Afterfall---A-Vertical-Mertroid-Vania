@@ -8,7 +8,7 @@ import type { UnboundCommand } from '../../src/unbound/commands.ts'
 import { arenaOf, newUnbound, type Order } from '../../src/unbound/modes.ts'
 import { home, visit } from '../../src/unbound/places.ts'
 import { unboundContent } from '../../src/unbound/registry.ts'
-import { FAMILY, kindOf, newVault } from '../../src/unbound/state.ts'
+import { FAMILY, kindOf, newVault, TEACHES } from '../../src/unbound/state.ts'
 import { keyOf } from '../../src/unbound/tech.ts'
 import type { Vault } from '../../src/unbound/types.ts'
 import { full } from '../after/util.ts'
@@ -94,7 +94,7 @@ export function free(start = 1, o: { seed?: number; mode?: 'campaign' | 'quantum
     L.a.s.primary = o.weapon as never
   }
   if (o.reserve !== undefined) L.a.s.reserve = o.reserve as never
-  if (o.form) Object.assign(L.a.s, { active: o.form })
+  if (o.form) Object.assign(L.a.s, { active: o.form, until: 1e9 })
   return L
 } // prettier-ignore
 export const ord = (tid: string) => U.campaign.indexOf(tid)
@@ -107,3 +107,14 @@ export const ring = (edit?: (G: GameState) => void, more: Partial<Drill> = {}) =
 }
 export const contest = (mode: string, o: Partial<Order> = {}, main = rich()) =>
   new Free(newUnbound(U, main, { mode, id: `${mode}-1`, seed: 77, ...o }))
+/** At the foot of an advanced route, with the techniques that the chapters up to there have taught. */
+export function routeStart(c: number): GameState {
+  const G = rich((g) => {
+    const moves = TEACHES.slice(0, c + 1).flat()
+    Object.assign(g.af!.ub!, { moves, move: moves[0]!, routes: [], records: {}, power: [], cast: -1 })
+  })
+  const L = free(1, { G })
+  L.visit(`ub.${c}.run`)
+  L.go(60)
+  return L.G
+}

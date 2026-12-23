@@ -26,7 +26,15 @@ export function unbind(base: Content): Content {
     moves: { ...base.moves, ...t.moves },
     enemies,
     x: unbound,
-    revision: digest({ living: base.revision, rules: UNBOUND_RULES, SLOTS, RELIC_BASE, SPECIES, HABIT_REV, rooms: all }),
+    revision: digest({
+      living: base.revision,
+      rules: UNBOUND_RULES,
+      SLOTS,
+      RELIC_BASE,
+      SPECIES,
+      HABIT_REV,
+      rooms: all,
+    }),
   }
 }
 export const unboundContent = (packs: Pack[] = []): Content => unbind(livingContent(packs))

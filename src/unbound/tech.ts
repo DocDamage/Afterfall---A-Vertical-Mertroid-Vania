@@ -86,7 +86,10 @@ export const RELIC_BASE: Record<string, Base> = {
 export const JUDGE = 108
 
 /** Weapon records of the relics and every technique that the game did not have. */
-export function techniques(old: Record<string, WeaponDef>): { weapons: Record<string, WeaponDef>; moves: Record<string, Move> } {
+export function techniques(old: Record<string, WeaponDef>): {
+  weapons: Record<string, WeaponDef>
+  moves: Record<string, Move>
+} {
   const out: Record<string, WeaponDef> = {}
   const moves: Record<string, Move> = {}
   for (const w of FAMILY) {

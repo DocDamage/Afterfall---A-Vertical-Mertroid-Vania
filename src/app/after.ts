@@ -15,8 +15,8 @@ import { forecast } from '../afterfall/events.ts'
 import { floorDoor } from '../afterfall/floors.ts'
 import { cast } from '../afterfall/release.ts'
 import { isMode } from '../unbound/list.ts'
-import { letterOfTheDay, newUnbound, storyDrill, reportUnbound } from '../unbound/modes.ts'
-import { claimDaily, modeLock, newAttempt, newDrill, reportBack, STYLE_GOAL, type Drill } from '../afterfall/modes.ts'
+import { type Lesson, letterOfTheDay, newUnbound, practiceDrill, reportUnbound } from '../unbound/modes.ts'
+import { claimDaily, modeLock, newAttempt, reportBack, STYLE_GOAL } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
 import { BRANCH, MODE, WORLD } from '../afterfall/state.ts'
 import type { Challenge } from '../afterfall/types.ts'
@@ -275,7 +275,7 @@ export class After {
   // Practice and visits
 
   /** Opens an isolated copy. Nothing that happens there is ever written. */
-  async startDrill(o: Omit<Drill, 'run'>) {
+  async startDrill(o: Omit<Lesson, 'run'>) {
     const { app } = this
     const from = app.G
     const live = !!from.run && app.phase === 'playing'
@@ -288,7 +288,7 @@ export class After {
     const base = app.where === 'drill' ? app.main : from
     // Practice follows the rules of the save, so every technique that can be used can also be tried.
     const C = app.rules('drill')
-    const g = o.kind === 'story' ? storyDrill(C, base, Number(o.id), run) : newDrill(C, base, { ...o, run })
+    const g = practiceDrill(C, base, { ...o, run })
     app.where = 'drill'
     app.apart = g
     applyCommand(g, this.rules(app.settings), C)
@@ -298,7 +298,7 @@ export class After {
     app.redraw()
     app.play()
   }
-  private lastDrill: Omit<Drill, 'run'> | null = null
+  private lastDrill: Omit<Lesson, 'run'> | null = null
   againDrill(arms = this.lastDrill?.arms) {
     if (this.lastDrill) void this.startDrill({ ...this.lastDrill, ...(arms ? { arms } : {}) })
   }

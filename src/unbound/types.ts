@@ -100,6 +100,8 @@ export interface Brain {
   /** Warning or attack that a light blow may not stop. */
   keep: '' | 'tell' | 'act'
   kt: number
+  /** A great creature has begun its second phase. */
+  two: boolean
   /** Last known place, so a fall is still known one tick later. */
   kind: string
   x: number
@@ -161,6 +163,8 @@ export interface Post {
   air: number
   fx: Fx[]
   /** Until-ticks per creature. */
+  /** Techniques used since the last ground contact. A repeated one costs more each time. */
+  worn: number[]
   marks: Record<string, number>
   binds: Record<string, number>
   stuns: Record<string, number>

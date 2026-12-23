@@ -20,7 +20,8 @@ import { FAMILY, isOwn, isRelic, newPost, newVault, on, OPEN, practice, tell } f
 import { stepTravel, stopTravel, travelKeys } from './travel.ts'
 
 /** Every new control. The base keeps these presses through hit stop. */
-export const KEYS = BIT.heavy | BIT.art | BIT.travel | BIT.cycle | BIT.overdrive | BIT.finish | BIT.power | BIT.stride | BIT.parry
+export const KEYS =
+  BIT.heavy | BIT.art | BIT.travel | BIT.cycle | BIT.overdrive | BIT.finish | BIT.power | BIT.stride | BIT.parry
 const inner = living
 
 export const unbound: Hooks = {
@@ -35,7 +36,7 @@ export const unbound: Hooks = {
     R.af!.ub = newPost()
     R.af!.ub.weather = (R.seed + k.visits) % 4
     R.af!.ub.st = 100 + 5 * k.routes.length
-    const own = (w: string) => isRelic(w) && k.keys.includes(FAMILY.indexOf(w))
+    const own = (w: string) => isRelic(w) && (m === 'practice' || k.keys.includes(FAMILY.indexOf(w)))
     const s = R.af!.s
     if (own(k.first)) {
       if (!s.reserve && !own(k.second)) s.reserve = ''
@@ -132,7 +133,8 @@ export const unbound: Hooks = {
     const ab = P.ab
     const swapped = I.pressed & bits.swap
     const strike = I.pressed & BIT.strike
-    if (strike && !(I.pressed & BIT.dash) && !(P.dash && P.dash.t <= 3) && !(I.held & bits.ability)) I.pressed &= ~BIT.strike
+    if (strike && !(I.pressed & BIT.dash) && !(P.dash && P.dash.t <= 3) && !(I.held & bits.ability))
+      I.pressed &= ~BIT.strike
     I.pressed &= ~bits.swap
     P.ab = 0
     P.charged = 0
@@ -183,7 +185,16 @@ export const unbound: Hooks = {
     const w = on(S)
     if (!w) return
     for (const q of w.a.fx)
-      if (q.k === 'floor') out.push({ key: `ub:${q.id}`, y: q.y, x0: q.x - q.r, x1: q.x + q.r, mat: 'arch', ord: S.R.ord, i: 300 + (q.id % 90) })
+      if (q.k === 'floor')
+        out.push({
+          key: `ub:${q.id}`,
+          y: q.y,
+          x0: q.x - q.r,
+          x1: q.x + q.r,
+          mat: 'arch',
+          ord: S.R.ord,
+          i: 300 + (q.id % 90),
+        })
   },
   defend(S, list) {
     const w = on(S)

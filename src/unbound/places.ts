@@ -10,7 +10,21 @@ import type { Move } from '../content/schema.ts'
 import { slotOf, loopOf, REAPER_ORD } from '../world/route.ts'
 import { keeperOf, partOf, SEAL_AT, TRACKS } from './rooms.ts'
 import { SPECIES } from './species.ts'
-import { CHAPTERS, discover, isOwn, kindOf, maxStrength, on, once, practice, put, scarfReady, speciesOf, TEACHES, tell } from './state.ts'
+import {
+  CHAPTERS,
+  discover,
+  isOwn,
+  kindOf,
+  maxStrength,
+  on,
+  once,
+  practice,
+  put,
+  scarfReady,
+  speciesOf,
+  TEACHES,
+  tell,
+} from './state.ts'
 import type { Post, Trial, Vault } from './types.ts'
 
 export interface Spot { kind: string; x: number; fy: number; p?: string | number } // prettier-ignore
@@ -306,7 +320,17 @@ export function batter(S: S, at: Atk, m: Move) {
 
 const spawnAt = (S: S, id: number, x: number, sy: number, tag: string, seq: number): Foe =>
   spawnFoe(S, { kind: kindOf(id), x, sy, ord: S.R.ord, tag, seq })
-const trial = (id: string): Trial => ({ id, n: 0, t: 0, clock: 0, score: 0, hits: 0, state: 'wait', gates: 0, best: 0 })
+export const trial = (id: string): Trial => ({
+  id,
+  n: 0,
+  t: 0,
+  clock: 0,
+  score: 0,
+  hits: 0,
+  state: 'wait',
+  gates: 0,
+  best: 0,
+})
 function legend(S: S, a: Post, c: number) {
   const f = spawnAt(S, 105 + (c % 9), clamp(S.P.x + 9, -10, 10), S.geo.gate?.y ?? S.geo.plats.at(-1)!.y, 'legend', 72)
   f.mode = 'move'
@@ -366,6 +390,16 @@ export function stepPlaces(S: S) {
     }
     return
   }
+  if (t.id.startsWith('call:')) {
+    // Practice: the called creature comes back two seconds after it fell.
+    if (R.foes.some((f) => f.tag === 'call')) t.t = 0
+    else if (t.t > 240 || (t.state === 'wait' && t.t > 60)) {
+      t.state = 'on'
+      const f = spawnAt(S, Number(t.id.slice(5)), P.x > 0 ? -6 : 6, S.geo.plats[0]!.y, 'call', 71)
+      f.mode = 'move'
+    }
+    return
+  }
   if (!t.id.startsWith('run:')) return
   const c = Number(t.id.slice(4))
   const track = TRACKS[c]!
@@ -396,7 +430,11 @@ export function stepPlaces(S: S) {
       tell(S, 'bell.late', P.x, P.y)
     }
   }
-  if (track.lid && !a.runes.includes(8) && S.ev.some((e) => e.id === 'ub.quake' && Math.hypot(e.x - track.goal[0], e.y - floor - track.goal[1]) < 4.6)) {
+  if (
+    track.lid &&
+    !a.runes.includes(8) &&
+    S.ev.some((e) => e.id === 'ub.quake' && Math.hypot(e.x - track.goal[0], e.y - floor - track.goal[1]) < 4.6)
+  ) {
     a.runes.push(8)
     tell(S, 'lid', track.goal[0], floor + track.goal[1])
   }
@@ -441,10 +479,17 @@ const HUNTING = ['shaft', 'combat', 'quantum']
 function hunter(S: S, k: Vault, a: Post) {
   const { R, P } = S
   const m = R.af!.ch?.mode
-  if (R.ord >= SIDE || practice(S) || !HUNTING.includes(S.geo.room.role) || (m && !['plus', 'hardcore', 'nightmare', 'expedition'].includes(m))) return
+  if (
+    R.ord >= SIDE ||
+    practice(S) ||
+    !HUNTING.includes(S.geo.room.role) ||
+    (m && !['plus', 'hardcore', 'nightmare', 'expedition'].includes(m))
+  )
+    return
   const at = circleHere(S)
   if (!k.hunt) {
-    if (!at || at.c > 8 || at.part !== 'vault' || !k.decoded.includes(at.c) || k.tx.includes(`hunt/${R.id}/${at.c}`)) return
+    if (!at || at.c > 8 || at.part !== 'vault' || !k.decoded.includes(at.c) || k.tx.includes(`hunt/${R.id}/${at.c}`))
+      return
     once(k, `hunt/${R.id}/${at.c}`)
     // The first meeting is certain. Later ones happen in one descent of three.
     if (k.slain[96 + at.c] && hash(`${R.seed}/${at.c}`) % 3) return
@@ -455,7 +500,9 @@ function hunter(S: S, k: Vault, a: Post) {
   if (R.foes.some((f) => f.tag === 'hunter') || S.room.lock === 1 || S.room.t < 260 || P.sup === null) return
   const id = kindOf(k.hunt.id)
   const w = SPECIES[k.hunt.id]!.body[0]
-  const p = S.geo.plats.filter((q) => q.x1 - q.x0 >= w + 3 && Math.abs(q.y + 1 - P.y) < 5 && q.mat !== 'crumble').sort((x, y) => Math.abs(x.y - P.y) - Math.abs(y.y - P.y) || x.i - y.i)[0]
+  const p = S.geo.plats
+    .filter((q) => q.x1 - q.x0 >= w + 3 && Math.abs(q.y + 1 - P.y) < 5 && q.mat !== 'crumble')
+    .sort((x, y) => Math.abs(x.y - P.y) - Math.abs(y.y - P.y) || x.i - y.i)[0]
   if (!p) return
   const x = P.x - p.x0 > p.x1 - P.x ? Math.max(p.x0, -13.8) + w / 2 + 0.3 : Math.min(p.x1, 13.8) - w / 2 - 0.3
   if (Math.abs(x - P.x) < 3) return

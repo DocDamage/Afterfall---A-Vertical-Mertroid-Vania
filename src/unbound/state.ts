@@ -16,20 +16,58 @@ export const kitOf = (w: string) => weapons[familyOf(w)]!
 export const CHAPTERS = [
   'limbo', 'lust', 'gluttony', 'greed', 'wrath', 'heresy', 'violence', 'fraud', 'treachery', 'quantum', 'afterfall',
 ] as const // prettier-ignore
-export const CHAPTER_NAMES = ['Limbo', 'Lust', 'Gluttony', 'Greed', 'Wrath', 'Heresy', 'Violence', 'Fraud', 'Treachery', 'Quantum', 'Afterfall']
+export const CHAPTER_NAMES = [
+  'Limbo',
+  'Lust',
+  'Gluttony',
+  'Greed',
+  'Wrath',
+  'Heresy',
+  'Violence',
+  'Fraud',
+  'Treachery',
+  'Quantum',
+  'Afterfall',
+]
 /** Signs of the eleven inscriptions. */
 export const SIGNS = ['○', '△', '◇', '✦', '☽', '⊕', '✧', 'Ω', '∞', 'Ψ', '♢']
 /** Techniques taught by the mural of each chapter. */
-export const TEACHES: readonly number[][] = [[0, 8], [12, 15], [6, 4], [13, 11], [9, 5], [1, 7], [2], [10, 3], [14], [], []]
+export const TEACHES: readonly number[][] = [
+  [0, 8],
+  [12, 15],
+  [6, 4],
+  [13, 11],
+  [9, 5],
+  [1, 7],
+  [2],
+  [10, 3],
+  [14],
+  [],
+  [],
+]
 /** Modes whose rules may include this layer. Seeded competition keeps the earlier rules. */
-export const OPEN = ['plus', 'hardcore', 'expedition', 'nightmare', 'letters', 'survival', 'flight', 'forge', 'flawless', 'eclipse', 'post', 'practice']
+export const OPEN = [
+  'plus',
+  'hardcore',
+  'expedition',
+  'nightmare',
+  'letters',
+  'survival',
+  'flight',
+  'forge',
+  'flawless',
+  'eclipse',
+  'post',
+  'practice',
+]
 
 export const kindOf = (id: number) => `ub${id}`
 export const speciesOf = (kind: string) => (kind.startsWith('ub') ? Number(kind.slice(2)) : -1)
 export const isOwn = (kind: string) => kind.startsWith('ub')
 export const enemyOf = (kind: string) => enemies[speciesOf(kind)]
 /** Guardian number behind a host id. Hidden guardians carry another prefix there. */
-export const bossIndex = (id: string) => bosses.findIndex((b) => b.id === id || b.id === `boss_${id.replace('hidden.', '')}`)
+export const bossIndex = (id: string) =>
+  bosses.findIndex((b) => b.id === id || b.id === `boss_${id.replace('hidden.', '')}`)
 
 export const newVault = (on = true): Vault => ({
   v: 1, on, keys: [], moves: [], move: 0, power: [], cast: -1, first: '', second: '', decoded: [], walls: [], found: [], solved: [], routes: [],
@@ -41,7 +79,7 @@ export const newVault = (on = true): Vault => ({
 export const newPost = (): Post => ({
   v: 1, serial: 0, q: null, slot: -1, light: 0, heavy: 0, link: 0, n: 0, hold: 0, charge: 0, counter: 0, kind: 0, boost: 0, judge: null,
   pair: null, parry: 0, st: 100, cd: 0, move: -1, mt: 0, dir: 1, rope: null, anchor: null, flip: 0, jump: 0, hits: [], air: 0, fx: [],
-  marks: {}, binds: {}, stuns: {}, splat: {}, drops: {}, stored: 0, slow: 0, healed: -9999, powerAt: 0, copy: '', last: -1, minds: {},
+  worn: [], marks: {}, binds: {}, stuns: {}, splat: {}, drops: {}, stored: 0, slow: 0, healed: -9999, powerAt: 0, copy: '', last: -1, minds: {},
   parts: null, guard: '', step: 0, bt: 0, runes: [], at: '', weather: 0, trial: null, row: 0, door: '', calm: 0,
 }) // prettier-ignore
 
@@ -97,7 +135,8 @@ export const maxStrength = (k: Vault) => 100 + 5 * k.routes.length
 export const crests = (k: Vault) => count(k, 78, 95)
 export const legends = (k: Vault) => count(k, 105, 113)
 export const hunters = (k: Vault) => count(k, 96, 104)
-const count = (k: Vault, a: number, b: number) => Object.keys(k.slain).filter((id) => Number(id) >= a && Number(id) <= b).length
+const count = (k: Vault, a: number, b: number) =>
+  Object.keys(k.slain).filter((id) => Number(id) >= a && Number(id) <= b).length
 /** Every ninth part of the great hunts makes powers and finishers a little cheaper. */
 export const powerCost = (k: Vault) => 18 - legends(k)
 export const finishCost = (k: Vault) => 75 - 3 * hunters(k)

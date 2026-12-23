@@ -1,4 +1,4 @@
-import { finishMode, type Setup } from '../afterfall/modes.ts'
+import { type Drill, finishMode, newDrill, type Setup } from '../afterfall/modes.ts'
 import { hash } from '../afterfall/kit/rules.ts'
 import { armory, isExtra, newChallenge, newKeep, once, plain, push, tally } from '../afterfall/state.ts'
 import { addTally } from '../afterfall/modes.ts'
@@ -12,6 +12,7 @@ import { enterRoom } from '../sim/rooms.ts'
 import type { GameState, Profile } from '../sim/types.ts'
 import { bosses } from './kit/content.mjs'
 import { MODES } from './list.ts'
+import { trial } from './places.ts'
 import { FLIGHT, LETTERS, stageOf } from './rooms.ts'
 import { bump, CHAPTERS, FAMILY, isRelic, kindOf, newVault, on, tell } from './state.ts'
 import type { Vault } from './types.ts'
@@ -133,6 +134,25 @@ export function letterOfTheDay(C: Content, o: Setup): GameState {
   startRun(C, G, { id: o.id, seed: ch.picked, mode: 'campaign', start: 0, af: { ch, route: [LETTERS[stage]!] }, ...(o.rate ? { rate: o.rate } : {}) }) // prettier-ignore
   return G
 }
+export interface Lesson extends Drill { /** Species that stands in the ring. */ foe?: number } // prettier-ignore
+/** A practice copy. It lends relics as well, and any creature can be called into the ring. */
+export function practiceDrill(C: Content, main: GameState, o: Lesson): GameState {
+  if (o.kind === 'story') return storyDrill(C, main, Number(o.id), o.run)
+  const { arms, foe, ...rest } = o
+  if (!main.af?.ub?.on) return newDrill(C, main, { ...rest, ...(arms ? { arms } : {}) })
+  const from: GameState = { profile: main.profile, run: null, af: copy(main.af) }
+  if (arms) {
+    from.profile = copy(main.profile)
+    choose(from, ...arms)
+  }
+  const G = newDrill(C, from, rest)
+  if (foe !== undefined && G.run!.af!.ub) {
+    G.run!.af!.ub.trial = trial(`call:${foe}`)
+    G.run!.af!.ch!.endless = true
+    G.run!.foes = []
+  }
+  return G
+}
 /** Reads one finished chapter again. Its rooms are empty and its lines are complete. */
 export function storyDrill(C: Content, main: GameState, c: number, run: string): GameState {
   const G: GameState = { profile: copy(main.profile), run: null, af: copy(main.af!) }
@@ -152,7 +172,8 @@ const modeOf = (S: S) => S.R.af!.ch?.mode ?? ''
 export const isOwnMode = (S: S) => modeOf(S) in CARD || modeOf(S) === 'post'
 const letters = (S: S) => ['letters', 'eclipse'].includes(modeOf(S))
 /** Number of the present letter, guardians included, or −1. */
-export const stageAt = (S: S) => (letters(S) ? S.R.af!.ch!.start + S.R.ord : modeOf(S) === 'post' ? S.R.af!.ch!.start : -1)
+export const stageAt = (S: S) =>
+  letters(S) ? S.R.af!.ch!.start + S.R.ord : modeOf(S) === 'post' ? S.R.af!.ch!.start : -1
 
 export function ownTransit(S: S): boolean {
   const { R } = S
@@ -337,7 +358,14 @@ export function reportUnbound(main: GameState, side: GameState): boolean {
     push(k.p.modeClears, m)
   }
   const slot = (m === 'forge' || m === 'flawless' ? `${m}.${ch.rules[0]}` : m) + (slow ? '.assisted' : '')
-  const score = m === 'survival' || m === 'forge' ? ch.score[0]! : m === 'letters' || m === 'eclipse' ? ch.start + R.ord : won ? 1 : 0
+  const score =
+    m === 'survival' || m === 'forge'
+      ? ch.score[0]!
+      : m === 'letters' || m === 'eclipse'
+        ? ch.start + R.ord
+        : won
+          ? 1
+          : 0
   const ticks = m === 'flight' ? ch.score[0]! : R.act
   const now: Best = { runs: 1, clears: won ? 1 : 0, ticks, hits: ch.hits, score, assisted: slow }
   const old = k.best[slot]

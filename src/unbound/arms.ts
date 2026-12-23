@@ -10,7 +10,21 @@ import { detach, type Intent } from '../sim/player.ts'
 import type { Atk, Foe } from '../sim/types.ts'
 import { art, beginJudge, effect, FORM_IDS, nearest, POWER_ARTS, sharePain, stun, unit } from './arts.ts'
 import { bosses, forms, pairing } from './kit/content.mjs'
-import { enemyOf, familyOf, finishCost, powerCost, formReady, isRelic, kitOf, on, practice, put, rankOf, speciesOf, tell } from './state.ts'
+import {
+  enemyOf,
+  familyOf,
+  finishCost,
+  powerCost,
+  formReady,
+  isRelic,
+  kitOf,
+  on,
+  practice,
+  put,
+  rankOf,
+  speciesOf,
+  tell,
+} from './state.ts'
 import { keyOf, SLOTS } from './tech.ts'
 import type { Post, Vault } from './types.ts'
 
@@ -283,7 +297,9 @@ export function during(S: S, at: Atk, m: Move) {
   }
   if (w === 'scythe' && slot === 3) effect(S, 'echo', P.x + 1.6 * P.face, P.y, 24, 1.8, { dmg: dmg * 0.5 })
   if (wearing(S, 3) && a.copy) art(S, a.copy, dmg * 0.3)
-  for (const q of a.fx) if (q.k === 'double') effect(S, 'echo', q.x + P.face * 1.4, q.y, q.a === 'mirror' ? 22 : 6, 1.8, { dmg: dmg * 0.45 })
+  for (const q of a.fx)
+    if (q.k === 'double')
+      effect(S, 'echo', q.x + P.face * 1.4, q.y, q.a === 'mirror' ? 22 : 6, 1.8, { dmg: dmg * 0.45 })
 }
 
 /** Consequences of a landed blow that belong to its slot. */
@@ -381,7 +397,7 @@ export function clockwork(S: S) {
   const { a, k } = on(S)!
   const { R } = S
   for (const n of ['link', 'counter', 'boost', 'parry', 'slow', 'cd', 'calm'] as const) if (a[n] > 0) a[n]--
-  if (a.link === 0) {
+  if (a.link === 0 && !S.P.atk) {
     a.light = a.heavy = a.n = 0
     if (!R.af!.s.active) a.row = 0
   }
@@ -415,7 +431,14 @@ export function unboundForm(S: S, I: Intent): boolean {
     say(S, 'form.fail', S.P.x, S.P.y, s.charge)
     return true
   }
-  Object.assign(s, { charge: 0, stance: '', active: 'unbound', until: s.clock + 720, readyAt: s.clock + 1920, kills: 0 })
+  Object.assign(s, {
+    charge: 0,
+    stance: '',
+    active: 'unbound',
+    until: s.clock + 720,
+    readyAt: s.clock + 1920,
+    kills: 0,
+  })
   say(S, 'form.unbound')
   return true
 }
