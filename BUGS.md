@@ -48,3 +48,16 @@ None recorded.
 - Some fields of the moves and settings pages could not be reached with the arrow keys.
 - Rain at the Station fell beside the windows and mist could not be seen.
 
+### Found and fixed while adding Unbound
+- Turned gravity never turned back after a Gravity Kick.
+- The first cut of a string was made twice after a swap.
+- Repeating one traversal technique in the air could carry the courier anywhere. Each repetition now costs more until the ground is touched.
+- The note for a broken part named the wrong guardian.
+- Notes that only repeated an opened page stayed over it.
+- The first rubble of a session made the picture stand still for 50 to 67 ms.
+- Six guardians were painted with bodies through which the room could be seen.
+- Scarves and blades of ten drawings ended at the supplied cutting lines.
+- 65 picture files of the older figures were still lying in the web build. The game never asked for them.
+- The twelve creatures of the Afterfall chapter could only be met in a challenge.
+- Wind lifted the parachute, but nothing showed that there was wind.
+- Practice could not play back its own inputs, although the package describes it.

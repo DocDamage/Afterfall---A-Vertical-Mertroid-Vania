@@ -76,3 +76,16 @@ Choices made where the plan was silent or two documents disagreed.
 - An Ascension that jumps by anything but one room counts as a shortcut.
 - The campaign is proved twice, with and without the ten movement additions.
 
+## Unbound
+- The package suggests opening its own page in a frame. The request asks for a native integration, so its tables are used as data and everything else was written against the rules, drawing, sound and pages of the game.
+- The first twelve weapons keep their numbers. New techniques are added around them, so old recordings and habits stay valid.
+- The 88 rooms of the package are an own challenge, The 88 Letters. Its creatures, dens, inscriptions and chambers stand in the circles of the story, in Quantum and in the annexes.
+- The twelve creatures of the Afterfall chapter live in an annex once its letter is home, and come through the open lift into its circle. Before that an annex stays the quiet riddle it was.
+- Seeded and ranked contests keep the earlier rules, otherwise old results could not be compared.
+- The eleven hidden routes and all dens are side rooms. No old room was changed, and no passage leads around a guardian.
+- Using the same traversal technique again without touching the ground costs its price once more each time. Otherwise some of them would carry the courier anywhere.
+- Damage, health and prices of the package were starting values. Creatures of rank keep their share of extra health, and strings lose hold of a creature after a while. No person has judged the balance.
+- Weather is drawn as wind or falling ash. The other two kinds are still air.
+- Supplied drawings with holes, pale paper or clipped scarves were finished in copies. One guardian, God, stays as supplied because finishing it damaged its glowing core.
+- Saves use format 5 only when they hold an Unbound record.
+- Practice playback starts where the recording starts. **Record from here** moves that moment. It is kept in memory only.

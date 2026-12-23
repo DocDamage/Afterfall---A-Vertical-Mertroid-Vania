@@ -1,6 +1,6 @@
 # Vertical Vania
 
-A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.2.0 includes the expansion **Afterfall** and its update, the **Living World**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
+A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.3.0 includes the expansion **Afterfall** and its two updates, the **Living World** and **Unbound**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
 
 ## Run it
 
@@ -12,6 +12,17 @@ npm run dev
 ```
 
 Open the address it prints. Any key or button starts the sound.
+
+To play the finished build instead of the development version:
+
+```powershell
+npm run build
+```
+```powershell
+npm run preview
+```
+
+On Windows the installer in `src-tauri/target/release/bundle/nsis` needs none of this. See **Desktop build**.
 
 | Action | Keyboard | Controller |
 |---|---|---|
@@ -39,9 +50,27 @@ With the Living World:
 |---|---|---|
 | Quiet actions (tap), soft steps (hold) | B | From the map page, or any button you assign |
 
+With Unbound:
+
+| Action | Keyboard | Controller |
+|---|---|---|
+| Heavy attack, hold to charge | U | LB and X |
+| Weapon art | X | LB and right stick click |
+| Traversal technique | I | LB and A |
+| Next traversal technique | O | LB and RB |
+| Overdrive | N | LB and LT |
+| Form finisher | Y | LB and Y |
+| Guardian power | P | LB and RT |
+| Form step | Comma | LB and left stick click |
+| Guard and parry | H | LB and B |
+
+LB alone still opens the map when it is tapped. None of these is needed to finish the story. The game explains each one at the first moment it is useful, and again under Practice.
+
 Everything can be rebound under Settings.
 
 The **Living World** is on for new expanded campaigns. Its movement and each of its parts can be switched off under Settings → Living World.
+
+**Unbound** is on for new expanded campaigns and has its own page under Settings. It needs no menu to begin: the first inscription hangs near the lesson of the first circle. A descent that was started without it finishes under its old rules.
 
 **Afterfall** begins with a sealed letter beside the first Sanctuary bell, after the first guardian. A save that has finished the story also finds it on the title screen.
 
@@ -64,6 +93,11 @@ The **Living World** is on for new expanded campaigns. Its movement and each of 
 | `npm run after:witness`, `after:fuzz` | Checks the 66 recordings of the expansion, and plays random descents with saves in between |
 | `node tools/living-witness.ts --check` | Checks the 20 recordings of the Living World, with and without its movement |
 | `node tools/living-capture.ts OUT --only hub,iri` | Pictures of its places, gestures, encounters and pages |
+| `node tools/unbound-fuzz.ts all 7` | Random play through the Unbound layer with any seed. Checks numbers, bounds and saves |
+| `node tools/unbound-capture.ts OUT --only arms,moves,foes` | Pictures of weapons, techniques, forms, creatures, guardians, rooms and home |
+| `node tools/fidelity.ts` | Measures how close a drawn figure comes to its painted source |
+| `node tools/perf.ts --unbound` | Frame times of recorded Unbound fights, guardians and routes |
+| `node tools/sheets.mjs`, `node tools/gallery.mjs` | Makes `docs/previews` and `docs/screenshots` again |
 | `node tools/previews.ts` | Records the watched combinations again after a change of rules |
 | `npm run after:pages`, `after:capture` | Pictures of every expansion page, and of its rooms, weapons, forms and guardians |
 | `node tools/after-perf.ts frames`, `memory`, `station` | Frame times, half an hour of Infinite Descent, and 50 visits to the Station |
@@ -96,6 +130,8 @@ macOS and Linux use the same command with `--bundles app` or `--bundles appimage
 | `src/view`, `src/audio`, `src/ui` | Drawing, sound, menus and status display |
 | `src/afterfall` | Rules, places, guardians, events and modes of the expansion |
 | `src/living` | Rules, places, encounters and achievements of the Living World |
+| `src/unbound` | Rules, weapons, traversal, creatures, rooms and modes of Unbound |
+| `docs` | Art audit, performance, preview sheets and screenshots |
 | `src/app` | Connects the parts |
 | `src-tauri` | Desktop window, save files and read-only media |
 | `public` | Supplied art and sound. Treated as read-only |
@@ -137,4 +173,4 @@ Import it in the game under Settings.
 
 ## More
 
-`LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.
+`UNBOUND_REPORT.md` what the Unbound update brought, how complete each part is and what is open. `UNBOUND_IMPLEMENTATION.md` its checklist with evidence. `docs/CHARACTER_ART.md` the audit of every figure. `docs/PERFORMANCE.md` measurements. `LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.

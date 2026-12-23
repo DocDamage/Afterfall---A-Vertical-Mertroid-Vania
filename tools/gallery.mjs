@@ -42,6 +42,8 @@ const GROUPS = {
   bosses: [[U('bosses'), { 'boss-02-0': 'guardian-bloated-maw', 'boss-03-0': 'guardian-aurum', 'boss-03-1': 'guardian-aurum-evolved', 'boss-07-0': 'guardian-glass-sovereign', 'boss-10-0': 'guardian-mirror-warden', 'boss-15-0': 'guardian-bell-that-walks', 'boss-18-1': 'guardian-unborn-king-evolved', 'boss-20-0': 'guardian-ninth-reflection' }]],
   places: [
     [U('rooms'), { 'room-00-run': 'route-limbo', 'room-03-a': 'route-greed', 'room-05-under': 'chamber-heresy', 'room-08-b': 'route-treachery' }],
+    [U('annex'), { 'annex-bellspring': 'annex-submerged-city', 'annex-lake': 'annex-choir-below', 'annex-glass': 'annex-honest-mirror' }],
+    [U('air'), { 'air-1': 'weather-wind' }],
     [U('home'), { 'home-full': 'home-furnished', 'home-dye': 'home-dyed-coat' }],
     [A('world'), { 'world-mobius': 'quantum-mobius', 'world-garden': 'quantum-garden' }],
   ],

@@ -3,6 +3,7 @@ import { sideId } from '../../src/afterfall/pocket.ts'
 import { BIT, frameFrom } from '../../src/input/frame.ts'
 import { Player, Recorder } from '../../src/input/trace.ts'
 import { applyCommand, type Command } from '../../src/meta/commands.ts'
+import { enterRoom } from '../../src/sim/rooms.ts'
 import { step } from '../../src/sim/step.ts'
 import { FORM_IDS } from '../../src/unbound/arts.ts'
 import { arsenal, arenaOf, beaten, newUnbound, practiceDrill, reportUnbound } from '../../src/unbound/modes.ts'
@@ -161,6 +162,65 @@ describe('doors and the way back', () => {
       }
     }
   }) // prettier-ignore
+})
+
+describe('great creatures on the way', () => {
+  it.each(range(9))('%i: reading an inscription wakes a hunter that follows and keeps its wounds', (c) => {
+    const L = free(ord(`${CHAPTERS[c]}.vault`), { G: plainStart((g) => (g.af!.ub!.decoded = [c])) })
+    L.go(20)
+    expect(L.vault.hunt).toEqual({ id: 96 + c, hp: 0, rooms: 0 })
+    const near = () => L.R.foes.find((f) => f.tag === 'hunter')
+    const meet = (room: string) => {
+      enterRoom(L.ctx(), ord(`${CHAPTERS[c]}.${room}`))
+      L.R.hold = 0
+      for (let i = 0; i < L.geo().plats.length && !near(); i++) {
+        L.R.hp = 8
+        L.R.foes = []
+        L.stand(0, i).go(300, {}, 0, () => !!near())
+      }
+      return near()
+    }
+    const f = meet('lesson') ?? meet('trial')
+    expect(f?.kind).toBe(kindOf(96 + c))
+    f!.hp = Math.round(f!.max * 0.7)
+    const hp = f!.hp
+    enterRoom(L.ctx(), ord(`${CHAPTERS[c]}.rest`))
+    L.R.hold = 0
+    L.go(20)
+    expect(L.vault.hunt?.hp).toBe(hp)
+    // A Sanctuary keeps it out.
+    L.go(600)
+    expect(near()).toBeUndefined()
+  })
+  it('loses the trail after seven rooms', () => {
+    const L = free(ord('limbo.vault'), { G: plainStart((g) => (g.af!.ub!.decoded = [0])) })
+    L.go(20)
+    for (let i = 0; i < 8; i++) {
+      const S = L.ctx()
+      enterRoom(S, ord(i % 2 ? 'lust.trial' : 'lust.lesson'))
+      L.ev.push(...S.ev)
+      L.R.hold = 0
+      L.R.foes = []
+      L.go(5)
+    }
+    expect(L.vault.hunt).toBeNull()
+    expect(L.heard('hunt.lost')).toBe(1)
+  })
+  it.each(range(9))('%i: a star wakes the legend of the circle in its own weather, once in a descent', (c) => {
+    for (const w of range(4)) {
+      const L = free(ord(`${CHAPTERS[c]}.trial`), { G: plainStart() })
+      L.ub.weather = w
+      // The fight of the room comes first.
+      expect(spots(L.ctx()).some((q) => q.kind === 'ub.star')).toBe(false)
+      L.ctx().room.lock = 2
+      const star = () => spots(L.ctx()).find((q) => q.kind === 'ub.star')
+      expect(!!star(), `weather ${w}`).toBe(w === c % 4)
+      if (!star()) continue
+      at(L, 'ub.star')
+      expect(L.R.foes.filter((f) => f.tag === 'legend').map((f) => f.kind)).toEqual([kindOf(105 + c)])
+      expect(star()).toBeUndefined()
+    }
+  })
 })
 
 describe('home', () => {
