@@ -7,6 +7,7 @@ import { AfterAudio, spotOf } from './after.ts'
 import { Jukebox } from './jukebox.ts'
 import { LivingAudio } from './living.ts'
 import { room, tapped } from './tap.ts'
+import { UnboundAudio } from './unbound.ts'
 import { createAudio, type Mode, type VerticalAudio, type Voice } from './verticalAudio.js'
 
 export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean; rumble?: number } // prettier-ignore
@@ -37,6 +38,8 @@ export class Director {
   jukebox: Jukebox | null = null
   /** Quiet spaces, bells, materials and the heart. Present with the expansion. */
   living: LivingAudio | null = null
+  /** Relics, creatures, techniques and fifteen arrangements of the Unbound update. */
+  unbound: UnboundAudio | null = null
   private rooms: ((under: boolean, hall: boolean) => void)[] = []
   onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
@@ -81,7 +84,9 @@ export class Director {
     this.after.rumble = (s, ms) => this.onRumble(s, ms)
     this.living = new LivingAudio(media + 'living/', this.after, (c) => this.onCaption(c))
     this.living.heart = this.heart
-    this.living.tempo = (w) => this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
+    this.unbound = new UnboundAudio(media + 'unbound/audio/', this.after, (c) => this.onCaption(c))
+    this.living.tempo = (w) =>
+      this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
     this.living.env = (u, h) => this.rooms.forEach((f) => f(u, h))
     if (!this.audio) return
     await this.join()
@@ -92,7 +97,7 @@ export class Director {
     if (!this.after || !this.audio || this.after.bank) return
     try {
       await this.after.attach(this.audio, this.mix)
-      this.jukebox = new Jukebox(this.audio, this.after, this.living)
+      this.jukebox = new Jukebox(this.audio, this.after, this.living, this.unbound)
       const b = this.after.bank!
       this.rooms.push(room(b.ctx, b.buses.music!, b.buses.master!))
       await this.living?.attach()
@@ -185,6 +190,7 @@ export class Director {
     this.audio?.leave(seconds)
     this.after?.leave(seconds)
     this.living?.leave()
+    this.unbound?.leave()
   }
   phase() {
     return this.audio?.status().phase ?? 0
@@ -246,8 +252,10 @@ export class Director {
             ? 'combat'
             : 'explore'
     if (w === 'reaper' && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
-    if (this.living?.place(G, C)) {
-      // A quiet space has its own score, or none. The older ones wait at their bar.
+    this.unbound?.warm(G)
+    const quiet = !!this.living?.place(G, C)
+    if (this.unbound?.place(G, C, quiet) || quiet) {
+      // A quiet space and a room of the Unbound update have their own score, or none. The older ones wait at their bar.
       if (this.world) this.saved = { world: this.world, phase: this.phase() }
       this.audio?.leave(0.38)
       this.after?.leave(0.38)
@@ -301,6 +309,7 @@ export class Director {
     for (const e of events) {
       this.living?.react(e, G, C, place)
       if (e.kind === 'af' && /^living\.(scene|left|train)\b/.test(e.id)) this.place(G, C)
+      if (this.unbound?.react(e, G)) continue
       if (
         this.after?.react(
           e,
@@ -394,7 +403,8 @@ export class Director {
           if (!e.n) {
             this.place(G, C)
             // The circle hums its own four notes while its guardian wakes.
-            if (R?.af?.lw && this.audio?.manifest.worlds[e.id]) this.guard(() => this.audio?.cue(`${e.id}/motif`, { bus: 'music', volume: 0.4 }))
+            if (R?.af?.lw && this.audio?.manifest.worlds[e.id])
+              this.guard(() => this.audio?.cue(`${e.id}/motif`, { bus: 'music', volume: 0.4 }))
           }
           break
         case 'victory':
@@ -440,6 +450,7 @@ export class Director {
     const p = R.p
     this.G = G
     this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
+    this.unbound?.tick(G, C)
     if (this.living?.bank && R.af?.lw) {
       this.living.tick(G, C, placeOf(C, R, R.ord)?.world ?? '')
       // The train leaves, and the Station takes its music back.
@@ -450,7 +461,8 @@ export class Director {
       this.stride += Math.abs(p.vx) / 120
       if (this.stride > 1.75) {
         this.stride = 0
-        this.play('step', p.mat === 'ice' || p.mat === 'iceGate' ? 'Ice' : this.planks(R, C) ? 'Wood' : 'Stone', p.x)
+        const ice = p.mat === 'ice' || p.mat === 'iceGate'
+        if (!this.unbound?.step(G, C, ice)) this.play('step', ice ? 'Ice' : this.planks(R, C) ? 'Wood' : 'Stone', p.x)
       }
     } else if (p.sup === null) this.stride = 1.2
     if (this.mode === 'explore' || this.mode === 'combat') {

@@ -10,6 +10,7 @@ pub fn kind(path: &str) -> Option<&'static str> {
         "webp" => "image/webp",
         "svg" => "image/svg+xml",
         "wav" => "audio/wav",
+        "ogg" => "audio/ogg",
         "json" => "application/json",
         _ => return None,
     })

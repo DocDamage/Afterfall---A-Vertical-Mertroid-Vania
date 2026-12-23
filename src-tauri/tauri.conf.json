@@ -67,6 +67,7 @@
       "../public/living/motion": "media/living/motion",
       "../public/living/paint": "media/living/paint",
       "../public/living/index.json": "media/living/index.json",
+      "../public/unbound": "media/unbound",
       "../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
     },
     "windows": {

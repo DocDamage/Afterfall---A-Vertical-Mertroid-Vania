@@ -221,7 +221,22 @@ for (const f of Object.values(json<{ paint: Record<string, string> }>(`${LW}inde
 for (const t of code)
   for (const m of t.matchAll(/['"`]living\/([\w./-]+\.(?:webp|json))/g)) need(LW + m[1]!, 'the code')
 
-// 6. Provenance and licences of everything shipped.
+// 6. The Unbound update: the supplied sounds, unchanged, and every page, drawing and table that leads to them.
+const UB = 'unbound/'
+const pack = here('../../Unbound/public/unbound/')
+if (!existsSync(pack)) note.push('The Unbound package is not beside this checkout, so its files were not compared.')
+else
+  for (const r of lock.filter((r) => r.path.startsWith(`${UB}audio/`))) {
+    const f = pack + r.path.slice(UB.length)
+    if (!existsSync(f) || createHash('sha256').update(readFileSync(f)).digest('hex') !== r.sha256) bad.push(`${r.path} is not the supplied file`)
+  } // prettier-ignore
+const ubBank = json<{ loops: { id: string }[]; effects: Record<string, unknown> }>(`${UB}audio/catalog.json`)
+for (const l of ubBank.loops) for (const n of [0, 1]) need(`${UB}audio/${l.id}${n}.ogg`, `the music of ${l.id}`)
+for (const k of Object.keys(ubBank.effects)) need(`${UB}audio/${k}.ogg`, `the effect ${k}`)
+const sets = files.filter((f) => /^(unbound\/sets|painted\/sharp)\/.*rig\.json$/.test(f))
+for (const f of sets) for (const p of json<Sheet>(f).pages) need(new URL(p, `file:///${f}`).pathname.slice(1), f)
+
+// 7. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
   { origin: string; terms: string }
@@ -252,6 +267,9 @@ console.log(
 )
 console.log(
   `Living World: ${Object.keys(lwBank.music).length} scores of four voices, ${Object.keys(lwBank.effects).length} effects`,
+)
+console.log(
+  `Unbound: ${sets.length} drawing tables, ${ubBank.loops.length} arrangements of two layers, ${Object.keys(ubBank.effects).length} effects`,
 )
 console.log(`fallbacks in use: ${bad.filter((b) => b.startsWith('missing')).length}`)
 for (const [k, o] of Object.entries(origin)) console.log(`origin ${k}: ${o.origin}`)

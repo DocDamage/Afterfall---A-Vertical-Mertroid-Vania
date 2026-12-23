@@ -26,5 +26,9 @@
   "living": {
     "origin": "The Living World package: quiet gestures, moth, props and resident clips, twenty paintings, ten layered scores and effects made for this update (LivingWorld/START HERE.md and docs/01 to 03).",
     "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "unbound": {
+    "origin": "The Unbound package: painted pages of the courier, 24 weapons, 114 creatures, 22 guardians and their last forms, new places, 15 arrangements in two layers and 245 effects derived from the earlier original scores and effects (Unbound/README.md, catalog.json). The drawing tables were built from these pages by tools/unbound/art.mjs.",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
   }
 }
