@@ -99,6 +99,30 @@ describe('saves with the Unbound update', () => {
       expect(again.env.payload.run).toEqual(copy(G.run))
     }
   }) // prettier-ignore
+  it('calls only a save of an older version old, whatever its format', async () => {
+    for (const lw of [false, true])
+      for (const [v, note] of [['1.1.0', true], ['1.2.0', true], ['1.3.0', false], ['1.10.0', false], ['2.0.0', false]] as const) {
+        const G = full()
+        if (lw) G.af!.lw = newLife()
+        const b = new MemoryBackend()
+        const s = new Store(b, lib, v)
+        await s.load(1)
+        await s.commit(1, pay(G))
+        const text = b.slots.get('1.primary')!
+        const now = new Store(b, lib, '1.3.0')
+        const r = await now.load(1)
+        if (r.status !== 'ok') throw Error('lost')
+        expect(r.env.schema, v).toBe(lw ? 4 : 3)
+        expect(r.notes.some((n) => n.includes('before the Unbound update')), v).toBe(note)
+        expect(await now.prior(1), v).toBe(note ? text : null)
+        // The notice is given once. After the next save the copy stays and the notice does not return.
+        await now.commit(1, r.env.payload)
+        const again = new Store(b, lib, '1.3.0')
+        const q = await again.load(1)
+        expect(q.status === 'ok' && q.notes, v).toEqual([])
+        expect(await again.prior(1), v).toBe(note ? text : null)
+      }
+  }) // prettier-ignore
   it('reads every stored fixture of the earlier versions', async () => {
     const dir = 'tests/fixtures'
     const files = existsSync(dir) ? readdirSync(dir, { recursive: true }).map(String).filter((f) => /save.*\.json$/.test(f)) : []

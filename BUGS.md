@@ -61,3 +61,4 @@ None recorded.
 - The twelve creatures of the Afterfall chapter could only be met in a challenge.
 - Wind lifted the parachute, but nothing showed that there was wind.
 - Practice could not play back its own inputs, although the package describes it.
+- A story of this version without Unbound was called a save from before the update at every start, and a needless copy of it was kept. Found by playing the packaged program.

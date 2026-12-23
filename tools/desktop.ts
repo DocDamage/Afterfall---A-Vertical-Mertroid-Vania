@@ -55,6 +55,8 @@ const outside: string[] = []
 let first = ''
 const media = { ok: 0, bad: [] as string[] }
 const lane = { checks: 0, failures: [] as string[], problems: [] as string[] }
+/** The window whose checks are not counted yet. A step that never ends must not hide the failures before it. */
+let pending: Lane | null = null
 /** Starts the program, attaches to its window and waits for the title. */
 async function open(): Promise<{ t: Lane; p: ChildProcess; b: Browser }> {
   // The web view of a stopped copy takes a moment to end, and must not be mistaken for the new one.
@@ -95,6 +97,7 @@ async function open(): Promise<{ t: Lane; p: ChildProcess; b: Browser }> {
   if (first.includes('restored')) await t.shot('recovered')
   page.once('framenavigated', () => void (t.problems.length = 0))
   t.checks = 0
+  pending = t
   await t.open()
   return { t, p, b }
 }
@@ -102,6 +105,7 @@ const keep = (t: Lane) => {
   lane.checks += t.checks
   lane.failures.push(...t.failures)
   lane.problems.push(...t.problems)
+  pending = null
 }
 /** The window may be gone before the key is let go. Whether the program ended is checked afterwards. */
 const quit = async (t: Lane) => {
@@ -240,6 +244,7 @@ try {
   if (!(await gone(p))) lane.failures.push('Quit did not end the program after the expansion')
   await b.close().catch(() => {})
 } catch (e) {
+  if (pending) keep(pending)
   lane.failures.push(e instanceof Error ? e.message : String(e))
 } finally {
   for (const p of live) p.kill()

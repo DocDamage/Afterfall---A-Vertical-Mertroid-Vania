@@ -10,6 +10,8 @@ The Unbound Update. It is on for new expanded campaigns and can be switched off.
 - An eighth form, Unbound, and a step, a finisher and mastery for all forms. Overdrive, and a power from each of the 22 guardians
 - 78 creature species, 18 minibosses in dens of their own, nine hunters that follow, nine legendary creatures that keep their weather
 - The 22 guardians have parts that break, a third form with new drawings, more attacks and rematches
+- The twelve creatures of the Afterfall chapter live in the annexes once their letter is home, and come through the open lift into its circle
+- Wind and falling ash can be seen in the rooms. The weather turns with a descent and with a visit home, and wind lifts the parachute
 - Eleven murals, brass walls and undercrofts with sound seals, passages between them, and eleven hidden routes with a mark to beat
 - A room of one's own with twelve gifts to place, a fox, visitors, a harp, six coats and six scarves
 - Letters, survival, traversal trials, weapon challenges, a flawless run, an eclipse, and practice against everything already met, with playback of your own inputs and a list of every blow
@@ -19,6 +21,7 @@ The Unbound Update. It is on for new expanded campaigns and can be switched off.
 - Bodies of several painted guardians, residents and creatures no longer let the room show through, and pale paper around them is gone
 - Scarves and blades that the supplied cutting lines had clipped are whole again
 - Fixed: a stutter when the first rubble of a session fell
+- The finished build no longer carries files of the replaced figures
 - Saves move to format 5 when Unbound is on. The save from before is kept and can be opened again
 
 ## 1.2.0

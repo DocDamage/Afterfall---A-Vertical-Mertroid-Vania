@@ -152,11 +152,10 @@ export class Lane {
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
     await this.watch()
   }
-  /** Opens the page again, as after a restart, and reads the note that a state from older recordings brings. */
+  /** Opens the page again, as after a restart. A save of this version must never bring a note about old saves. */
   async again() {
     await this.open()
-    if ((await this.screen()) === 'note') await this.key('Enter')
-    await this.until(`app.nav.top?.id === 'title'`, 'the title without a note')
+    this.same(await this.screen(), 'title', 'the title appears without a note')
   }
   /**
    * Screenshots and a busy test machine can cause gaps that pause play by design. Those pauses are counted and closed.

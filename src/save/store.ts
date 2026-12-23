@@ -16,6 +16,12 @@ export type SlotState =
 
 export interface Receipt { commit: number; at: string } // prettier-ignore
 
+/** True for a game version before 1.3.0, the first one with the Unbound update. */
+const early = (v: string) => {
+  const [a = 0, b = 0] = v.split('.').map(Number)
+  return a < 1 || (a === 1 && b < 3)
+}
+
 /** Single writer for the three slots. Writes run in order and only the newest waiting autosave is kept. */
 export class Store {
   readonly backend: Backend
@@ -108,7 +114,8 @@ export class Store {
       this.originals.set(slot, best.text)
       notes.push('This save is from before Afterfall. An exact copy of it is kept.')
     }
-    if (library(this.lib).unbound && (env.schema === 3 || env.schema === 4)) {
+    // This version also writes the older formats for a story without the update, so the format alone proves nothing.
+    if (library(this.lib).unbound && (env.schema === 3 || env.schema === 4) && early(env.gameVersion)) {
       this.priors.set(slot, best.text)
       notes.push('This save is from before the Unbound update. An exact copy of it is kept.')
     }
