@@ -1,7 +1,7 @@
 /** Photographs pages of the interface and reports text that leaves its box, buttons outside the picture and pages without a focused control. */
 import { mkdirSync } from 'node:fs'
 import type { GameState } from '../src/sim/types.ts'
-import { launch } from './lane.ts'
+import { launch, onlyPainted } from './lane.ts'
 
 export interface PageOptions { out: string; size: [number, number]; set: object; G: GameState; /** Expression for the object that opens the pages, `ui` in their code. */ ui?: string } // prettier-ignore
 export async function photographPages(
@@ -18,6 +18,7 @@ export async function photographPages(
       const ctx = await browser.newContext({ viewport: { width: w, height: h } })
       const page = await ctx.newPage()
       page.on('pageerror', (e) => errors.add(String(e.stack ?? e)))
+      onlyPainted(page, (t) => errors.add(t))
       page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.add(m.text()))
       page.on('response', (r) => r.status() >= 400 && errors.add(`${r.status()} ${r.url()}`))
       await page.goto(url)

@@ -14,7 +14,7 @@ import { enterRoom } from '../src/sim/rooms.ts'
 import { step } from '../src/sim/step.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { climb, into, rich } from './after-fuzz.ts'
-import { launch } from './lane.ts'
+import { launch, onlyPainted } from './lane.ts'
 
 const args = process.argv.slice(2)
 const opt = (n: string, d: string) => (args.includes(n) ? args[args.indexOf(n) + 1]! : d)
@@ -180,6 +180,7 @@ if (process.argv[1]?.endsWith('after-capture.ts')) {
       const ctx = await browser.newContext({ viewport: { width: w, height: h } })
       const page = await ctx.newPage()
       page.on('pageerror', (e) => errors.add(String(e.stack ?? e)))
+      onlyPainted(page, (t) => errors.add(t))
       page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.add(m.text()))
       page.on('requestfailed', (r) => errors.add(`failed ${r.url()}`))
       page.on('response', (r) => r.status() >= 400 && errors.add(`${r.status()} ${r.url()}`))

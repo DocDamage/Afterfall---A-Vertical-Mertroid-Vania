@@ -1,4 +1,5 @@
 /** Drives the real application in the installed Edge with real key presses. Shared by the play test and the performance run. */
+import { OLD_FIGURES } from './idle.mjs'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { chromium, type ConsoleMessage, type BrowserContext, type Page } from 'playwright-core'
 import { createServer, preview } from 'vite'
@@ -45,6 +46,13 @@ export async function launch(url: string, headed: boolean) {
 /** The browser's own file cache may fail on a busy machine. The game asks again, and says so itself if that fails too. */
 const lost = (m: ConsoleMessage) =>
   m.text().includes('ERR_CACHE_WRITE_FAILURE') && /\.(webp|json)$/.test(new URL(m.location().url).pathname)
+/** Reports every request for a figure that the Character Overhaul replaced. */
+export function onlyPainted(page: Page, tell: (text: string) => void) {
+  page.on('request', (r) => {
+    const path = decodeURIComponent(new URL(r.url()).pathname).replace(/^\//, '')
+    if (OLD_FIGURES.test(path)) tell(`old figure requested: ${path}`)
+  })
+}
 export class Lane {
   checks = 0
   out = 'reports/e2e'
@@ -63,6 +71,7 @@ export class Lane {
     this.url = url
     mkdirSync(this.out, { recursive: true })
     page.on('pageerror', (e) => this.problem(String(e)))
+    onlyPainted(page, (t) => this.problem(t))
     page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !lost(m) && this.problem(m.text()))
   }
   private problem(t: string) {

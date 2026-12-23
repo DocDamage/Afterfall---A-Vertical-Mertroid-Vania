@@ -1,7 +1,7 @@
 /** Photographs prepared states in the running game and joins the pictures to contact sheets. */
 import { mkdirSync, readFileSync } from 'node:fs'
 import type { GameState } from '../src/sim/types.ts'
-import { launch } from './lane.ts'
+import { launch, onlyPainted } from './lane.ts'
 
 export interface Shot { name: string; G: GameState; /** Runs once in the page after loading. */ code?: string; wait?: number; /** World units around the courier that are shown, or the whole picture. */ near?: number } // prettier-ignore
 export interface PhotoOptions { out: string; size: [number, number]; set?: object; sheet?: string; cols?: number; quality?: number; url?: string; lanes?: number } // prettier-ignore
@@ -18,6 +18,7 @@ export async function photograph(list: Shot[], o: PhotoOptions): Promise<string[
       const ctx = await browser.newContext({ viewport: { width: o.size[0], height: o.size[1] } })
       const page = await ctx.newPage()
       page.on('pageerror', (e) => errors.add(String(e.stack ?? e)))
+      onlyPainted(page, (t) => errors.add(t))
       page.on('console', (m) => ['error', 'warning'].includes(m.type()) && errors.add(m.text()))
       page.on('response', (r) => r.status() >= 400 && errors.add(`${r.status()} ${r.url()}`))
       await page.goto(url)

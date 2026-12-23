@@ -58,17 +58,31 @@ export const rnd = (i: number) => {
   return x - Math.floor(x)
 }
 
-const MOTH = ['perch','shelter','tumble','chase','inspect','fear','wake','mimic','gift','sleep','home','guide','fold','hum','exchange','bow','letter'] // prettier-ignore
+/**
+ * Gestures of the moth in the twelve drawings of the painted moth: 0 sealed, 1 opening, 2 out, 3 at rest, 4 to 7 one beat
+ * of the wings, 8 to 11 with its light. `rate` is drawings per second, `rot` leans the drawing.
+ */
+interface Flutter { f: readonly number[]; rate?: number; rot?: (t: number) => number } // prettier-ignore
+const MOTH: Record<string, Flutter> = {
+  perch: { f: [3, 3, 3, 3, 3, 4, 3, 3], rate: 3 }, shelter: { f: [6] }, tumble: { f: [4, 5, 6, 7], rate: 16, rot: (t) => t * 9 }, chase: { f: [4, 5, 6, 7], rate: 18 },
+  inspect: { f: [4, 5, 6, 5], rate: 12, rot: (t) => Math.sin(t * 5) * 0.2 }, fear: { f: [6, 6, 7], rate: 14 }, wake: { f: [1, 2, 2, 3], rate: 3 },
+  mimic: { f: [3], rot: (t) => Math.sin(t * 2.4) * 0.3 }, gift: { f: [2] }, sleep: { f: [6, 6, 6, 6, 6, 5], rate: 1.5, rot: () => -0.2 },
+  home: { f: [8, 9, 10, 11, 10, 9], rate: 7 }, guide: { f: [8, 9, 10, 9], rate: 10 }, fold: { f: [3, 2, 1, 0] }, hum: { f: [4, 5, 6, 7], rate: 12 },
+  exchange: { f: [3, 3, 4, 5, 4], rate: 4 }, bow: { f: [3], rot: () => -0.5 }, letter: { f: [0] },
+} // prettier-ignore
+export const WINGS = { key: 'moth.quiet', rig: 'ub:moth', clips: Array.from({ length: 12 }, (_, i) => String(i)) }
+/** People who stand and wave. They come from the painted residents. */
+const HAND = { key: 'crowd.hand', rig: 'crowd_2', clips: ['wave0', 'wave1', 'wave2', 'rest0', 'rest1', 'rest2'] }
 const POSES = ['look','adjust','play','sit','journal','sleep','dream','threat','reach','stumble','wipe','shade','cold','wind','pockets','reflection','breath','brink','firefly','awe','eat','telescope','pet','piano','read'] // prettier-ignore
 const ARMED = ['draw','inspect','sheathe','victory','bank','thread','skip','surf','phantom','recoil','vault','skim','chain','sling'] // prettier-ignore
 /** Pictures of `wonder` that each part of the descent uses. */
 const TELLS: Record<string, string[]> = {
-  limbo: ['wave'], lust: ['gust'], gluttony: ['decay', 'flower', 'tree'], greed: ['gaze'], wrath: ['leviathan', 'fish'], heresy: ['restore', 'book'], violence: ['tree', 'flower'],
-  fraud: ['mirror'], treachery: ['frozen', 'heart'], quantum: ['village', 'firefly'],
+  lust: ['gust'], gluttony: ['decay', 'flower', 'tree'], greed: ['gaze'], wrath: ['leviathan', 'fish'], heresy: ['restore', 'book'], violence: ['tree', 'flower'],
+  treachery: ['heart'], quantum: ['village', 'firefly'],
 } // prettier-ignore
 const HERE: Record<string, string[]> = {
-  orchestra: ['frozen', 'note'], names: ['flower'], sunrise: ['village', 'firefly', 'seat'], recursive: ['telescope'], fisher: ['fish', 'ripples', 'spark'], sleeper: ['leviathan'],
-  again: ['book'], bed: ['lamp', 'spark'], truce: ['armor'], chamber: ['note', 'book'], station: ['seat', 'meal', 'telescope', 'window', 'train', 'candles', 'flower', 'wave', 'lamp', 'book', 'firefly', 'note'],
+  orchestra: ['note'], names: ['flower'], sunrise: ['village', 'firefly', 'seat'], recursive: ['telescope'], fisher: ['fish', 'ripples', 'spark'], sleeper: ['leviathan'],
+  again: ['book'], bed: ['lamp', 'spark'], truce: ['armor'], chamber: ['note', 'book'], station: ['seat', 'meal', 'telescope', 'window', 'train', 'candles', 'flower', 'lamp', 'book', 'firefly', 'note'],
 } // prettier-ignore
 const ODD = ['spark', 'fish', 'clock', 'village', 'book', 'track']
 const FOE = ['surrender', 'scar', 'crack', 'armor']
@@ -167,7 +181,7 @@ export class LivingView {
       if (b === 'mothcity') out.push({ key: 'obj.moths', rig: 'objects', clips: ['window.lit'], scale: s })
     } else if (a === 'approach') {
       out.push({ key: `far.${b}`, rig: `boss_${b}`, clips: ['idle'], scale: s * 0.7 }, { key: `obj.seal.${b}`, rig: 'objects', clips: [`seal.${b}`], scale: s })
-      won('approach', ['mirror', 'track', 'book', 'crack'])
+      won('approach', ['track', 'book', 'crack'])
     } else {
       if (b === 'lesson' || b === 'vault' || b === 'rest') won(a, TELLS[a])
       if (b === 'draft' || C.rooms[tid]?.role === 'sanctuary') won('quantum', TELLS.quantum)
@@ -185,7 +199,7 @@ export class LivingView {
       { key: 'won.foe', rig: 'wonder', clips: [...FOE, 'steam', 'firefly', 'spark'], scale: s },
     ]
     if (!isRelic(G.run.weapon)) now.push({ key: `iri.${G.run.weapon}`, rig: `living:iri_${G.run.weapon}`, clips: ARMED, scale: hero })
-    if (this.o.moth) now.push({ key: 'won.moth', rig: 'wonder', clips: MOTH, scale: s })
+    now.push({ ...WINGS, scale: s * 0.7 }, { ...HAND, scale: hero })
     for (const [t] of here) now.push(...this.part(C, t, G))
     return { now, next: ahead.flatMap(([t]) => this.part(C, t, G)) }
   } // prettier-ignore
@@ -207,6 +221,8 @@ export class LivingView {
   }
   /** Draws the visible part of a picture around a point, with a height in metres. */
   won(clip: string, x: number, y: number, tall: number, q: Time = { t: this.v.time * 120 }, o: Look = {}, face = 1) {
+    const m = MOTH[clip]
+    if (m) return this.flutter(m, x, y, tall, q, o, face)
     const p = this.pack(clip)
     const f = p?.clips[clip]?.frames[0]
     if (!p || !f || !this.v.onView(y, tall + 2)) return
@@ -214,6 +230,35 @@ export class LivingView {
     const cx = f.off[0] + f.off[2] / 2 - f.pivot[0]
     const cy = f.off[1] + f.off[3] / 2 - f.pivot[1]
     sprite(this.v.b, p, clip, this.v.o.calm && q.t !== undefined ? { t: 0 } : q, x - cx * size * face, y + cy * size, size, face, 1, o)
+  } // prettier-ignore
+  /** The painted moth and its letter. The drawing keeps one size while the wings beat. */
+  private flutter(m: Flutter, x: number, y: number, tall: number, q: Time, o: Look, face: number) {
+    const p = this.host.packs.get(WINGS.key)
+    if (!p || !this.v.onView(y, tall + 2)) return
+    const t = this.v.o.calm ? 0 : (q.t ?? 0) / 120
+    const i = q.k !== undefined ? Math.min(m.f.length - 1, Math.floor(q.k * m.f.length)) : Math.floor(t * (m.rate ?? 0)) % m.f.length
+    sprite(this.v.b, p, String(m.f[i]), { t: 0 }, x, y, tall * 1.4, face, 1, { ...o, rot: (o.rot ?? 0) + face * (m.rot?.(t) ?? 0) })
+  } // prettier-ignore
+  /** Loads the painted moth and residents for a page outside play. */
+  gather(scale: number) {
+    this.host.packs.want({ ...WINGS, scale })
+    this.host.packs.want({ ...HAND, scale: 1 })
+  }
+  /** A painted resident who waves or waits. */
+  neighbour(n: number, x: number, fy: number, wave: boolean, o: Look = {}, face = 1, size = 1) {
+    const p = this.host.packs.get(HAND.key)
+    if (p) sprite(this.v.b, p, `${wave && !this.v.o.calm ? 'wave' : 'rest'}${n % 3}`, { t: this.v.time * 120 + n * 30 }, x, fy, 1.86 * size, face, 1, o)
+  } // prettier-ignore
+  /** A painted resident asleep in a block of ice. It moves again once its part is played. */
+  iced(n: number, x: number, fy: number, h: number, awake: boolean, a = 1, tint = 0x9fd2ee, face = 1) {
+    const { v } = this
+    const w = h * 0.36
+    v.fill(x - w, fy, x + w, fy + h * 0.78, 0x7fc4e8, 0.24 * a)
+    this.neighbour(n, x, fy + 0.08, awake, awake ? { a } : { a: 0.85 * a, tint, gray: 0.85 }, face, h / 2.2)
+    v.fill(x - w, fy, x + w, fy + h * 0.78, 0xcfefff, (awake ? 0.08 : 0.2) * a)
+    const top = [[-w, 0.78], [-w * 0.45, 1], [w * 0.5, 0.96], [w, 0.78]] as const
+    for (let i = 1; i < top.length; i++) v.line(x + top[i - 1]![0], fy + h * top[i - 1]![1], x + top[i]![0], fy + h * top[i]![1], 0.06, 0xeafaff, 0.85 * a)
+    for (const s of [-1, 1]) v.line(x + s * w, fy, x + s * w, fy + h * 0.78, 0.06, 0xeafaff, 0.85 * a)
   } // prettier-ignore
   /** The same, standing on the ground. */
   foot(clip: string, x: number, fy: number, tall: number, q?: Time, o: Look = {}, face = 1) {
@@ -778,7 +823,7 @@ export class LivingView {
         v.fill(px - 0.2, floor + 2.7, px + 0.2, floor + 3.2, 0x0b1420, 0.95)
         if (i === 5) v.line(px - 0.25, floor + 3.15, px + 0.45, floor + 3, 0.12, 0xd9484f, 1)
       }
-      if (n >= 9) this.foot('wave', x + 3.6, floor + 2.4, 1.6)
+      if (n >= 9) this.neighbour(1, x + 3.6, floor + 2.4, true)
     }
     // The weather stays behind the panes of the nine bays. Pennants, puddles by the door and lamps answer it.
     const sky = weather(t)

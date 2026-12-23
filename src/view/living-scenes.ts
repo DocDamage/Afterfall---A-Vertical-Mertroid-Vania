@@ -39,7 +39,8 @@ export class LivingScenes {
     const { q, v } = this
     const t = v.assets.get('living/paint/bridge.webp')
     const s = v.assets.quality === 'low' ? 0.4 : 0.7
-    const p = q.host.packs.want({ key: 'won.title', rig: 'wonder', clips: ['train', 'wave', 'home', 'lamp', 'firefly', 'village', 'spark'], scale: s })
+    const p = q.host.packs.want({ key: 'won.title', rig: 'wonder', clips: ['train', 'lamp', 'firefly', 'village', 'spark'], scale: s })
+    q.gather(s)
     const iri = q.host.packs.want({ key: 'iri.title', rig: 'living:iri_quiet', clips: ['sit'], scale: 1 })
     if (!t) return false
     if (probe) return true
@@ -64,7 +65,7 @@ export class LivingScenes {
     const deck = (x: number) => 0.447 + 0.6 * (x - 0.5) ** 2
     if (p.tex) {
       if (a(1)) q.won('train', X(0.69 + (v.o.calm ? 0 : 0.012 * Math.sin(time * 0.3))), Y(deck(0.69) - 0.034), h * 0.08, { t: v.time * 120 }, { a: a(1) })
-      for (let n = 0; n < 3; n++) if (a(2)) q.won('wave', X(0.435 + 0.04 * n), Y(deck(0.435 + 0.04 * n) - 0.036), h * 0.085, { t: v.time * 120 + n * 30 }, { a: a(2) })
+      for (let n = 0; n < 3; n++) if (a(2)) q.neighbour(n, X(0.435 + 0.04 * n), Y(deck(0.435 + 0.04 * n) + 0.006), true, { a: a(2) }, 1, (h * 0.085) / 1.66)
       if (a(3)) q.won('home', X(0.5 + 0.23 * Math.cos(time * 0.44)), Y(0.4 + 0.07 * Math.sin(time * 0.67)), h * 0.05, { t: v.time * 120 }, { a: a(3) })
       if (a(4)) for (let n = 0; n < 9; n++) {
         const x = 0.42 + 0.043 * n
@@ -73,7 +74,7 @@ export class LivingScenes {
       }
       if (a(5)) for (let n = 0; n < 17; n++) q.won('firefly', X(0.5 + 0.39 * Math.sin(n * 4 + time * 0.22)), Y(0.16 + 0.08 * Math.sin(n)), h * 0.035, { t: v.time * 120 + n * 9 }, { a: a(5) })
     }
-    if (a(6) && iri.tex) sprite(v.b, iri, 'sit', { t: v.time * 120 }, X(0.6), Y(deck(0.6) + 0.034), h * 0.32, 1, 1, { a: a(6) })
+    if (a(6) && iri.tex) sprite(v.b, iri, 'sit', { t: v.time * 120 }, X(0.62), Y(deck(0.62) + 0.012), (iri.cell / iri.ppu) * 0.016 * ((h * 0.13) / 1.66), 1, 1, { a: a(6) })
     if (a(7)) {
       // Everything lies inside one particle.
       const r = h * 0.47
@@ -104,7 +105,7 @@ export class LivingScenes {
         // Two waves. The third one belongs to whoever has met Mira.
         const n = S.G.af!.p.letters.includes('bellspring') ? 3 : 2
         const on = a.tell === 'limbo' && Math.floor(v.time * 0.8) % (n + 3) < n
-        q.foot('wave', s.x, s.fy, 1.7, on ? { t: v.time * 160 } : { t: 0 }, { a: 0.92 })
+        q.neighbour(0, s.x, s.fy, on, { a: 0.92 }, Math.sign(dx) || 1)
         v.object('lantern', s.x - 0.7, s.fy + 1.1, 0.9)
         v.kit('glow', s.x - 0.7, s.fy + 1.1, on ? 4 : 2.6, on ? 4 : 2.6, { tint: AMBER, a: 0.4, add: 1 })
         break
@@ -157,14 +158,14 @@ export class LivingScenes {
         for (const x of [-1, 1]) v.line(s.x + x, s.fy, s.x + x, s.fy + 2.8, 0.09, 0xeaf6ff, 0.95)
         v.line(s.x - 1, s.fy + 2.8, s.x + 1, s.fy + 2.8, 0.09, 0xeaf6ff, 0.95)
         if (near) q.ghost(courierPose(S.R, S.C, v.time), s.x - clamp(dx + P.vx * 0.05, -0.6, 0.6), s.fy + 0.1, -P.face, 0xcfe8ff, 0.6, 1, 1, 0.6)
-        else q.foot('mirror', s.x, s.fy + 0.1, 1.7)
+        else q.ghost({ clip: 'idle', t: v.time * 120 }, s.x, s.fy + 0.1, -1, 0xcfe8ff, 0.5, 1, 1, 0.7)
         break
       }
       case 'treachery': {
         const n = k.seen['living.treachery.lesson'] ?? 0
         for (const i of [0, 1, 2]) {
           const slot = (i + n) % 3
-          q.foot('frozen', s.x + (slot - 1) * 1.7, s.fy - 2.9, 2.2, { k: (i + 0.5) / 3 }, { a: 0.6, tint: [0xffffff, 0xbfe0ff, 0xe0c9ff][i]! })
+          q.iced(i, s.x + (slot - 1) * 1.8, s.fy - 3, 2.2, false, 0.7, [0xbfe6ff, 0x9fd2ee, 0xc9b8ee][i]!)
         }
         break
       }
@@ -432,7 +433,7 @@ export class LivingScenes {
         FIGURES.forEach((x, i) => {
           const on = !!s && !!(s.bits & (1 << i))
           if (on) v.kit('glow', x, y + 1.4, 4, 4, { tint: 0xbfeaff, a: 0.5, add: 1 })
-          q.foot('frozen', x, y, 2.4 + (i % 3) * 0.2, on ? { t: v.time * 120 + i * 20 } : { t: 0 }, on ? {} : { tint: 0x8fa9c4, a: 0.9 }, i % 2 ? -1 : 1)
+          q.iced(i, x, y, 2.4 + (i % 3) * 0.2, on, 1, 0x8fb9d8, i % 2 ? -1 : 1)
           if (on) q.won('note', x + 0.5, y + 3.1 + Math.sin(t * 2 + i) * 0.15, 0.5, { t: 0 })
         })
         break
@@ -682,7 +683,7 @@ export class LivingScenes {
       }
       case 'god':
         // One voice of the choir falls silent with every landing.
-        for (let i = 0; i < 9; i++) q.foot('mirror', -9 + i * 1.6, y + (i % 2) * 0.5, 1.5, { t: v.time * 90 + i * 20 }, { tint: 0xf0e0c0, a: i < 9 - q.lands ? 0.85 : 0.14 })
+        for (let i = 0; i < 9; i++) q.ghost({ clip: 'idle', t: v.time * 90 + i * 20 }, -9 + i * 1.6, y + (i % 2) * 0.5, 1, 0xf0e0c0, i < 9 - q.lands ? 0.85 : 0.14, 0.9)
     }
   } // prettier-ignore
   /** What the living world adds inside a guardian's own room. */
@@ -706,7 +707,7 @@ export class LivingScenes {
       const clip = p?.clips[top] ? top : 'look'
       if (p) sprite(v.b, p, clip, { t: v.time * 120 }, b.x + 2.4, b.by, (p.cell / p.ppu) * 0.016, -1, 1, { tint: 0x9fd8d4, a: 0.5 })
     }
-    if (id === 'god') for (let i = 0; i < 9; i++) q.foot('mirror', -12 + i * 3, y + 9, 1.6, { t: v.time * 90 + i * 20 }, { tint: 0xf0e0c0, a: b.hp > b.max * 0.1 ? 0.35 : 0.06 })
+    if (id === 'god') for (let i = 0; i < 9; i++) q.ghost({ clip: 'idle', t: v.time * 90 + i * 20 }, -12 + i * 3, y + 9, 1, 0xf0e0c0, b.hp > b.max * 0.1 ? 0.35 : 0.06, 0.95)
     const w = a.weight
     if (!w || w.hit) return
     const h = w.pulls < 2 ? y + 6.6 : y + 6.6 - Math.max(0, w.t - 84) * 1.1

@@ -2,6 +2,7 @@
 // Copies are real copies: a tool that edits dist can never alter the supplied originals.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, utimesSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { IDLE } from './idle.mjs'
 import { fileURLToPath } from 'node:url'
 
 const from = fileURLToPath(new URL('../public/', import.meta.url))
@@ -12,8 +13,6 @@ const list = (dir) =>
         .filter((d) => d.isFile())
         .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice(dir.length))
     : []
-// The early studies are reference artwork, and the modules are compiled into the game (Afterfall/docs/07).
-const IDLE = /^(afterfall\/(actors\/|manifest\.json$|[^/]+\.mjs$)|living\/[^/]+\.mjs$)/
 const src = list(from).filter((f) => !IDLE.test(f))
 const tops = new Set(src.map((f) => f.split('/')[0]))
 const want = new Set(src)
