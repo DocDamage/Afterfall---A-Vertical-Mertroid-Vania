@@ -1,15 +1,14 @@
 import { hiddenId } from '../afterfall/bosses.ts'
 import { live } from '../afterfall/events.ts'
 import { D as AF } from '../afterfall/kit/rules.ts'
-import { latchAt, latchOpen } from '../afterfall/pocket.ts'
 import { FLOOR, LOFT, STALLS } from '../afterfall/station.ts'
 import type { Content } from '../content/load.ts'
 import { idle } from '../input/frame.ts'
 import { approachId, doorX, LANE } from '../living/bosses.ts'
 import { foeKey } from '../living/foes.ts'
 import { split } from '../living/hear.ts'
-import { actorAt, actors, PLACES, strangers, TARGETS, TRAIN } from '../living/hub.ts'
-import { SCENE_OF, lightning, planOf, plate, type Spot } from '../living/places.ts'
+import { actorAt, actors, PLACES, strangers, TARGETS, TRAIN, weather } from '../living/hub.ts'
+import { SCENE_OF, lightning, planOf, plate, secretOf, type Spot, under } from '../living/places.ts'
 import { PLINTHS, spaceId } from '../living/rooms.ts'
 import { envelope, FIGURES, GATE, SCARVES, STEP } from '../living/scene.ts'
 import { active, HEAVY } from '../living/state.ts'
@@ -125,6 +124,9 @@ export class LivingView {
   private push = new Map<string, { t: number; dx: number; n: number }>()
   private glow = 1
   private storm = 0
+  private wet = false
+  private tread = 0
+  private prints: { ord: number; x: number; y: number; t: number }[] = []
   private bought = ''
   private kicks: { x: number; y: number; t: number }[] = []
   private burns: { ord: number; x: number; y: number }[] = []
@@ -301,6 +303,22 @@ export class LivingView {
     if (this.storm > 0) this.storm--
     // Treads near the ground: four sparks on metal, dust elsewhere, rings on water.
     if (P.dash && P.dash.t === 1 && P.sup !== null) for (let i = 0; i < 5; i++) this.mote(P.x, P.y - HY, -P.dash.dir * (1 + rnd(R.act + i) * 3), rnd(i + R.act * 3) * 1.6, 0.4, 0.16, 0xcfc4ac, P.y - HY)
+    // Metal answers in four directions, ice in splinters, water in rings where somebody comes out of it.
+    const ground = P.sup === null ? '' : (P.mat ?? '')
+    if (P.dash && P.sup !== null && P.dash.t % 12 === 1) {
+      if (/metal|iron|steel|gold|bronze/.test(ground)) for (let i = 0; i < 4; i++) this.mote(P.x, P.y - HY, (i < 2 ? -1 : 1) * (2 + (i % 2) * 3), 2 + (i % 2) * 3, 0.4, 0.07, 0xffd27d, P.y - HY, true)
+      if (/ice|glass/.test(ground) || world === 'treachery') for (let i = 0; i < 6; i++) this.mote(P.x, P.y - HY, (i - 2.5) * 1.6, 3, 0.5, 0.08, 0xdff4ff, P.y - HY, true)
+    }
+    const wet = under(S)
+    if (this.wet && !wet) for (const s of [2, 3.2]) this.host.pop('world.ripple', P.x, P.y, { size: s, life: 0.6, add: 0.3 })
+    this.wet = wet
+    // Two heavy blades press the feet into the ground for ten seconds.
+    if (HEAVY.has(R.weapon) && P.sup !== null && Math.abs(P.vx) > 2 && Math.abs(P.x - this.tread) > 1.1) {
+      this.tread = P.x
+      this.prints.push({ ord: R.ord, x: P.x, y: P.y - HY, t: R.act })
+      if (this.prints.length > 16) this.prints.shift()
+    }
+    this.prints = this.prints.filter((q) => R.act - q.t < 1200)
     if (a.surf && R.act % 3 === 0) this.mote(P.x, P.y - HY, -P.face * 3, 2, 0.35, 0.09, AMBER, -1e9)
     if (a.skim && R.act % 5 === 0) this.v.fx.spawn('petals', P.x, P.y - HY, { size: 1, tint: 0xbfeaff, life: 0.3, minor: true })
     if (P.sup === null && a.drop > 12 && R.act % 6 === 0 && !this.v.o.calm)
@@ -348,7 +366,7 @@ export class LivingView {
     this.nums = this.nums.filter((n) => n.t < 0.65)
   }
   shift(dy: number) {
-    for (const q of [...this.motes, ...this.nums, ...this.kicks, ...this.burns]) q.y += dy
+    for (const q of [...this.motes, ...this.nums, ...this.kicks, ...this.burns, ...this.prints]) q.y += dy
     this.pal.y += dy
   }
 
@@ -611,6 +629,12 @@ export class LivingView {
     const { k, a } = w
     if (k.moves) this.terrain(g)
     const here = ord === S.R.ord
+    for (const q of this.prints)
+      if (q.ord === ord)
+        this.v.kit('glow', q.x, q.y + 0.03, 0.7, 0.16, {
+          tint: 0x120d0a,
+          a: 0.6 * Math.min(1, (1200 - (S.R.act - q.t)) / 300),
+        })
     for (const q of this.burns)
       if (q.ord === ord) this.v.kit('glow', q.x, q.y + 0.04, 3.2, 0.4, { tint: 0x120a08, a: 0.75 })
     if (here && g.room.id === 'station') return this.hub(S, k, a)
@@ -735,6 +759,21 @@ export class LivingView {
       }
       if (n >= 9) this.foot('wave', x + 3.6, floor + 2.4, 1.6)
     }
+    // The weather stays outside the nine bays. Pennants, puddles by the door and lamps answer it.
+    const sky = weather(t)
+    AF.branches.forEach((_, i) => {
+      const x = -18 + i * 4.5
+      if (sky === 1) for (let n = 0; n < 7; n++) {
+        const q = (n * 0.37 + i * 0.21 + (v.o.calm ? 0 : v.time * 1.6)) % 1
+        const rx = x - 0.65 + ((n * 0.19) % 1.3)
+        v.line(rx, loft + 6.1 - q * 1.9, rx - 0.06, loft + 5.8 - q * 1.9, 0.03, 0xcfe6f4, 0.75)
+      }
+      else if (sky === 2) for (const s of [-0.3, 0.3]) v.kit('glow', x + s + (v.o.calm ? 0 : 0.2 * Math.sin(v.time * 0.3 + i)), loft + 4.7, 1.5, 1.3, { tint: 0xdfe8ea, a: 0.55 })
+      const [px, sway] = [x + 2.25, v.o.calm ? 0 : Math.sin(v.time * 1.4 + i) * 0.05]
+      for (let n = 0; n < 5; n++) v.fill(px - 0.24 * (1 - n / 5) + sway * n * 0.3, loft - 0.35 - 0.13 * (n + 1), px + 0.24 * (1 - n / 5) + sway * n * 0.3, loft - 0.35 - 0.13 * n, [0xd9a441, 0x5f86a8, 0x9fb09a][sky]!, 0.95)
+    })
+    if (sky === 1) for (const x of [-22.6, -21.4, 21.8]) v.kit('glow', x, floor + 0.04, 1.8, 0.22, { tint: 0xa9d4ea, a: 0.8 })
+    if (sky) for (const x of [-20, 20]) v.kit('glow', x, floor + 3, 4.6, 4.6, { tint: AMBER, a: 0.22, add: 1 })
     for (const s of PLACES) {
       const y = top + s.y
       if (s.id === 'telescope') this.foot('telescope', s.x, y, 1.7)
@@ -806,6 +845,7 @@ export class LivingView {
       const r = ((3 * Math.PI) / 180) * Math.sin(this.storm * 1.1) * (this.storm / 18)
       v.line(x + S.P.face * 0.8 - Math.sin(r) * 0.8, y - 0.2, x + S.P.face * 0.8 + Math.sin(r) * 0.8, y + 1.2, 0.07, IVORY, this.storm / 18)
     }
+    if (w.a.pose === 'inspect') this.flourish(S, w.a, x, y)
     this.scenes.over(S, w.k, w.a)
     for (const n of this.nums) {
       const k = n.t / 0.65
@@ -928,16 +968,58 @@ export class LivingView {
     // A small double tap on the wing says what the hum says.
     if (clip === 'hum' || clip === 'inspect') for (const i of [0, 1]) if (v.time % 1.5 < 0.7) v.kit('ring', m.x, m.y, 0.8 + i * 0.4, 0.8 + i * 0.4, { tint: AMBER, a: 0.5 - i * 0.2 })
   } // prettier-ignore
-  private secret(S: S): { x: number; y: number } | null {
-    if (S.R.ord >= 1000) return null
-    const l = latchAt(S)
-    if (l && !latchOpen(S, l.branch)) return { x: l.x, y: l.fy + 1.2 }
-    const a = this.w!.a
-    const p = planOf(S)
-    if (p.rare && a.rare) return { x: p.rare.x, y: p.rare.fy + 1 }
-    if (p.meet && !this.w!.k.p.seen.includes(p.meet.id)) return { x: p.meet.x, y: p.meet.fy + 1 }
-    return null
+  private secret(S: S) {
+    return secretOf(S, this.w!.k, this.w!.a)
   }
+  /** What each weapon shows when it is looked at. One loop of the clip is one thought. */
+  private flourish(S: S, a: Live, x: number, y: number) {
+    const { v } = this
+    const { P, R } = S
+    const f = P.face
+    const t = (a.quiet % 160) / 160
+    const wave = Math.sin(t * Math.PI)
+    const glow = (gx: number, gy: number, s: number, tint: number, al: number) => v.kit('glow', gx, gy, s, s, { tint, a: al, add: 1 })
+    switch (R.weapon as string) {
+      case 'scythe':
+        return glow(x + f * (0.5 + 0.9 * Math.sin(t * 3)), y + 0.4 + 0.9 * Math.cos(t * 3), 0.7, IVORY, 0.8 * wave)
+      case 'fangs':
+        for (const s of [-1, 1]) v.line(x + f * 0.9 - s * 0.35, y - 0.1, x + f * 0.9 + s * 0.35, y + 0.7, 0.05, IVORY, 0.6 * wave)
+        return
+      case 'cleaver':
+        if (a.quiet % 160 === 80) for (const s of [-1, 1]) this.mote(x - f * 0.3, y - HY, s * 1.4, 1, 0.4, 0.12, 0xcfc4ac, y - HY)
+        return
+      case 'whip':
+        return this.dot(x + f * 0.9 + 0.4 * Math.sin(t * 25) * (1 - t), y - 0.5, 0.12, AMBER, 0.9)
+      case 'greatsword':
+        // The window in the blade catches a sunbeam.
+        v.line(x + f * 0.8, y + 0.8, x + f * 2.6, y + 3.4, 0.35, 0xffe7a8, 0.28 * wave)
+        return glow(x + f * 0.8, y + 0.8, 1.1, 0xffe7a8, 0.8 * wave)
+      case 'spear': {
+        const q = this.secret(S)
+        v.line(x + f * (0.4 + t * 1.6), y + 1 + 0.25 * Math.sin(t * 9), x + f * (0.75 + t * 1.6), y + 1.12 + 0.25 * Math.sin(t * 9), 0.09, 0xf4f1e6, 0.9 * wave)
+        if (q && Math.hypot(q.x - P.x, q.y - P.y) < 6) v.kit('ring', x + f * 0.6, y + 0.8, 1 + t * 1.6, 1 + t * 1.6, { tint: AMBER, a: 0.8 * (1 - t) })
+        return
+      }
+      case 'bells':
+        for (const i of [0, 1]) if (Math.floor(t * 4) % 2 === i) v.kit('ring', x + f * (0.5 + i * 0.5), y + 0.1, 0.9, 0.9, { tint: AMBER, a: 0.7 })
+        return
+      case 'gauntlets':
+        if (t > 0.5 && t < 0.62) v.kit('ring', x + f * 0.7, y + 0.2, 0.6 + (t - 0.5) * 9, 0.6 + (t - 0.5) * 9, { tint: 0xe9d9ae, a: 1 - (t - 0.5) * 8 })
+        return
+      case 'thread': {
+        // The last three numbers are the newest place where somebody stood safely.
+        const [sx = x, sy = y] = R.af!.safe.slice(-3)
+        const d = Math.hypot(sx - x, sy - y)
+        const [ex, ey] = d > 1 ? [x + ((sx - x) / d) * Math.min(3.2, d), y + ((sy - y) / d) * Math.min(3.2, d)] : [x + f * 1.6, y + 0.4]
+        return v.line(x + f * 0.4, y + 0.1, ex, ey, 0.05, 0xd9484f, 0.9 * wave)
+      }
+      case 'hourglass':
+        if (a.quiet % 8 === 0 && t > 0.3 && t < 0.7) this.mote(x + f * 0.6 + (rnd(a.quiet) - 0.5) * 0.3, y, 0, 4.6, 0.5, 0.07, 0xe9c06a, -1e9)
+        return
+      case 'razor':
+        if (t > 0.5 && t < 0.66) v.kit('glow', x + f * 0.7, y + 0.4, 1.3, 1.3, { tint: 0xdff4ff, a: 0.9, add: 1 })
+    }
+  } // prettier-ignore
   context(G: GameState, C: Content) {
     return context(C, G, idle())
   }

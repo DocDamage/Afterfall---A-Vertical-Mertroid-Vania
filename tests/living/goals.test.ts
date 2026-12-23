@@ -76,7 +76,19 @@ describe('fifteen achievements, one step before, at and after', () => {
     const r = living(ord('limbo.lesson'))
     const f = r.foe(6, { hp: 1, max: 40 })
     r.pin = [f.x, f.y]
-    r.R.af!.bolts.push({ id: 'b1', kind: 'reflect', x: f.x, y: f.y, vx: 0, vy: 0, t: 0, n: 60, dmg: 20, hits: [], k: '' } as never)
+    r.R.af!.bolts.push({
+      id: 'b1',
+      kind: 'reflect',
+      x: f.x,
+      y: f.y,
+      vx: 0,
+      vy: 0,
+      t: 0,
+      n: 60,
+      dmg: 20,
+      hits: [],
+      k: '',
+    } as never)
     r.lw.owns['b1'] = 'someone'
     r.go(4)
     expect(has(r, 1)).toBe(false)
@@ -89,7 +101,16 @@ describe('fifteen achievements, one step before, at and after', () => {
     expect(r.lw.weight).toBeTruthy()
     const pull = (r: Life) => {
       const S = r.ctx()
-      S.ev.push({ kind: 'hook', id: 'weight', n: 0, x: 4, y: 0, tick: r.R.tick, seq: ++r.R.seq, runId: r.R.id } as never)
+      S.ev.push({
+        kind: 'hook',
+        id: 'weight',
+        n: 0,
+        x: 4,
+        y: 0,
+        tick: r.R.tick,
+        seq: ++r.R.seq,
+        runId: r.R.id,
+      } as never)
       r.C.x!.mid(S, [])
       r.ev.push(...S.ev)
     }
@@ -287,7 +308,9 @@ describe('the ways to the hidden guardians', () => {
       expect(sideId(again.ctx())).toBe(`approach.${id}.1`)
     }
     const way = (n: number) => {
-      const r = arena('distance', (G) => Object.assign(G.af!.lw!, { seen: { 'approach.distance': 1 }, losses: { distance: n } }))
+      const r = arena('distance', (G) =>
+        Object.assign(G.af!.lw!, { seen: { 'approach.distance': 1 }, losses: { distance: n } }),
+      )
       return doorX(r.life, sideId(r.ctx())) + 11
     }
     expect([0, 1, 3, 6, 9].map(way)).toEqual([16, 14, 10, 4, 4])
@@ -302,7 +325,11 @@ describe('the ways to the hidden guardians', () => {
   })
   it('the Ninth answers with the most frequent three strikes as read, counter and retrace', () => {
     const r = walkIn(arena('ninth'), 'ninth')
-    r.lw.run.combos = { 'fangs.open|fangs.up|fangs.finish': 4, 'scythe.open|scythe.up|scythe.air': 4, 'whip.open|whip.open|whip.open': 1 }
+    r.lw.run.combos = {
+      'fangs.open|fangs.up|fangs.finish': 4,
+      'scythe.open|scythe.up|scythe.air': 4,
+      'whip.open|whip.open|whip.open': 1,
+    }
     const b = r.R.boss!
     for (let i = 0; i < 900 && b.mode === 'intro'; i++) r.go(1)
     b.hp = 400

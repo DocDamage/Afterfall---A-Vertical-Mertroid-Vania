@@ -5,7 +5,10 @@ import { newLife } from '../../src/living/state.ts'
 import type { Act } from '../../src/living/commands.ts'
 import { startRun } from '../../src/meta/profile.ts'
 import type { GameState } from '../../src/sim/types.ts'
-import { frameFrom } from '../../src/input/frame.ts'
+import { Clock } from '../../src/app/clock.ts'
+import { frameFrom, idle } from '../../src/input/frame.ts'
+import { stateDigest } from '../../src/input/trace.ts'
+import { context } from '../../src/sim/kit.ts'
 import { step } from '../../src/sim/step.ts'
 import { mask, type Keys } from '../util.ts'
 import { D } from '../../src/living/kit/world.ts'
@@ -40,13 +43,53 @@ export class Life extends Lab {
       ...more,
     })
   }
+  /** Display rates at which every stretch of play is repeated and compared. Empty outside frames.test.ts. */
+  static rates: number[] = []
+  static repeats = 0
+  /** Repeats a stretch through the real scheduler from a stored copy, and reads the state after each picture like drawing does. */
+  private again(from: string, held: number, m: number, n: number, x?: number) {
+    // Both sides are read from stored copies: an invented enemy number may leave holes in a list that a file cannot hold.
+    const read = (G: GameState) => stateDigest(JSON.parse(JSON.stringify(G)) as GameState)
+    const want = read(this.G)
+    for (const hz of Life.rates) {
+      const G = JSON.parse(from) as GameState
+      const clock = new Clock()
+      clock.advance(0)
+      let prior = held
+      let left = n
+      for (let now = 0; left > 0;) {
+        now += 1000 / hz
+        for (let k = clock.advance(now); k > 0 && left > 0 && G.run; k--, left--) {
+          step(G, frameFrom(G.run.tick + 1, m, prior, x), this.C)
+          prior = m
+        }
+        if (!G.run) break
+        context(this.C, G, idle())
+      }
+      if (read(G) !== want) throw new Error(`Another result at ${hz} pictures a second`)
+      Life.repeats++
+    }
+  }
+  override go(n: number, k: Keys = {}, more = 0, until?: (r: Lab) => boolean): this {
+    if (!Life.rates.length || this.pin || !this.G.run) return super.go(n, k, more, until)
+    const from = JSON.stringify(this.G)
+    const at = this.R.tick
+    const held = this.held
+    super.go(n, k, more, until)
+    if (this.G.run && this.R.tick > at) this.again(from, held, mask(k) | more, this.R.tick - at)
+    return this
+  }
   /** Ticks at one constant signed stick value. */
   stick(n: number, x: number, k: Keys = {}, more = 0) {
     const m = mask(k) | more
+    const from = Life.rates.length && this.G.run ? JSON.stringify(this.G) : ''
+    const at = this.G.run?.tick ?? 0
+    const held = this.held
     for (let i = 0; i < n && this.G.run; i++) {
       this.ev.push(...step(this.G, frameFrom(this.R.tick + 1, m, this.held, Math.round(x * 127)), this.C))
       this.held = m
     }
+    if (from && this.G.run && this.R.tick > at) this.again(from, held, m, this.R.tick - at, Math.round(x * 127))
     return this
   }
   /** Puts the courier on a shelf without a trace of the way there. */

@@ -196,7 +196,32 @@ for (const b of D.bosses) for (const [k, a] of Object.entries(rel.bosses[b.id]!.
   for (const s of [a.warn, a.contact]) if (!fx[s]) bad.push(`no sound ${s} for ${b.id}`)
 } // prettier-ignore
 
-// 5. Provenance and licences of everything shipped.
+// 5. The living world: the supplied files, unchanged, and everything its lists lead to.
+const LW = 'living/'
+const kit = here('../../LivingWorld/public/living/')
+if (!existsSync(kit)) note.push('The Living World package is not beside this checkout, so its files were not compared.')
+else
+  for (const r of lock.filter((r) => r.path.startsWith(LW))) {
+    const f = kit + r.path.slice(LW.length)
+    if (!existsSync(f) || createHash('sha256').update(readFileSync(f)).digest('hex') !== r.sha256) bad.push(`${r.path} is not the supplied file`)
+  } // prettier-ignore
+const lwBank = json<{ music: Record<string, { files: string[]; loopEnd: number }>; effects: Record<string, { file: string }> }>(`${LW}audio/bank.json`) // prettier-ignore
+for (const [k, m] of Object.entries(lwBank.music)) {
+  if (m.files.length !== 4) bad.push(`${k} has ${m.files.length} voices instead of four`)
+  for (const f of m.files) {
+    need(`${LW}audio/${f}`, `the music of ${k}`)
+    const real = known.get(`${LW}audio/${f}`)?.spec
+    if (real && !real.startsWith('48000 stereo PCM16')) bad.push(`${f} is ${real}`)
+    if (real && Number(/(\d+) frames$/.exec(real)?.[1]) < m.loopEnd) bad.push(`${f} is shorter than its loop`)
+  }
+}
+for (const [k, e] of Object.entries(lwBank.effects)) need(`${LW}audio/${e.file}`, `the effect ${k}`)
+for (const f of Object.values(json<{ paint: Record<string, string> }>(`${LW}index.json`).paint))
+  need(LW + f, 'the paintings')
+for (const t of code)
+  for (const m of t.matchAll(/['"`]living\/([\w./-]+\.(?:webp|json))/g)) need(LW + m[1]!, 'the code')
+
+// 6. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
   { origin: string; terms: string }
@@ -224,6 +249,9 @@ console.log(
 )
 console.log(
   `Afterfall: ${Object.keys(rigs).length} atlases with ${moving} drawings, ${music.cues.length} pieces of music, ${Object.keys(fx).length} effects`,
+)
+console.log(
+  `Living World: ${Object.keys(lwBank.music).length} scores of four voices, ${Object.keys(lwBank.effects).length} effects`,
 )
 console.log(`fallbacks in use: ${bad.filter((b) => b.startsWith('missing')).length}`)
 for (const [k, o] of Object.entries(origin)) console.log(`origin ${k}: ${o.origin}`)

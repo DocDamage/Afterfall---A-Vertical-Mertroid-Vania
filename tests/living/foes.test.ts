@@ -60,7 +60,10 @@ describe('foe decisions', () => {
   })
   it('nobody yields in company or above a fifth of its strength', () => {
     const r = start()
-    put(r, [{ kind: 'gargoyle', dx: 3, o: { hp: 7 } }, { kind: 'gargoyle', dx: -4 }])
+    put(r, [
+      { kind: 'gargoyle', dx: 3, o: { hp: 7 } },
+      { kind: 'gargoyle', dx: -4 },
+    ])
     safe(r, 40)
     expect(mind(r)).not.toBe('yield')
     put(r, [{ kind: 'gargoyle', dx: 3, o: { hp: 9 } }])
@@ -97,7 +100,10 @@ describe('foe decisions', () => {
   })
   it('an execution makes weak witnesses within eight units hesitate for 72 ticks', () => {
     const r = start()
-    put(r, [{ kind: 'imp', dx: 5 }, { kind: 'gargoyle', dx: -5 }])
+    put(r, [
+      { kind: 'imp', dx: 5 },
+      { kind: 'gargoyle', dx: -5 },
+    ])
     const S = r.ctx()
     S.ev.push({ kind: 'af', id: 'execute.strike', x: r.P.x, y: r.P.y, n: 0, seq: 1e6, runId: r.R.id, tick: 0 } as never)
     r.C.x!.late(S)
@@ -120,7 +126,10 @@ describe('foe decisions', () => {
   })
   it('a shield steps between a wounded friend and the courier', () => {
     const r = start()
-    put(r, [{ kind: 'sentinel', dx: 6 }, { kind: 'gargoyle', dx: 4, o: { hp: 10, mode: 'stagger', t: 400 } }])
+    put(r, [
+      { kind: 'sentinel', dx: 6 },
+      { kind: 'gargoyle', dx: 4, o: { hp: 10, mode: 'stagger', t: 400 } },
+    ])
     expect(safe(r, 40, (q) => mind(q) === 'protect')).toBe(true)
     safe(r, 100)
     const [s, w] = r.R.foes
@@ -162,7 +171,10 @@ describe('foe decisions', () => {
   })
   it('two rivals trade one blow that never kills', () => {
     const r = start()
-    const [a, b] = put(r, [{ kind: 'duelist', dx: 5 }, { kind: 'duelist', dx: 7, o: { hp: 3 } }])
+    const [a, b] = put(r, [
+      { kind: 'duelist', dx: 5 },
+      { kind: 'duelist', dx: 7, o: { hp: 3 } },
+    ])
     expect(safe(r, 24, (q) => mind(q, 0) === 'duel' || mind(q, 1) === 'duel')).toBe(true)
     safe(r, 90)
     expect(Math.min(a!.hp, b!.hp)).toBeGreaterThanOrEqual(1)
@@ -189,7 +201,10 @@ describe('foe decisions', () => {
   it('mercy leaves one optional enemy neutral until it is struck', () => {
     const r = living(ord('limbo.lesson'), (G) => (G.af!.lw!.p.spared = 6))
     r.stand(0)
-    put(r, [{ kind: 'gargoyle', dx: 4 }, { kind: 'gargoyle', dx: -4 }])
+    put(r, [
+      { kind: 'gargoyle', dx: 4 },
+      { kind: 'gargoyle', dx: -4 },
+    ])
     safe(r, 24)
     const calm = r.R.foes.filter((f) => r.lw.minds[f.id]?.as === 'neutral')
     expect(calm.length).toBe(1)

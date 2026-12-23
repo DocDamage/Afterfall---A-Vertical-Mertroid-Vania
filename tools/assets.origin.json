@@ -22,5 +22,9 @@
   "painted": {
     "origin": "Original generated character, portrait and boss sheets created for Vertical Vania from the approved lineup and nine supplied visual references. Assembled in Character Overhaul/tools.",
     "terms": "Created for use in Vertical Vania. Reference paintings are excluded from the distributed assets."
+  },
+  "living": {
+    "origin": "The Living World package: quiet gestures, moth, props and resident clips, twenty paintings, ten layered scores and effects made for this update (LivingWorld/START HERE.md and docs/01 to 03).",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
   }
 }

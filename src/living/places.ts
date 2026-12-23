@@ -1,5 +1,5 @@
 import { hash } from '../afterfall/kit/rules.ts'
-import { latchAt, liftAt, standAt } from '../afterfall/pocket.ts'
+import { latchAt, latchOpen, liftAt, standAt } from '../afterfall/pocket.ts'
 import { plain, SIDE } from '../afterfall/state.ts'
 import { doorAt } from '../afterfall/station.ts'
 import type { Ask } from '../sim/hooks.ts'
@@ -123,6 +123,17 @@ export const SHOW: Record<string, number> = {
 const near = (S: S, s: Spot | null, r = 1.6) =>
   !!s && S.P.sup !== null && Math.abs(S.P.y - HY - s.fy) < 0.2 && Math.abs(S.P.x - s.x) <= r
 export const timed = (S: S) => S.R.af!.ch?.mode === 'ascent'
+
+/** The nearest thing of this room that has not been found yet. The moth, the feather of the spear and the bells know it. */
+export function secretOf(S: S, k: Life, a: Live): { x: number; y: number } | null {
+  if (S.R.ord >= SIDE) return null
+  const l = latchAt(S)
+  if (l && !latchOpen(S, l.branch)) return { x: l.x, y: l.fy + 1.2 }
+  const p = planOf(S)
+  if (p.rare && a.rare) return { x: p.rare.x, y: p.rare.fy + 1 }
+  if (p.meet && !k.p.seen.includes(p.meet.id)) return { x: p.meet.x, y: p.meet.fy + 1 }
+  return null
+}
 
 /** A new arrival. Rare moments are drawn once per descent and room, never again on a way back. */
 export function arrive(S: S, k: Life, a: Live, first: boolean) {
@@ -316,3 +327,9 @@ export function touch(S: S, k: Life, a: Live, q: Ask): boolean {
   return false
 }
 export { doorAt, standAt, visit }
+
+/** Whether the courier's head is below the surface of a rising flood or a drowned world. */
+export function under(S: S): boolean {
+  const ev = S.R.af?.ev
+  return ev?.id === 'flood' && ev.state === 'on' && S.P.y - HY < ev.y - 0.6
+}

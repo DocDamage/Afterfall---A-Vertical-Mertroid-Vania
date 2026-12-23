@@ -52,6 +52,7 @@
       "../public/art": "media/art",
       "packed/audio": "media/audio",
       "../public/ui": "media/ui",
+      "../public/painted": "media/painted",
       "packed/afterfall-audio": "media/afterfall/audio",
       "../public/afterfall/cinema": "media/afterfall/cinema",
       "../public/afterfall/layers": "media/afterfall/layers",
@@ -62,6 +63,10 @@
       "../public/afterfall/paintings.json": "media/afterfall/paintings.json",
       "../public/afterfall/cinema.json": "media/afterfall/cinema.json",
       "../public/afterfall/motion.json": "media/afterfall/motion.json",
+      "packed/living-audio": "media/living/audio",
+      "../public/living/motion": "media/living/motion",
+      "../public/living/paint": "media/living/paint",
+      "../public/living/index.json": "media/living/index.json",
       "../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
     },
     "windows": {

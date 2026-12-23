@@ -16,9 +16,15 @@ import { F, full, Lab } from '../after/util.ts'
 import { contest, L, living, ord } from './util.ts'
 
 const lib: Library = { plain: C, full: F, living: L }
-const pay = (G: GameState, slots: Record<string, GameState> = {}): Payload => ({ profile: G.profile, settings: defaults(), run: G.run, after: { keep: G.af!, slots } })
+const pay = (G: GameState, slots: Record<string, GameState> = {}): Payload => ({
+  profile: G.profile,
+  settings: defaults(),
+  run: G.run,
+  after: { keep: G.af!, slots },
+})
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-const stick = (i: number) => (i % 150 < 70 ? 2 : i % 150 < 130 ? 1 : 0) | (i % 47 < 6 ? 16 : 0) | (i % 31 < 3 ? 32 : 0) | (i % 97 < 2 ? 64 : 0)
+const stick = (i: number) =>
+  (i % 150 < 70 ? 2 : i % 150 < 130 ? 1 : 0) | (i % 47 < 6 ? 16 : 0) | (i % 31 < 3 ? 32 : 0) | (i % 97 < 2 ? 64 : 0)
 async function round(p: Payload, l: Library = lib) {
   const b = new MemoryBackend()
   const s = new Store(b, l, '1.2.0')

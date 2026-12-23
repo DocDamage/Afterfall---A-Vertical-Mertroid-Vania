@@ -21,15 +21,18 @@ import { prove } from '../src/world/prover.ts'
 const C = livingContent()
 export const HOME = fileURLToPath(new URL('./fixtures/living/', import.meta.url))
 const SEED = 20261222
-interface Job { id: string; start: number; stop: number } // prettier-ignore
-export const JOBS: Job[] = [
+interface Job { id: string; start: number; stop: number; plain?: boolean } // prettier-ignore
+const FULL: Job[] = [
   { id: 'route', start: 0, stop: 6 },
   ...Array.from({ length: 8 }, (_, i) => ({ id: C.rooms[C.campaign[6 + i * 5]!]!.world, start: 6 + i * 5, stop: 11 + i * 5 })),
   { id: 'nadir', start: 46, stop: 47 },
 ] // prettier-ignore
+/** Every section twice: with the ten movement additions and without them. */
+export const JOBS: Job[] = [...FULL, ...FULL.map((j) => ({ ...j, id: `plain-${j.id}`, plain: true }))]
 function first(j: Job): GameState {
   const G: GameState = { profile: newProfile(), run: null, af: newKeep() }
   G.af!.lw = newLife()
+  G.af!.lw.moves = !j.plain
   startRun(C, G, { id: 'proof', seed: SEED, mode: 'campaign', start: j.start })
   return G
 }
@@ -63,7 +66,7 @@ if (process.argv[1]?.endsWith('living-witness.ts')) {
     writeFileSync(`${HOME}${j.id}.json`, JSON.stringify(p.trace) + '\n')
     console.log(`ok ${j.id} ${p.trace.ticks} ticks`)
   } else {
-    const queue = JOBS.filter((j) => !args.length || args.includes(j.id))
+    const queue = JOBS.filter((j) => !args.length || args.some((a) => j.id.startsWith(a)))
     let bad = 0
     const work = async () => {
       for (let j = queue.shift(); j; j = queue.shift()) {

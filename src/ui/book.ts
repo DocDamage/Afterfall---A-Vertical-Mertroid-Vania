@@ -9,6 +9,7 @@ import { armory } from '../afterfall/state.ts'
 import { context } from '../sim/kit.ts'
 import { moveName } from './extra.ts'
 import { h } from './dom.ts'
+import { tr } from './locale.ts'
 import type { Screen } from './nav.ts'
 import { DURATION, ENEMY, NUM, T } from './text.ts'
 
@@ -225,7 +226,11 @@ export class BookScreens {
     const plain = (t: string) => t.replace(/[{}]/g, '').toLowerCase()
     const rows = () => {
       const f = q.trim().toLowerCase()
-      return every().filter((m) => (!w || m.weapon === w) && (!f || plain(`${m.name} ${m.how} ${m.text}`).includes(f)))
+      return every().filter(
+        (m) =>
+          (!w || m.weapon === w) &&
+          (!f || plain([m.name, m.how, m.text].flatMap((t) => [t, tr(t)]).join(' ')).includes(f)),
+      )
     }
     const list = h('div', { class: 'scroll col' })
     const draw = () => {
@@ -348,7 +353,7 @@ export class BookScreens {
         app.audio.ui('Move')
         go((e as CustomEvent<number>).detail)
       })
-      add(b, `${label} ${note} ${now}`)
+      add(b, [label, note, now].flatMap((t) => [t, tr(t)]).join(' '))
     }
     const pick = <X>(key: string, label: string, opts: [X, string][], now: X, set: (x: X) => void, note = '') => {
       const i = Math.max(0, opts.findIndex((o) => o[0] === now)) // prettier-ignore

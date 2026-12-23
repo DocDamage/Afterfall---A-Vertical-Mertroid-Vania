@@ -833,6 +833,8 @@ export class Screens {
         s[key] = n
         app.apply(s)
         app.audio.ui('Move')
+        // A small shake of the row shows the strength. Zero and reduced motion stay still.
+        if (key === 'shake' && n && !s.calm) el.animate([-1, 1, -0.6, 0.6, 0].map((k) => ({ transform: `translateX(${(k * n) / 12}px)` })), 220)
         el.setAttribute('aria-valuenow', String(n))
         ;(el.querySelector('.bar i') as HTMLElement).style.width = pct(n)
         el.querySelector('.val')!.textContent = String(n)

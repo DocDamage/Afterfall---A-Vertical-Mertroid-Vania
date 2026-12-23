@@ -1554,7 +1554,10 @@ export class View {
       if (main) own.over(S, true, bx, feet, dir, g, scarf)
     }
     if (P.hook) {
-      this.cable(x, y + P.g * 0.4, P.hook.x, P.hook.y)
+      // Slack hangs in a bow. A rope that has just gone taut swings once and is still after a fifth of a second.
+      const slack = own.quiet.w ? Math.max(0, P.hook.r - Math.hypot(P.hook.x - x, P.hook.y - y)) : 0
+      const hum = own.quiet.w && P.hook.t < 24 && !this.o.calm ? 0.16 * Math.sin(P.hook.t * 0.8) * (1 - P.hook.t / 24) : 0
+      this.cable(x, y + P.g * 0.4, P.hook.x, P.hook.y, Math.min(0.8, slack / 2) * P.g, hum)
     }
     for (const d of R.decoys)
       this.rig('courier', { clip: 'dash', k: 0.5 }, d.x, d.y - P.g * 0.8, P.face, P.g, {
@@ -1612,7 +1615,16 @@ export class View {
     const size = CELL.courier!
     return at ? [x + (at[0] - f.pivot[0]) * size * face, feet - (at[1] - f.pivot[1]) * size * g] : null
   }
-  cable(ax: number, ay: number, bx: number, by: number) {
+  cable(ax: number, ay: number, bx: number, by: number, sag = 0, hum = 0) {
+    if (Math.abs(sag) > 0.02 || Math.abs(hum) > 0.01) {
+      const l = Math.hypot(bx - ax, by - ay) || 1
+      const at = (k: number) => {
+        const b = 4 * k * (1 - k)
+        return [ax + (bx - ax) * k - ((by - ay) / l) * hum * b, ay + (by - ay) * k + ((bx - ax) / l) * hum * b - sag * b] as const
+      }
+      for (let i = 0; i < 6; i++) this.cable(...at(i / 6), ...at((i + 1) / 6))
+      return
+    }
     const f = this.assets.sheet('art/shared/materials.json')?.frames.rope
     const tex = this.assets.get('art/shared/materials-0.webp')
     const l = Math.hypot(bx - ax, by - ay)

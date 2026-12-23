@@ -12,6 +12,7 @@ if (process.argv.includes('--test')) cargo(['test', '--release', '--manifest-pat
 for (const [from, to] of [
   ['public/audio', 'src-tauri/packed/audio'],
   ['public/afterfall/audio', 'src-tauri/packed/afterfall-audio'],
+  ['public/living/audio', 'src-tauri/packed/living-audio'],
 ]) {
   mkdirSync(to, { recursive: true })
   cargo(['run', '--release', '--quiet', '--manifest-path', 'tools/packer/Cargo.toml', '--', from, to])

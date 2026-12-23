@@ -4,10 +4,11 @@ import { idle } from '../input/frame.ts'
 import { split } from '../living/hear.ts'
 import { spaceId } from '../living/rooms.ts'
 import { livingRun } from '../living/state.ts'
+import { secretOf, under } from '../living/places.ts'
 import { bodyOf, groundOf } from '../living/terrain.ts'
 import type { Live } from '../living/types.ts'
 import { HEARD } from '../living/words.ts'
-import { context, HY } from '../sim/kit.ts'
+import { context } from '../sim/kit.ts'
 import type { GameEvent, GameState } from '../sim/types.ts'
 import type { AfterAudio } from './after.ts'
 import type { Caption } from './director.ts'
@@ -148,6 +149,18 @@ export class LivingAudio {
     if (this.after.full) return
     const at = now + (o.delay ?? 0)
     this.clip(id)?.then((buffer) => {
+      this.start(buffer, x, gain, at)
+    }).catch(() => {}) // prettier-ignore
+  }
+  /** A sound of the second bank at a level of its own. */
+  private borrow(key: string, x: number, gain: number) {
+    const b = this.after.bank
+    const row = b?.fx[key]
+    if (b && row && !this.after.full) void b.buffer(row.path).then((buffer) => this.start(buffer, x, gain, 0)).catch(() => {}) // prettier-ignore
+  }
+  private start(buffer: AudioBuffer, x: number, gain: number, at: number) {
+    const b = this.after.bank!
+    {
       const node = b.ctx.createBufferSource()
       const pan = b.ctx.createStereoPanner()
       const trim = b.ctx.createGain()
@@ -164,7 +177,7 @@ export class LivingAudio {
         trim.disconnect()
       }
       node.start(Math.max(at, b.ctx.currentTime))
-    }).catch(() => {}) // prettier-ignore
+    }
   }
   private say(s: Say | undefined, x = 0, words = '') {
     if (s) this.effect(s.id, x, s.gain ?? 0, words ? { words } : {})
@@ -273,6 +286,8 @@ export class LivingAudio {
         return this.say(SHOW[id], x)
       case 'do':
       case 'sit':
+        if (id === 'draw') return this.borrow(`weapon.${R.weapon}.swing.1`, x, -12)
+        if (id === 'sheathe') return void this.after.effect('swap', x)
         return this.say(DO[what === 'sit' ? 'sit' : id], x)
       case 'approach':
         if (NEAR[id]) this.effect(NEAR[id], 6, -15)
@@ -319,13 +334,47 @@ export class LivingAudio {
     const quiet = a.run.idle >= 5400 && S.geo.room.role === 'sanctuary' && !silent
     if (quiet && !this.hummed) this.effect('hum', R.p.x, -8, { words: HEARD.hum! })
     this.hummed = quiet
-    if (R.act % 12 === 0) this.env?.(under(S), S.half * 2 > 30 || ['nadir', 'god', 'observer', 'treachery'].includes(place))
+    this.look(S, a)
+    if (R.act % 12 === 0)
+      this.env?.(under(S), S.half * 2 > 30 || ['nadir', 'god', 'observer', 'treachery'].includes(place))
+  }
+  private looked = -1
+  private answered = ''
+  /** A weapon that is looked at makes its own small sound once. The bells also answer what is hidden here, once per room. */
+  private look(S: ReturnType<typeof context>, a: Live) {
+    if (a.pose !== 'inspect') return void (this.looked = -1)
+    if (this.looked < 0) this.looked = 0
+    const t = this.looked++
+    const x = S.P.x
+    const near = () => {
+      const q = secretOf(S, S.G.af!.lw!, a)
+      return !!q && Math.hypot(q.x - x, q.y - S.P.y) < 6
+    }
+    switch (`${S.R.weapon}.${t}`) {
+      case 'grimoire.80':
+        return this.effect('page', x, -4)
+      case 'razor.80':
+        return this.effect('glass', x, -4)
+      case 'gauntlets.80':
+        return this.effect('flesh.1', x, -6)
+      case 'spear.60':
+        if (near()) this.effect('bell.9', x, -14)
+        return
+      case 'bells.40':
+        return this.effect('bell.3', x, -10)
+      case 'bells.80':
+        return this.effect('bell.5', x, -10)
+      case 'bells.130':
+        if (this.answered !== a.tid && near()) {
+          this.answered = a.tid
+          this.effect('bell.8', x, -12)
+        }
+    }
+  }
+  /** One soft note of the moth, for the end of a dream. */
+  hum() {
+    this.effect('hum', 0, -6)
   }
   /** Low-pass and reflection of the three music paths. */
   env: ((under: boolean, hall: boolean) => void) | null = null
-}
-/** Whether the courier's head is below the surface of a rising flood or a drowned world. */
-export function under(S: ReturnType<typeof context>): boolean {
-  const ev = S.R.af?.ev
-  return ev?.id === 'flood' && ev.state === 'on' && S.P.y - HY < ev.y - 0.6
 }

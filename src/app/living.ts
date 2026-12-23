@@ -555,7 +555,7 @@ export class LivingApp {
     const a = this.live
     const on = !!a && app.phase === 'playing' && a.pose === 'dream' && this.s.idle && this.s.dream && !app.nav.open
     if (!on) {
-      if (!this.dream.hidden) this.dream.hidden = true
+      if (!this.dream.hidden) this.rouse()
       if (a?.pose !== 'dream') this.dreamed = false
       return
     }
@@ -563,11 +563,24 @@ export class LivingApp {
     if (this.dreamed || t < 0) return
     if (t >= DREAM) {
       this.dreamed = true
-      this.dream.hidden = true
+      this.rouse()
       return
     }
-    if (this.dream.hidden) this.sleep(this.life?.p.letters[0] || DREAM_LINE)
+    if (this.dream.hidden) {
+      this.sleep(this.life?.p.letters[0] || DREAM_LINE)
+      this.lull = true
+      app.audio.living?.show('dream', [0.9, 0.7, 0.4, 0.35])
+    }
     this.dream.style.opacity = String(Math.min(1, t / FADE, (DREAM - t) / FADE))
+  }
+  private lull = false
+  /** The dream ends. Its last voice becomes one note of the moth, and the place has its music back. */
+  private rouse() {
+    this.dream.hidden = true
+    if (!this.lull) return
+    this.lull = false
+    this.app.audio.living?.show('')
+    this.app.audio.living?.hum()
   }
   /** Prepares the paper dream with its line. */
   private sleep(line: string) {

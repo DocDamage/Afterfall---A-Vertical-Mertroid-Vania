@@ -77,6 +77,8 @@ export const actors = (S: Pick<S, 'G' | 'R'>): Actor[] => {
   return RESIDENTS.flatMap((id, i) => (got.includes(id) ? [actorAt(i, t)] : []))
 }
 /** Strangers cross the concourse every two stages, one in and one out. */
+/** Weather behind the windows. It turns with every second stage: clear, rain, mist. Nothing of it comes inside. */
+export const weather = (tick: number): 0 | 1 | 2 => (Math.floor(tick / (2 * STAGE)) % 3) as 0 | 1 | 2
 export function strangers(tick: number): { x: number; face: 1 | -1 }[] {
   const t = tick % (2 * STAGE)
   const n = (30 / SPEED) * 120

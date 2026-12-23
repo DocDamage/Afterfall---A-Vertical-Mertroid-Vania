@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { FLOOR, LOFT } from '../../src/afterfall/station.ts'
-import { actorAt, actors, GREETINGS, greetings, leisure, PLACES, RESIDENTS, STAGE, STAGES, stageOf, strangers, TARGETS, TRAIN } from '../../src/living/hub.ts'
+import {
+  actorAt,
+  actors,
+  GREETINGS,
+  greetings,
+  leisure,
+  PLACES,
+  RESIDENTS,
+  STAGE,
+  STAGES,
+  stageOf,
+  strangers,
+  TARGETS,
+  TRAIN,
+} from '../../src/living/hub.ts'
 import { D, LEISURE, living, ord, type Life } from './util.ts'
 
 const station = (edit?: Parameters<typeof living>[1]) => living(0, edit, { side: 'station' }).go(20) as Life
@@ -24,7 +38,11 @@ describe('a day at the Last Station', () => {
   })
   it('shows only rescued residents and never stands on a service', () => {
     const r = station((G) => (G.af!.p.letters = ['lake', 'loom']))
-    expect(actors(r.ctx()).map((a) => a.id).sort()).toEqual(['lake', 'loom'].filter((v) => RESIDENTS.includes(v)))
+    expect(
+      actors(r.ctx())
+        .map((a) => a.id)
+        .sort(),
+    ).toEqual(['lake', 'loom'].filter((v) => RESIDENTS.includes(v)))
   })
   it('strangers cross every two stages', () => {
     expect(strangers(10)).toEqual([])

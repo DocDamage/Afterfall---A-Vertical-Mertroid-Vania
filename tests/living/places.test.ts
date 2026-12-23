@@ -34,7 +34,10 @@ describe('eleven living circles', () => {
   })
   it('lust: facing left in the last gust repeats a greeting', () => {
     const r = living(ord('lust.lesson'))
-    const w = r.geo().hazards.filter((h) => h.kind === 'wind').at(-1)!
+    const w = r
+      .geo()
+      .hazards.filter((h) => h.kind === 'wind')
+      .at(-1)!
     calm(r).put(w.x, w.y)
     for (let i = 0; i < 700 && !seen(r, 'living.lust.tell'); i++) {
       r.put(w.x, w.y)

@@ -13,7 +13,7 @@ const list = (dir) =>
         .map((d) => `${d.parentPath}/${d.name}`.replaceAll('\\', '/').slice(dir.length))
     : []
 // The early studies are reference artwork, and the modules are compiled into the game (Afterfall/docs/07).
-const IDLE = /^afterfall\/(actors\/|manifest\.json$|[^/]+\.mjs$)/
+const IDLE = /^(afterfall\/(actors\/|manifest\.json$|[^/]+\.mjs$)|living\/[^/]+\.mjs$)/
 const src = list(from).filter((f) => !IDLE.test(f))
 const tops = new Set(src.map((f) => f.split('/')[0]))
 const want = new Set(src)
