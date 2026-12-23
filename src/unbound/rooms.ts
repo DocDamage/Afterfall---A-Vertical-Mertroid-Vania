@@ -59,14 +59,14 @@ export const TRACKS: readonly Track[] = [
     plan: { shelves: [[-7, 3.2, 8], [7, 9.6, 8], [-7, 16, 8], [7, 22.4, 8], [0, 28.6, 9]], props: [['lantern', 0, 6], ['lantern', 0, 19]] },
   },
   { // Long floats from wall to wall.
-    name: 'Paper Wind', height: 40, goal: [11, 22.2], par: 34, gates: [[0, 11], [0, 17.5], [0, 24]],
+    name: 'Paper Wind', height: 40, goal: [11, 22.2], par: 30, gates: [[0, 11], [0, 17.5], [0, 24]],
     plan: {
       shelves: [[-6, 3.2, 6], [-11.5, 6.4, 5], [-6.5, 9.6, 5], [-12, 12.8, 4], [12, 9.2, 4], [8, 12.4, 5], [12, 15.6, 4], [-12, 12.2, 4], [-8, 15.6, 5], [-12, 18.8, 4], [-8, 22, 5], [-12, 25.2, 4], [11, 22.2, 6]],
       dangers: [['wind', 0, 20, 10, 8, 1]], props: [['ribbon', 2, 0]],
     },
   },
   { // Living stepping stones up, one stone fall down.
-    name: 'The Long Drop', height: 40, goal: [0, 3.2], lid: true, par: 26, gates: [[-6, 7], [0, 13], [5, 19.5], [-8, 23]],
+    name: 'The Long Drop', height: 40, goal: [0, 3.2], lid: true, par: 14, gates: [[-6, 7], [0, 13], [5, 19.5], [-8, 23]],
     perch: [[-8, 6], [-3, 9.5], [2, 13], [7, 16.5], [3, 20], [-2, 23]],
     plan: { shelves: [[0, 3.2, 8], [-9, 22, 8]], dangers: [['bile', -9, 0, 7, 1], ['bile', 9, 0, 7, 1]] },
   },
@@ -76,14 +76,14 @@ export const TRACKS: readonly Track[] = [
     plan: { shelves: [[-12.4, 3.2, 3.2], [12.4, 6.4, 3.2], [-12.4, 9.6, 3.2], [12.4, 12.8, 3.2], [-12.4, 16, 3.2], [12.4, 19.2, 3.2], [-12.2, 23.6, 3.6], [11.5, 31, 5]], dangers: [['bile', 0, 0, 16, 1]] },
   },
   { // Level rides over burning water.
-    name: 'Black Ice', height: 34, goal: [-11, 20.2], par: 30, gates: [[0, 7.5], [0, 14], [0, 21]],
+    name: 'Black Ice', height: 34, goal: [-11, 20.2], par: 14, gates: [[0, 7.5], [0, 14], [0, 21]],
     plan: {
       shelves: [[-10, 3.2, 6], [-12, 6.4, 4], [12, 6.41, 4], [9, 9.6, 5], [12, 12.8, 4], [-12, 12.81, 4], [-9, 16, 5], [-12, 19.2, 4], [12, 19.21, 4], [-11, 20.2, 1]],
       dangers: [['flame', -4, 7.5, 2, 3], ['flame', 4, 7.5, 2, 3], ['flame', 0, 14, 3, 3]],
     },
   },
   { // Steps through standing fire. A swing turns back on itself.
-    name: 'Through the Fire', height: 40, goal: [0, 26], par: 34, gates: [[-2, 4.5], [2, 10.8], [0, 19]],
+    name: 'Through the Fire', height: 40, goal: [0, 26], par: 16, gates: [[-2, 4.5], [2, 10.8], [0, 19]],
     plan: {
       shelves: [[0, 3.2, 26], [-11, 6.4, 5], [0, 9.6, 26], [11, 12.8, 5], [-4, 19.4, 7], [0, 26, 8]],
       dangers: [['flame', -5, 5, 1.6, 3.4], ['flame', 0, 5, 1.6, 3.4], ['flame', 5, 5, 1.6, 3.4], ['flame', 5, 11.4, 1.6, 3.4], ['flame', 0, 11.4, 1.6, 3.4], ['flame', -5, 11.4, 1.6, 3.4]],
@@ -94,22 +94,22 @@ export const TRACKS: readonly Track[] = [
     plan: { shelves: [[-12, 9, 4], [12, 18, 4], [-12, 27, 4], [12, 36, 4], [0, 44, 9]], props: [['lantern', 0, 12], ['lantern', 0, 30]] },
   },
   { // Undersides carry where the floor is missing.
-    name: 'Upside Down', height: 44, goal: [10, 28], par: 34, gates: [[0, 7.5], [0, 15.5], [0, 23.5]],
+    name: 'Upside Down', height: 44, goal: [10, 28], par: 16, gates: [[0, 7.5], [0, 15.5], [0, 23.5]],
     plan: {
       shelves: [[-9, 3.2, 6], [-10, 6.4, 5], [0, 12.4, 14], [10, 8.4, 5], [11, 11.6, 4], [10, 14.8, 5], [0, 20.8, 14], [-10, 16.8, 5], [-11.5, 20, 4], [-10, 23.2, 5], [0, 29.2, 14], [10, 25, 4], [10, 28, 4]],
     },
   },
   { // A bell below, a door above, and one kept place.
-    name: 'The Kept Place', height: 40, goal: [10, 25.6], par: 40, bell: [-10, 0], gates: [[6, 13], [10, 26]],
+    name: 'The Kept Place', height: 40, goal: [10, 25.6], par: 20, bell: [-10, 0], gates: [[6, 13], [10, 26]],
     plan: { shelves: [[-6, 3.2, 6], [2, 6.4, 6, 'ice'], [9, 9.6, 6], [2, 12.8, 6, 'ice'], [-6, 16, 6], [2, 19.2, 6, 'ice'], [9, 22.4, 5], [10, 25.6, 6]] },
   },
   { // Everything once.
-    name: 'In Another Well', height: 56, goal: [0, 45], par: 44, gates: [[2, 8], [-13, 18], [0, 23], [0, 31], [4, 39]],
+    name: 'In Another Well', height: 56, goal: [0, 45], par: 28, gates: [[2, 8], [-13, 18], [0, 23], [0, 31], [4, 39]],
     perch: [[-5, 37], [0, 40.5]],
     plan: { shelves: [[-7, 3.2, 8], [7, 9.6, 7], [-11, 12.8, 6], [-12, 22, 4], [12, 21.9, 4], [10, 25, 6], [-10, 25.2, 5], [-9, 33.4, 7], [0, 45, 10]], dangers: [['flame', 0, 22.6, 3, 4]] },
   },
   { // The last delivery climbs the inside of the Station clock.
-    name: 'The Last Rail', height: 60, goal: [0, 47.5], par: 46, gates: [[-2, 9], [13, 19], [0, 26], [0, 33], [-13, 41]],
+    name: 'The Last Rail', height: 60, goal: [0, 47.5], par: 30, gates: [[-2, 9], [13, 19], [0, 26], [0, 33], [-13, 41]],
     perch: [[4, 30], [-1, 33]],
     plan: { shelves: [[7, 3.2, 8], [-7, 9.6, 8], [11.5, 12.8, 5], [12, 22, 4], [-12, 25, 4], [-7, 28.2, 5], [9, 27, 5], [-9, 36.2, 6], [-12, 45, 4], [0, 47.5, 9]], dangers: [['wind', 0, 25, 12, 8, -1]] },
   },
