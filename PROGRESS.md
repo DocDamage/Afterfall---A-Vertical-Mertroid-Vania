@@ -4,7 +4,7 @@ These four files (PROGRESS, DECISIONS, BUGS, TEST_RESULTS) did not exist when im
 
 Status words: **done** means the exit check passed and is recorded in TEST_RESULTS.md. **built** means implemented but some of its exit check is outstanding.
 
-Version 1.0.0 is the original plan below. Version 1.1.0 adds Afterfall, whose status is in `AFTERFALL_PROGRESS.md`.
+Version 1.0.0 is the original plan below. Version 1.1.0 adds Afterfall, whose status is in `AFTERFALL_PROGRESS.md`. Version 1.2.0 adds the Living World on branch `living-world`, whose status is in `LIVING_IMPLEMENTATION.md`. It is complete in source and not packaged.
 
 | Task | Status | Notes |
 |---|---|---|

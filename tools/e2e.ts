@@ -205,6 +205,17 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
         `app.G.run.p.x ${right ? '>' : '<'} ${goal} ${right ? '- 0.7' : '+ 0.7'}`,
         `walking to the ${id}`,
       )
+      // On a busy computer the key comes up late and the courier runs past. A player then takes a step back.
+      for (let i = 0; i < 3; i++) {
+        await t.page.waitForTimeout(400)
+        const off = goal - (await t.ev<number>(`app.G.run.p.x`))
+        if (Math.abs(off) < 1) break
+        await t.hold(
+          [off > 0 ? 'KeyD' : 'KeyA'],
+          `(app.G.run.p.x - ${goal}) * ${Math.sign(off)} > -0.7`,
+          `a step back to the ${id}`,
+        )
+      }
       await t.until(prompt, `the ${id} prompt`, 3000)
       await t.tap('KeyE', `app.nav.top?.id === '${id}'`, `the ${id} page`, 4000)
     }
@@ -698,33 +709,12 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Sound starts on the first key, follows the volume controls and is actually audible. */
   async sound(t) {
-    await t.page.addInitScript(() => {
-      const w = window as any
-      const real = AudioNode.prototype.connect
-      AudioNode.prototype.connect = function (this: AudioNode, ...a: any[]) {
-        if (a[0] === this.context.destination && !w.tap) {
-          w.tap = (this.context as AudioContext).createAnalyser()
-          w.tap.fftSize = 2048
-          real.call(this, w.tap)
-        }
-        return (real as any).apply(this, a)
-      } as typeof real
-      w.level = async (ms: number) => {
-        let peak = 0
-        const buf = new Float32Array(2048)
-        const end = performance.now() + ms
-        while (performance.now() < end) {
-          w.tap?.getFloatTimeDomainData(buf)
-          for (const v of buf) peak = Math.max(peak, Math.abs(v))
-          await new Promise((r) => setTimeout(r, 30))
-        }
-        return peak
-      }
-    })
+    await t.listen()
     await t.open()
     await t.key('ArrowDown')
     await t.until(`app.audio.audio?.context.state === 'running'`, 'the audio device', 20000)
-    await t.until(`app.audio.audio.status().world === 'surface'`, 'the title music', 30000)
+    // The title has a score of its own since the Living World.
+    await t.until(`app.audio.living?.now === 'title'`, 'the title music', 30000)
     t.ok((await t.ev<number>(`level(1500)`)) > 0.005, 'the title is audible')
     await t.ev(`app.apply({...app.settings, mute: true})`)
     await t.page.waitForTimeout(500)

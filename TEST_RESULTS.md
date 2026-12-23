@@ -1,6 +1,27 @@
 # Test results
 
-The results for the current version, 1.1.0, are in `AFTERFALL_TEST_RESULTS.md`. They cover the original game as well as the expansion.
+## Version 1.2.0 with the Living World · 22 December 2026 · Windows 11, Node 26.15
+Taken on branch `living-world` from the source, in Microsoft Edge. No package was made of this version.
+
+| Check | Result |
+|---|---|
+| Types, lint | clean |
+| `npm test` | 543 of 543 pass in 37 files |
+| Rules of the Living World at 30, 60 and 120 pictures a second | same end state in every test and in all 20 recordings |
+| `node tools/living-witness.ts --check` | 20 of 20: surface to Nadir with the movement additions and again without them |
+| `npm run replay` | every recording of 1.0.0 ends in its stored state |
+| `npm run after:witness` | 66 of 66 recordings of Afterfall |
+| `npm run after:fuzz` | 207 random descents, 59 saves written and read |
+| `npm run validate`, `npm run strings` | no problem |
+| `npm run assets:release` | 1,739 files present, unchanged, with recorded origin |
+| `npm run e2e` | 804 checks in 29 lanes. One lane failed through the timing of its own keys. It was corrected and passes |
+| `node tools/perf.ts --living` | 1920×1080, medium, Intel Iris Xe: median 16.7 ms, 99% under 17.0 ms. Three longer frames, up to 100 ms, on entering the first rooms |
+| `npm run soak` | 100 simulated and 10 displayed loops: memory, page nodes, listeners and textures stay level |
+
+Not checked for this version: how it sounds and feels to a person, a physical controller, a Steam Deck, a real battery at 15%, the desktop program and its installer.
+
+## Version 1.1.0
+The results are in `AFTERFALL_TEST_RESULTS.md`. They cover the original game as well as the expansion.
 
 ## Version 1.0.0 · 22 December 2026 · Windows 11, Node 26.15
 Taken again just before the expansion was added, on the tag `base-1.0.0`.

@@ -230,6 +230,8 @@ export class Director {
 
   /** Chooses the location and mix for the current state after a load or room change. */
   place(G: GameState, C: Content, offset = 0) {
+    // Play begins from the title without a visit to `enter` or `leave`, so its score has to let go here.
+    this.unfront()
     const R = G.run!
     this.G = G
     const g = geoFor(C, R, R.ord)!

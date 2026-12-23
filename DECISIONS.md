@@ -61,3 +61,18 @@ Choices made where the plan was silent or two documents disagreed.
 - The first studies of the expansion package (`actors/` and `manifest.json`) are not shipped. The finished exports replace them.
 - A recording of input stops after 120,000 changes, so endless play does not collect memory without limit.
 - No playable place lies above the bridge. Ascension ends there and Heavenfall opens no way up.
+
+## Living World
+- The rules sit in `src/living` and are called through the same hooks as Afterfall. A descent without `lw` in its state plays exactly as before.
+- The Leisure key is B. The chapter names V, which already belongs to the weapon skill. A controller has no free button left, so it opens the quiet actions from the map page, as the chapter allows, and a button can be assigned under Settings. A tap opens the quiet actions, holding it walks softly.
+- Platforms of this game have no solid underside, so the help at a blocked upward corner acts on walls and gates only.
+- The reverb send for the original scores sits in `src/audio/tap.ts`. The chapter names `verticalAudio.js`, which is supplied and stays untouched.
+- A link of a chain descent does not use up the lock of 8 ticks, otherwise four links could not follow each other.
+- One import path in the vendored `src/audio/livingworld.js` was changed to its new folder. Everything else of the kit is used byte for byte.
+- The parts of the growing title stand on the deck of the bridge, because the menu would cover the places given in the kit.
+- Saves use format 4 only when they hold a Living World record. An earlier build calls such a save newer and leaves it alone.
+- A visit to the Station counts for greetings and the train only after another room was cleared.
+- A guardian phase that is tried again keeps every find of the first try.
+- An Ascension that jumps by anything but one room counts as a shortcut.
+- The campaign is proved twice, with and without the ten movement additions.
+

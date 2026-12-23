@@ -1,6 +1,6 @@
 # Vertical Vania
 
-A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.1.0 includes the expansion **Afterfall**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
+A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.2.0 includes the expansion **Afterfall** and its update, the **Living World**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
 
 ## Run it
 
@@ -33,7 +33,15 @@ With Afterfall, once its letter is accepted:
 | Finish a staggered enemy | F | Y |
 | Weapon skill | V, or Grapple and Attack together | RB and X together |
 
+With the Living World:
+
+| Action | Keyboard | Controller |
+|---|---|---|
+| Quiet actions (tap), soft steps (hold) | B | From the map page, or any button you assign |
+
 Everything can be rebound under Settings.
+
+The **Living World** is on for new expanded campaigns. Its movement and each of its parts can be switched off under Settings → Living World.
 
 **Afterfall** begins with a sealed letter beside the first Sanctuary bell, after the first guardian. A save that has finished the story also finds it on the title screen.
 
@@ -54,6 +62,9 @@ Everything can be rebound under Settings.
 | `npm run soak` | 100 simulated and 10 displayed Quantum loops with memory measurements |
 | `npm run witness`, `chains` | Search again for the route and weapon-chain recordings after a rules or room change |
 | `npm run after:witness`, `after:fuzz` | Checks the 66 recordings of the expansion, and plays random descents with saves in between |
+| `node tools/living-witness.ts --check` | Checks the 20 recordings of the Living World, with and without its movement |
+| `node tools/living-capture.ts OUT --only hub,iri` | Pictures of its places, gestures, encounters and pages |
+| `node tools/previews.ts` | Records the watched combinations again after a change of rules |
 | `npm run after:pages`, `after:capture` | Pictures of every expansion page, and of its rooms, weapons, forms and guardians |
 | `node tools/after-perf.ts frames`, `memory`, `station` | Frame times, half an hour of Infinite Descent, and 50 visits to the Station |
 | `npm run strings` | Collects every text a player can see |
@@ -84,6 +95,7 @@ macOS and Linux use the same command with `--bundles app` or `--bundles appimage
 | `src/input`, `src/save` | Devices and recordings, durable storage |
 | `src/view`, `src/audio`, `src/ui` | Drawing, sound, menus and status display |
 | `src/afterfall` | Rules, places, guardians, events and modes of the expansion |
+| `src/living` | Rules, places, encounters and achievements of the Living World |
 | `src/app` | Connects the parts |
 | `src-tauri` | Desktop window, save files and read-only media |
 | `public` | Supplied art and sound. Treated as read-only |
@@ -125,4 +137,4 @@ Import it in the game under Settings.
 
 ## More
 
-`AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.
+`LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.

@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { play, type Trace } from '../src/input/trace.ts'
 import { planOf } from '../src/living/places.ts'
+import { begin } from '../src/living/scene.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { D, L, Life, living, ord } from '../tests/living/util.ts'
 import type { Lane } from './lane.ts'
@@ -69,8 +70,9 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
     await t.tap('KeyJ', `app.G.af.lw.p.bells.length > ${rung}`, 'a struck bell')
     await t.page.waitForTimeout(500)
     // Held: soft steps with a fixed view. Tapped: the menu.
-    await t.hold(['KeyB', 'KeyA'], `app.G.run.af.lw.hush > 40`, 'soft steps')
-    t.ok(await t.ev(`app.G.run.p.face > 0`), 'a soft step back keeps the view')
+    // The view is read while both keys are down. They come up one after the other, and the last one alone turns the courier.
+    await t.hold(['KeyB', 'KeyA'], `app.G.run.af.lw.hush > 40 && (window.view = app.G.run.p.face)`, 'soft steps')
+    t.ok(await t.ev(`window.view > 0`), 'a soft step back keeps the view')
     await t.until(`Math.abs(app.G.run.p.vx) < 0.1`, 'a standstill')
     await t.tap('KeyB', `app.nav.top?.id === 'leisure'`, 'the quiet menu')
     await t.shot('menu')
@@ -148,6 +150,58 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
     await t.key('PageDown')
     await t.until(`/Bronze|Limbo/i.test(${text})`, 'the finds')
     await t.shot('finds')
+  },
+
+  /** Every new score and effect opens and can be heard, each place has its own mix, and the silent descent is silent. */
+  async lwsound(t) {
+    await t.listen()
+    await t.open()
+    await t.key('ArrowDown')
+    await t.until(`app.audio.living?.ready && app.audio.living.now === 'title'`, 'the new title music', 30000)
+    t.ok((await t.ev<number>(`level(1200)`)) > 0.004, 'the title is audible')
+    const mute = await t.ev<string[]>(`(async () => {
+      const a = app.audio.living, bad = []
+      for (const id of Object.keys(a.bank.manifest.audio.effects)) {
+        const b = await a.clip(id).catch(() => null)
+        const d = b?.getChannelData(0)
+        if (!d || !d.some((v) => Math.abs(v) > 0.01)) bad.push(id)
+      }
+      return bad
+    })()`)
+    t.same(mute, [], 'every effect opens and holds sound')
+    for (const id of ['letters', 'orchestra', 'names', 'descent', 'sunrise', 'train', 'dream', 'recursive', 'chamber']) {
+      await t.ev(`app.audio.living.show('${id}', [1, 1, 1, 1])`)
+      await t.page.waitForTimeout(700)
+      const top = await t.ev<number>(`level(1100)`)
+      t.ok(top > 0.004 && top <= 1, `${id} peaks at ${top.toFixed(3)}`)
+    }
+    await t.ev(`app.audio.living.show('')`)
+    const inside = async (id: string, edit: (s: Life) => void = () => {}) => {
+      const s = living(1)
+      begin(s.ctx(), s.life, s.lw, id, true)
+      s.R.hold = 0
+      s.go(20)
+      edit(s)
+      await t.load(s.G)
+      await t.page.waitForTimeout(1500)
+      return t.ev<[string, string, number]>(`(async () => { const a = app.audio.living; return [a.now, a.mixed, await level(1500)] })()`)
+    } // prettier-ignore
+    const rain = await inside('letters')
+    t.same(rain.slice(0, 2), ['letters', '1,0.4,0.45,0'], 'the mix of the letters')
+    t.ok(rain[2] > 0.004, 'the letters are audible')
+    const full = await inside('orchestra', (s) => void (s.lw.scene!.bits = 0b111))
+    t.same(full.slice(0, 2), ['orchestra', '1,1,0,0'], 'three musicians give two voices')
+    const fall = await inside('descent')
+    t.same(fall[0], '', 'the descent has no score')
+    t.ok(fall[2] < 0.003, `the descent is silent, ${fall[2].toFixed(4)}`)
+    const st = living(1, (G) => void (G.af!.lw!.p.passengers = 6), { side: 'station' })
+    st.R.hold = 0
+    st.go(40)
+    st.lw.train = 1200
+    await t.load(st.G)
+    await t.until(`app.audio.living.now === 'train' && app.audio.living.mixed === '0.55,0.4,0.55,0.6'`, 'the train with its last voice', 15000)
+    await t.until(`app.G.run.af.lw.train <= 0`, 'the departure', 30000)
+    await t.until(`app.audio.living.now === ''`, 'the Station has its own music back', 8000)
   },
 
   /** Every page that is only read, searched or watched. */

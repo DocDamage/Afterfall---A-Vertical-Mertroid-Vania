@@ -109,6 +109,35 @@ export class Lane {
     }
     throw new Error(`Timed out waiting for ${what}${why ? ` (${why})` : ''}`)
   }
+  /** Puts a meter on everything that leaves the page. `level(ms)` then gives the loudest sample. Call it before `open`. */
+  async listen() {
+    await this.page.addInitScript(() => {
+      const w = window as any
+      const real = AudioNode.prototype.connect
+      AudioNode.prototype.connect = function (this: AudioNode, ...a: any[]) {
+        // Several banks leave the page on their own. One meter hears their sum.
+        if (a[0] === this.context.destination) {
+          if (!w.tap || w.tap.context !== this.context) {
+            w.tap = (this.context as AudioContext).createAnalyser()
+            w.tap.fftSize = 2048
+          }
+          real.call(this, w.tap)
+        }
+        return (real as any).apply(this, a)
+      } as typeof real
+      w.level = async (ms: number) => {
+        let peak = 0
+        const buf = new Float32Array(2048)
+        const end = performance.now() + ms
+        while (performance.now() < end) {
+          w.tap?.getFloatTimeDomainData(buf)
+          for (const v of buf) peak = Math.max(peak, Math.abs(v))
+          await new Promise((r) => setTimeout(r, 30))
+        }
+        return peak
+      }
+    })
+  }
   async open(query = '') {
     await this.page.goto(`${this.url}?test${query}`)
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)

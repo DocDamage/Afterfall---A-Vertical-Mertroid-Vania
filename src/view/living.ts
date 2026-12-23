@@ -629,12 +629,11 @@ export class LivingView {
     const { k, a } = w
     if (k.moves) this.terrain(g)
     const here = ord === S.R.ord
-    for (const q of this.prints)
-      if (q.ord === ord)
-        this.v.kit('glow', q.x, q.y + 0.03, 0.7, 0.16, {
-          tint: 0x120d0a,
-          a: 0.6 * Math.min(1, (1200 - (S.R.act - q.t)) / 300),
-        })
+    for (const q of this.prints) {
+      if (q.ord !== ord) continue
+      const a = 0.75 * Math.min(1, (1200 - (S.R.act - q.t)) / 300)
+      for (const [dx, w] of [[-0.12, 0.13], [0.1, 0.2]] as const) this.v.kit('dot', q.x + dx, q.y + 0.05, w * 2, 0.13, { tint: 0x2a2018, a })
+    } // prettier-ignore
     for (const q of this.burns)
       if (q.ord === ord) this.v.kit('glow', q.x, q.y + 0.04, 3.2, 0.4, { tint: 0x120a08, a: 0.75 })
     if (here && g.room.id === 'station') return this.hub(S, k, a)

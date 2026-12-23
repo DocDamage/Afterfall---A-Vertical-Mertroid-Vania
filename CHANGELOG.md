@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2.0
+
+The Living World, an update of the expanded game. It is on for new expanded campaigns and can be switched off. The original descent, Afterfall and all their recordings are unchanged.
+
+- Iri rests, looks at the weapon, sits, reads and falls asleep when left alone, and answers cold, wind, water, light and danger
+- Ten additions to the movement, all optional: banking speed, thread cancel, bell skip, blade surfing, phantom step, recoil launch, enemy vault, water skim, chain descent and gravity slingshot
+- Enemies hesitate, flee, surrender, lie, search, guard each other and learn from repeated openers. They can be spared
+- Eleven living circles, eleven rare moments, ten secret encounters and five quiet sequences, all with a certain chance after a few visits and a rehearsal in the Museum
+- A day at the Last Station: residents work, eat, talk, play and rest. Weather behind the windows, a train with silhouettes, a keyboard with a hidden melody
+- Ten anomalies in Quantum and a walk of two rooms to every hidden guardian
+- Ten layered scores and 75 effects
+- Fifteen achievements, titles, letters that were never sent, and a ghost of the last fall
+- Twenty-one improvements of the interface: notes on the map, a map of falls, searchable moves, watched combinations, compared upgrades, restart at the checkpoint, hints in three strengths, damage numbers, enemy bars, colours of warnings, sizes of every display and more
+- The title grows with the profile
+- New painted drawings for the courier, residents and guardians
+- Fixed: the switch "Show input history" had no effect in 1.1.0
+- Saves move to format 4 when the Living World is on. Saves of 1.1.0 open unchanged
+
 ## 1.1.0
 
 Afterfall, an expansion of the finished game. It begins with a sealed letter beside the first Sanctuary bell and can be declined. The original descent, its numbers and its recordings are unchanged.

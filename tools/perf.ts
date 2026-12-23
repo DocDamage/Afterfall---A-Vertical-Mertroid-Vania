@@ -1,12 +1,15 @@
 /**
  * Measures live play on this computer.
- *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath]
+ *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living]
+ * With --living the recordings of the Living World are used, with its places, moth, effects and music.
  * Recorded routes run at normal speed through the real loop. The report keeps the worst frames instead of averaging them away.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
-import { openTrace } from '../src/input/trace.ts'
+import { openTrace, type Trace } from '../src/input/trace.ts'
+import { livingContent } from '../src/living/registry.ts'
 import { C, Lane, launch, trace } from './lane.ts'
+import { JOBS } from './living-witness.ts'
 import { jobs } from './witness.ts'
 
 const args = process.argv.slice(2)
@@ -15,6 +18,9 @@ const minutes = Number(opt('--minutes', '1'))
 const quality = opt('--quality', 'medium')
 const [width, height] = opt('--size', '1920x1080').split('x').map(Number) as [number, number]
 const only = opt('--only', '')
+const living = args.includes('--living')
+const L = living ? livingContent() : C
+const rec = (id: string): Trace => living ? JSON.parse(readFileSync(new URL(`./fixtures/living/${id}.json`, import.meta.url), 'utf8')) as Trace : trace(id) // prettier-ignore
 interface Sample { dt: number; cpu: number; sim: number; draw: number; draws: number; quads: number; mib: number; foes: number; shots: number; voices: number; at: string } // prettier-ignore
 
 const { browser, close, url } = await launch(
@@ -72,14 +78,14 @@ await t.page.evaluate(() => {
   requestAnimationFrame(loop)
 })
 const all: (Sample & { leg: string })[] = []
-const legs = jobs().map((j) => j.id).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
+const legs = (living ? JOBS.filter((j) => !j.plain) : jobs()).map((j) => j.id).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
 const end = Date.now() + minutes * 60000
 let i = 0
 let pauses = 0
 while (Date.now() < end) {
   const id = legs[i++ % legs.length]!
-  await t.load(openTrace(C, trace(id)), false)
-  await t.auto(id, 0, 100)
+  await t.load(openTrace(L, rec(id)), false)
+  await t.auto(rec(id), 0, 100)
   await t.page.waitForFunction(`left() === 0 || app.phase !== 'playing' || Date.now() > ${end}`, undefined, {
     timeout: 120000,
     polling: 200,
@@ -125,6 +131,6 @@ ${row('Voices', 'voices', 0)}
 Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} (processor ${s.cpu.toFixed(1)} ms)`).join('; ')}
 `
 mkdirSync('reports', { recursive: true })
-writeFileSync(`reports/performance-${quality}.md`, text)
+writeFileSync(`reports/performance-${living ? 'living-' : ''}${quality}.md`, text)
 console.log(text)
 if (t.problems.length) console.log([...new Set(t.problems)].join('\n'))

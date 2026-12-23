@@ -61,7 +61,7 @@ export class Screens {
     return h('dl', null, ...rows.flatMap(([a, b]) => [h('dt', null, a), h('dd', null, b as Node)]))
   }
   tabs(names: string[], at: number, go: (i: number) => void) {
-    return h('div', { class: 'tabs', role: 'tablist' }, this.app.menuGlyph('prev'), ...names.map((n, i) => {
+    return h('div', { class: names.length > 6 ? 'tabs many' : 'tabs', role: 'tablist' }, this.app.menuGlyph('prev'), ...names.map((n, i) => {
       const b = h('button', { type: 'button', class: `tab ${i === at ? 'on' : ''}`, role: 'tab', 'aria-selected': String(i === at), tabindex: '-1' }, n)
       b.addEventListener('click', () => go(i))
       return b
@@ -834,7 +834,11 @@ export class Screens {
         app.apply(s)
         app.audio.ui('Move')
         // A small shake of the row shows the strength. Zero and reduced motion stay still.
-        if (key === 'shake' && n && !s.calm) el.animate([-1, 1, -0.6, 0.6, 0].map((k) => ({ transform: `translateX(${(k * n) / 12}px)` })), 220)
+        if (key === 'shake' && n && !s.calm)
+          el.animate(
+            [-1, 1, -0.6, 0.6, 0].map((k) => ({ transform: `translateX(${(k * n) / 12}px)` })),
+            220,
+          )
         el.setAttribute('aria-valuenow', String(n))
         ;(el.querySelector('.bar i') as HTMLElement).style.width = pct(n)
         el.querySelector('.val')!.textContent = String(n)

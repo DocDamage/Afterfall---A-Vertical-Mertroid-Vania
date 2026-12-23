@@ -341,6 +341,17 @@ footer .btn .note {
   color: var(--brass);
   border-color: var(--brass);
 }
+.tabs.many {
+  gap: 4px;
+}
+.tabs.many .tab {
+  font-size: calc(22px * var(--t));
+  padding: 6px 10px 10px;
+}
+.tabs.many .key {
+  flex: none;
+  font-size: calc(17px * var(--t));
+}
 .key {
   white-space: nowrap;
   display: inline-block;

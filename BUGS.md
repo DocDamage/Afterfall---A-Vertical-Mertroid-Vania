@@ -36,3 +36,15 @@ None recorded.
 - Skipping an event was accepted when none was ahead.
 - Picture pieces, practice routes, single steps, letting an event pass and starting a puzzle again existed in the rules or the content but had no page.
 - The tests of the desktop program took a minute because one of them unpacked a long song. They take 12 seconds now.
+
+### Found and fixed while adding the Living World
+- "Show input history" had no effect in 1.1.0, in practice and elsewhere. It now shows the last 120 ticks.
+- The desktop package would have left out the painted cast and the new media, because its list of folders was not extended.
+- After continuing from the title, the new title music kept playing and the music of the place never started. Found by the sound lane of the play test.
+- The page keys beside the tabs of the settings were cut off with large text.
+- A soft step to the left turned the view for a moment.
+- "One step" did nothing after the end of a watched combination.
+- Descriptions of moves showed raw key names in braces.
+- Some fields of the moves and settings pages could not be reached with the arrow keys.
+- Rain at the Station fell beside the windows and mist could not be seen.
+
