@@ -10,7 +10,17 @@ export const ACTIONS = Object.keys(BIT) as Action[]
 /** Actions that only the expansion answers. */
 export const EXTRA_ACTIONS: readonly Action[] = ['swap', 'transform', 'ability', 'execute', 'photo', 'leisure']
 /** Actions of the Unbound layer. Other descents ignore them. */
-export const UNBOUND_ACTIONS: readonly Action[] = ['heavy', 'art', 'travel', 'cycle', 'overdrive', 'finish', 'power', 'stride', 'parry']
+export const UNBOUND_ACTIONS: readonly Action[] = [
+  'heavy',
+  'art',
+  'travel',
+  'cycle',
+  'overdrive',
+  'finish',
+  'power',
+  'stride',
+  'parry',
+]
 /** A control without a bit of its own. It presses Grapple and Slash together. */
 export type Control = Action | 'skill'
 export const CONTROLS: readonly Control[] = [...ACTIONS, 'skill']

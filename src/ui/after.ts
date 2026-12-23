@@ -911,12 +911,28 @@ export class AfterScreens {
           h('p', { class: 'quiet' }, 'Moves time by 1/120 of a second with the controls you hold.'),
           pair(this.btn({ key: 'soul', label: 'Unlimited Soul', on: full }, () => void this.put({ type: 'af', do: 'soul', on: !full })), this.btn({ key: 'again', label: 'Start again' }, () => app.after.againDrill())),
           pair(this.btn({ key: 'boxes', label: 'Collision shapes', on: app.debug }, () => { app.debug = !app.debug; if (!app.debug) app.hud.diag(''); this.nav.refresh() }), this.btn({ key: 'inputs', label: 'Input history', on: app.inputs }, () => { app.inputs = !app.inputs; this.nav.refresh() })),
+          pair(this.btn({ key: 'playback', label: 'Play back', note: `${Math.floor(app.recorded)} s`, why: app.recorded ? undefined : 'Nothing has been recorded yet.' }, () => app.after.playBack()), this.btn({ key: 'mark', label: app.after.replaying ? 'Stop playback' : 'Record from here' }, () => app.after.mark())),
           arm('first', 'First weapon', p, own.filter((w) => w !== r), (w) => [w, r]),
           arm('second', 'Second weapon', r, ['', ...own.filter((w) => w !== p)], (w) => [p, w]),
           pair(this.btn({ key: 'route', label: 'Practice route', note: app.after.guide?.name ?? 'None' }, () => this.nav.push(this.routes(p))), app.world.life ? this.btn({ key: 'watch', label: 'Watch' }, () => this.nav.push(app.world.book.previews(p))) : h('span')),
           all ? pair(this.btn({ key: 'arsenal', label: 'Arsenal' }, () => this.nav.push(app.free.ui.arsenal(() => this.nav.pop('arsenal'))))) : null,
+          this.btn({ key: 'blows', label: 'Damage list', note: app.after.blows.length ? NUM(app.after.blows.reduce((n, b) => n + b.n, 0)) : '', why: app.after.blows.length ? undefined : 'No blow has landed yet.' }, () => this.nav.push(this.blows())),
           pair(this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())), this.btn({ key: 'leave', label: 'Leave practice' }, () => void app.after.leaveDrill()))))
       },
+    } // prettier-ignore
+  }
+  /** The latest blows of practice with their technique, newest first. */
+  private blows(): Screen {
+    const pop = () => this.nav.pop('blows')
+    const all = this.app.after.blows
+    const sum = all.reduce((n, b) => n + b.n, 0)
+    const time = ((all.at(-1)?.act ?? 0) - (all[0]?.act ?? 0)) / 120
+    return {
+      id: 'blows', over: true, first: 'back', back: pop,
+      build: () => this.s.panel('Damage list', 'slim', null, [
+        this.s.facts([['Blows', NUM(all.length)], ['Damage', NUM(sum)], ['Strongest', NUM(Math.max(0, ...all.map((b) => b.n)))], ...(time > 0 ? [['A second', NUM(Math.round(sum / time))] as [string, string]] : [])]),
+        this.s.list(...[...all].reverse().map((b) => h('div', { class: 'row spread' }, h('span', null, h('span', { class: 'quiet' }, `${(b.act / 120).toFixed(2)} s `), b.move ? moveName(this.app.C, b.move) : 'Lasting effect'), h('b', null, NUM(b.n))))),
+      ], [this.s.back(T.back, pop)]),
     } // prettier-ignore
   }
   drill(): Screen {
@@ -924,7 +940,7 @@ export class AfterScreens {
     return {
       id: 'drill', clear: true, first: 'again', back: () => void app.after.leaveDrill(),
       build: () => this.s.panel('Practice', 'slim', null, [h('p', null, 'The guardian falls. Nothing was written.')], [
-        this.btn({ key: 'again', label: 'Again' }, () => app.after.againDrill()), this.btn({ key: 'leave', label: 'Leave' }, () => void app.after.leaveDrill()),
+        this.btn({ key: 'again', label: 'Again' }, () => app.after.againDrill()), this.btn({ key: 'playback', label: 'Play back' }, () => app.after.playBack()), this.btn({ key: 'leave', label: 'Leave' }, () => void app.after.leaveDrill()),
       ]),
     } // prettier-ignore
   }
@@ -1085,17 +1101,19 @@ export class AfterScreens {
           .join(', ')
       const order = ['surface', ...D.branches.map((b) => b.from), 'nadir', 'refraction', 'tidal', 'echo', 'reaper']
       const all: Beast[] = [
-        ...Object.values(app.C.enemies).filter((e) => !isOwn(e.id)).map((e) => ({
-          id: e.id,
-          name: ENEMY[e.id]?.name ?? e.id,
-          seen: p.bestiary.includes(e.id) || this.K.sight.includes(e.id),
-          won: p.bestiary.includes(e.id),
-          home: home(e.id),
-          text: ENEMY[e.id]?.tell ?? '',
-          tip: `${ENEMY[e.id]?.safe ?? ''} ${e.hp} health, ${e.damage} damage.`,
-          order: order.findIndex((w) => rooms.some((r) => r.world === w && r.spawns.some((s) => s.kind === e.id))),
-          boss: '',
-        })),
+        ...Object.values(app.C.enemies)
+          .filter((e) => !isOwn(e.id))
+          .map((e) => ({
+            id: e.id,
+            name: ENEMY[e.id]?.name ?? e.id,
+            seen: p.bestiary.includes(e.id) || this.K.sight.includes(e.id),
+            won: p.bestiary.includes(e.id),
+            home: home(e.id),
+            text: ENEMY[e.id]?.tell ?? '',
+            tip: `${ENEMY[e.id]?.safe ?? ''} ${e.hp} health, ${e.damage} damage.`,
+            order: order.findIndex((w) => rooms.some((r) => r.world === w && r.spawns.some((s) => s.kind === e.id))),
+            boss: '',
+          })),
         ...Object.values(app.C.bosses)
           .filter((b) => !b.id.startsWith('hidden.'))
           .map((b) => ({

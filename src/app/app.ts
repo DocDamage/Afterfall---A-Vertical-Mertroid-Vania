@@ -665,6 +665,16 @@ export class App {
     if (ok && say) this.hud.toast(say)
     return r
   }
+  /** Applies a stored choice during playback and keeps it in the running recording. */
+  repeat(cmd: Command) {
+    const r = applyCommand(this.G, cmd, this.C)
+    this.rec?.command(cmd)
+    if (r.ok && r.events.length) this.react(r.events)
+  }
+  /** Seconds of input that can be played back. */
+  get recorded() {
+    return (this.rec?.ticks ?? 0) / 120
+  }
   /** Records a change that was made outside `act`. Rules that do not know it begin a new recording. */
   noted(cmd: Command) {
     if (!this.G.run || !this.rec) return
@@ -1067,7 +1077,7 @@ export class App {
       this.clock.skip(now)
       this.steady = 0
     } else {
-      if (R.ask) return this.ask()
+      if (R.ask && !this.after.choose()) return this.ask()
       if (this.owed) {
         const owed = this.owed
         this.owed = 0
@@ -1086,7 +1096,11 @@ export class App {
     this.view.lens = this.after.camera
     this.view.render(this.G, this.nav.open || R.freeze || R.hold ? 1 : alpha, dt, active)
     this.after.draw(dt, active)
-    this.hud.hint = this.nav.open ? '' : this.hints.text || this.free.note
+    this.hud.hint = this.nav.open
+      ? ''
+      : this.after.replaying
+        ? 'Playback. Pause to stop it.'
+        : this.hints.text || this.free.note
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
     if (now - this.swept > 2000) {
@@ -1105,7 +1119,7 @@ export class App {
   private tick(): boolean {
     const G = this.G
     const R = G.run!
-    const f = this.sampler.sample(R.tick + 1, R.p.sup === null)
+    const f = this.after.taped(R.tick + 1) ?? this.sampler.sample(R.tick + 1, R.p.sup === null)
     this.rec?.add(f.held, f.x, f.y)
     // Endless play must not collect input forever. Past this length the recording is given up.
     if (this.rec && this.rec.items.length > RECORDED) this.rec = null

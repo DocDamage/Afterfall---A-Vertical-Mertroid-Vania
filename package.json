@@ -1,7 +1,7 @@
 {
   "name": "vertical-vania",
   "productName": "Vertical Vania",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "type": "module",
   "description": "A courier descends a bell-haunted well with one beat of silence.",

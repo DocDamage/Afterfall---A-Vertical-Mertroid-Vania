@@ -5,4 +5,6 @@
  */
 export const OLD_FIGURES =
   /^(actors\/|afterfall\/(actors\/|portraits\/|motion\/(?!objects\/|signals\/))|living\/motion\/(?!wonder\/)|painted\/(living\/|afterfall\/iri_))/
-export const IDLE = new RegExp(`${OLD_FIGURES.source}|^(afterfall\\/(manifest\\.json$|[^/]+\\.mjs$)|living\\/[^/]+\\.mjs$)`)
+export const IDLE = new RegExp(
+  `${OLD_FIGURES.source}|^(afterfall\\/(manifest\\.json$|[^/]+\\.mjs$)|living\\/[^/]+\\.mjs$)`,
+)

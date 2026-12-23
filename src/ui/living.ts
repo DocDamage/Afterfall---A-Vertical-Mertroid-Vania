@@ -117,7 +117,8 @@ export class LivingScreens {
     const pair = told > 0 && !!me && !!other && Math.hypot(me.x - other.x, me.y - other.y) < 4
     const lines: [string, string][] = told === 0 ? [[id, w.first]] : pair && told % 2 ? [[w.pair[0], w.pair[1]], [id, w.pair[2]]] : told === 1 || told % 3 === 1 ? [[id, w.kept[pick]!]] : [[id, w.later]] // prettier-ignore
     let page = 0
-    const show = () => (app.after.talking = { id: lines[page]![0], mood: 'relief', mine: false, at: app.after.talking?.at ?? 0 })
+    const show = () =>
+      (app.after.talking = { id: lines[page]![0], mood: 'relief', mine: false, at: app.after.talking?.at ?? 0 })
     app.after.talking = null
     show()
     void app.after.cinema.faces(id)
@@ -277,7 +278,10 @@ export class LivingScreens {
   page(): Screen {
     const c = this.k.cycle
     const lines = c
-      ? [`${c.name} carried the letter once before.`, `That time it ended like this: ${ENDING_NAMES[c.ending] ?? 'a letter was answered'}.`]
+      ? [
+          `${c.name} carried the letter once before.`,
+          `That time it ended like this: ${ENDING_NAMES[c.ending] ?? 'a letter was answered'}.`,
+        ]
       : ['A name is written here, and it is not dry yet.', 'Iri.']
     return {
       id: 'page', clear: true, first: 'ok', back: this.close,
@@ -308,7 +312,10 @@ export class LivingScreens {
   /** Rows for the Afterfall museum. */
   exhibits(): Kid[] {
     if (!this.w.live) return []
-    return [h('h3', null, 'Quiet places'), this.btn({ key: 'gallery', label: 'Walk through a picture' }, () => this.nav.push(this.gallery()))]
+    return [
+      h('h3', null, 'Quiet places'),
+      this.btn({ key: 'gallery', label: 'Walk through a picture' }, () => this.nav.push(this.gallery())),
+    ]
   }
   get branches() {
     return AF.branches

@@ -243,7 +243,15 @@ export interface Proof {
 /** Proves a run from `start` through every room below `stop`. */
 export function prove(
   C: Content,
-  o: { seed: number; mode: 'campaign' | 'quantum'; start: number; stop: number; width?: number; duel?: boolean; state?: GameState },
+  o: {
+    seed: number
+    mode: 'campaign' | 'quantum'
+    start: number
+    stop: number
+    width?: number
+    duel?: boolean
+    state?: GameState
+  },
 ): Proof {
   let node: Node = { G: openTrace(C, o), prior: 0, parent: null, segs: [], score: 0, hurt: 0, key: '' }
   const legs: Leg[] = []

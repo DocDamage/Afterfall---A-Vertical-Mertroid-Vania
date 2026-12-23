@@ -294,7 +294,8 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
     }
     case 'phase': {
       // A fight may also be given up from the pause page. It then begins again like after a defeat.
-      if (!R.check || R.check === 'due' || (R.over !== 'dead' && !(cmd.restart && !R.over && R.af?.lw))) return no('No phase can be retried.')
+      if (!R.check || R.check === 'due' || (R.over !== 'dead' && !(cmd.restart && !R.over && R.af?.lw)))
+        return no('No phase can be retried.')
       const text = R.check
       const back = JSON.parse(text) as GameState
       const life = G.af?.lw

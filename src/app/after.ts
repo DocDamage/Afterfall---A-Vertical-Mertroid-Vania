@@ -1,7 +1,7 @@
 import { assisted, WANTED, type Settings } from './settings.ts'
 import type { App } from './app.ts'
 import { idle, type InputFrame } from '../input/frame.ts'
-import { openTrace, type Trace } from '../input/trace.ts'
+import { openTrace, Player, type Trace } from '../input/trace.ts'
 import type { Content } from '../content/load.ts'
 import { OPEN_MODES } from '../living/state.ts'
 import { applyCommand } from '../meta/commands.ts'
@@ -54,7 +54,10 @@ interface Scene {
   /** Stable name under which this scene is remembered. */
   key: string
 }
-interface Racer { C: Content; G: GameState; items: Trace['items']; i: number; n: number; prior: number; tick: number } // prettier-ignore
+interface Racer { C: Content; G: GameState; tape: Player } // prettier-ignore
+/** One blow in the damage list of practice. */
+export interface Blow { act: number; move: string; n: number } // prettier-ignore
+const BLOWS = 60
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
 const SKIP = 0.6
 
@@ -72,6 +75,10 @@ export class After {
   /** Continuous time of the present attempt, including pauses. */
   private wall = { id: '', ms: 0, marks: 0 }
   private racer: Racer | null = null
+  /** Practice inputs that are being played back. They take the place of the controls until they end. */
+  private tape: Player | null = null
+  /** The latest blows in practice, oldest first. */
+  blows: Blow[] = []
   private keyHeld = ''
   private spoken = 'en'
   /** Photo camera, or null during play. */
@@ -284,6 +291,8 @@ export class After {
       await app.commit()
       this.home = { where: app.where, apart: app.apart }
     } else if (app.where !== 'drill') this.home = null
+    this.tape = null
+    this.blows = []
     const run = `drill-${Date.now().toString(36)}`
     const base = app.where === 'drill' ? app.main : from
     // Practice follows the rules of the save, so every technique that can be used can also be tried.
@@ -311,9 +320,49 @@ export class After {
     else this.app.unpause()
   }
   guide: Guide | null = null
+  get replaying() {
+    return !!this.tape
+  }
+  /** Shows the recorded part of practice again from its first moment. The controls return at its end. */
+  playBack() {
+    const { app } = this
+    const t = app.where === 'drill' ? app.trace() : null
+    if (!t?.ticks) return app.hud.toast('Nothing has been recorded yet')
+    app.apart = openTrace(app.C, t)
+    this.tape = new Player(t.items)
+    this.blows = []
+    app.record()
+    app.redraw()
+    app.play()
+  }
+  /** Starts the recording of practice again at this moment, or ends a playback. */
+  mark() {
+    this.tape = null
+    this.app.record()
+    this.app.unpause()
+  }
+  /** The next played back input, or null when the player has the controls. */
+  taped(tick: number): InputFrame | null {
+    if (!this.tape) return null
+    this.choose()
+    const f = this.tape.next(tick)
+    if (f) return f
+    this.tape = null
+    this.app.sampler.flush(true)
+    this.app.audio.ui('Confirm')
+    this.app.hud.toast('Playback is over. The controls are yours again')
+    return null
+  }
+  /** Repeats the menu choices that come next in a playback. Returns whether there was one. */
+  choose(): boolean {
+    const all = this.tape?.choices() ?? []
+    for (const c of all) this.app.repeat(c)
+    return all.length > 0
+  }
   leaveDrill() {
     const { app } = this
     this.guide = null
+    this.tape = null
     const h = this.home
     this.home = null
     app.apart = h?.apart ?? null
@@ -624,25 +673,21 @@ export class After {
     void active
   }
   /** Runs after each simulation step of the present state. */
-  tick(_f: InputFrame, _ev: readonly GameEvent[]) {
+  tick(_f: InputFrame, ev: readonly GameEvent[]) {
+    if (this.app.where === 'drill') {
+      const R = this.app.G.run!
+      for (const e of ev) if (e.kind === 'hit' && e.n > 0) this.blows.push({ act: R.act, move: R.p.atk?.key ?? '', n: e.n })
+      if (this.blows.length > BLOWS) this.blows.splice(0, this.blows.length - BLOWS)
+      if (R.over) this.tape = null
+    }
     if (this.guide && this.app.where === 'drill' && this.guide.see(this.app.G.run!.p.atk)) this.app.audio.ui('Confirm')
     const r = this.racer
     if (!r) return
     // Choices take no time, so every one in a row is applied before the next input.
-    let it = r.items[r.i]
-    while (it && !Array.isArray(it)) {
-      applyCommand(r.G, it, r.C)
-      it = r.items[++r.i]
-    }
-    if (!it || !r.G.run || r.G.run.over) return void (this.racer = null)
-    const [held, n, x, y] = it
-    const f = { ...idle(r.G.run.tick + 1), held, x: x ?? (held & 2 ? 127 : 0) - (held & 1 ? 127 : 0), y: y ?? (held & 4 ? 127 : 0) - (held & 8 ? 127 : 0), pressed: (held & ~r.prior) >>> 0, released: (r.prior & ~held) >>> 0 } // prettier-ignore
+    for (const c of r.tape.choices()) applyCommand(r.G, c, r.C)
+    const f = r.G.run && !r.G.run.over && r.tape.next(r.G.run.tick + 1)
+    if (!f) return void (this.racer = null)
     step(r.G, f, r.C)
-    r.prior = held
-    if (++r.n >= n) {
-      r.n = 0
-      r.i++
-    }
   }
   /** Lets another recording of the same rules run beside this descent. */
   pace(raw: string | null): boolean {
@@ -651,7 +696,7 @@ export class After {
     try {
       const t = raw ? (JSON.parse(raw) as Trace) : null
       if (!t || t.rev !== C.revision) return false
-      this.racer = { C, G: openTrace(C, t), items: t.items, i: 0, n: 0, prior: 0, tick: 0 }
+      this.racer = { C, G: openTrace(C, t), tape: new Player(t.items) }
       return true
     } catch {
       return false
@@ -676,7 +721,7 @@ export class After {
       const t = JSON.parse(raw) as Trace
       const { C } = app
       if (t.rev !== C.revision) return
-      this.racer = { C, G: openTrace(C, t), items: t.items, i: 0, n: 0, prior: 0, tick: 0 }
+      this.racer = { C, G: openTrace(C, t), tape: new Player(t.items) }
     } catch {
       this.racer = null
     }

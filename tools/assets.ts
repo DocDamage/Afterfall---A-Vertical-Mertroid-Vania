@@ -6,6 +6,7 @@
  */
 import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { D } from '../src/afterfall/kit/rules.ts'
 import { cast, type Painting, type Release } from '../src/afterfall/release.ts'
@@ -55,6 +56,12 @@ function measure(f: string): string {
       at += 8 + n + (n & 1)
     }
     return 'no audio data'
+  }
+  if (f.endsWith('.ogg')) {
+    const v = b.indexOf('\x01vorbis', 0, 'latin1')
+    const last = b.lastIndexOf(Buffer.from('OggS'))
+    if (v < 0 || last < 0) return 'not a Vorbis file'
+    return `${b.readUInt32LE(v + 12)} ${b[v + 11] === 1 ? 'mono' : 'stereo'} Vorbis ${b.readBigInt64LE(last + 6)} frames`
   }
   if (f.endsWith('.svg'))
     return `${/viewBox="0 0 (\d+) (\d+)"/.exec(b.toString('utf8'))?.slice(1).join('x') ?? '?'} viewBox`
@@ -127,10 +134,13 @@ let frames = 0
 for (const f of sheets) {
   const s = json<Sheet>(f)
   const dir = f.slice(0, f.lastIndexOf('/') + 1)
-  for (const p of s.pages) need(dir + p, f)
+  for (const p of s.pages) need(posix.join(dir, p), f)
   for (const [k, r] of Object.entries(s.frames ?? {})) {
     frames++
-    const [w, h] = (known.get(dir + s.pages[r.page])?.spec ?? '0x0').split('x').map(Number) as [number, number]
+    const [w, h] = (known.get(posix.join(dir, s.pages[r.page]!))?.spec ?? '0x0').split('x').map(Number) as [
+      number,
+      number,
+    ]
     if (r.rect[0]! + r.rect[2]! > w || r.rect[1]! + r.rect[3]! > h) bad.push(`${f} frame ${k} lies outside its page`)
   }
 }
@@ -234,7 +244,13 @@ const ubBank = json<{ loops: { id: string }[]; effects: Record<string, unknown> 
 for (const l of ubBank.loops) for (const n of [0, 1]) need(`${UB}audio/${l.id}${n}.ogg`, `the music of ${l.id}`)
 for (const k of Object.keys(ubBank.effects)) need(`${UB}audio/${k}.ogg`, `the effect ${k}`)
 const sets = files.filter((f) => /^(unbound\/sets|painted\/sharp)\/.*rig\.json$/.test(f))
-for (const f of sets) for (const p of json<Sheet>(f).pages) need(new URL(p, `file:///${f}`).pathname.slice(1), f)
+// Pages of the package that tools/unbound/clean.mjs and mend.mjs finished. All others must be the supplied files.
+const FINISHED = 'b2 b3 b5 b6 b7 b8 b10 b11 b12 b13 b15 b16 b17 b18 b19 b20 e0 e7 e9 e13 e14 e18 e25 e35 e37 old1 old5 old6 t3 w5 visitors mend'.split(' ') // prettier-ignore
+if (existsSync(pack))
+  for (const r of lock.filter((r) => r.path.startsWith(`${UB}art/`))) {
+    const same = existsSync(pack + r.path.slice(UB.length)) && createHash('sha256').update(readFileSync(pack + r.path.slice(UB.length))).digest('hex') === r.sha256
+    if (same === FINISHED.includes(r.path.slice(`${UB}art/`.length, -5))) bad.push(`${r.path} is ${same ? 'listed as finished but is the supplied file' : 'not the supplied file'}`)
+  } // prettier-ignore
 
 // 7. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
@@ -257,7 +273,7 @@ for (const d of deps) {
 }
 const type = (x: string) => files.filter((f) => f.endsWith(x)).length
 console.log(
-  `${files.length} files, ${(bytes / 1e9).toFixed(2)} GB: ${type('.webp')} images, ${type('.svg')} icons, ${type('.wav')} sounds, ${type('.json')} data`,
+  `${files.length} files, ${(bytes / 1e9).toFixed(2)} GB: ${type('.webp')} images, ${type('.svg')} icons, ${type('.wav') + type('.ogg')} sounds, ${type('.json')} data`,
 )
 console.log(
   `${planned} planned entries, ${sheets.length} atlases with ${frames} drawings, ${Object.keys(lib.cues).length} cues`,

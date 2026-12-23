@@ -105,7 +105,18 @@ export const SWATCHES = { ivory: '#fff1cf', gold: '#ffdda0', amber: '#ffb347', c
 export type Swatch = keyof typeof SWATCHES
 const swatch = z.enum(Object.keys(SWATCHES) as [Swatch, ...Swatch[]])
 const size = z.number().int().min(80).max(160)
-const odd = z.enum(['mobius', 'garden', 'fractal', 'library', 'negative', 'clock', 'nursery', 'color', 'dream', 'observer'])
+const odd = z.enum([
+  'mobius',
+  'garden',
+  'fractal',
+  'library',
+  'negative',
+  'clock',
+  'nursery',
+  'color',
+  'dream',
+  'observer',
+])
 const LIVING = {
   v: z.literal(1),
   parts: z.strictObject(Object.fromEntries(HUD_PARTS.map((p) => [p, z.boolean()])) as Record<HudPart, z.ZodBoolean>),

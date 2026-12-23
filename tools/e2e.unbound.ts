@@ -290,6 +290,54 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
     t.ok(MODES.length >= 7, 'the list of modes')
   },
 
+  /** Practice plays its own inputs back to the same end, gives the controls back and lists every blow. */
+  async ubtape(t) {
+    await t.open()
+    await own(t, rich())
+    await t.ev(`app.after.startDrill({ kind: 'training', id: 'training' })`)
+    await t.until(`app.where === 'drill' && app.view.ready(app.G)`, 'the practice hall', 30000)
+    await t.ev(`(() => {
+      const say = app.hud.toast.bind(app.hud)
+      app.hud.toast = (s, ...a) => { if (s.startsWith('Playback is over')) window.ended = JSON.stringify(app.G.run); say(s, ...a) }
+    })()`)
+    const foe = await t.ev<number>(`app.G.run.foes[0].x - app.G.run.p.x`)
+    await t.hold(
+      [foe > 0 ? 'KeyD' : 'KeyA'],
+      `app.G.run.foes.some((f) => Math.abs(f.x - app.G.run.p.x) < 1.6)`,
+      'the way to a dummy',
+    )
+    for (let i = 0; i < 8; i++) {
+      await t.page.keyboard.press('KeyJ', { delay: 40 })
+      await t.page.waitForTimeout(170)
+    }
+    await t.until(`app.after.blows.length > 2`, 'blows on the dummy')
+    await t.pause('practice')
+    const live = await t.ev<string>(`JSON.stringify(app.G.run)`)
+    const blows = await t.ev<string>(`JSON.stringify(app.after.blows)`)
+    await clean(t, 'practice')
+    await t.shot('practice')
+    await t.press('blows')
+    await t.until(`app.nav.top?.id === 'blows'`, 'the damage list')
+    await clean(t, 'blows')
+    await t.shot('blows')
+    await t.key('Escape')
+    await t.press('playback')
+    await t.until(`app.after.replaying && app.G.run.act > 60`, 'the playback')
+    await t.shot('playback')
+    await t.until(`window.ended`, 'the end of the playback', 30000)
+    t.same(await t.ev<string>(`window.ended`), live, 'the playback ends exactly where the player stopped')
+    t.same(await t.ev<string>(`JSON.stringify(app.after.blows)`), blows, 'with the same blows')
+    const at = await t.ev<number>(`app.G.run.p.x`)
+    await t.hold([at > 0 ? 'KeyA' : 'KeyD'], `Math.abs(app.G.run.p.x - ${at}) > 2`, 'the controls to answer again')
+    await t.pause('practice')
+    await t.press('playback')
+    await t.until(`app.after.replaying`, 'a second playback')
+    await t.pause('practice')
+    await t.press('mark')
+    await t.until(`!app.after.replaying && !app.nav.open`, 'the playback to stop')
+    t.ok(await t.ev(`app.recorded < 1`), 'and a new recording begins there')
+  },
+
   /** Home: the way there from a Sanctuary, a chair that is moved, the fox, the mirror, and back to the same bell. */
   async ubhome(t) {
     await t.open()

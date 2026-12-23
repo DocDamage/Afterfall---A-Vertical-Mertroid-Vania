@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.3.0
+
+The Unbound Update. It is on for new expanded campaigns and can be switched off. Descents that began without it keep their rules, and every earlier recording still plays tick for tick.
+
+- Twelve hidden relic weapons join the twelve known ones. Every one of the 24 has 25 techniques: light and heavy strings, a delayed branch, a charge, launcher, plunge, sprint, slide, riposte, reversal, backstab, grapple, execution, wall slam, an art and an ultimate
+- A swap in the middle of a string becomes a finisher of both weapons: 66 named pairings and one for every other of the 276 pairs
+- Sixteen traversal techniques, from the scarf swing to the scarf parachute, paid with strength and free to lead into an attack
+- An eighth form, Unbound, and a step, a finisher and mastery for all forms. Overdrive, and a power from each of the 22 guardians
+- 78 creature species, 18 minibosses in dens of their own, nine hunters that follow, nine legendary creatures that keep their weather
+- The 22 guardians have parts that break, a third form with new drawings, more attacks and rematches
+- Eleven murals, brass walls and undercrofts with sound seals, passages between them, and eleven hidden routes with a mark to beat
+- A room of one's own with twelve gifts to place, a fox, visitors, a harp, six coats and six scarves
+- Letters, survival, traversal trials, weapon challenges, a flawless run, an eclipse, and practice against everything already met, with playback of your own inputs and a list of every blow
+- Fifteen arrangements in two layers and 245 effects with captions
+- Pages for arsenal, techniques, traversal, forms, powers, codex and home; nine more controls for keyboard and controller, all of which can be changed
+- Every figure is drawn from the painted cast. Figures are sharper at every size, and a setting keeps them at full quality or switches dynamic resolution off
+- Bodies of several painted guardians, residents and creatures no longer let the room show through, and pale paper around them is gone
+- Scarves and blades that the supplied cutting lines had clipped are whole again
+- Fixed: a stutter when the first rubble of a session fell
+- Saves move to format 5 when Unbound is on. The save from before is kept and can be opened again
+
 ## 1.2.0
 
 The Living World, an update of the expanded game. It is on for new expanded campaigns and can be switched off. The original descent, Afterfall and all their recordings are unchanged.

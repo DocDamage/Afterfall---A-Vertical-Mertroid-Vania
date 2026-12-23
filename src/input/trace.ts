@@ -4,7 +4,7 @@ import { applyCommand, type Command } from '../meta/commands.ts'
 import { newProfile, startRun } from '../meta/profile.ts'
 import { step } from '../sim/step.ts'
 import type { GameEvent, GameState, Profile } from '../sim/types.ts'
-import { frameFrom } from './frame.ts'
+import { frameFrom, type InputFrame } from './frame.ts'
 
 /** One entry is either [held mask, ticks], [held mask, ticks, x, y] for analog input, or a menu command. */
 export type Item = [number, number] | [number, number, number, number] | Command
@@ -71,6 +71,36 @@ export function play(C: Content, t: Trace, each?: (G: GameState, ev: GameEvent[]
     }
   }
   return G
+}
+
+/** Gives a stored row of inputs back one step at a time, beside live controls or in their place. */
+export class Player {
+  private i = 0
+  private n = 0
+  private prior = 0
+  private readonly items: readonly Item[]
+  constructor(items: readonly Item[]) {
+    this.items = items
+  }
+  /** Menu choices that stand before the next input. They take no time, so all of them are given at once. */
+  choices(): Command[] {
+    const out: Command[] = []
+    for (let it = this.items[this.i]; it && !Array.isArray(it); it = this.items[++this.i]) out.push(it)
+    return out
+  }
+  /** The next input, or null at the end. */
+  next(tick: number): InputFrame | null {
+    const it = this.items[this.i]
+    if (!Array.isArray(it)) return null
+    const [held, n, x, y] = it
+    const f = frameFrom(tick, held, this.prior, x, y)
+    this.prior = held
+    if (++this.n >= n) {
+      this.n = 0
+      this.i++
+    }
+    return f
+  }
 }
 
 /** Collects live input into the same format, joining equal frames. */

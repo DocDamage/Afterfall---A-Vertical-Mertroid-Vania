@@ -15,7 +15,10 @@ export const BRANCH = Object.fromEntries(D.branches.map((b) => [b.id, b])) as Re
 >
 export const BOSS = Object.fromEntries(D.bosses.map((b) => [b.id, b])) as Record<string, (typeof D.bosses)[number]>
 /** Every challenge of the game. The page of the expansion lists its own ten. */
-export const MODE = Object.fromEntries([...D.modes, ...MODES].map((b) => [b.id, b])) as Record<string, (typeof D.modes)[number]>
+export const MODE = Object.fromEntries([...D.modes, ...MODES].map((b) => [b.id, b])) as Record<
+  string,
+  (typeof D.modes)[number]
+>
 export const WORLD = Object.fromEntries(D.quantum.map((b) => [b.id, b])) as Record<string, (typeof D.quantum)[number]>
 export const FORMS = D.forms.map((f) => f.id)
 export const EXTRA = new Set(D.weapons.map((w) => w.id))

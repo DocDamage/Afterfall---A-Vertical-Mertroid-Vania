@@ -294,8 +294,30 @@ export class Hud {
       this.arriveLeft = Math.max(-1, this.arriveLeft - dt)
       e.arrive.style.opacity = '0'
     }
-    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? (R.af.ub ? all(S, choose(S, peek(S, () => prompt(S)))) : choose(S, peek(S, () => prompt(S)))) : prompt(S)) : null
-    const near = !q ? '' : q.kind.startsWith('ub.') ? this.placeText(S, q.kind, String(q.p ?? '')) : q.kind.startsWith('living.') ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id) : this.promptText(G, C, q.kind, q.i)
+    const q =
+      P.sup !== null && !R.over && !R.ask
+        ? R.af
+          ? R.af.ub
+            ? all(
+                S,
+                choose(
+                  S,
+                  peek(S, () => prompt(S)),
+                ),
+              )
+            : choose(
+                S,
+                peek(S, () => prompt(S)),
+              )
+          : prompt(S)
+        : null
+    const near = !q
+      ? ''
+      : q.kind.startsWith('ub.')
+        ? this.placeText(S, q.kind, String(q.p ?? ''))
+        : q.kind.startsWith('living.')
+          ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id)
+          : this.promptText(G, C, q.kind, q.i)
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
       if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), h('span', { class: 'say' }, ` ${near}`)))
       else if (this.hint) e.line.replaceChildren(h('span', null, ...this.rich(this.hint)))
@@ -349,7 +371,10 @@ export class Hud {
     })
     // Three small seals above the bar: high, middle and low part. A broken one is empty.
     const parts = G.run!.af?.ub?.parts
-    if (parts) this.set('bossParts', parts.map((n) => (n <= 0 ? 0 : 1)).join(''), () => e.querySelectorAll('.parts i').forEach((q, i) => q.classList.toggle('gone', parts[i]! <= 0)))
+    if (parts)
+      this.set('bossParts', parts.map((n) => (n <= 0 ? 0 : 1)).join(''), () =>
+        e.querySelectorAll('.parts i').forEach((q, i) => q.classList.toggle('gone', parts[i]! <= 0)),
+      )
     const high = S.P.y > S.R.cam + 3.2 && Math.abs(S.P.x) < 7
     const low = S.P.y < S.R.cam - 4
     if (high || low) this.set('bossLow', high, () => e.classList.toggle('low', high))

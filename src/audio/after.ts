@@ -314,9 +314,17 @@ export class AfterAudio {
       const key = `${R.id}${R.ord}`
       if (this.foes.key !== key || alive > this.foes.n) this.foes = { key, n: Math.max(1, alive) }
       // Twelfths are fine enough, and the mix moves with the beat instead of every blow.
-      this.fight = { drums: 0.25 + 0.75 * (Math.min(12, R.af.s.combo) / 12), lead: Math.ceil((4 * alive) / this.foes.n) / 4 }
+      this.fight = {
+        drums: 0.25 + 0.75 * (Math.min(12, R.af.s.combo) / 12),
+        lead: Math.ceil((4 * alive) / this.foes.n) / 4,
+      }
     }
-    if (this.spot.boss || this.spot.pigments !== null || this.spot.id === 'station' || (this.fight && this.mode === 'combat' && R.act % 12 === 0)) {
+    if (
+      this.spot.boss ||
+      this.spot.pigments !== null ||
+      this.spot.id === 'station' ||
+      (this.fight && this.mode === 'combat' && R.act % 12 === 0)
+    ) {
       const s = this.spot
       if (s.pigments !== null) s.pigments = R.af.fx?.q.bits ?? s.pigments
       if (s.id === 'station') s.rescues = G.af!.p.letters.length

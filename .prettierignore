@@ -21,3 +21,9 @@ src/view/story.js
 src/view/animation.js
 tools/room-pack.schema.json
 src/unbound/kit
+tests/unbound/routes
+src/unbound/bodies.json
+src/living/previews.json
+tools/assets.lock.json
+tools/unbound/heads.json
+.vitest

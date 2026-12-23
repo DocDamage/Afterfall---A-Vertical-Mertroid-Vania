@@ -1,5 +1,9 @@
 import { chai, describe, expect, it } from 'vitest'
 import { sideId } from '../../src/afterfall/pocket.ts'
+import { BIT, frameFrom } from '../../src/input/frame.ts'
+import { Player, Recorder } from '../../src/input/trace.ts'
+import { applyCommand, type Command } from '../../src/meta/commands.ts'
+import { step } from '../../src/sim/step.ts'
 import { FORM_IDS } from '../../src/unbound/arts.ts'
 import { arsenal, arenaOf, beaten, newUnbound, practiceDrill, reportUnbound } from '../../src/unbound/modes.ts'
 import { forms } from '../../src/unbound/kit/content.mjs'
@@ -300,5 +304,43 @@ describe('practice', () => {
     expect(L.R.foes.length).toBe(1)
     expect(JSON.stringify(main)).toBe(before)
     expect(L.G.af!.ub!.kills).toBe(newVault().kills)
+  })
+  it('gives recorded inputs and menu choices back one by one, to the same end', () => {
+    const start = practiceDrill(U, plainStart(), {
+      kind: 'training',
+      id: '',
+      run: 'p',
+      seed: 1,
+      arms: ['scythe', 'zero'],
+    })
+    const live = structuredClone(start)
+    const rec = new Recorder()
+    let prior = 0
+    for (let i = 0; i < 900; i++) {
+      if (i === 300) {
+        const c: Command = { type: 'af', do: 'soul', on: false }
+        expect(applyCommand(live, c, U).ok).toBe(true)
+        rec.command(c)
+      }
+      // Walking, blows of three kinds, a jump and one analog direction.
+      const held = (i % 200 < 90 ? BIT.right : BIT.left) | (i % 24 < 6 ? BIT.strike : 0) | (i % 130 < 9 ? BIT.jump : 0) | (i % 170 < 8 ? BIT.heavy : 0) // prettier-ignore
+      const axis = i % 200 < 90 ? 127 : i % 300 < 250 ? -127 : -60
+      step(live, frameFrom(live.run!.tick + 1, held, prior, axis, 0), U)
+      rec.add(held, axis, 0)
+      prior = held
+    }
+    const again = structuredClone(start)
+    const tape = new Player(rec.items)
+    let n = 0
+    for (;;) {
+      for (const c of tape.choices()) applyCommand(again, c, U)
+      const f = tape.next(again.run!.tick + 1)
+      if (!f) break
+      step(again, f, U)
+      n++
+    }
+    expect(n).toBe(900)
+    expect(again).toEqual(live)
+    expect(tape.next(1)).toBeNull()
   })
 })

@@ -445,7 +445,8 @@ export class Screens {
     const k = app.full ? app.G.af : undefined
     const ub = k?.ub?.on && app.unbound ? k.ub : null
     const own = ub ? arsenal(app.G) : k ? armory(app.G) : (p.weapons as string[])
-    let weapon: string = ub?.first && own.includes(ub.first) ? ub.first : k?.primary && own.includes(k.primary) ? k.primary : p.weapon
+    let weapon: string =
+      ub?.first && own.includes(ub.first) ? ub.first : k?.primary && own.includes(k.primary) ? k.primary : p.weapon
     const other = ub?.second || k?.reserve || ''
     let second: string = own.includes(other) && other !== weapon ? other : ''
     let expanded = !!k
@@ -763,7 +764,16 @@ export class Screens {
     const before = JSON.parse(JSON.stringify(app.settings)) as Settings
     const s = JSON.parse(JSON.stringify(app.settings)) as Settings
     app.apply(s)
-    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content', ...(app.living ? ['Living World'] : []), ...(app.unbound ? ['Unbound'] : [])]
+    const names = [
+      'Audio',
+      'Video',
+      'Access',
+      'Assist',
+      'Controls',
+      'Content',
+      ...(app.living ? ['Living World'] : []),
+      ...(app.unbound ? ['Unbound'] : []),
+    ]
     let at = tab
     let ctx: Context = 'game'
     let wait: { a: string; slot: number } | null = null
