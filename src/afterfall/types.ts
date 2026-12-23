@@ -3,6 +3,7 @@ import type { Boss, Foe, RelicRef, Shot } from '../sim/types.ts'
 import type { Floor } from './kit/fields.ts'
 import type { Progress, Session } from './kit/rules.ts'
 import type { Life, Live } from '../living/types.ts'
+import type { Post, Vault } from '../unbound/types.ts'
 
 export interface Best { runs: number; clears: number; ticks: number; hits: number; score: number; assisted: boolean } // prettier-ignore
 export interface Tally {
@@ -66,6 +67,8 @@ export interface Keep {
   splits: Record<string, number[]>
   /** Progress of the living world. Absent until a save meets it. */
   lw?: Life
+  /** Progress of the Unbound layer. Absent until a save meets it. */
+  ub?: Vault
 }
 
 export interface Bolt {
@@ -287,4 +290,6 @@ export interface Sess {
   stat: { x: number; y: number }
   /** Live state of the living world, only in descents that began with it. */
   lw?: Live
+  /** Live state of the Unbound layer, only in descents that began with it. */
+  ub?: Post
 }

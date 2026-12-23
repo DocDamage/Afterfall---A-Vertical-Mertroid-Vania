@@ -108,7 +108,7 @@ export function checkRun(C: Content, profile: Profile, raw: unknown, keep?: Keep
     if (!Array.isArray(o.foes) || o.foes.length > 200) errors.push('run.foes is not readable')
     if (!Array.isArray(o.shots) || o.shots.length > 400) errors.push('run.shots is not readable')
     else o.shots.forEach((q, i) => like(shot, q, `run.shots[${i}]`, {}, errors))
-    if (!Array.isArray(o.route) || o.route.length > 64) errors.push('run.route is not readable')
+    if (!Array.isArray(o.route) || o.route.length > 96) errors.push('run.route is not readable')
     if (!o.rooms || typeof o.rooms !== 'object') errors.push('run.rooms is not readable')
     else
       for (const [k, r] of Object.entries(o.rooms)) {

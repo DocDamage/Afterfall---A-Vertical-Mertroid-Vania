@@ -13,9 +13,10 @@ const never = {
   ui: ['view', 'audio'],
   afterfall: ['app', 'save', 'view', 'audio', 'ui'],
   living: ['app', 'save', 'view', 'audio', 'ui'],
+  unbound: ['app', 'save', 'view', 'audio', 'ui'],
 }
 /** These folders run in Node, a worker and a replay, so they cannot reach for the page, the clock or chance. */
-const pure = ['content', 'sim', 'world', 'meta', 'afterfall', 'living']
+const pure = ['content', 'sim', 'world', 'meta', 'afterfall', 'living', 'unbound']
 
 export default tseslint.config(
   {
@@ -34,6 +35,7 @@ export default tseslint.config(
       'src/view/animation.js',
       'src/afterfall/kit',
       'src/living/kit',
+      'src/unbound/kit',
     ],
   },
   ...tseslint.configs.recommended,

@@ -166,7 +166,7 @@ export function trials(S: S) {
   const wave = geo.spawns.filter((e) => e.tag === 'required')
   const starts = [0, R.first ? 120 : 60]
   wave.forEach((e, k) => {
-    const at = starts[k]!
+    const at = starts[k] ?? starts[1]! + 60 * (k - 1)
     if (room.lockT === at) {
       const near = Math.abs(P.x - e.x) < 3 && Math.abs(P.y - e.y) < 6
       room.spawnX[e.i] = near ? (Math.abs(-e.x - P.x) < 3 ? -sign(P.x) * 10 : -e.x) : e.x

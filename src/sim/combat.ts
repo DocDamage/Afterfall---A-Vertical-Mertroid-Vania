@@ -7,7 +7,7 @@ import { round } from './stats.ts'
 import { detach, endDash, GROUND, rise, sweep, type Intent } from './player.ts'
 import { ceiling } from './kit.ts'
 import { hurtBoss, bossBox, ringShell } from './boss.ts'
-import { foeBox } from './foes.ts'
+import { BODIES, foeBox } from './foes.ts'
 import { shatterShade, shadeBox } from './shade.ts'
 
 const NEXT: Record<string, string> = { open: 'return', return: 'finish', air: 'turn', turn: 'drop' }
@@ -402,7 +402,8 @@ export function hitFoe(S: S, f: Foe, dmg: number, o: { soul: number; reso: boole
     credit(S, round(def.drop * R.reso * st.shards * st.q.drop), f.x, f.y)
     R.stats.kills++
     S.G.profile.kills++
-    if (!S.G.profile.bestiary.includes(f.kind)) S.G.profile.bestiary.push(f.kind)
+    // Later species keep their own ledger, so the original profile stays readable for every version.
+    if (!BODIES.has(f.kind) && !S.G.profile.bestiary.includes(f.kind)) S.G.profile.bestiary.push(f.kind)
   }
   if (f.summon) soul = o.soul
   if (o.reso && soul > 0) addSoul(S, round(soul * st.soul))

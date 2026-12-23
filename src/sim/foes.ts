@@ -5,7 +5,9 @@ import { threaten, type Contact } from './combat.ts'
 import { addShot } from './shots.ts'
 
 export const FLYING = new Set(['wisp', 'acolyte', 'valkyrie', 'fly'])
-const SIZE = (k: string): [number, number] => (k === 'sentinel' ? [1.8, 2.2] : FLYING.has(k) ? [1.1, 1.1] : [1.4, 1.4])
+/** Bodies of creatures that a later layer adds. Their kinds never occur in older content. */
+export const BODIES = new Map<string, readonly [number, number]>()
+const SIZE = (k: string): readonly [number, number] => BODIES.get(k) ?? (k === 'sentinel' ? [1.8, 2.2] : FLYING.has(k) ? [1.1, 1.1] : [1.4, 1.4])
 export const foeSize = SIZE
 
 export function foeBox(S: S, f: Foe): Box {

@@ -71,7 +71,7 @@ export function warp(S: S, x: number, y: number) {
 
 // Attack selection
 
-function open(S: S, key: string, I: Intent, chained: boolean) {
+export function open(S: S, key: string, I: Intent, chained: boolean) {
   const { P, R, C } = S
   const a = R.af!
   const m = C.moves[key]!

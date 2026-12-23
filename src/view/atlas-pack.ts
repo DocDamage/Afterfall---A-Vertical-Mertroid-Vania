@@ -2,15 +2,17 @@
 import { fetchTwice } from './fetch.ts'
 export interface Order { base: string; rig: string; clips: string[]; scale: number } // prettier-ignore
 /** One trimmed drawing. `at` is its place in the packed picture, `off` its place in the original cell from 0 to 1. */
-export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]> } // prettier-ignore
+export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]>; /** World size of the full cell, for sets whose drawings were fitted one by one. */ size?: number } // prettier-ignore
 export interface Strip { frames: Trim[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] } // prettier-ignore
 export interface Packed { bitmap: ImageBitmap; clips: Record<string, Strip>; cell: number; ppu: number } // prettier-ignore
 
 interface Rig {
   cell: number
+  /** Asks for the removal of pale remnants of the painted ground. */
+  clean?: boolean
   pages: string[]
   pixelsPerUnit: number
-  frames: Record<string, { page: number; rect: [number, number, number, number]; pivot: [number, number]; sockets?: Record<string, [number, number]> }>
+  frames: Record<string, { page: number; rect: [number, number, number, number]; pivot: [number, number]; sockets?: Record<string, [number, number]>; size?: number }>
   clips: Record<string, { frames: string[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] }>
 } // prettier-ignore
 const EMPTY = 6
@@ -20,7 +22,9 @@ export const folder = (rig: string) =>
     ? 'living/motion/wonder'
     : rig.startsWith('living:')
       ? `painted/living/${rig.slice(7)}`
-      : `${['objects', 'signals'].includes(rig) ? 'afterfall/motion' : 'painted/afterfall'}/${rig}`
+      : rig.startsWith('ub:')
+        ? `unbound/sets/${rig.slice(3)}`
+        : `${['objects', 'signals'].includes(rig) ? 'afterfall/motion' : 'painted/afterfall'}/${rig}`
 
 /**
  * Cuts the empty margins from the drawings of some clips and packs what remains into one small picture. The supplied
@@ -88,7 +92,13 @@ export async function pack(o: Order, load: (url: string) => Promise<Response> = 
       off: [i.b[0] / f.rect[2], i.b[1] / f.rect[3], i.b[2] / f.rect[2], i.b[3] / f.rect[3]],
       pivot: f.pivot,
       sockets: f.sockets ?? {},
+      ...(f.size ? { size: f.size } : {}),
     })
+  }
+  if (rig.clean) {
+    const im = g.getImageData(0, 0, out.width, out.height)
+    defringe(im.data)
+    g.putImageData(im, 0, 0)
   }
   for (const p of pages.values()) p.close()
   const clips: Packed['clips'] = {}
@@ -102,6 +112,17 @@ export async function pack(o: Order, load: (url: string) => Promise<Response> = 
   }
   const bitmap = await createImageBitmap(out, { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' })
   return { bitmap, clips, cell: rig.cell, ppu: rig.pixelsPerUnit }
+}
+/** Takes the pale haze between painted parts away. Solid paint and coloured light stay as they are. */
+export function defringe(d: Uint8ClampedArray) {
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3]!
+    if (a === 0 || a > 214) continue
+    const hi = Math.max(d[i]!, d[i + 1]!, d[i + 2]!)
+    const lo = Math.min(d[i]!, d[i + 1]!, d[i + 2]!)
+    if (hi < 96 || (hi - lo) * 5 > hi) continue
+    d[i + 3] = Math.round((a * a * a) / 45796)
+  }
 }
 /** Smallest rectangle that holds every visible pixel. */
 export function bounds(d: Uint8ClampedArray, w: number, h: number): [number, number, number, number] {

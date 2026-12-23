@@ -201,6 +201,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       p.weapon = cmd.id
       R.weapon = cmd.id
       if (G.af) setFirst(G, cmd.id)
+      if (G.af?.ub) G.af.ub.first = ''
       return done(`weapon/${cmd.id}`)
     }
     case 'blessing': {

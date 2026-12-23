@@ -145,6 +145,7 @@ export function sprite(b: Batch, p: Pack | null, clip: string, q: Time, x: numbe
   const f = c.frames[frameAt(c, q)]
   if (!f) return null
   const [px, py] = (attach && f.sockets[attach]) || f.pivot
+  if (f.size) size *= f.size
   let dx = (f.off[0] + f.off[2] / 2 - px) * size * face
   let dy = -(f.off[1] + f.off[3] / 2 - py) * size * g
   if (o.rot) {

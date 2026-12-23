@@ -3,6 +3,8 @@ import { armory, BOSS, BRANCH, FORMS, isExtra, MODE, newKeep, newSess, WORLD } f
 import { D, techniques, weapons } from './kit/rules.ts'
 import type { Keep } from './types.ts'
 import { checkLive, lifeSchema, mergeLife } from '../living/save.ts'
+import { checkPost, mergeVault, vaultSchema } from '../unbound/save.ts'
+import { isRelic } from '../unbound/state.ts'
 
 const count = z.number().int().min(0).max(1e12)
 const real = z.number().finite()
@@ -34,7 +36,7 @@ const progress = z.strictObject({
   choices: z.partialRecord(branch, z.union([z.literal(0), z.literal(1)])), forms: list(form, 7), seals: list(boss, 8),
   xp: z.partialRecord(weapon, count), skills: z.partialRecord(weapon, list(node, 5)), unlocked: list(weapon, 12),
   bestStyle: count, trophies: list(z.enum(TROPHIES), 10), seen: list(known('world', Object.keys(WORLD)), 10),
-  modeClears: list(known('challenge', Object.keys(MODE)), 10), daily: z.string().max(10), cosmetics: list(known('event', D.events.map((e) => e.id)), 7),
+  modeClears: list(known('challenge', Object.keys(MODE)), 24), daily: z.string().max(10), cosmetics: list(known('event', D.events.map((e) => e.id)), 7),
   endings: list(z.enum(['letter', 'chorus', 'rest']), 3), decor: z.enum(['linen', 'moss', 'midnight']),
 }) // prettier-ignore
 const best = z.strictObject({
@@ -66,12 +68,17 @@ export const keepSchema = z.strictObject({
   splits: z.record(name, z.array(count).max(64)),
   // Absent in every save from before the living world.
   lw: lifeSchema.optional(),
+  // Absent in every save from before the Unbound update.
+  ub: vaultSchema.optional(),
 }) // prettier-ignore
 
 /** Reads untrusted expansion progress. Impossible combinations are refused rather than repaired. */
 export function readKeep(raw: unknown): { keep?: Keep; why: string } {
   const life = (raw as { lw?: unknown } | null)?.lw
-  const r = keepSchema.safeParse(life === undefined ? raw : { ...(raw as object), lw: mergeLife(life) })
+  const vault = (raw as { ub?: unknown } | null)?.ub
+  const r = keepSchema.safeParse({
+    ...(raw as object), ...(life === undefined ? {} : { lw: mergeLife(life) }), ...(vault === undefined ? {} : { ub: mergeVault(vault) }),
+  }) // prettier-ignore
   if (!r.success) return { why: `Afterfall progress is damaged at ${r.error.issues[0]?.path.join('.') || 'its start'}` }
   const k = r.data as unknown as Keep
   const bad =
@@ -83,6 +90,7 @@ export function readKeep(raw: unknown): { keep?: Keep; why: string } {
   return bad ? { why: 'Afterfall progress contradicts itself' } : { keep: k, why: '' }
 }
 
+const armed = (w: unknown, relics: boolean) => weapons.includes(String(w)) || (relics && isRelic(String(w)))
 const box = z.record(z.string(), z.unknown())
 const loose = [
   's',
@@ -115,8 +123,9 @@ export function checkSess(raw: unknown): string[] {
   const ex = newSess({ id: 'shape' }, 'scythe', '') as unknown as Record<string, unknown>
   const out: string[] = []
   for (const k of Object.keys(ex)) if (!(k in a)) out.push(`run.af.${k} is missing`)
-  for (const k of Object.keys(a)) if (!(k in ex) && k !== 'lw') out.push(`run.af.${k} is unknown`)
+  for (const k of Object.keys(a)) if (!(k in ex) && k !== 'lw' && k !== 'ub') out.push(`run.af.${k} is unknown`)
   if (a.lw !== undefined) out.push(...checkLive(a.lw))
+  if (a.ub !== undefined) out.push(...checkPost(a.ub))
   if (out.length) return out.slice(0, 8)
   for (const [k, v] of Object.entries(ex)) {
     const w = a[k]
@@ -127,7 +136,7 @@ export function checkSess(raw: unknown): string[] {
   }
   const s = box.safeParse(a.s)
   if (!s.success || Object.keys(ex.s as object).some((k) => typeof s.data[k] !== typeof (ex.s as Record<string, unknown>)[k])) out.push('run.af.s is not readable')
-  else if (!weapons.includes(String(s.data.primary)) || (s.data.reserve && !weapons.includes(String(s.data.reserve)))) out.push('run.af.s names an unknown weapon')
+  else if (!armed(s.data.primary, !!a.ub) || (s.data.reserve && !armed(s.data.reserve, !!a.ub))) out.push('run.af.s names an unknown weapon')
   if (Array.isArray(a.stack) && a.stack.length > 2) out.push('run.af.stack is too deep')
   const ch = a.ch as { mode?: unknown } | null
   if (ch && !(String(ch.mode) in MODE) && ch.mode !== 'practice') out.push('run.af.ch names an unknown challenge')

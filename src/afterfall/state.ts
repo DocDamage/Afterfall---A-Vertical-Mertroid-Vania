@@ -2,6 +2,7 @@ import type { S } from '../sim/kit.ts'
 import { emit } from '../sim/kit.ts'
 import type { GameState, Profile, Run } from '../sim/types.ts'
 import { achievements } from './kit/records.ts'
+import { MODES } from '../unbound/list.ts'
 import { D, imported, run as session, skills, weapons } from './kit/rules.ts'
 import type { Challenge, Keep, Sess, Tally } from './types.ts'
 
@@ -13,7 +14,8 @@ export const BRANCH = Object.fromEntries(D.branches.map((b) => [b.id, b])) as Re
   (typeof D.branches)[number]
 >
 export const BOSS = Object.fromEntries(D.bosses.map((b) => [b.id, b])) as Record<string, (typeof D.bosses)[number]>
-export const MODE = Object.fromEntries(D.modes.map((b) => [b.id, b])) as Record<string, (typeof D.modes)[number]>
+/** Every challenge of the game. The page of the expansion lists its own ten. */
+export const MODE = Object.fromEntries([...D.modes, ...MODES].map((b) => [b.id, b])) as Record<string, (typeof D.modes)[number]>
 export const WORLD = Object.fromEntries(D.quantum.map((b) => [b.id, b])) as Record<string, (typeof D.quantum)[number]>
 export const FORMS = D.forms.map((f) => f.id)
 export const EXTRA = new Set(D.weapons.map((w) => w.id))

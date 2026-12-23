@@ -119,9 +119,15 @@ export const catalogSchema = z.strictObject({
 })
 export type Catalog = z.infer<typeof catalogSchema>
 export type BaseWeapon = Catalog['weapons'][number]['id']
+/** Hidden relics of the Unbound layer, in the order of the undercrofts. The last one waits at the first door. */
+export const RELICS = [
+  'unwritten', 'serpent', 'devourer', 'midas', 'leviathan', 'prophet', 'labyrinth', 'double', 'zero', 'paradox', 'letter', 'scarf',
+] as const // prettier-ignore
+export type RelicWeapon = (typeof RELICS)[number]
 /** The strict base schema keeps four weapons. Expansion weapons are decoded separately. */
 export type WeaponId =
-  | BaseWeapon | 'greatsword' | 'spear' | 'bells' | 'grimoire' | 'gauntlets' | 'thread' | 'hourglass' | 'razor' // prettier-ignore
+  | BaseWeapon | 'greatsword' | 'spear' | 'bells' | 'grimoire' | 'gauntlets' | 'thread' | 'hourglass' | 'razor'
+  | RelicWeapon // prettier-ignore
 
 export const moveSchema = z.looseObject({
   key: z.string(),
