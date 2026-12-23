@@ -10,7 +10,7 @@ import type { GameEvent } from '../sim/types.ts'
 import { approachId } from '../living/bosses.ts'
 import type { LivingCommand } from '../living/commands.ts'
 import { split } from '../living/hear.ts'
-import { mine } from '../living/hooks.ts'
+import { busy, mine } from '../living/hooks.ts'
 import { GREETINGS, NAMES } from '../living/hub.ts'
 import { D, RARE } from '../living/state.ts'
 import type { Life, Live } from '../living/types.ts'
@@ -28,7 +28,11 @@ import {
   TELL_SAY,
 } from '../living/words.ts'
 import { h } from '../ui/dom.ts'
+import { BookScreens } from '../ui/book.ts'
 import { LivingScreens } from '../ui/living.ts'
+import { performance_ } from '../living/lab.ts'
+import { device, record, support } from '../living/kit/support.ts'
+import { Preview } from './preview.ts'
 import { NUM } from '../ui/text.ts'
 import type { QuietOptions } from '../view/living.ts'
 import type { App } from './app.ts'
@@ -57,6 +61,10 @@ export class LivingApp {
   }
   get ui(): LivingScreens {
     return (this.pages ??= new LivingScreens(this.app))
+  }
+  private volume: BookScreens | null = null
+  get book(): BookScreens {
+    return (this.volume ??= new BookScreens(this.app))
   }
   get life(): Life | null {
     return (this.app.living && this.app.G?.af?.lw) || null
@@ -331,11 +339,206 @@ export class LivingApp {
     }
   }
 
+  // The title
+
+  /** Signs of progress on the title, each on its own: bell, railway, three, six and nine residents, Quantum, an ending, the open ending. */
+  private signs(): boolean[] {
+    const { main } = this.app
+    const p = main.profile
+    const k = main.af!
+    const n = k.p.letters.length
+    return [p.bossClears.includes('limbo'), k.letter === 1, n >= 3, n >= 6, n >= 9, p.quantum || p.clears > 0, k.p.endings.length > 0, k.p.endings.includes('rest')]
+  } // prettier-ignore
+  private get titled() {
+    return !!this.app.living && !!this.app.main.af?.lw
+  }
+  facade(dt: number): boolean {
+    return this.titled && this.app.view.facade(this.signs(), dt)
+  }
+  /** Music of the title. A new voice joins at the second, fourth and sixth sign. */
+  hymn() {
+    if (!this.titled) return void this.app.audio.enter('surface')
+    const on = this.signs()
+    this.app.audio.title([1, on[1] ? 0.8 : 0, on[3] ? 0.7 : 0, on[5] ? 0.6 : 0], !!on[6])
+  }
+
   // Per frame and per tick
 
-  tick(_f: InputFrame) {
-    void _f
+  /** Controls of the last 120 action ticks. They are shown in practice and never stored. */
+  private readonly past = support()
+  private was = 0
+  private power: { level: number; charging: boolean } | null | undefined
+  private shotAt = 0
+  private shotOf = ''
+  /** Picture of a first victory, until it is saved or the page closes. */
+  shot: { id: string; blob: Blob } | null = null
+  tick(f: InputFrame, ev: readonly GameEvent[]) {
+    const { app } = this
+    const R = app.G.run!
+    if (app.inputs && app.where === 'drill') {
+      if (R.act < this.was) this.past.history.length = 0
+      this.was = R.act
+      record(this.past, R.act, f.held)
+      if (R.act % 4 === 0) app.hud.reel(this.runs(this.past.history.map((q) => q[1])), this.window())
+    } else if (this.past.history.length) {
+      this.past.history.length = 0
+      app.hud.reel([], '')
+    }
+    const k = this.life
+    if (this.s.capture && k && app.where !== 'drill')
+      for (const e of ev)
+        if (e.kind === 'victory' && !k.q.capture.includes(e.id)) {
+          this.shotOf = e.id
+          this.shotAt = R.act + 90
+        }
+    if (this.shotAt && R.act >= this.shotAt) {
+      const id = this.shotOf
+      this.shotAt = 0
+      void app.view.snapshot(app.G, 0).then((blob) => {
+        this.shot = { id, blob }
+        app.hud.toast('A picture of this victory waits on the pause page', 3600)
+      })
+    }
+    if (R.act % 7200 === 60) void this.battery()
   }
+  /** Equal neighbours become one entry with its length. */
+  runs(masks: number[]): [number, number][] {
+    const out: [number, number][] = []
+    for (const m of masks) {
+      const l = out.at(-1)
+      if (l && l[0] === m) l[1]++
+      else out.push([m, 1])
+    }
+    return out
+  }
+  private closed = { text: '', at: -999 }
+  /** The part of the present attack in which the next one may begin. */
+  window(): string {
+    const atk = this.app.G.run?.p.atk
+    const m = atk && this.app.C.moves[atk.key]
+    // The numbers stay readable for a moment after the strike.
+    if (!m) return this.app.G.run!.act - this.closed.at < 240 ? this.closed.text : ''
+    const open = atk.t >= m.cancelFrom && atk.t <= m.cancelThrough
+    const text = `${m.label}: ${m.cancelFrom}–${m.cancelThrough}`
+    this.closed = { text: `○ ${text}`, at: this.app.G.run!.act }
+    return `${open ? '● ' : '○ '}${text}`
+  }
+  /** One quiet note when the device itself reports little charge. Without such a report nothing is ever shown. */
+  private async battery() {
+    if (!this.s.battery) return
+    const ask = (navigator as { getBattery?: () => Promise<{ level: number; charging: boolean }> }).getBattery
+    if (this.power === undefined) this.power = ask ? await ask.call(navigator).catch(() => null) : null
+    const p = this.power
+    if (!p) return
+    if (device(this.past, true, p.charging ? 100 : p.level * 100) === 'battery') this.app.hud.toast(`The battery of this device is at ${Math.round(p.level * 100)}%`, 6000)
+  } // prettier-ignore
+  async saveShot() {
+    const s = this.shot
+    if (!s) return
+    if (!(await this.app.platform.saveImage(`vertical-vania-victory-${s.id.replace(/\W/g, '-')}.png`, s.blob))) return
+    this.shot = null
+    await this.set({ act: 'shot', id: s.id })
+    this.app.hud.toast('Picture saved')
+    this.app.nav.refresh()
+  }
+
+  /** Why nobody can rest here, or undefined. */
+  calm(): string | undefined {
+    const { app } = this
+    const S = context(app.C, app.G, idle())
+    if (!this.live) return 'Only in a descent of the living world.'
+    return S.P.sup === null || S.P.atk || busy(S) ? 'Only on firm ground, away from every danger.' : undefined
+  }
+  /** The same menu as the Leisure control, reached from the map. */
+  async relax() {
+    const { app } = this
+    if ((await this.send({ act: 'rest' })).ok) app.unpause()
+  }
+
+  // Fastest descent
+
+  private bestKey(id: string) {
+    return `best.${this.app.slot}.${id}`
+  }
+  private kind() {
+    const { settings: s, C } = this.app
+    const helped = s.rate !== 100 || s.dmg !== 100 || s.guard !== 1 || s.ledge !== 0
+    return [C.revision.slice(0, 12), 'campaign', helped ? 'assisted' : 'standard'] as const
+  }
+  /** Keeps the inputs of the fastest campaign that was played in one sitting. */
+  async won() {
+    const { app } = this
+    const R = app.G.run
+    if (!this.life || !R || R.mode !== 'campaign' || app.where) return
+    const t = app.trace()
+    if (!t?.state?.run || t.state.run.tick !== 0 || t.state.run.startOrd !== 0 || t.items.length > 60000) return
+    const text = this.kind().join('|')
+    const id = text.replaceAll('|', '.')
+    const old = this.life.q.best[JSON.stringify(this.kind())]
+    if (old && old.ticks <= R.act) return
+    await app.store.backend.setMeta(this.bestKey(id), JSON.stringify(t)).catch(() => {})
+    await this.set({ act: 'best', text, id, n: R.act })
+  }
+  async race(o: { mode: string; start: number }) {
+    const { app } = this
+    if (!this.s.best || !this.life || o.mode !== 'campaign' || o.start !== 0) return void app.after.pace(null)
+    const had = this.life.q.best[JSON.stringify(this.kind())]
+    app.after.pace(had ? await app.store.backend.getMeta(this.bestKey(had.trace)).catch(() => null) : null)
+  }
+
+  // Combination previews
+
+  show: Preview | null = null
+  private opening = false
+  private wasHidden = true
+  async watch(r: { weapon: string; name: string; steps: string[] }) {
+    const { app } = this
+    if (this.opening || !app.full) return
+    this.opening = true
+    const p = await performance_({ plain: app.plain, full: app.full }, r).finally(() => (this.opening = false))
+    if (!p) return app.hud.toast('This combination has no recording.')
+    app.view.setContent(p.C)
+    app.view.fx.clear()
+    await app.view.prepare(p.G)
+    this.wasHidden = !!app.hud.root.hidden
+    app.hud.root.hidden = true
+    this.show = new Preview(app.view, p.C, { ...r, G: p.G, items: p.items })
+    app.nav.push(this.book.preview())
+  }
+  unwatch() {
+    const { app } = this
+    if (!this.show) return
+    this.show = null
+    app.hud.root.hidden = this.wasHidden === true
+    app.view.setContent(app.C)
+    app.view.fx.clear()
+    app.redraw()
+    app.nav.pop('preview')
+  }
+  /** From watching to doing: the practice hall with the same weapons and the route on the display. */
+  async attempt() {
+    const { app } = this
+    const p = this.show
+    if (!p) return
+    this.unwatch()
+    const other = p.steps.map((k) => k.split('.')[0]!).find((w) => w !== p.weapon) ?? ''
+    await app.after.startDrill({ kind: 'training', id: 'training', arms: [p.weapon, other] })
+    app.after.learn({ name: p.name, steps: p.steps })
+  }
+  /** Draws a running preview in place of the game. Returns false when there is none. */
+  playing(dt: number): boolean {
+    const p = this.show
+    if (!p) return false
+    if (!this.app.nav.has('preview')) {
+      this.unwatch()
+      return false
+    }
+    p.frame(dt)
+    const e = document.querySelector('#menu .reel .keys')
+    if (e) this.app.hud.keys(e as HTMLElement, this.runs(p.past))
+    return true
+  }
+
   frame(now: number, dt: number) {
     if (this.until && now > this.until) {
       this.until = 0

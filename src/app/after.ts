@@ -634,6 +634,19 @@ export class After {
       r.i++
     }
   }
+  /** Lets another recording of the same rules run beside this descent. */
+  pace(raw: string | null): boolean {
+    this.racer = null
+    const { C } = this.app
+    try {
+      const t = raw ? (JSON.parse(raw) as Trace) : null
+      if (!t || t.rev !== C.revision) return false
+      this.racer = { C, G: openTrace(C, t), items: t.items, i: 0, n: 0, prior: 0, tick: 0 }
+      return true
+    } catch {
+      return false
+    }
+  }
   private ghostKey(key: string) {
     return `ghost.${this.app.slot}.${key}.${this.app.C.revision.slice(0, 12)}`
   }

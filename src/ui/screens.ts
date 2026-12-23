@@ -202,7 +202,7 @@ export class Screens {
           ...this.beyond(),
           this.btn({ key: 'slots', label: T.slots }, () => app.nav.push(this.slots())),
           this.btn({ key: 'settings', label: T.settings }, () => app.nav.push(this.settings())),
-          this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => void app.audio.enter('surface'))),
+          this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => app.world.hymn())),
           app.platform.desktop && this.btn({ key: 'quit', label: T.quit }, () => void app.quit()),
         ]
         return h('div', { 'aria-label': T.title },
@@ -592,6 +592,9 @@ export class Screens {
               this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
               app.full && R.af ? app.after.ui.anew() : null,
               app.world.ui.way(),
+              app.world.live && R.check && R.check !== 'due' ? this.btn({ key: 'restart', label: 'Begin this fight again' }, () => { const p = app.world.book.restart(); if (p) nav.push(p) }) : null,
+              app.world.live && app.world.book.stuck() ? this.btn({ key: 'hint', label: 'A hint' }, () => nav.push(app.world.book.hint())) : null,
+              app.world.shot ? this.btn({ key: 'shot', label: 'Save the victory picture' }, () => void app.world.saveShot()) : null,
               app.full && R.af ? this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => { app.unpause(); app.after.photo() }) : null,
               app.full && R.af ? app.after.ui.pass() : null,
               this.btn({ key: 'suspend', label: 'Suspend and return' }, () => void app.suspend()),
@@ -600,6 +603,7 @@ export class Screens {
               ], 'End descent', () => void app.retire()))),
             ),
             h('div', { class: 'card' }, h('h3', null, 'This descent'), this.facts([
+              ...(app.world.live ? [['Health', `${R.hp} of ${derive(this.C, app.G).maxHp}`], ['Soul', NUM(Math.floor(R.soul))]] as [string, string][] : []),
               ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Resonance', `×${R.reso.toFixed(2)}`],
               ['Carried', NUM(R.pouch)], ['Secured', NUM(this.P.secured)],
             ]), inFight ? h('p', { class: 'quiet' }, 'A guardian fight is suspended exactly as it stands.') : null, ...this.active()),
@@ -679,11 +683,12 @@ export class Screens {
               h('div', { class: 'bits' }, got ? 'Tethered' : seen ? 'Not tethered' : ''),
               h('div', { class: 'bits' }, !seen ? (w === 'nadir' ? 'Below the ninth circle' : 'Ring its bell to begin here') : w === 'surface' ? 'Village bridge' : clear ? 'Guardian defeated' : 'Guardian waits',
                 p.memories.includes(w) ? h('span', null, 'Memory found') : null, vault && p.solved.includes(vault.id) ? h('span', null, 'Cache opened') : null,
-                echo ? h('span', { class: 'soul' }, `Echo: ${NUM(p.echo!.pouch)} shards`) : null, world === w ? h('span', { class: 'soul' }, 'You are here') : null),
+                app.world.life ? app.world.book.pin(w) : null, echo ? h('span', { class: 'soul' }, `Echo: ${NUM(p.echo!.pouch)} shards`) : null, world === w ? h('span', { class: 'soul' }, 'You are here') : null),
             )
           })),
           p.echo?.mode === 'quantum' ? h('p', { class: 'soul' }, `Echo in ${echoPlace(this.C, p.echo)}: ${NUM(p.echo.pouch)} shards`) : null,
-        ], [this.back(T.back, back)])
+        ], [this.back(T.back, back), app.world.life ? this.btn({ key: 'notes', label: 'Notes' }, () => app.nav.push(app.world.book.notes())) : null,
+          app.world.live && !R?.ask && !R?.over ? this.btn({ key: 'quietly', label: 'Quiet actions', why: app.world.calm() }, () => void app.world.relax()) : null])
       },
     } // prettier-ignore
   }
@@ -718,8 +723,10 @@ export class Screens {
                 : h('div', { class: 'quiet' }, h('h3', null, '???'), h('p', null, b.id === 'reaper' ? 'Unknown.' : `Waits in ${this.C.worlds[b.id]?.name}.`)))]
               : LESSONS.map((l) => h('div', null, h('h3', null, l.title), h('p', { class: 'quiet' }, ...app.hud.rich(l.text), p.hints.includes(l.id) ? '  ✓' : '')))
         const threads = p.threads ? h('p', { class: 'brass' }, `${p.threads} gold thread${p.threads > 1 ? 's' : ''} in the constellation`) : null
-        return this.panel('Journal', '', this.tabs(names, at, go), [h('div', { class: 'scroll col', style: { gap: '22px' } }, ...body, at === 0 ? threads : null),
+        return this.panel('Journal', app.world.life ? 'wide' : '', this.tabs(names, at, go), [h('div', { class: 'scroll col', style: { gap: '22px' } }, ...body, at === 0 ? threads : null),
           p.titles.length && at === 1 ? h('p', { class: 'brass' }, `Titles: ${p.titles.join(', ')}`) : null], [
+          app.world.life ? this.btn({ key: 'book', label: `The courier’s book${app.world.dot ? ' •' : ''}` }, () => nav.push(app.world.book.book())) : null,
+          app.world.life ? this.btn({ key: 'moves', label: 'Moves' }, () => nav.push(app.world.book.moves())) : null,
           app.full && app.G.af?.letter === 1 ? this.btn({ key: 'archive', label: 'Letters, goals and records' }, () => nav.push(app.after.ui.archive(() => nav.pop('archive')))) : null,
           this.back(),
         ])
@@ -748,7 +755,7 @@ export class Screens {
     const before = JSON.parse(JSON.stringify(app.settings)) as Settings
     const s = JSON.parse(JSON.stringify(app.settings)) as Settings
     app.apply(s)
-    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content']
+    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content', ...(app.living ? ['Living World'] : [])]
     let at = tab
     let ctx: Context = 'game'
     let wait: { a: string; slot: number } | null = null
@@ -917,6 +924,7 @@ export class Screens {
         packNote = n
         nav.refresh()
       }, packNote), // prettier-ignore
+      () => app.world.book.prefs(s, change),
     ]
     return {
       id: 'settings', first: 'master', tab: (d) => go(at + d),
@@ -1071,10 +1079,13 @@ export class Screens {
             const own = p.ranks[i]!
             const cost = price(u.base, u.growth, own)
             const full = own >= u.max
-            return this.btn({ key: `u${i}`, label: `${u.name} ${own}/${u.max}`, note: full ? 'Complete' : `${NUM(cost)} shards`, why: full ? 'Already at its highest rank.' : p.secured < cost ? `Needs ${NUM(cost - p.secured)} more secured shards. ${now(i, own)} → ${now(i, own + 1)}` : undefined }, async () => {
+            const buy = async () => {
               const r = await app.act({ type: 'rank', i, owned: own }, `${u.name} raised to ${own + 1}`)
               if (r.ok) nav.refresh()
-            })
+            }
+            return this.btn({ key: `u${i}`, label: `${u.name} ${own}/${u.max}`, note: full ? 'Complete' : `${NUM(cost)} shards`, why: full ? 'Already at its highest rank.' : p.secured < cost ? `Needs ${NUM(cost - p.secured)} more secured shards. ${now(i, own)} → ${now(i, own + 1)}` : undefined }, () => app.world.live
+              ? nav.push(app.world.book.compare({ title: u.name, rows: [['Rank', String(own), String(own + 1)], ['Effect', now(i, own), now(i, own + 1)]], cost: `${NUM(cost)} secured shards`, left: NUM(p.secured - cost), yes: 'Buy', act: buy }))
+              : void buy())
           })
           : this.C.catalog.blessings.map(([name, cost, effect], i) => {
             const why = R.blessings.includes(name) ? 'Active until this descent ends.' : R.pouch < cost ? `Needs ${NUM(cost - R.pouch)} more carried shards. ${effect}` : name === 'Glass Chalice' && st.maxHp <= 1 ? 'Your health cannot go lower.' : undefined
@@ -1113,8 +1124,14 @@ export class Screens {
           const [a, b, c] = d.windActiveRecovery
           const line = `Damage ${d.damage} · Reach ${d.reach} m · Timing ${a}/${b}/${c} ticks · ${d.super}`
           const el = this.btn({ key: `f-${w}`, label: d.name, on, note: on ? 'Equipped' : own ? 'Equip' : `Forge and equip · ${NUM(d.cost)}`, why: on ? line : !own && p.secured < d.cost ? `Needs ${NUM(d.cost - p.secured)} more secured shards. ${line}` : undefined }, async () => {
-            const r = await app.act({ type: 'weapon', id: w }, own ? `${d.name} equipped` : `${d.name} forged`)
-            if (r.ok) nav.refresh()
+            const take = async () => {
+              const r = await app.act({ type: 'weapon', id: w }, own ? `${d.name} equipped` : `${d.name} forged`)
+              if (r.ok) nav.refresh()
+            }
+            if (own || !app.world.live) return take()
+            const old = this.C.weapons[R.weapon as 'scythe']
+            const time = (v: typeof old) => v.windActiveRecovery.join('/')
+            nav.push(app.world.book.compare({ title: d.name, rows: [['Damage', String(old.damage), String(d.damage)], ['Reach', `${old.reach} m`, `${d.reach} m`], ['Timing in ticks', time(old), time(d)], ['Super', old.super, d.super]], cost: `${NUM(d.cost)} secured shards`, left: NUM(p.secured - d.cost), lost: `${old.name} is put away. It stays yours.`, yes: 'Forge and equip', act: take }))
           })
           if (!el.getAttribute('aria-disabled')) el.querySelector('.lab')!.append(h('small', { class: 'why' }, line, own ? '' : `. Leaves ${NUM(p.secured - d.cost)}`))
           return el
@@ -1274,8 +1291,9 @@ export class Screens {
     const { app } = this
     return {
       id: 'phase', first: 'retry', back: () => {},
-      build: () => this.panel(T.breaks, 'slim', null, [h('p', null, 'The shell you rang still holds its note. The last phase can be tried again exactly as it began.')], [
-        this.btn({ key: 'retry', label: 'Retry phase' }, () => void app.retryPhase()),
+      build: () => this.panel(T.breaks, 'slim', null, [h('p', null, app.world.live ? 'The door behind you is still open. The fight can begin again at once, without its introduction.' : 'The shell you rang still holds its note. The last phase can be tried again exactly as it began.')], [
+        this.btn({ key: 'retry', label: app.world.live ? 'Try again' : 'Retry phase' }, () => void app.retryPhase()),
+        app.world.live && app.world.book.stuck() ? this.btn({ key: 'hint', label: 'A hint' }, () => app.nav.push(app.world.book.hint())) : null,
         this.btn({ key: 'end', label: 'End run' }, () => void app.endRun()),
       ]),
     } // prettier-ignore

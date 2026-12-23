@@ -50,7 +50,8 @@ export function onward(S: S, k: Life, a: Live): boolean {
   a.scene = null
   a.replay = []
   a.run.hurt = 0
-  a.weight = id === 'cathedral' && S.G.af!.p.seals.includes('cathedral') ? { pulls: 0, t: 0, x: 4, hit: false, hook: '' } : null
+  a.weight =
+    id === 'cathedral' && S.G.af!.p.seals.includes('cathedral') ? { pulls: 0, t: 0, x: 4, hit: false, hook: '' } : null
   beginHidden(S, id)
   S.R.cam = S.R.pcam = S.geo.top - 10
   if (id === 'courier' || id === 'ninth') tell(S, `alternate:${id}`)

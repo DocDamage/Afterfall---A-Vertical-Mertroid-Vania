@@ -243,7 +243,7 @@ export interface Proof {
 /** Proves a run from `start` through every room below `stop`. */
 export function prove(
   C: Content,
-  o: { seed: number; mode: 'campaign' | 'quantum'; start: number; stop: number; width?: number; duel?: boolean },
+  o: { seed: number; mode: 'campaign' | 'quantum'; start: number; stop: number; width?: number; duel?: boolean; state?: GameState },
 ): Proof {
   let node: Node = { G: openTrace(C, o), prior: 0, parent: null, segs: [], score: 0, hurt: 0, key: '' }
   const legs: Leg[] = []
@@ -331,7 +331,7 @@ export function prove(
   }
   const items = pathOf(node)
   const trace: Trace = {
-    v: 1, rev: C.revision, seed: o.seed, mode: o.mode, start: o.start, items, ticks: node.G.run!.tick, digest: stateDigest(node.G),
+    v: 1, rev: C.revision, seed: o.seed, mode: o.mode, start: o.start, items, ticks: node.G.run!.tick, digest: stateDigest(node.G), ...(o.state ? { state: o.state } : {}),
   } // prettier-ignore
   return { trace, legs, fail }
 }

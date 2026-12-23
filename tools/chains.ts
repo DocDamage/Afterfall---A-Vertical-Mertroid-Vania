@@ -10,10 +10,8 @@ import { fileURLToPath } from 'node:url'
 import { baseContent } from '../src/content/base.ts'
 import type { Content } from '../src/content/load.ts'
 import type { BaseWeapon } from '../src/content/schema.ts'
-import { BIT, frameFrom, idle } from '../src/input/frame.ts'
-import { newProfile, startRun } from '../src/meta/profile.ts'
-import { spawnFoe } from '../src/sim/foes.ts'
-import { context, geoFor } from '../src/sim/kit.ts'
+import { BIT, frameFrom } from '../src/input/frame.ts'
+import { lab, LAYOUTS } from '../src/living/lab.ts'
 import { next } from '../src/sim/rng.ts'
 import { step } from '../src/sim/step.ts'
 import type { GameState } from '../src/sim/types.ts'
@@ -24,46 +22,7 @@ export type Seg = [number, number]
 export interface Stored { weapon: BaseWeapon; name: string; layout: number; items: Seg[] } // prettier-ignore
 const { left: L, right: R, up: U, down: D, jump: J, strike: X, dash: H, hook: K } = BIT
 
-type Spot = [kind: string, x: number, lift: number]
-/** Wide shelves beside a wall with an anchor above them, and the enemies a chain is tried against. */
-interface Lab { ord: number; y: number; spots: Spot[] } // prettier-ignore
-const TRIAL = { ord: 17, y: -20 }
-const VAULT = { ord: 3, y: -11 }
-const LAYOUTS: Lab[] = [
-  { ...TRIAL, spots: [['gargoyle', -5, 0], ['acolyte', -1.4, 4], ['acolyte', -8.8, 4.2]] },
-  { ...TRIAL, spots: [['gargoyle', -5, 0], ['gargoyle', -9.5, 0], ['acolyte', -1.2, 2.2], ['acolyte', -4.6, 3.4], ['acolyte', -8.4, 3.2], ['acolyte', -11.2, 3]] },
-  { ...TRIAL, spots: [['gargoyle', -3, 0], ['gargoyle', -10, 0], ['acolyte', -6, 4.2], ['acolyte', 1.5, 5.6]] },
-  { ...TRIAL, spots: [['gargoyle', -4, 0], ['acolyte', -1, 5], ['acolyte', 2.5, 4], ['acolyte', -5, 5]] },
-  { ...TRIAL, spots: [['gargoyle', -6.5, 0], ['acolyte', -3.5, 3], ['acolyte', 0.5, 5.4]] },
-  { ...TRIAL, spots: [['acolyte', 0.4, 4.6], ['acolyte', -2.2, 3.6], ['gargoyle', -4.5, 0], ['acolyte', -9.9, 3], ['gargoyle', -10.8, 0]] },
-  { ...VAULT, spots: [['gargoyle', -4, 0], ['acolyte', -10.5, 2.6], ['acolyte', -7, 3]] },
-] // prettier-ignore
-
-export function lab(C: Content, weapon: BaseWeapon, first: string, layout: number): GameState {
-  const { ord, y, spots } = LAYOUTS[layout]!
-  const G: GameState = { profile: newProfile(), run: null }
-  G.profile.weapons = ['scythe', 'fangs', 'cleaver', 'whip']
-  G.profile.weapon = weapon
-  startRun(C, G, { id: 'lab', seed: 7, mode: 'campaign', start: ord })
-  const r = G.run!
-  r.weapon = weapon
-  r.foes = []
-  r.shots = []
-  const FLOOR = geoFor(C, r, ord)!.top + y
-  const at = { wall: -12.8, hook: -2, pogo: -7.5, counter: -6.5, sweep: -11 }[first] ?? -7.5
-  Object.assign(r.p, { x: at, px: at, y: FLOOR + 0.8, py: FLOOR + 0.8, vx: 0, vy: 0, sup: null, face: 1 })
-  r.cam = r.pcam = FLOOR + 0.8
-  const S = context(C, G, idle())
-  // Bodies on the shelf and in the air around the anchor. They stand still until struck.
-  spots.forEach(([kind, x, lift], i) => {
-    const f = spawnFoe(S, { kind, x, sy: FLOOR, ord, tag: 'optional', seq: 40 + i, lift })
-    f.hp = f.max = 1e6
-    if (first === 'counter' && i === 0) return
-    f.mode = 'recover'
-    f.t = -10000
-  })
-  return G
-}
+export { lab } from '../src/living/lab.ts'
 
 export interface Watch { i: number; done: boolean; lost: boolean } // prettier-ignore
 /** Follows a chain: each strike must be the next technique and must continue the one before it. */

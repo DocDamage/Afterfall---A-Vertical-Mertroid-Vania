@@ -104,16 +104,34 @@ export const ODD_NOTE: Record<string, string> = {
 
 /** Hints of the ten encounters: a circle at most, then the exact step when asked twice. */
 export const CLUE: Record<string, [string, string]> = {
-  limbo: ['The lesson of Limbo has more than one tower.', 'Wait for eight seconds at the marked spot by the upper tower.'],
-  greed: ['Greed has a display that wants to see very little money.', 'Reach the marked display in the vault with exactly one carried shard.'],
+  limbo: [
+    'The lesson of Limbo has more than one tower.',
+    'Wait for eight seconds at the marked spot by the upper tower.',
+  ],
+  greed: [
+    'Greed has a display that wants to see very little money.',
+    'Reach the marked display in the vault with exactly one carried shard.',
+  ],
   lust: ['Something hangs low in the vault of Lust.', 'Look at the lowest cloth hook in the vault.'],
-  violence: ['Someone in Violence is tired of standing guard.', 'Open the quiet actions, put the weapon away and wait three seconds by the knight.'],
+  violence: [
+    'Someone in Violence is tired of standing guard.',
+    'Open the quiet actions, put the weapon away and wait three seconds by the knight.',
+  ],
   dream: ['A loom in the Dream is not running.', 'Look at the silent loom on the first floor of the Dream.'],
   wrath: ['The river in Wrath has a quiet bank.', 'Sit at the dock in the vault and stay for twelve seconds.'],
-  fraud: ['A silver shelf in Fraud does not like to be crossed forward.', 'Hold the quiet control and walk backward for three seconds on the silver shelf.'],
+  fraud: [
+    'A silver shelf in Fraud does not like to be crossed forward.',
+    'Hold the quiet control and walk backward for three seconds on the silver shelf.',
+  ],
   heresy: ['Heresy keeps a page for whoever comes back.', 'Read the blank page in the vault during New Game+.'],
-  gluttony: ['The ground in Gluttony is softer than it looks.', 'Stand for five seconds on the breathing shelf of the lesson.'],
-  treachery: ['The moth knows a way through Treachery.', 'Bring all nine residents home, then follow the moth in the vault.'],
+  gluttony: [
+    'The ground in Gluttony is softer than it looks.',
+    'Stand for five seconds on the breathing shelf of the lesson.',
+  ],
+  treachery: [
+    'The moth knows a way through Treachery.',
+    'Bring all nine residents home, then follow the moth in the vault.',
+  ],
 }
 
 // The Station
@@ -123,7 +141,12 @@ export const LEISURE: Record<string, { name: string; note?: string }> = {
   inspect: { name: 'Look at the weapon' }, sit: { name: 'Sit down' }, journal: { name: 'Read the latest unsent letter' }, keys: { name: 'Play the bell keyboard' },
   tea: { name: 'Sit at the tea table' }, feed: { name: 'Feed the insects' }, candle: { name: 'Candle' }, rearrange: { name: 'Move' }, read: { name: 'Read what lies open here' },
 } // prettier-ignore
-export const FURNITURE: Record<string, string> = { linen: 'The linen chest', stool: 'The stool', planter: 'The planter', lamp: 'The lamp' }
+export const FURNITURE: Record<string, string> = {
+  linen: 'The linen chest',
+  stool: 'The stool',
+  planter: 'The planter',
+  lamp: 'The lamp',
+}
 export const READING = [
   'Senn’s order book: “One scarf, red. Paid for twice. Never collected.”',
   'A timetable without years. Someone has ruled a line under every arrival and under no departure.',
@@ -201,9 +224,19 @@ export const SURVIVOR: Record<string, string> = {
 export const SURVIVOR_ANY = '“I got away. Do not ask me how. Ask me how often.”'
 
 export const VIEWS: { id: string; art: string; name: string; text: string }[] = [
-  { id: 'surface', art: 'bridge', name: 'The surface', text: 'The village bridge, far above. Somebody has left a lantern on the rail.' },
+  {
+    id: 'surface',
+    art: 'bridge',
+    name: 'The surface',
+    text: 'The village bridge, far above. Somebody has left a lantern on the rail.',
+  },
   { id: 'train', art: 'train', name: 'The train', text: 'Lit windows cross the dark and make no hurry of it.' },
-  { id: 'particle', art: 'recursive', name: 'A particle', text: 'A bright speck. It holds a bridge, and on the bridge stands somebody with a telescope.' },
+  {
+    id: 'particle',
+    art: 'recursive',
+    name: 'A particle',
+    text: 'A bright speck. It holds a bridge, and on the bridge stands somebody with a telescope.',
+  },
 ]
 export const WINDOW = {
   none: 'Rails, rain and one signal that has never been green.',
@@ -217,7 +250,10 @@ export const WINDOW = {
 export const CLUES: Record<string, { name: string; text: string }> = {
   'clue.garden': { name: 'Garden plaque', text: 'First, fifth, third, second, home.' },
   'clue.desk': { name: 'Back of the music desk', text: 'Sixth, fourth, seventh, eighth, ninth.' },
-  'chamber.record': { name: 'The complete recording', text: 'Ten notes that knew each other before the bells were hung.' },
+  'chamber.record': {
+    name: 'The complete recording',
+    text: 'Ten notes that knew each other before the bells were hung.',
+  },
 }
 export const TONES = ['D', 'E', 'F', 'G', 'A', 'B♭', 'C', 'D', 'E']
 

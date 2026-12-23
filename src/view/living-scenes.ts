@@ -31,6 +31,66 @@ export class LivingScenes {
     return this.q.v.o.calm ? 0 : this.q.v.time
   }
 
+  // The title
+
+  private lit: number[] = []
+  /** Bridge with the marks of a whole journey. Each one fades in over two beats when it is new. */
+  facade(on: readonly boolean[], dt: number, probe: boolean): boolean {
+    const { q, v } = this
+    const t = v.assets.get('living/paint/bridge.webp')
+    const s = v.assets.quality === 'low' ? 0.4 : 0.7
+    const p = q.host.packs.want({ key: 'won.title', rig: 'wonder', clips: ['train', 'wave', 'home', 'lamp', 'firefly', 'village', 'spark'], scale: s })
+    const iri = q.host.packs.want({ key: 'iri.title', rig: 'living:iri_quiet', clips: ['sit'], scale: s })
+    if (!t) return false
+    if (probe) return true
+    on.forEach((o, i) => (this.lit[i] = clamp((this.lit[i] ?? (o ? 1 : 0)) + (o ? dt : -dt) / 1.5, 0, 1)))
+    const w = Math.max(v.vw, (v.vh * t.w) / t.h) * (v.o.calm ? 1.02 : 1.03 + 0.012 * Math.sin(v.time * 0.08))
+    const h = (w * t.h) / t.w
+    const X = (x: number) => (x - 0.5) * w
+    const Y = (y: number) => (0.5 - y) * h
+    const a = (i: number) => this.lit[i] ?? 0
+    v.b.quad(t, 0, 0, t.w, t.h, 0, 0, w, h)
+    const time = this.t
+    // Mist lies over a road that nobody has walked yet. It thins with every step.
+    const mist = 0.8 * (1 - Math.max(a(0) * 0.6, a(1) * 0.8, a(2)))
+    if (mist > 0.01) for (let i = 0; i < 12; i++) v.kit('glow', X(((i * 0.11 + time * 0.004) % 1.3) - 0.15), Y(0.66 + 0.12 * Math.sin(i * 2)), w * 0.5, h * 0.4, { tint: 0xcfe0ea, a: mist })
+    // The painted belfry is empty until the first guardian has given its bell back.
+    if (a(0) < 1) for (const [x, y] of [[0.881, 0.3], [0.876, 0.33], [0.887, 0.345], [0.881, 0.36]] as const) v.kit('glow', X(x), Y(y), w * 0.075, h * 0.15, { tint: 0x86b2bb, a: 1 - a(0) })
+    if (a(0)) {
+      v.kit('glow', X(0.881), Y(0.32), h * 0.26, h * 0.26, { tint: AMBER, a: 0.4 * a(0), add: 1 })
+      v.object('bell', X(0.881), Y(0.325), h * 0.12, { a: a(0) })
+    }
+    // Walking height of the bridge.
+    const deck = (x: number) => 0.447 + 0.6 * (x - 0.5) ** 2
+    if (p.tex) {
+      if (a(1)) q.won('train', X(0.69 + (v.o.calm ? 0 : 0.012 * Math.sin(time * 0.3))), Y(deck(0.69) - 0.034), h * 0.08, { t: v.time * 120 }, { a: a(1) })
+      for (let n = 0; n < 3; n++) if (a(2)) q.won('wave', X(0.435 + 0.04 * n), Y(deck(0.435 + 0.04 * n) - 0.036), h * 0.085, { t: v.time * 120 + n * 30 }, { a: a(2) })
+      if (a(3)) q.won('home', X(0.5 + 0.23 * Math.cos(time * 0.44)), Y(0.4 + 0.07 * Math.sin(time * 0.67)), h * 0.05, { t: v.time * 120 }, { a: a(3) })
+      if (a(4)) for (let n = 0; n < 9; n++) {
+        const x = 0.42 + 0.043 * n
+        v.kit('glow', X(x), Y(deck(x) + 0.045), h * 0.1, h * 0.1, { tint: AMBER, a: 0.9 * a(4), add: 1 })
+        q.won('lamp', X(x), Y(deck(x) + 0.05), h * 0.04, { t: v.time * 120 + n * 17 }, { a: a(4) })
+      }
+      if (a(5)) for (let n = 0; n < 17; n++) q.won('firefly', X(0.5 + 0.39 * Math.sin(n * 4 + time * 0.22)), Y(0.16 + 0.08 * Math.sin(n)), h * 0.035, { t: v.time * 120 + n * 9 }, { a: a(5) })
+    }
+    if (a(6) && iri.tex) sprite(v.b, iri, 'sit', { t: v.time * 120 }, X(0.6), Y(deck(0.6) + 0.034), h * 0.32, 1, 1, { a: a(6) })
+    if (a(7)) {
+      // Everything lies inside one particle.
+      const r = h * 0.47
+      const n = 48
+      for (let i = 0; i < n; i++) {
+        const b = (i / n) * Math.PI * 2
+        for (const [far, size] of [[0.14, 0.3], [0.3, 0.5], [0.52, 0.6]] as const) v.kit('glow', Math.cos(b) * (r + h * far), Math.sin(b) * (r + h * far), h * size, h * size, { tint: 0x09122a, a: 0.95 * a(7) })
+      }
+      for (const m of [-1, 1]) v.fill(m > 0 ? r + h * 0.42 : -w, -h, m > 0 ? w : -r - h * 0.42, h, 0x09122a, a(7))
+      v.kit('ring', 0, 0, r * 2, r * 2, { tint: 0xd8f4ff, a: 0.6 * a(7) })
+    }
+    // Shade behind the words, independent of everything else.
+    v.kit('glow', X(0.2), Y(0.22), w * 0.62, h * 0.5, { tint: 0x0e1b29, a: 0.72 })
+    v.fill(-w, -h, w, Y(0.8), 0x0e1b29, 0.34)
+    return true
+  } // prettier-ignore
+
   // Ambient sights of the circles
 
   tell(S: S, g: Geo, s: Here, k: Life, a: Live) {

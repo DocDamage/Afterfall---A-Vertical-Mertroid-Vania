@@ -627,6 +627,7 @@ export class LivingView {
     if (plan.rare && a.show) this.scenes.show(S, plan.rare, a.show)
     if (plan.odd && !this.o.odd.includes(plan.odd.id)) this.scenes.odd(S, g, plan.odd, k, a)
     this.before(S, g, k)
+    this.marks(S, g, k)
     const fly = this.insect(S)
     if (fly) {
       this.v.kit('glow', fly.x, fly.y, 1.1, 1.1, { tint: 0xd8ff9a, a: 0.5, add: 1 })
@@ -654,6 +655,19 @@ export class LivingView {
       for (const x of [w.x0, w.x1]) if (Math.abs(x) < 13.5) v.line(x, w.y - 0.6, x, w.y + 0.25, 0.1, 0x7fb4c2, 0.8)
     }
   } // prettier-ignore
+  /** Notes that the player pinned to this place. The words appear beside the courier. */
+  private marks(S: S, g: Geo, k: Life) {
+    const { v } = this
+    for (const m of k.marks) {
+      if (m.id !== g.room.id) continue
+      const x = m.x * (S.room.mir ? -1 : 1)
+      const y = m.y + g.top
+      if (!v.onView(y, 3)) continue
+      v.line(x, y - 0.7, x, y + 0.5, 0.06, 0xa97a4a, 1)
+      this.host.wood.put(v.b, 'page', x + 0.28, y + 0.2, {}, 0.36)
+      if (m.note && Math.hypot(S.P.x - x, S.P.y - y) < 3) this.host.text(m.note.length > 44 ? m.note.slice(0, 43) + '…' : m.note, x, y + 1.5, 0.62, IVORY, 0.95)
+    }
+  } // prettier-ignore
   /** One harmless light in the green and dark circles. */
   insect(S: S): { x: number; y: number } | null {
     const { geo } = S
@@ -678,14 +692,14 @@ export class LivingView {
     const i = v.o.calm ? path.length - 1 : Math.floor((v.time * 30) % (path.length + 60))
     const q = path[Math.min(path.length - 1, i)]!
     const r = path[Math.max(0, Math.min(path.length - 1, i) - 1)]!
-    const flip = l.mir === (g.g < 0) ? 1 : 1
-    const x = (q[1]! / 100) * flip
+    // The place may be mirrored this time. The recorded steps turn with it.
+    const x = (q[1]! / 100) * (l.mir === S.room.mir ? 1 : -1)
     const y = q[2]! / 100 - l.top + g.top
     const near = S.R.foes.some((f) => f.mode !== 'idle' && f.mode !== 'move' && Math.hypot(f.x - x, f.y - y) < 3)
     if (near || !v.onView(y, 2)) return
     const dx = q[1]! - r[1]!
     this.ghost(Math.abs(dx) > 8 ? { clip: 'run', t: v.time * 120 } : { clip: 'idle', t: 0 }, x, y - HY, dx < 0 ? -1 : 1, CYAN, 0.24)
-    const [ex, ey] = [l.x, l.y + g.top]
+    const [ex, ey] = [l.x * (S.room.mir ? -1 : 1), l.y + g.top]
     v.clip(l.weapon, 3, ex + 0.9, ey, 1.1, { a: 0.24, tint: CYAN })
     this.host.text(({ fall: '↓', hazard: '!', world: '!', boss: '♦' } as Record<string, string>)[l.cause] ?? '×', ex, ey + 1.5, 0.5, CYAN, 0.5)
   } // prettier-ignore
@@ -890,7 +904,7 @@ export class LivingView {
     // It stays beside whatever killed the last courier for a moment.
     const l = k.last
     if (l && l.run !== R.id && l.tid === room.id && l.seed === R.seed && a.t < 360 && !timed) {
-      tx = l.x
+      tx = l.x * (S.room.mir ? -1 : 1)
       ty = l.y + geo.top + 1.4
       clip = 'inspect'
     }

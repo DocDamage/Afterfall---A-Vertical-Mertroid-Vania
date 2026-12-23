@@ -2,7 +2,7 @@ import type { Content } from '../content/load.ts'
 import story from '../content/story.json' with { type: 'json' }
 import type { Action } from '../input/frame.ts'
 import { context, geoFor } from '../sim/kit.ts'
-import { idle } from '../input/frame.ts'
+import { BIT, idle } from '../input/frame.ts'
 import { peek } from '../afterfall/hooks.ts'
 import { BOSS, SIDE } from '../afterfall/state.ts'
 import { FACILITY, PROMPT } from '../afterfall/words.ts'
@@ -63,6 +63,8 @@ export class Hud {
   hint = ''
   /** Messages that must stay readable over menus and the title. */
   readonly notices = h('div', { id: 'notices' })
+  /** Controls of the last second in practice. */
+  private readonly strip = h('div', { class: 'reel strip', hidden: true }, h('div', { class: 'keys' }), h('small'))
   constructor(root: HTMLElement, live: HTMLElement) {
     this.root = root
     this.live = live
@@ -87,13 +89,30 @@ export class Hud {
       (a) => this.glyph(a),
       (t) => this.announce(t),
     )
-    root.append(this.more.el)
+    root.append(this.more.el, this.strip)
     this.notices.append(e.toasts, e.badge)
   }
   private set(k: string, v: unknown, f: () => void) {
     if (this.was[k] === v) return
     this.was[k] = v
     f()
+  }
+  /** Held controls as signs with their length in ticks, newest last. */
+  keys(el: HTMLElement, runs: [number, number][]) {
+    const text = runs.map((r) => r.join('.')).join()
+    if (el.dataset.of === text) return
+    el.dataset.of = text
+    el.replaceChildren(
+      ...runs.slice(-14).map(([m, n]) =>
+        h('span', { class: m ? '' : 'dim' }, ...(m ? (Object.keys(BIT) as Action[]).filter((a) => m & BIT[a]).map((a) => this.glyph(a)) : ['·']), h('small', null, String(n))),
+      ),
+    ) // prettier-ignore
+  }
+  reel(runs: [number, number][], window: string) {
+    this.strip.hidden = !runs.length
+    if (!runs.length) return
+    this.keys(this.strip.firstElementChild as HTMLElement, runs)
+    this.strip.lastElementChild!.textContent = window || '–'
   }
   /** Writes every word again after the language has changed. */
   relabel() {

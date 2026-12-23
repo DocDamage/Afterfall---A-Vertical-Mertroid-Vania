@@ -7,6 +7,7 @@ import type { Result } from '../meta/commands.ts'
 import { context, type S } from '../sim/kit.ts'
 import type { GameState } from '../sim/types.ts'
 import { onward, openArena } from './bosses.ts'
+import { busy } from './hooks.ts'
 import { announce, counts, toll } from './hear.ts'
 import { converse, PLACES, relax } from './hub.ts'
 import { interact, stage } from './kit/scenes.ts'
@@ -22,12 +23,16 @@ import type { Life } from './types.ts'
 
 export type Act =
   | 'on' | 'moves' | 'slow' | 'ack' | 'card' | 'mark' | 'unmark' | 'heat' | 'best' | 'shot' | 'enter' | 'skip' | 'replay' | 'onward' | 'note' | 'relax'
-  | 'talk' | 'use' | 'follow' | 'prize' | 'pass' | 'seen' // prettier-ignore
+  | 'talk' | 'use' | 'follow' | 'prize' | 'pass' | 'seen' | 'rest' // prettier-ignore
 export interface LivingCommand { type: 'af'; do: 'living'; act: Act; id?: string; n?: number; x?: number; y?: number; text?: string } // prettier-ignore
 
 const no = (why: string): Result => ({ ok: false, why })
 /** Plain text for a map note: no control characters, one line, at most 120 characters. */
-export const plainNote = (v: string) => v.replace(/[\p{C}\s]+/gu, ' ').trim().slice(0, 120)
+export const plainNote = (v: string) =>
+  v
+    .replace(/[\p{C}\s]+/gu, ' ')
+    .trim()
+    .slice(0, 120)
 
 /** Everything that may be replayed in the Museum without changing a ledger. */
 export function replays(k: Life): { id: string; rehearsal: boolean }[] {
@@ -155,6 +160,13 @@ export function applyLiving(G: GameState, cmd: LivingCommand, C: Content): Resul
       }
       return done(`note/${n}`)
     }
+    case 'rest':
+      // The quiet menu from the map. It follows the same rule as its own control.
+      if (!a || R.over || R.ask || S.P.sup === null || S.P.atk || busy(S))
+        return no('Only on firm ground, away from every danger.')
+      R.ask = 'living.leisure'
+      R.askAt = `${R.ord}:939`
+      return done('rest')
     case 'relax': {
       const why = relax(S, k, a, id, n)
       if (why) return no(why)

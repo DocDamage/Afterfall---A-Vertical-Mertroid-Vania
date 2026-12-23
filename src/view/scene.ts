@@ -1741,6 +1741,24 @@ export class View {
     this.b.end()
     this.gl.render(this.scene, this.cam)
   }
+  /** The title above the village. Every sign of progress has its own place. Returns false until its painting is here. */
+  facade(on: readonly boolean[], dt: number): boolean {
+    if (this.lost) return true
+    const ready = this.after.quiet.scenes.facade(on, dt, true)
+    if (!ready) return false
+    this.clock += dt
+    this.x = this.y = 0
+    this.frame(1)
+    this.cam.position.set(0, 0, 0)
+    this.cam.updateMatrixWorld()
+    this.b.begin()
+    this.fill(-this.vw, -this.vh, this.vw, this.vh, 0x0e1b29, 1)
+    this.after.quiet.scenes.facade(on, dt, false)
+    this.upload(4)
+    this.b.end()
+    this.gl.render(this.scene, this.cam)
+    return true
+  }
   /** Screen position from 0 to 1 of a world point, for prompts. */
   project(x: number, y: number): [number, number] {
     return [0.5 + (x - this.x) / this.vw, 0.5 - (y - this.y) / this.vh]

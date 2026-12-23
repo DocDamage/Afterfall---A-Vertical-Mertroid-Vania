@@ -190,6 +190,9 @@ export class LivingAudio {
       b.mix(levels)
     }
   }
+  get ready() {
+    return !!this.bank
+  }
   /** A page or the title takes the music, or gives it back with an empty id. */
   show(id: string, levels = [1, 1, 1, 1]) {
     this.held = !!id

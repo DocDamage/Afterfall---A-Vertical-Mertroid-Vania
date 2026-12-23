@@ -154,7 +154,7 @@ export class Lane {
         })()`)
         if (row && !slide) {
           for (const side of ['ArrowRight', 'ArrowLeft'])
-            for (let j = 0; j < 4; j++) if ((await this.focus()) === key || !(await go(side))) break
+            for (let j = 0; j < 8; j++) if ((await this.focus()) === key || !(await go(side))) break
           if ((await this.focus()) === key) return
         }
         if (!(await go(way))) break

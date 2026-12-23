@@ -100,7 +100,8 @@ function died(S: S, k: Life, a: Live) {
 export function translate(S: S, a: Live): GameEvent[] {
   const out: Event[] = []
   for (const e of S.ev) {
-    const put = (kind: string, id = e.id, n = e.n) => out.push({ kind, id, n, seq: e.seq, runId: e.runId, x: e.x, y: e.y })
+    const put = (kind: string, id = e.id, n = e.n) =>
+      out.push({ kind, id, n, seq: e.seq, runId: e.runId, x: e.x, y: e.y })
     switch (e.kind) {
       case 'land':
         // Coming to rest on the entry shelf is the way in, not a landing.

@@ -14,7 +14,10 @@ export const FIGURES = Array.from({ length: 9 }, (_, i) => -12 + 3 * i)
 export const SCARVES = Array.from({ length: 9 }, (_, i) => -9 + 2.4 * i)
 export const STEP = { x: -4, w: 2.2, rise: 1.5, gap: 2.5 }
 /** Seven steps that go up, turn after the fourth and end at a door. */
-export const steps = Array.from({ length: 7 }, (_, i) => ({ x: STEP.x + STEP.gap * (i < 4 ? i : 6 - i), y: STEP.rise * (i + 1) }))
+export const steps = Array.from({ length: 7 }, (_, i) => ({
+  x: STEP.x + STEP.gap * (i < 4 ? i : 6 - i),
+  y: STEP.rise * (i + 1),
+}))
 export const CATCH = 240
 /** Path of the one letter that can be caught, new every two seconds. */
 export function envelope(t: number): { x: number; y: number; n: number } {

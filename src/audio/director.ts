@@ -86,6 +86,7 @@ export class Director {
     if (!this.audio) return
     await this.join()
     this.catchUp()
+    if (this.front) this.title(this.front.levels, this.front.bell)
   }
   private async join() {
     if (!this.after || !this.audio || this.after.bank) return
@@ -118,7 +119,29 @@ export class Director {
       // The world's music is still loading, so cues tuned to it have no key yet.
     }
   }
+  private front: { levels: number[]; bell: boolean } | null = null
+  /** The title has a score of its own. Before a gesture, or without the expansion's files, the village music stands in. */
+  title(levels: number[], bell: boolean) {
+    this.leave(0.4)
+    this.front = { levels, bell }
+    if (!this.audio) return void (this.late = () => this.title(levels, bell))
+    if (!this.living?.ready) {
+      this.world = ''
+      const now = this.front
+      void this.enter('surface')
+      this.front = now
+      return
+    }
+    this.living.show('title', levels)
+    if (bell) this.living.effect('bell.1', 0, -8, { delay: 0.05 })
+  }
+  private unfront() {
+    if (!this.front) return
+    this.front = null
+    this.living?.show('')
+  }
   async enter(world: string, mode: Mode = 'explore', offset = 0) {
+    this.unfront()
     this.want = world
     this.late = null
     this.mode = mode
@@ -156,6 +179,7 @@ export class Director {
     }
   }
   leave(seconds = 0.25) {
+    this.unfront()
     this.world = this.want = ''
     this.late = null
     this.audio?.leave(seconds)

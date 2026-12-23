@@ -18,7 +18,19 @@ import { announce, counts, cues, foeKey, relate, roomKey, toll, translate } from
 import { arriveHub, hubPrompt, stepHub } from './hub.ts'
 import { install, type Port } from './kit/adapter.ts'
 import { respawn } from './kit/support.ts'
-import { endSkim, follow, holdBank, LEISURE, motion, onSkim, resetMotion, settleMotion, skimSups, surf, wallJump } from './motion.ts'
+import {
+  endSkim,
+  follow,
+  holdBank,
+  LEISURE,
+  motion,
+  onSkim,
+  resetMotion,
+  settleMotion,
+  skimSups,
+  surf,
+  wallJump,
+} from './motion.ts'
 import { arrive, keepPath, placePrompt, stepPlace, touch } from './places.ts'
 import { isQuiet, spaceId } from './rooms.ts'
 import { leave, scenePrompt, sceneSups, sceneTouch, stepScene } from './scene.ts'
@@ -120,9 +132,9 @@ function leisureKey(S: S, I: Intent, a: Live): 1 | -1 | 0 {
     }
     a.hush = 0
   }
-  if (a.hush <= 14 || P.sup === null) return 0
-  // A held key walks softly and keeps the view where it was, so a step back stays a step back.
-  I.ix *= 0.35
+  if (!a.hush || P.sup === null) return 0
+  // A held key walks softly and keeps the view where it was from its first tick, so a step back stays a step back.
+  if (a.hush > 14) I.ix *= 0.35
   return P.face
 }
 

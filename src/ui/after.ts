@@ -907,7 +907,7 @@ export class AfterScreens {
           pair(this.btn({ key: 'boxes', label: 'Collision shapes', on: app.debug }, () => { app.debug = !app.debug; if (!app.debug) app.hud.diag(''); this.nav.refresh() }), this.btn({ key: 'inputs', label: 'Input history', on: app.inputs }, () => { app.inputs = !app.inputs; this.nav.refresh() })),
           arm('first', 'First weapon', p, own.filter((w) => w !== r), (w) => [w, r]),
           arm('second', 'Second weapon', r, ['', ...own.filter((w) => w !== p)], (w) => [p, w]),
-          this.btn({ key: 'route', label: 'Practice route', note: app.after.guide?.name ?? 'None' }, () => this.nav.push(this.routes(p))),
+          pair(this.btn({ key: 'route', label: 'Practice route', note: app.after.guide?.name ?? 'None' }, () => this.nav.push(this.routes(p))), app.world.life ? this.btn({ key: 'watch', label: 'Watch' }, () => this.nav.push(app.world.book.previews(p))) : h('span')),
           pair(this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())), this.btn({ key: 'leave', label: 'Leave practice' }, () => void app.after.leaveDrill()))))
       },
     } // prettier-ignore
@@ -1018,15 +1018,16 @@ export class AfterScreens {
     const k = this.app.main.af!
     const name = (m: string) => MODE[m]?.name ?? { campaign: 'Campaign', quantum: 'Quantum' }[m] ?? m
     const rows = Object.entries(k.stats).filter(([, t]) => t.runs > 0)
+    const fast = this.app.world.life ? this.app.world.book.times() : []
     if (!rows.length) return [h('p', { class: 'quiet' }, 'Numbers appear after the first finished descent.')]
-    return rows.map(([m, t]) => {
+    return [...(fast.length ? [h('div', null, h('h3', null, 'Fastest descents'), this.s.facts(fast))] : []), ...rows.map(([m, t]) => {
       const b = k.best[m]
       const split = k.splits[m]
       return h('div', null, h('h3', null, name(m)), this.s.facts([
         ...this.tally(t), ...(b && this.bestText(m, b) ? [['Best', this.bestText(m, b)] as [string, string]] : []),
         ...(split?.length ? [['Best splits', split.map((v) => SPLIT(v)).join(' · ')] as [string, string]] : []),
       ]))
-    })
+    })]
   } // prettier-ignore
   private tally(t: Tally): [string, string][] {
     const top = Object.entries(t.by).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([w, n]) => `${this.app.full!.weapons[w as 'scythe']?.name ?? w} ${NUM(n)}`)

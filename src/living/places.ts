@@ -11,7 +11,21 @@ import type { Life, Live } from './types.ts'
 
 export interface Spot { x: number; fy: number; plat: number } // prettier-ignore
 const WALK = new Set(['stone', 'rest', 'ice', 'gate'])
-const BUSY = new Set(['bell', 'broker', 'forge', 'exit', 'altar', 'reaperGate', 'shrine', 'crack', 'memory', 'cache', 'phase', 'entry', 'start'])
+const BUSY = new Set([
+  'bell',
+  'broker',
+  'forge',
+  'exit',
+  'altar',
+  'reaperGate',
+  'shrine',
+  'crack',
+  'memory',
+  'cache',
+  'phase',
+  'entry',
+  'start',
+])
 
 /** Free place on a shelf, as far from every other object as the shelf allows. The far end from the way on wins a tie. */
 export function freeSpot(g: Geo, plats: number[], taken: readonly { x: number; fy: number }[]): Spot | null {
@@ -91,9 +105,23 @@ export function planOf(S: Pick<S, 'geo' | 'R' | 'G'>): Plan {
 }
 
 /** Quiet sequences behind a rare moment. The other circles answer on the spot. */
-export const SCENE_OF: Record<string, string> = { limbo: 'letters', treachery: 'orchestra', nadir: 'descent', quantum: 'sunrise' }
-export const SHOW: Record<string, number> = { lust: 720, gluttony: 360, greed: 240, wrath: 300, heresy: 300, violence: 300, fraud: 420 }
-const near = (S: S, s: Spot | null, r = 1.6) => !!s && S.P.sup !== null && Math.abs(S.P.y - HY - s.fy) < 0.2 && Math.abs(S.P.x - s.x) <= r
+export const SCENE_OF: Record<string, string> = {
+  limbo: 'letters',
+  treachery: 'orchestra',
+  nadir: 'descent',
+  quantum: 'sunrise',
+}
+export const SHOW: Record<string, number> = {
+  lust: 720,
+  gluttony: 360,
+  greed: 240,
+  wrath: 300,
+  heresy: 300,
+  violence: 300,
+  fraud: 420,
+}
+const near = (S: S, s: Spot | null, r = 1.6) =>
+  !!s && S.P.sup !== null && Math.abs(S.P.y - HY - s.fy) < 0.2 && Math.abs(S.P.x - s.x) <= r
 export const timed = (S: S) => S.R.af!.ch?.mode === 'ascent'
 
 /** A new arrival. Rare moments are drawn once per descent and room, never again on a way back. */
@@ -230,7 +258,13 @@ export function keepPath(k: Life, a: Live) {
   k.path = a.replay.flatMap((v) => v.split(',').map(Number)).slice(0, 240)
 }
 
-const at = (s: Spot, kind: string, i: number, p?: string): Ask => ({ i, kind, x: s.x, y: s.fy + 0.9, ...(p ? { p } : {}) })
+const at = (s: Spot, kind: string, i: number, p?: string): Ask => ({
+  i,
+  kind,
+  x: s.x,
+  y: s.fy + 0.9,
+  ...(p ? { p } : {}),
+})
 /** Prompt of this layer in a route room. Asking changes nothing. */
 export function placePrompt(S: S, k: Life, a: Live): Ask | null {
   if (S.R.ord >= SIDE || S.room.lock === 1 || S.geo.room.role === 'boss' || timed(S)) return null

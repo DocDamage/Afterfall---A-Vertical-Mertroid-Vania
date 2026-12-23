@@ -21,7 +21,8 @@ export function foeKey(S: S, f: Pick<Foe, 'ord' | 'seq'>): string {
   return `${plain(s?.tid ?? S.geo.room.id)}/e${f.seq}`
 }
 export const isLiar = (S: S, f: Foe) => !SOFT.has(f.kind) && !vow(S, f) && hash(`liar:${foeKey(S, f)}`) % 5 === 0
-const sleeper = (S: S, f: Foe) => f.kind === 'sentinel' && f.tag === 'optional' && hash(`sleep:${foeKey(S, f)}`) % 3 === 0
+const sleeper = (S: S, f: Foe) =>
+  f.kind === 'sentinel' && f.tag === 'optional' && hash(`sleep:${foeKey(S, f)}`) % 3 === 0
 /** The forest always holds one opponent who means it. */
 const vow = (S: S, f: Foe) => plain(S.R.rooms[f.ord]?.tid ?? '') === 'violence.trial' && f.tag === 'required'
 
@@ -35,9 +36,34 @@ export function free(S: S, f: Foe): boolean {
   ) // prettier-ignore
 }
 export const mindOf = (a: Live, id: string): Mind | undefined => a.minds[id]
-const SHOWN = new Set(['yield', 'feint', 'flee', 'hesitate', 'leave', 'relocate', 'protect', 'investigate', 'sleep', 'counter', 'neutral'])
+const SHOWN = new Set([
+  'yield',
+  'feint',
+  'flee',
+  'hesitate',
+  'leave',
+  'relocate',
+  'protect',
+  'investigate',
+  'sleep',
+  'counter',
+  'neutral',
+])
 /** Minds that replace the ordinary controller for this tick. */
-const OWNS = new Set(['hesitate', 'flee', 'yield', 'feint', 'leave', 'relocate', 'protect', 'investigate', 'sleep', 'counter', 'duel', 'neutral'])
+const OWNS = new Set([
+  'hesitate',
+  'flee',
+  'yield',
+  'feint',
+  'leave',
+  'relocate',
+  'protect',
+  'investigate',
+  'sleep',
+  'counter',
+  'duel',
+  'neutral',
+])
 
 function set(S: S, a: Live, f: Foe, as: Mind['as'], n: number, x = f.x, y = f.y, k = '') {
   a.minds[f.id] = { as, t: 0, n, x, y, k }
@@ -58,13 +84,23 @@ function decide(S: S, k: Life, a: Live, f: Foe, team: Foe[]) {
   const alone = !others.length && !a.tried.includes(`lie/${f.id}`)
   const heard = a.noise && R.act - a.noise.t < 360 && Math.hypot(a.noise.x - f.x, a.noise.y - f.y) <= a.noise.r
   const above = (a.above[f.id] ?? []).filter((t) => R.act - t <= 480).length
-  const near = others.find((o) => KIND[o.kind] === 'rival' && Math.hypot(o.x - f.x, o.y - f.y) < 4 && !FLYING.has(o.kind))
-  const hurt = others.find((o) => o.hp < o.max / 2 && Math.hypot(o.x - P.x, o.y - P.y) < 5 && Math.abs(o.sy - f.sy) < 0.1)
+  const near = others.find(
+    (o) => KIND[o.kind] === 'rival' && Math.hypot(o.x - f.x, o.y - f.y) < 4 && !FLYING.has(o.kind),
+  )
+  const hurt = others.find(
+    (o) => o.hp < o.max / 2 && Math.hypot(o.x - P.x, o.y - P.y) < 5 && Math.abs(o.sy - f.sy) < 0.1,
+  )
   // One sworn opponent lowers its weapon as soon as it stands alone.
   const sworn = vow(S, f) && alone && S.room.lockT > 130 && !a.tried.includes('vow')
   const fear = role === 'weak' && reaction(k.p, R.weapon).fear && range < 8 && !a.tried.includes(`fear/${f.id}`)
   const kind =
-    m?.as === 'sleep' ? 'sleeper' : alone && isLiar(S, f) && (life < 0.2 || sworn) ? 'liar' : sworn && role === 'weak' ? 'any' : role
+    m?.as === 'sleep'
+      ? 'sleeper'
+      : alone && isLiar(S, f) && (life < 0.2 || sworn)
+        ? 'liar'
+        : sworn && role === 'weak'
+          ? 'any'
+          : role
   const what = intent(
     kind, m?.as === 'sleep' ? 0.5 : range, sworn ? 0.1 : life, alone, fear ? 1 : 0, false, role === 'shield' ? !!hurt : role === 'rival' && !!near && !a.dueled.length,
     role === 'rival' && R.act - 480 < lastOpener(a) ? a.opener.n : 0, above, heard ? 99 : 0,
@@ -82,7 +118,10 @@ function decide(S: S, k: Life, a: Live, f: Foe, team: Foe[]) {
     case 'relocate': {
       if (!FLYING.has(f.kind) || m?.as === 'relocate') return
       const to = S.geo.plats
-        .filter((p) => p.x1 - p.x0 >= 4 && Math.abs(p.y - f.sy) <= 16 && Math.hypot((p.x0 + p.x1) / 2 - f.x, p.y + 2.5 - f.y) >= 3)
+        .filter(
+          (p) =>
+            p.x1 - p.x0 >= 4 && Math.abs(p.y - f.sy) <= 16 && Math.hypot((p.x0 + p.x1) / 2 - f.x, p.y + 2.5 - f.y) >= 3,
+        )
         .sort((p, q) => dist(q, P.x, P.y) - dist(p, P.x, P.y) || p.i - q.i)[0]
       if (!to) return
       a.above[f.id] = []
@@ -114,8 +153,9 @@ function decide(S: S, k: Life, a: Live, f: Foe, team: Foe[]) {
       return set(S, a, f, 'feint', 90 + (hash(foeKey(S, f)) % 60))
   }
 }
-const lastOpener = (a: Live) => a.opener.n > 0 ? a.above['opener']?.[0] ?? -1e9 : -1e9
-const dist = (p: { x0: number; x1: number; y: number }, x: number, y: number) => Math.hypot((p.x0 + p.x1) / 2 - x, p.y - y)
+const lastOpener = (a: Live) => (a.opener.n > 0 ? (a.above['opener']?.[0] ?? -1e9) : -1e9)
+const dist = (p: { x0: number; x1: number; y: number }, x: number, y: number) =>
+  Math.hypot((p.x0 + p.x1) / 2 - x, p.y - y)
 
 /** A sincere offer. It is recorded once, under a name that never changes. */
 function offer(S: S, k: Life, a: Live, f: Foe) {

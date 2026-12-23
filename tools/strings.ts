@@ -8,11 +8,13 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import ts from 'typescript'
 import { D } from '../src/afterfall/kit/rules.ts'
+import { D as living } from '../src/living/state.ts'
 import { keyOf, template } from '../src/ui/locale.ts'
 
 const files = [
   ...readdirSync('src/ui').filter((f) => f.endsWith('.ts')).map((f) => `src/ui/${f}`), 'src/afterfall/words.ts', 'src/app/app.ts', 'src/app/after.ts', 'src/save/store.ts',
   'src/save/envelope.ts', 'src/save/cloud.ts', 'src/meta/commands.ts', 'src/afterfall/commands.ts', 'src/afterfall/modes.ts',
+  'src/app/living.ts', 'src/living/words.ts', 'src/living/hub.ts', 'src/living/commands.ts', 'src/living/complete.ts', 'src/living/state.ts',
 ] // prettier-ignore
 const found: Record<string, { text: string; from: string[] }> = {}
 let clashes = 0
@@ -53,6 +55,7 @@ const walk = (v: unknown): void => {
   else if (v && typeof v === 'object') Object.values(v).forEach(walk)
 }
 walk(D)
+walk(living)
 const sorted = Object.fromEntries(Object.entries(found).sort((a, b) => a[1].text.localeCompare(b[1].text)))
 const out = process.argv[2]
 if (out) writeFileSync(out, `${JSON.stringify(sorted, null, 1)}\n`)

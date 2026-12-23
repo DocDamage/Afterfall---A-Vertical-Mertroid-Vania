@@ -12,10 +12,11 @@ import { digest } from '../src/content/hash.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { open as unseal } from '../src/save/envelope.ts'
 import { fullContent } from '../src/afterfall/registry.ts'
+import { livingContent } from '../src/living/registry.ts'
 import { climb, into } from './after-fuzz.ts'
 import { C, Lane, role, when } from './lane.ts'
 
-const LIB = { plain: C, full: fullContent() }
+const LIB = { plain: C, full: fullContent(), living: livingContent() }
 
 const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/vertical-vania.exe')
 if (!existsSync(exe)) {

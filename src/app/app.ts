@@ -449,7 +449,7 @@ export class App {
     this.hush()
     this.cover(0, 0.25)
     this.nav.reset(this.screens.title())
-    void this.audio.enter('surface')
+    this.world.hymn()
   }
   hush() {
     this.tale.hidden = true
@@ -491,6 +491,7 @@ export class App {
     if (!(await this.commit())) return
     this.nav.reset()
     this.readyKey = ''
+    await this.world.race(o)
     if (o.mode === 'campaign' && o.start === 0) this.opening()
     else this.play()
   }
@@ -650,8 +651,16 @@ export class App {
     const r = await this.act({ type: 'retire' })
     if (r.ok && r.summary) this.ledger(r.summary)
   }
-  async retryPhase() {
-    const r = await this.act({ type: 'phase' })
+  /** Whether a save is being written or a menu command is on its way. */
+  get writing() {
+    return this.busy > 0
+  }
+  private retrying = false
+  async retryPhase(restart = false) {
+    // A second press while the first one is written changes nothing.
+    if (this.retrying) return
+    this.retrying = true
+    const r = await this.act(restart ? { type: 'phase', restart } : { type: 'phase' }).finally(() => (this.retrying = false))
     if (!r.ok) return
     this.readyKey = ''
     this.play(false)
@@ -674,6 +683,7 @@ export class App {
   }
   finale() {
     if (this.where) return void this.after.end()
+    void this.world.won()
     this.phase = 'ending'
     this.nav.reset()
     this.hud.root.hidden = true
@@ -887,7 +897,7 @@ export class App {
       this.hud.age(now)
       this.after.frame(now, dt)
       this.world.frame(now, dt)
-      this.run(now, dt)
+      if (!this.world.playing(dt)) this.run(now, dt)
     } catch (e) {
       this.crash(e)
     }
@@ -910,7 +920,7 @@ export class App {
         this.wait.hidden = true
         return
       case 'title':
-        this.view.painting('title', (now / TICK) % 960, dt)
+        if (!this.world.facade(dt)) this.view.painting('title', (now / TICK) % 960, dt)
         return
       case 'opening':
       case 'transfer':
@@ -1066,7 +1076,7 @@ export class App {
     if (this.rec && this.rec.items.length > RECORDED) this.rec = null
     const ev = step(G, f, this.C)
     this.after.tick(f, ev)
-    this.world.tick(f)
+    this.world.tick(f, ev)
     this.audio.tick(G, this.C)
     if (ev.length) this.react(ev)
     this.hints.update(G, this.C, ev)
