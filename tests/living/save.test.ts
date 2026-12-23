@@ -14,8 +14,9 @@ import { newLife } from '../../src/living/state.ts'
 import { C } from '../util.ts'
 import { F, full, Lab } from '../after/util.ts'
 import { contest, L, living, ord } from './util.ts'
+import { unboundContent } from '../../src/unbound/registry.ts'
 
-const lib: Library = { plain: C, full: F, living: L }
+const lib: Library = { plain: C, full: F, living: L, unbound: unboundContent() }
 const pay = (G: GameState, slots: Record<string, GameState> = {}): Payload => ({
   profile: G.profile,
   settings: defaults(),

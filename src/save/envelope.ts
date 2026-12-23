@@ -14,6 +14,10 @@ export const SCHEMA = 2
 export const SCHEMA_AF = 3
 /** Written only when a save holds progress of the living world, so an earlier build calls it newer and not damaged. */
 export const SCHEMA_LW = 4
+/** The same for the Unbound update. */
+export const SCHEMA_UB = 5
+/** Format that a set of durable progress needs. */
+export const schemaOf = (k: Keep | undefined): 3 | 4 | 5 => (k?.ub ? 5 : k?.lw ? 4 : 3)
 export const MAX_BYTES = 8 * 1024 * 1024
 export type SlotId = 1 | 2 | 3
 export const SLOTS: SlotId[] = [1, 2, 3]
@@ -40,17 +44,19 @@ export interface Library {
   full: Content
   /** The expansion with the living world on top. */
   living?: Content
+  /** All of it with the Unbound update on top. */
+  unbound?: Content
 }
-export interface Rules { plain: Content; full: Content | null; living: Content | null } // prettier-ignore
+export interface Rules { plain: Content; full: Content | null; living: Content | null; unbound: Content | null } // prettier-ignore
 export const library = (c: Content | Library): Rules =>
-  'plain' in c ? { living: null, ...c } : { plain: c, full: null, living: null }
+  'plain' in c ? { living: null, unbound: null, ...c } : { plain: c, full: null, living: null, unbound: null }
 /** Content that a stored descent needs, or null when it is not active here. */
 export function contentFor(lib: Content | Library, run: Pick<Run, 'rev'>): Content | null {
-  const { plain, full, living } = library(lib)
-  return [plain, full, living].find((c) => c?.revision === run.rev) ?? null
+  const { plain, full, living, unbound } = library(lib)
+  return [plain, full, living, unbound].find((c) => c?.revision === run.rev) ?? null
 }
 export interface Envelope {
-  schema: 2 | 3 | 4
+  schema: 2 | 3 | 4 | 5
   gameVersion: string
   contentRevision: string
   slot: SlotId
@@ -79,6 +85,7 @@ const head3 = head2.extend({
   lineage: z.strictObject({ profile: key, id: key, ancestors: z.array(key).max(32) }),
 }) // prettier-ignore
 const head4 = head3.extend({ schema: z.literal(4) })
+const head5 = head3.extend({ schema: z.literal(5) })
 
 export async function sha256(text: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -97,7 +104,7 @@ const bad = (why: string): Opened => ({ ok: false, why, kind: 'damaged' })
 
 /** Reads untrusted save text. Nothing in it is executed and no path in it is followed. */
 export async function open(text: string, lib: Content | Library, slot: SlotId): Promise<Opened> {
-  const { plain, full, living } = library(lib)
+  const { plain, full, living, unbound } = library(lib)
   if (text.length > MAX_BYTES) return { ok: false, why: 'This file is larger than 8 MiB.', kind: 'large' }
   let raw: unknown
   try {
@@ -107,15 +114,15 @@ export async function open(text: string, lib: Content | Library, slot: SlotId): 
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad('This file is not a readable save.')
   const o = raw as Record<string, unknown>
-  if (typeof o.schema === 'number' && o.schema > (living ? SCHEMA_LW : full ? SCHEMA_AF : SCHEMA))
+  if (typeof o.schema === 'number' && o.schema > (unbound ? SCHEMA_UB : living ? SCHEMA_LW : full ? SCHEMA_AF : SCHEMA))
     return { ok: false, why: 'This save comes from a newer version of Vertical Vania.', kind: 'newer' }
   if (o.schema === undefined || o.schema === 1) {
     const r = migrate(o, text, plain, slot)
     if (r.ok && full) r.env.payload.after = { keep: newKeep(r.env.payload.profile), slots: {} }
     return r
   }
-  const three = o.schema === 3 || o.schema === 4
-  const h = (o.schema === 4 ? head4 : three ? head3 : head2).safeParse(o)
+  const three = o.schema === 3 || o.schema === 4 || o.schema === 5
+  const h = (o.schema === 5 ? head5 : o.schema === 4 ? head4 : three ? head3 : head2).safeParse(o)
   if (!h.success) return bad(`This save has an invalid ${h.error.issues[0]?.path.join('.') || 'structure'}.`)
   const { checksum, ...body } = o
   let sum = ''

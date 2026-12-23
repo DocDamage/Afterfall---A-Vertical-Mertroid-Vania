@@ -138,7 +138,8 @@ describe('controls', () => {
     for (const b of Object.values(s.game)) expect(b).toHaveLength(4)
     expect(s.game.interact[2]).toBe(s.game.execute[2])
     expect(assign(s, 'game', 'ability', 1, 'KeyW', false)).toBe(false)
-    expect(assign(s, 'game', 'ability', 1, 'KeyN', false)).toBe(true)
+    expect(assign(s, 'game', 'ability', 1, 'KeyN', false)).toBe(false)
+    expect(assign(s, 'game', 'ability', 1, 'Period', false)).toBe(true)
     expect(assign(s, 'game', 'ability', 3, 'LB+DUp', false)).toBe(true)
   })
   test('the skill control presses Grapple and Slash together', () => {

@@ -9,6 +9,8 @@ import { FACILITY, PROMPT } from '../afterfall/words.ts'
 import { choose } from '../living/hooks.ts'
 import { spaceId } from '../living/rooms.ts'
 import { PROMPT as QUIET, USE } from '../living/words.ts'
+import { choose as all } from '../unbound/hooks.ts'
+import { PROMPT as PLACES } from '../unbound/words.ts'
 import { prompt } from '../sim/rooms.ts'
 import { depthOf } from '../sim/shade.ts'
 import type { GameState } from '../sim/types.ts'
@@ -288,14 +290,21 @@ export class Hud {
       this.arriveLeft = Math.max(-1, this.arriveLeft - dt)
       e.arrive.style.opacity = '0'
     }
-    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? choose(S, peek(S, () => prompt(S))) : prompt(S)) : null
-    const near = !q ? '' : q.kind.startsWith('living.') ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id) : this.promptText(G, C, q.kind, q.i)
+    const q = P.sup !== null && !R.over && !R.ask ? (R.af ? (R.af.ub ? all(S, choose(S, peek(S, () => prompt(S)))) : choose(S, peek(S, () => prompt(S)))) : prompt(S)) : null
+    const near = !q ? '' : q.kind.startsWith('ub.') ? this.placeText(S, q.kind, String(q.p ?? '')) : q.kind.startsWith('living.') ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id) : this.promptText(G, C, q.kind, q.i)
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
       if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), h('span', { class: 'say' }, ` ${near}`)))
       else if (this.hint) e.line.replaceChildren(h('span', null, ...this.rich(this.hint)))
       else e.line.replaceChildren()
     })
   }
+  /** Words for a place of the Unbound layer. A door that needs something else says so. */
+  private placeText(S: ReturnType<typeof context>, kind: string, p: string): string {
+    const k = S.G.af!.ub!
+    if (kind === 'ub.wall') return k.walls.includes(Number(p)) ? 'Go down' : k.decoded.includes(Number(p)) ? 'A brass seal. Heavy blows break it' : 'A brass seal with old signs'
+    if (kind === 'ub.goal' && k.routes.includes(Number(p))) return 'Take the marker again'
+    return PLACES[kind] ?? ''
+  } // prettier-ignore
   private quietText(kind: string, p: string, room: string): string {
     if (kind === 'living.use') return USE[spaceId(room)] ?? QUIET[kind]!
     if (kind === 'living.talk') return `Speak with ${NAMES[p] ?? ''}`
@@ -322,9 +331,10 @@ export class Hud {
       e.replaceChildren(
         h('div', { class: 'name' }, d.name),
         h('div', { class: 'phase' }),
+        ...(G.run!.af?.ub ? [h('div', { class: 'parts' }, h('i'), h('i'), h('i'))] : []),
         h('div', { class: 'bar' }, h('i'), ...d.thresholds.map((t) => h('b', { style: { left: `${t * 100}%` } }))),
       )
-      this.was.bossHp = this.was.bossPhase = null
+      this.was.bossHp = this.was.bossPhase = this.was.bossParts = null
     })
     if (!b) return
     this.set('bossPhase', b.phase, () => {
@@ -333,6 +343,9 @@ export class Hud {
     this.set('bossHp', b.hp, () => {
       ;(e.querySelector('.bar i') as HTMLElement).style.width = `${(100 * Math.max(0, b.hp)) / b.max}%`
     })
+    // Three small seals above the bar: high, middle and low part. A broken one is empty.
+    const parts = G.run!.af?.ub?.parts
+    if (parts) this.set('bossParts', parts.map((n) => (n <= 0 ? 0 : 1)).join(''), () => e.querySelectorAll('.parts i').forEach((q, i) => q.classList.toggle('gone', parts[i]! <= 0)))
     const high = S.P.y > S.R.cam + 3.2 && Math.abs(S.P.x) < 7
     const low = S.P.y < S.R.cam - 4
     if (high || low) this.set('bossLow', high, () => e.classList.toggle('low', high))

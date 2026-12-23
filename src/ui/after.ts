@@ -5,6 +5,8 @@ import type { AfCommand } from '../afterfall/commands.ts'
 import { forecast, offer } from '../afterfall/events.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
 import { journal } from '../afterfall/kit/records.ts'
+import { isMode, MODES } from '../unbound/list.ts'
+import { FAMILY } from '../unbound/state.ts'
 import { modeLock, readCode, shareCode, STYLE_GOAL } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
 import { armory, able, BOSS, BRANCH, MODE, WORLD } from '../afterfall/state.ts'
@@ -91,7 +93,7 @@ export class AfterScreens {
     return MODE[m]?.name ?? m
   }
   weaponLine(w: string) {
-    const d = this.app.full!.weapons[w as 'scythe']
+    const d = (this.app.unbound ?? this.app.full!).weapons[w as 'scythe']
     const [a, b, c] = d.windActiveRecovery
     return `Damage ${d.damage} · Reach ${d.reach} m · Timing ${a}/${b}/${c} ticks · ${d.super}`
   }
@@ -534,6 +536,7 @@ export class AfterScreens {
   } // prettier-ignore
   training(close: () => void): Screen {
     const { app } = this
+    if (app.free.live) return app.free.ui.training(close)
     return {
       id: 'training', first: 'ring', back: close,
       build: () => this.s.panel('Training ring', 'wide', null, [
@@ -673,6 +676,7 @@ export class AfterScreens {
 
   arsenal(close: () => void): Screen {
     const { app } = this
+    if (app.free.live) return app.free.ui.arsenal(close)
     let at = 0
     const names = ['Weapons', 'Forms', 'Techniques']
     const go = (i: number) => {
@@ -722,7 +726,7 @@ export class AfterScreens {
       build: () => {
         const main = app.main
         const k = main.af!
-        return this.s.panel('Challenge board', 'wide', h('span', { class: 'quiet' }, `${k.p.modeClears.length} of 10 cleared`), [
+        return this.s.panel('Challenge board', 'wide', h('span', { class: 'quiet' }, `${k.p.modeClears.length} of ${app.unbound ? D.modes.length + MODES.length : D.modes.length} cleared`), [
           h('p', { class: 'quiet' }, 'Every challenge is a separate attempt. Your descent, shards and Echo stay where they are.'),
           this.s.list(...D.modes.map((m) => {
             const why = modeLock(main, m.id)
@@ -731,7 +735,7 @@ export class AfterScreens {
             const b = this.btn({ key: `m-${m.id}`, label: m.name, note: live ? 'In progress' : best || (k.p.modeClears.includes(m.id) ? 'Cleared' : ''), why: why || undefined }, () => this.nav.push(this.mode(m.id)))
             b.querySelector('.lab')!.append(h('small', { class: 'why' }, why ? '' : RULES[m.id]![1]))
             return b
-          })),
+          }), ...app.free.ui.cards()),
         ], [this.btn({ key: 'code', label: 'Enter a shared code' }, () => this.nav.push(this.code())), this.btn({ key: 'records', label: 'Records' }, () => this.nav.push(this.stats())), this.s.back(T.back, close)])
       },
     } // prettier-ignore
@@ -745,6 +749,7 @@ export class AfterScreens {
   }
   mode(id: string, seed?: number): Screen {
     const { app } = this
+    if (isMode(id)) return app.free.ui.mode(id)
     const m = MODE[id]!
     const k = app.main.af!
     const live = !!app.sides[id]?.run
@@ -880,8 +885,9 @@ export class AfterScreens {
   practice(): Screen {
     const { app } = this
     const R = app.G.run!
-    const own = armory(app.G)
-    const name = (w: string) => (w ? app.full!.weapons[w as 'scythe'].name : 'None')
+    const all = !!R.af!.ub
+    const own = all ? [...FAMILY] : armory(app.G)
+    const name = (w: string) => (w ? app.C.weapons[w as 'scythe'].name : 'None')
     const arm = (key: string, label: string, now: string, all: string[], put: (w: string) => [string, string]) => {
       const turn = (d: number) => app.after.againDrill(put(all[(all.indexOf(now) + d + all.length) % all.length]!))
       const b = this.btn(
@@ -908,6 +914,7 @@ export class AfterScreens {
           arm('first', 'First weapon', p, own.filter((w) => w !== r), (w) => [w, r]),
           arm('second', 'Second weapon', r, ['', ...own.filter((w) => w !== p)], (w) => [p, w]),
           pair(this.btn({ key: 'route', label: 'Practice route', note: app.after.guide?.name ?? 'None' }, () => this.nav.push(this.routes(p))), app.world.life ? this.btn({ key: 'watch', label: 'Watch' }, () => this.nav.push(app.world.book.previews(p))) : h('span')),
+          all ? pair(this.btn({ key: 'arsenal', label: 'Arsenal' }, () => this.nav.push(app.free.ui.arsenal(() => this.nav.pop('arsenal'))))) : null,
           pair(this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())), this.btn({ key: 'leave', label: 'Leave practice' }, () => void app.after.leaveDrill()))))
       },
     } // prettier-ignore
@@ -932,12 +939,13 @@ export class AfterScreens {
         ['Simulation time', SPLIT(o.ticks)], ['Clock time', WALL(o.wall)], ['Hits taken', NUM(o.hits)],
         ...(o.split.length ? [['Guardians', `${o.split.length}`] as [string, string], ['Last split', SPLIT(o.split.at(-1)!)] as [string, string]] : []),
         ...(o.mode === 'style' ? [['Scores', o.score.map((v) => `${NUM(v)} ${gradeOf(v)}`).join(' · ')] as [string, string]] : []),
+        ...(o.mode === 'survival' ? [['Waves', NUM(o.score[0] ?? 0)] as [string, string]] : []), ...(o.mode === 'forge' ? [['Techniques', NUM(o.score[0] ?? 0)] as [string, string]] : []),
         ...(o.mode === 'infinite' ? [['Loop', NUM(o.loop)] as [string, string]] : []),
-        ...(o.mode === 'daily' ? [['Day', `${o.day}, ${o.official ? 'official, local' : 'practice'}`] as [string, string]] : []),
-        ['Category', `${o.assisted ? 'Assisted' : 'Standard'}${o.marathon ? ', marathon' : ''}`], ['Seed code', code],
+        ...(o.mode === 'daily' || o.mode === 'post' ? [['Day', `${o.day}, ${o.official ? 'official, local' : 'practice'}`] as [string, string]] : []),
+        ['Category', `${o.assisted ? 'Assisted' : 'Standard'}${o.marathon ? ', marathon' : ''}`], ...(isMode(o.mode) ? [] : [['Seed code', code] as [string, string]]),
       ])], [
         this.btn({ key: 'again', label: 'Try again' }, () => void app.after.startMode(o.mode, { marathon: o.marathon, ...(['random', 'infinite'].includes(o.mode) ? { seed: o.seed } : {}) })),
-        this.btn({ key: 'copy', label: 'Copy the code' }, () => void navigator.clipboard.writeText(code).then(() => app.hud.toast('Code copied'), () => app.hud.toast(code, 6000))),
+        isMode(o.mode) ? null : this.btn({ key: 'copy', label: 'Copy the code' }, () => void navigator.clipboard.writeText(code).then(() => app.hud.toast('Code copied'), () => app.hud.toast(code, 6000))),
         this.btn({ key: 'board', label: 'Challenge board' }, () => { app.toTitle(); this.nav.push(this.board(() => this.nav.pop('board'))) }),
         this.btn({ key: 'title', label: 'Title' }, () => app.toTitle()),
       ]),

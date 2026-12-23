@@ -38,6 +38,16 @@ export const GAME_BINDS: Record<Control, Bind> = {
   skill: ['KeyV', '', '', ''],
   // V already belongs to the weapon skill, so the quiet actions start one key further.
   leisure: ['KeyB', '', '', ''],
+  // The Unbound techniques. On a controller the map button is the second hand: held it opens this layer, tapped the map.
+  heavy: ['KeyU', '', 'LB+X', ''],
+  art: ['KeyX', '', 'LB+RS', ''],
+  travel: ['KeyI', '', 'LB+A', ''],
+  cycle: ['KeyO', '', 'LB+RB', ''],
+  overdrive: ['KeyN', '', 'LB+LT', ''],
+  finish: ['KeyY', '', 'LB+Y', ''],
+  power: ['KeyP', '', 'LB+RT', ''],
+  stride: ['Comma', '', 'LB+LS', ''],
+  parry: ['KeyH', '', 'LB+B', ''],
 }
 /** First choice of the expansion for keys that the original game already uses. The player decides who keeps them. */
 export const WANTED: Partial<Record<Control, [slot: number, code: string][]>> = {
@@ -186,6 +196,11 @@ export const settingsSchema = z.strictObject({
   scale: z.union([z.literal(0), z.literal(100), z.literal(85), z.literal(70)]),
   locale: z.enum(['en', 'pseudo', 'mirror']),
   living: livingPart,
+  // Added with Unbound
+  /** Characters keep their full painted detail at every quality level and under every load. */
+  crisp: z.boolean(),
+  /** Show the name and the control of a technique when it lands for the first time. */
+  coach: z.boolean(),
 })
 export type Settings = z.infer<typeof settingsSchema>
 
@@ -194,7 +209,7 @@ export const defaults = (calm = false): Settings => ({
   text: 100, contrast: false, calm, shake: 40, flash: 30, glideToggle: false, autoAim: true, rate: 100, half: false, packs: [],
   game: copy(GAME_BINDS), menu: copy(MENU_BINDS), dmg: 100, guard: 1, ledge: 0, repeat: false, flipX: false, flipY: false, dead: 18, hud: 100,
   capSize: 100, capBox: false, speaker: true, parallax: 100, particles: 100, rumble: 40, timer: false, ghost: false, scale: 0, locale: 'en',
-  living: livingDefaults(),
+  living: livingDefaults(), crisp: true, coach: true,
 }) // prettier-ignore
 
 /** Keeps every recognizable value and replaces the rest with defaults. */

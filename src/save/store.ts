@@ -5,7 +5,7 @@ import { newProfile } from '../meta/profile.ts'
 import type { Profile, Run } from '../sim/types.ts'
 import { older, stampOf, StaleError, type Backend, type Stamp } from './backend.ts'
 import {
-  library, open, seal, type Envelope, type Library, type Lineage, type Opened, type Payload, type SlotId,
+  library, open, schemaOf, seal, type Envelope, type Library, type Lineage, type Opened, type Payload, type SlotId,
 } from './envelope.ts' // prettier-ignore
 
 export type SlotState =
@@ -26,6 +26,8 @@ export class Store {
   private lines = new Map<SlotId, Lineage>()
   /** Untouched text of a format 2 save that has not been copied to its own place yet. */
   private originals = new Map<SlotId, string>()
+  /** The same for a save from before the Unbound update. */
+  private priors = new Map<SlotId, string>()
   private shots = new Map<SlotId, number>()
   /** Seconds between two rotating snapshots. */
   snapEvery = 600
@@ -106,6 +108,10 @@ export class Store {
       this.originals.set(slot, best.text)
       notes.push('This save is from before Afterfall. An exact copy of it is kept.')
     }
+    if (library(this.lib).unbound && (env.schema === 3 || env.schema === 4)) {
+      this.priors.set(slot, best.text)
+      notes.push('This save is from before the Unbound update. An exact copy of it is kept.')
+    }
     return { status: 'ok', env, notes, stranded: best.r.stranded }
   }
 
@@ -134,7 +140,7 @@ export class Store {
       schema: 2 as const, gameVersion: this.version, contentRevision: rev, slot, slotGeneration: stamp.generation, commitNumber: stamp.commit,
       savedAtUtc: at, payload,
     }
-    return seal(lineage ? { ...e, schema: payload.after?.keep.lw ? 4 : 3, lineage } : e)
+    return seal(lineage ? { ...e, schema: schemaOf(payload.after?.keep), lineage } : e)
   } // prettier-ignore
   private next(slot: SlotId): Lineage | null {
     if (!this.after) return null
@@ -153,19 +159,27 @@ export class Store {
   private name = (what: string, slot: SlotId, n = 0) => `${what}${'abc'[slot - 1]!}${n ? 'abc'[n - 1]! : ''}`
   /** Must succeed before the first format 3 write. An earlier original is never replaced. */
   private async keepOriginal(slot: SlotId) {
-    const text = this.originals.get(slot)
-    if (!text) return
-    const key = this.name('original', slot)
-    if (!(await this.backend.getMeta(key))) {
-      await this.backend.setMeta(key, text)
-      if ((await this.backend.getMeta(key)) !== text) throw new Error('The copy of the older save could not be verified.')
+    for (const [what, all] of [['original', this.originals], ['prior', this.priors]] as const) {
+      const text = all.get(slot)
+      if (!text) continue
+      const key = this.name(what, slot)
+      if (!(await this.backend.getMeta(key))) {
+        await this.backend.setMeta(key, text)
+        if ((await this.backend.getMeta(key)) !== text) throw new Error('The copy of the older save could not be verified.')
+      }
+      all.delete(slot)
     }
-    this.originals.delete(slot)
   } // prettier-ignore
   original(slot: SlotId): Promise<string | null> {
     return this.originals.has(slot)
       ? Promise.resolve(this.originals.get(slot)!)
       : this.backend.getMeta(this.name('original', slot)).then((t) => t || null)
+  }
+  /** Exact text of the last save before the Unbound update. */
+  prior(slot: SlotId): Promise<string | null> {
+    return this.priors.has(slot)
+      ? Promise.resolve(this.priors.get(slot)!)
+      : this.backend.getMeta(this.name('prior', slot)).then((t) => t || null)
   }
   /** Three rotating copies. Only a text that was just written and verified gets here. */
   private async rotate(slot: SlotId, text: string) {

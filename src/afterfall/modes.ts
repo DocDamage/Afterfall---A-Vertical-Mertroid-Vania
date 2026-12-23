@@ -561,7 +561,7 @@ export function readCode(text: string): { mode: string; rev: string; seed: numbe
 
 // Practice clones
 
-export interface Drill { kind: 'training' | 'boss' | 'room' | 'world'; id: string; phase?: number; run: string; seed?: number; arms?: [first: string, second: string] } // prettier-ignore
+export interface Drill { kind: 'training' | 'boss' | 'room' | 'world' | 'story'; id: string; phase?: number; run: string; seed?: number; arms?: [first: string, second: string] } // prettier-ignore
 /** A detached copy for training, rematches and portals. The original is never written. */
 export function newDrill(C: Content, main: GameState, o: Drill): GameState {
   const G: GameState = { profile: copy(main.profile), run: null, af: copy(main.af!) }

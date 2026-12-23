@@ -28,10 +28,10 @@ export interface Trace {
 
 /** Content that a recording was made with. A different revision is refused, never approximated. */
 export function contentOf(
-  lib: { plain: Content; full: Content | null; living?: Content | null },
+  lib: { plain: Content; full: Content | null; living?: Content | null; unbound?: Content | null },
   t: Pick<Trace, 'v' | 'rev' | 'state'>,
 ): Content {
-  const C = t.v === 1 ? lib.plain : lib.living?.revision === t.rev ? lib.living : lib.full
+  const C = t.v === 1 ? lib.plain : ([lib.living, lib.unbound].find((c) => c?.revision === t.rev) ?? lib.full)
   if (!C) throw new Error('This recording needs the expansion.')
   if (t.v === 2 && !t.state) throw new Error('This recording has no starting state.')
   if (C.revision !== t.rev) throw new Error('This recording belongs to another game version.')

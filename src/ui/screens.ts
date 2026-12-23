@@ -3,6 +3,8 @@ import { assign, clash, defaults, type Bind, type Context, type Settings } from 
 import { checkPack } from '../content/load.ts'
 import type { Pack, BaseWeapon } from '../content/schema.ts'
 import { baseContent } from '../content/base.ts'
+import { arsenal } from '../unbound/modes.ts'
+import { isRelic } from '../unbound/state.ts'
 import { armory, isExtra } from '../afterfall/state.ts'
 import { EXTRA_ACTIONS, type Control } from '../input/frame.ts'
 import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } from '../meta/commands.ts'
@@ -243,6 +245,7 @@ export class Screens {
       const day = (at: string) => (at ? new Date(at).toLocaleString() : 'Unknown time')
       const snaps = await app.store.snapshots(s).catch(() => [])
       const first = await app.store.original(s).catch(() => null)
+      const prior = await app.store.prior(s).catch(() => null)
       const at = (t: string) => {
         try {
           return String((JSON.parse(t) as { savedAtUtc?: string }).savedAtUtc ?? '')
@@ -252,6 +255,7 @@ export class Screens {
       }
       list = [
         ...snaps.map((x) => ({ text: x.text, at: day(x.at), name: 'Snapshot' })),
+        ...(prior ? [{ text: prior, at: day(at(prior)), name: 'Save from before Unbound' }] : []),
         ...(first ? [{ text: first, at: day(at(first)), name: 'Save from before Afterfall' }] : []),
       ]
       if (app.nav.top?.id === 'copies') app.nav.refresh()
@@ -259,7 +263,7 @@ export class Screens {
     return {
       id: 'copies', first: 'back', back: pop,
       build: () => this.panel(`Copies of slot ${s}`, '', null, [
-        h('p', { class: 'quiet' }, 'The game keeps up to three snapshots, taken at least ten minutes apart, and an exact copy of a save from before Afterfall. Restoring one replaces the slot only after you confirm it.'),
+        h('p', { class: 'quiet' }, 'The game keeps up to three snapshots, taken at least ten minutes apart, and an exact copy of a save from before Afterfall, the Living World and Unbound. Restoring one replaces the slot only after you confirm it.'),
         list === null ? h('p', null, T.loading) : list.length ? this.list(...list.map((x, i) => h('div', { class: 'row' },
           this.btn({ key: `use${i}`, label: x.name, note: x.at }, () => void this.previewImport(s, x.text)),
           this.btn({ key: `save${i}`, label: T.export, cls: 'mini' }, async () => {
@@ -439,12 +443,14 @@ export class Screens {
     let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
     let seed = crypto.getRandomValues(new Uint32Array(1))[0]!
     const k = app.full ? app.G.af : undefined
-    const own = k ? armory(app.G) : (p.weapons as string[])
-    let weapon: string = k?.primary && own.includes(k.primary) ? k.primary : p.weapon
-    let second: string = k?.reserve && own.includes(k.reserve) && k.reserve !== weapon ? k.reserve : ''
+    const ub = k?.ub?.on && app.unbound ? k.ub : null
+    const own = ub ? arsenal(app.G) : k ? armory(app.G) : (p.weapons as string[])
+    let weapon: string = ub?.first && own.includes(ub.first) ? ub.first : k?.primary && own.includes(k.primary) ? k.primary : p.weapon
+    const other = ub?.second || k?.reserve || ''
+    let second: string = own.includes(other) && other !== weapon ? other : ''
     let expanded = !!k
-    const arms = k ? [...WEAPONS, ...own.filter(isExtra)] : WEAPONS
-    const rules = app.full ?? this.C
+    const arms = k ? [...WEAPONS, ...own.filter((w) => isExtra(w) || isRelic(w))] : WEAPONS
+    const rules = (ub ? app.unbound : app.full) ?? this.C
     let equip = p.equip.map((e) => ({ ...e }))
     return {
       id: 'prepare', first: 'start', back: () => nav.pop('prepare'),
@@ -588,6 +594,8 @@ export class Screens {
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
               this.btn({ key: 'map', label: 'Tether map' }, () => nav.push(this.map(() => nav.pop('map')))),
               this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
+              app.free.live ? this.btn({ key: 'codex', label: `Codex${app.free.dot ? ' •' : ''}` }, () => nav.push(app.free.ui.codex(() => nav.pop('codex')))) : null,
+              app.free.canRest() ? this.btn({ key: 'home', label: 'Go home for a while' }, () => void app.free.goHome()) : null,
               this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               this.btn({ key: 'settings', label: T.settings }, () => nav.push(this.settings())),
               app.full && R.af ? app.after.ui.anew() : null,
@@ -755,7 +763,7 @@ export class Screens {
     const before = JSON.parse(JSON.stringify(app.settings)) as Settings
     const s = JSON.parse(JSON.stringify(app.settings)) as Settings
     app.apply(s)
-    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content', ...(app.living ? ['Living World'] : [])]
+    const names = ['Audio', 'Video', 'Access', 'Assist', 'Controls', 'Content', ...(app.living ? ['Living World'] : []), ...(app.unbound ? ['Unbound'] : [])]
     let at = tab
     let ctx: Context = 'game'
     let wait: { a: string; slot: number } | null = null
@@ -896,7 +904,7 @@ export class Screens {
       () => [
         pick('quality', 'Quality', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Warnings and collision edges are identical at every level'),
         pick('fps', 'Frame rate', [[0, 'Display rate'], [60, '60'], [30, '30']]), pick('fullscreen', 'Fullscreen', onOff, 'F11 also switches at any time'),
-        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), slider('hud', 'Display size', 80, 160),
+        pick('scale', 'Resolution', [[0, 'Automatic'], [100, '100%'], [85, '85%'], [70, '70%']], 'Automatic lowers it only while frames arrive late'), pick('crisp', 'Lock character quality', onOff, 'Characters stay at full painted detail at every quality level. Automatic resolution then leaves the picture alone and thins the scenery instead'), slider('hud', 'Display size', 80, 160),
         slider('parallax', 'Background depth'), slider('particles', 'Particles'),
         ...(more ? [pick('timer', 'Speedrun timer', onOff, 'Active time, pauses and splits during a challenge'), pick('ghost', 'Best attempt as a ghost', onOff, 'Only in challenges that you have finished before')] : []),
         pick('locale', 'Text', [['en', 'English'], ['pseudo', 'Test: long text'], ['mirror', 'Test: right to left']], 'The two tests show how translations will fit'),
@@ -931,6 +939,7 @@ export class Screens {
         nav.refresh()
       }, packNote), // prettier-ignore
       () => app.world.book.prefs(s, change),
+      () => app.free.ui.prefs(s, change),
     ]
     return {
       id: 'settings', first: 'master', tab: (d) => go(at + d),
@@ -1153,8 +1162,8 @@ export class Screens {
     const { app } = this
     const s = app.G.run?.af?.s
     if (!s) return []
-    return armory(app.G)
-      .filter(isExtra)
+    return (app.free.live ? arsenal(app.G) : armory(app.G))
+      .filter((w) => isExtra(w) || isRelic(w))
       .map((w) => {
         const on = s.primary === w
         const el = this.btn(

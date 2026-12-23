@@ -22,7 +22,7 @@ export const SIGNS = ['○', '△', '◇', '✦', '☽', '⊕', '✧', 'Ω', '�
 /** Techniques taught by the mural of each chapter. */
 export const TEACHES: readonly number[][] = [[0, 8], [12, 15], [6, 4], [13, 11], [9, 5], [1, 7], [2], [10, 3], [14], [], []]
 /** Modes whose rules may include this layer. Seeded competition keeps the earlier rules. */
-export const OPEN = ['plus', 'hardcore', 'expedition', 'nightmare', 'letters', 'survival', 'flight', 'forge', 'flawless', 'eclipse', 'practice']
+export const OPEN = ['plus', 'hardcore', 'expedition', 'nightmare', 'letters', 'survival', 'flight', 'forge', 'flawless', 'eclipse', 'post', 'practice']
 
 export const kindOf = (id: number) => `ub${id}`
 export const speciesOf = (kind: string) => (kind.startsWith('ub') ? Number(kind.slice(2)) : -1)

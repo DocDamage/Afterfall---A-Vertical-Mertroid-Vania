@@ -1,0 +1,97 @@
+/* Pages and display of the Unbound layer. They reuse the colours, borders and type of the earlier pages. */
+.card.arms {
+  gap: 2px;
+  align-content: start;
+}
+.icon {
+  width: 132px;
+  height: 132px;
+  flex: none;
+}
+.tech {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) auto;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 7px 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: calc(21px * var(--t));
+}
+.tech b {
+  font-weight: 600;
+}
+.gift .viewer {
+  max-height: 260px;
+}
+.verse {
+  font: italic calc(31px * var(--t)) / 1.4 var(--serif);
+  color: var(--brass);
+}
+.sign {
+  font: calc(56px * var(--t)) / 1 var(--serif);
+}
+
+.extra .free {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.extra .free > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: -10px;
+  padding: 1px 10px 3px;
+  border-radius: 6px;
+  background: rgb(6 13 20 / 0.58);
+}
+.extra .free .bar {
+  position: relative;
+  width: 132px;
+  height: 10px;
+  border: 2px solid var(--quiet);
+  border-radius: 6px;
+  background: rgb(6 13 20 / 0.6);
+}
+.extra .free .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: #8fd0ff;
+}
+/* The mark on the bar is the cost of the chosen technique. */
+.extra .free .bar b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--paper);
+}
+.extra .free .low .bar i {
+  background: #ff7866;
+}
+.extra .free .run {
+  color: var(--brass);
+}
+.bossbar .parts {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 24px;
+  display: flex;
+  gap: 8px;
+}
+.bossbar .parts i {
+  width: 14px;
+  height: 14px;
+  rotate: 45deg;
+  border: 2px solid var(--brass);
+  background: var(--brass);
+}
+.bossbar .parts i.gone {
+  background: none;
+  opacity: 0.6;
+}
+body.contrast .tech {
+  border-color: #fff;
+}

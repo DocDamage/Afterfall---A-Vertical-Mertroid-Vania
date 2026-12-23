@@ -14,6 +14,8 @@ import type { AfCommand } from '../afterfall/commands.ts'
 import { forecast } from '../afterfall/events.ts'
 import { floorDoor } from '../afterfall/floors.ts'
 import { cast } from '../afterfall/release.ts'
+import { isMode } from '../unbound/list.ts'
+import { letterOfTheDay, newUnbound, storyDrill, reportUnbound } from '../unbound/modes.ts'
 import { claimDaily, modeLock, newAttempt, newDrill, reportBack, STYLE_GOAL, type Drill } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
 import { BRANCH, MODE, WORLD } from '../afterfall/state.ts'
@@ -137,12 +139,14 @@ export class After {
   get open(): string[] {
     return Object.keys(this.app.sides).filter((m) => this.app.sides[m]!.run)
   }
-  async startMode(mode: string, o: { seed?: number; marathon?: boolean; weapon?: string } = {}) {
+  async startMode(mode: string, o: { seed?: number; marathon?: boolean; weapon?: string; boss?: number; again?: boolean } = {}) {
     const { app } = this
     if (app.where === 'drill') return
     app.payload()
     const main = app.main
-    const why = modeLock(main, mode)
+    const own = isMode(mode)
+    const why = own ? '' : modeLock(main, mode)
+    if (own && !app.unbound) return
     if (why) return app.hud.toast(why)
     if (main.run?.ask) applyCommand(main, { type: 'close' }, app.C)
     const s = app.settings
@@ -151,12 +155,12 @@ export class After {
     const day = new Date().toISOString().slice(0, 10)
     const k = main.af!
     const official = mode === 'daily' && !k.daily.some((d) => d.day === day)
-    const C = app.rules(mode)
+    const C = own ? app.unbound! : app.rules(mode)
     // A second story copy is continued, so it must hold the present ledger before the new descent reads it.
     if (app.sides[mode]) this.join(app.sides[mode], mode)
-    const g = newAttempt(C, main, {
-      mode, id, seed, day, official, marathon: !!o.marathon, rate: s.rate, assist: assisted(s), noAim: !s.autoAim, ...(o.weapon ? { weapon: o.weapon } : {}),
-    }, app.sides[mode]) // prettier-ignore
+    const setup = { mode, id, seed, day, official, marathon: !!o.marathon, rate: s.rate, assist: assisted(s), noAim: !s.autoAim, ...(o.weapon ? { weapon: o.weapon } : {}) } // prettier-ignore
+    const more = { ...(o.boss === undefined ? {} : { boss: o.boss }), again: !!o.again }
+    const g = mode === 'post' ? letterOfTheDay(C, setup) : own ? newUnbound(C, main, { ...setup, ...more }) : newAttempt(C, main, setup, app.sides[mode])
     if (typeof g === 'string') return app.hud.toast(g)
     // The day is used up before the first controllable tick.
     if (official) claimDaily(k, day, g.run!.af!.ch!.picked)
@@ -172,6 +176,8 @@ export class After {
   private join(g: GameState, mode: string) {
     const lw = this.app.main.af?.lw
     if (lw && g.af && OPEN_MODES.includes(mode)) g.af.lw = lw
+    const ub = this.app.main.af?.ub
+    if (ub && g.af && this.app.shared(mode)) g.af.ub = ub
   }
   async resumeMode(mode: string) {
     const { app } = this
@@ -238,11 +244,13 @@ export class After {
     const ch = a.ch!
     // An Expedition is about the letters. Nadir alone does not complete it.
     if (!ch.over) ch.over = R.over !== 'won' ? 'lost' : ch.mode === 'expedition' && G.af!.p.letters.length < 9 ? 'left' : 'won'
-    const key = mode === 'rush' && ch.marathon ? 'rush.marathon' : mode
+    const key = mode === 'rush' && ch.marathon ? 'rush.marathon' : mode === 'forge' || mode === 'flawless' ? `${mode}.${ch.rules[0]}` : mode
     const slot = ch.assisted || a.rules.assisted ? `${key}.assisted` : key
     const k = app.main.af!
     const old = copy(k.best[slot] ?? null)
-    reportBack(app.main, G)
+    const own = isMode(mode)
+    if (own) reportUnbound(app.main, G)
+    else reportBack(app.main, G)
     const now = k.best[slot]
     const best = !!now && (now.score !== old?.score || now.ticks !== old?.ticks) && now.ticks + now.score > 0
     if (best) k.splits[slot] = ch.split.slice()
@@ -278,10 +286,12 @@ export class After {
     } else if (app.where !== 'drill') this.home = null
     const run = `drill-${Date.now().toString(36)}`
     const base = app.where === 'drill' ? app.main : from
-    const g = newDrill(app.full!, base, { ...o, run })
+    // Practice follows the rules of the save, so every technique that can be used can also be tried.
+    const C = app.rules('drill')
+    const g = o.kind === 'story' ? storyDrill(C, base, Number(o.id), run) : newDrill(C, base, { ...o, run })
     app.where = 'drill'
     app.apart = g
-    applyCommand(g, this.rules(app.settings), app.full!)
+    applyCommand(g, this.rules(app.settings), C)
     this.lastDrill = o
     app.record()
     app.nav.reset()

@@ -5,6 +5,8 @@ import { BOSS, BRANCH, FORMS, MODE, WORLD } from '../afterfall/state.ts'
 import type { Content } from '../content/load.ts'
 import type { Action } from '../input/frame.ts'
 import type { GameState } from '../sim/types.ts'
+import { bosses, costs, travel } from '../unbound/kit/content.mjs'
+import { maxStrength, powerCost } from '../unbound/state.ts'
 import { h } from './dom.ts'
 import { tr } from './locale.ts'
 
@@ -45,6 +47,7 @@ export class Extra {
   private readonly say: (t: string) => void
   private e = {
     arms: h('div', { class: 'arms' }),
+    free: h('div', { class: 'free', hidden: true }, h('div', { class: 'go' }, h('span', { class: 'lab' }), h('span', { class: 'bar' }, h('i'), h('b'))), h('div', { class: 'cast' }), h('div', { class: 'run' })),
     form: h('div', { class: 'form' }, h('span', { class: 'lab' }), h('span', { class: 'bar' }, h('i')), h('small', { class: 'num' })),
     task: h('div', { class: 'task' }),
     law: h('div', { class: 'law' }),
@@ -59,7 +62,7 @@ export class Extra {
     this.glyph = glyph
     this.say = say
     const e = this.e
-    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.form, e.law, e.task), e.style, e.trick, e.clock) // prettier-ignore
+    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.free, e.form, e.law, e.task), e.style, e.trick, e.clock) // prettier-ignore
   }
   /** The practice route that is being learned: its steps, the next one, and how to ask for it. */
   private route(C: Content, g: NonNullable<Beside['guide']>): Node[] {
@@ -82,6 +85,43 @@ export class Extra {
     this.was = {}
     this.e.trick.textContent = ''
   }
+  /** Traversal technique with its strength, guardian power, and what the present string is worth. */
+  private free(G: GameState, device: string) {
+    const R = G.run!
+    const a = R.af!.ub
+    const k = G.af!.ub
+    const e = this.e.free
+    this.set('free', !!a && !!k, () => (e.hidden = !a || !k))
+    if (!a || !k) return
+    const all = !!R.af!.ch?.practice
+    const has = all || k.moves.includes(k.move)
+    this.set('freeGo', `${has ? k.move : -1}${a.cd > 0}${device}`, () => {
+      ;(e.children[0] as HTMLElement).hidden = !has
+      if (has) e.querySelector('.lab')!.replaceChildren(this.glyph('travel'), ` ${travel[k.move]}`)
+    })
+    const top = maxStrength(k)
+    this.set('freeBar', `${Math.round((a.st / top) * 100)}|${costs[k.move]}`, () => {
+      const [i, b] = e.querySelectorAll<HTMLElement>('.go .bar > *')
+      i!.style.width = `${(100 * a.st) / top}%`
+      b!.style.insetInlineStart = `${(100 * costs[k.move]!) / top}%`
+      e.children[0]!.classList.toggle('low', a.st < costs[k.move]!)
+    })
+    const power = k.cast >= 0 && (all || k.power.includes(k.cast)) ? k.cast : -1
+    const poor = R.soul < powerCost(k)
+    this.set('freeCast', `${power}${poor}${device}`, () => {
+      const c = e.children[1] as HTMLElement
+      c.hidden = power < 0
+      c.classList.toggle('dim', poor)
+      if (power >= 0) c.replaceChildren(this.glyph('power'), ` ${bosses[power]!.spell}`)
+    })
+    const n = a.link > 0 ? a.n : 0
+    const boost = Math.ceil(a.boost / 120)
+    this.set('freeRun', `${n}|${boost}`, () => {
+      const c = e.children[2] as HTMLElement
+      c.hidden = n < 3 && !boost
+      c.textContent = [n >= 3 ? `String ${n}` : '', boost ? `Overdrive ${boost}` : ''].filter(Boolean).join(' · ')
+    })
+  } // prettier-ignore
   private trickAt = 0
   trick(text: string) {
     const e = this.e.trick
@@ -120,17 +160,19 @@ export class Extra {
       ) // prettier-ignore
     })
 
+    this.free(G, device)
+
     // Form
     const id = q.active || k.form
     const on = !!q.active
-    const has = !!id && FORMS.includes(id as never) && (on || k.p.forms.includes(id as never))
+    const has = !!id && (FORMS.includes(id as never) || id === 'unbound') && (on || k.p.forms.includes(id as never) || id === 'unbound')
     const wait = !on && R.act < q.readyAt
     const part = on ? (q.until - R.act) / 720 : q.charge / 100
     const pct = has ? Math.round(Math.max(0, Math.min(1, part)) * 100) : -1
     this.set('form', `${id}${on}${has}${wait}${pct >= 100}${device}`, () => {
       e.form.hidden = !has
       if (!has) return
-      const name = D.forms.find((f) => f.id === id)!.name
+      const name = D.forms.find((f) => f.id === id)?.name ?? 'Unbound'
       const ready = !on && !wait && pct >= 100
       e.form.className = `form ${on ? 'on' : ready ? 'ready' : ''}`
       e.form.children[0]!.replaceChildren(...(ready ? [this.glyph('transform'), ' '] : []), name)

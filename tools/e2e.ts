@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { digest } from '../src/content/hash.ts'
 import { fullContent } from '../src/afterfall/registry.ts'
 import { livingContent } from '../src/living/registry.ts'
+import { unboundContent } from '../src/unbound/registry.ts'
 import { contentOf, openTrace, play, type Trace } from '../src/input/trace.ts'
 import { geoFor } from '../src/sim/kit.ts'
 import type { GameState } from '../src/sim/types.ts'
@@ -90,7 +91,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     // The session recording reproduces the exact state outside the browser.
     await t.pause()
     const rec = await t.ev<{ tr: Trace; d: GameState }>(`({tr: app.trace(), d: app.G})`)
-    const again = play(contentOf({ plain: C, full: fullContent(), living: livingContent() }, rec.tr), rec.tr)
+    const again = play(contentOf({ plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent() }, rec.tr), rec.tr)
     t.same(digest(again.run), digest(rec.d.run), 'the session recording replays to the same descent')
     t.ok(rec.tr.ticks > 100, `the recording holds ${rec.tr.ticks} ticks`)
     // Suspend, restart and continue.

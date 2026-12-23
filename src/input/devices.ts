@@ -25,6 +25,8 @@ export class Sampler {
   binds: Table<Control>
   private keys = new Set<string>()
   private pads = new Set<string>()
+  /** Controls that finished a chord. They stay part of it until they are let go, whatever happens to the first half. */
+  private taken = new Set<string>()
   /** Actions pressed since the last tick, kept until a frame reports them. */
   private latch = 0
   private prior = 0
@@ -102,6 +104,10 @@ export class Sampler {
     }
     return down
   }
+  /** True for a control that opens chords of other actions. */
+  leads(code: string): boolean {
+    return CONTROLS.some((a) => this.binds[a].some((b) => b.includes('+') && b.split('+').slice(0, -1).includes(code)))
+  }
   /** True while one physical control is down. */
   isDown(code: string): boolean {
     return this.on(code)
@@ -123,8 +129,10 @@ export class Sampler {
         m |= maskOf(a)
         eaten.add(b.slice(b.lastIndexOf('+') + 1))
       }
+    for (const c of this.taken) if (!this.on(c)) this.taken.delete(c)
+    for (const c of eaten) this.taken.add(c)
     for (const a of CONTROLS)
-      if (this.binds[a].some((b) => b && !b.includes('+') && !eaten.has(b) && this.on(b))) m |= maskOf(a)
+      if (this.binds[a].some((b) => b && !b.includes('+') && !this.taken.has(b) && this.on(b))) m |= maskOf(a)
     if (this.ax < -0.45) m |= BIT.left
     if (this.ax > 0.45) m |= BIT.right
     if (this.ay > 0.45) m |= BIT.up
@@ -185,6 +193,7 @@ export class Sampler {
   clear() {
     this.keys.clear()
     this.pads.clear()
+    this.taken.clear()
     this.ax = this.ay = 0
     this.stale = 0
     this.latch = 0

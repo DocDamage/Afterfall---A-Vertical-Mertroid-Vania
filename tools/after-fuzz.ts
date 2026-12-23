@@ -5,6 +5,7 @@
  */
 import { fullContent } from '../src/afterfall/registry.ts'
 import { livingContent } from '../src/living/registry.ts'
+import { unboundContent } from '../src/unbound/registry.ts'
 import { D } from '../src/afterfall/kit/rules.ts'
 import { newAttempt, newDrill } from '../src/afterfall/modes.ts'
 import { newKeep } from '../src/afterfall/state.ts'
@@ -188,7 +189,7 @@ async function files() {
       : { profile: G.profile, settings: defaults(), run: R, after: { keep: G.af!, slots: {} } }
     const text = await seal({ ...base, payload })
     const t0 = performance.now()
-    const r = await open(text, { plain, full: C, living: livingContent() }, 1)
+    const r = await open(text, { plain, full: C, living: livingContent(), unbound: unboundContent() }, 1)
     worst = Math.max(worst, performance.now() - t0)
     const got = r.ok ? (side ? r.env.payload.after!.slots[mode] : { profile: r.env.payload.profile, run: r.env.payload.run, af: r.env.payload.after!.keep }) : null // prettier-ignore
     const lost = got ? where(JSON.parse(JSON.stringify(G)), JSON.parse(JSON.stringify(got)), '') : ['']

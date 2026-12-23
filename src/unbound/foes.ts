@@ -389,7 +389,7 @@ export function stepCreature(S: S, f: Foe, list: Contact[]) {
         break
       }
       const rest = Math.round((s.rank ? e.period * 0.45 : e.period * 0.6) / quick)
-      const near = dx < (LONG.has(way) ? 10 : w / 2 + 3.4) && Math.abs(ty - f.y) < (far || s.fly ? 9 : 3.2)
+      const near = dx < (far ? 14 : LONG.has(way) ? 10 : w / 2 + 3.4) && Math.abs(ty - f.y) < (far || s.fly ? 9 : 3.2)
       if (!passive && view && f.seen >= rest && (near || (f.seen > rest * 3 && arena))) {
         f.mode = 'tell'
         f.t = 0

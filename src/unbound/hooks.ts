@@ -98,9 +98,9 @@ export const unbound: Hooks = {
           return
         }
         boss()
-        stepGuardian(S)
       },
     )
+    if (!(a.slow > 0 && R.act % 2 === 0)) stepGuardian(S)
   },
   shots(S, list, step) {
     const w = on(S)
