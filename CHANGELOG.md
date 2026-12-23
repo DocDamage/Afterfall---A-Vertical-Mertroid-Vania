@@ -22,7 +22,7 @@ The Unbound Update. It is on for new expanded campaigns and can be switched off.
 - Scarves and blades that the supplied cutting lines had clipped are whole again
 - Fixed: a stutter when the first rubble of a session fell
 - The finished build no longer carries files of the replaced figures
-- Saves move to format 5 when Unbound is on. The save from before is kept and can be opened again
+- Saves move to format 5 the next time they are written. The save from before is kept and can be opened again
 
 ## 1.2.0
 

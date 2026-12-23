@@ -27,7 +27,7 @@
 ## Saves
 - Desktop saves are in the app data folder of `com.verticalvania.game`, under `saves`. Each slot has verified backups. Uninstalling keeps them unless you tick the box that deletes app data.
 - Browser saves belong to that browser and address. Move them with **Save slots → Export** and **Import**.
-- Saves of 1.1.0 and 1.2.0 open unchanged. They move to the new format once Unbound is on. The save from before is kept beside it and can be opened again under **Older copies**. The earlier version refuses the new format as newer and leaves it alone.
+- Saves of 1.1.0 and 1.2.0 open unchanged. They move to the new format with their next save. The save from before is kept beside it and can be opened again under **Older copies**. The earlier version refuses the new format as newer and leaves it alone.
 - Saves from 1.0.0 are converted when they are opened. Everything in them stays, and the untouched original is kept beside the new save. A descent that was under way first finishes under its old rules.
 - **Going back to 1.0.0**: version 1.0.0 refuses the new format and leaves it alone. Open **Save slots → Older copies** and press **Export** beside "Save from before Afterfall", then import that file in 1.0.0. Progress made since the upgrade is not in it.
 - Files from the first save format are converted as before.

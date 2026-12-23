@@ -219,7 +219,14 @@ try {
   await t.ev(`app.commit()`)
   await t.until(`!app.busy`, 'the first save of the expansion')
   const grown = await unseal(disk(), LIB, 1)
-  t.ok(grown.ok && grown.env.schema === 3 && grown.env.payload.after, 'the save has the new format')
+  const keepNow = grown.ok ? grown.env.payload.after?.keep : undefined
+  t.ok(grown.ok && grown.env.schema === 5 && keepNow?.lw && keepNow.ub, 'the save has the format of this version')
+  const before1 = JSON.parse(old) as { payload: { profile: GameState['profile']; run: GameState['run'] } }
+  t.ok(grown.ok && grown.env.payload.run?.id === before1.payload.run?.id, 'the unfinished descent is the same one')
+  t.ok(
+    grown.ok && grown.env.payload.profile.bestDepth === before1.payload.profile.bestDepth,
+    'the deepest descent is the same',
+  )
   t.ok((await t.ev<string>(`app.store.original(1)`)) === old, 'the original file is kept, byte for byte')
   // Rooms of the expansion with their packed music, on the way down and on the way up.
   const seen = media.ok
