@@ -1,5 +1,5 @@
 import { frameIndex, type MotionClip } from './animation.js'
-import { pack, type Order, type Packed, type Strip, type Trim } from './atlas-pack.ts'
+import { figure, pack, type Order, type Packed, type Strip, type Trim } from './atlas-pack.ts'
 import { freeTex, makeTex, type Batch, type Look, type Tex } from './batch.ts'
 
 /** A set of clips of one supplied rig that is loaded and dropped together. */
@@ -25,8 +25,10 @@ export class Atlases {
   private worker: Worker | null = null
   private waits = new Map<number, (r: { p?: Packed; why?: string }) => void>()
   private n = 0
-  mips = false
-  constructor(base: string, fresh: () => Tex[]) {
+  private readonly high: () => boolean
+  constructor(base: string, fresh: () => Tex[], high: () => boolean) {
+    this.high = high
+
     // The worker resolves paths against its own file, so it needs the full address.
     this.base = new URL(base, location.href).href
     this.fresh = fresh
@@ -67,15 +69,17 @@ export class Atlases {
     }
     const p: Pack = { key: a.key, rig: a.rig, tex: null, clips: had?.clips ?? {}, cell: had?.cell ?? 1, ppu: had?.ppu ?? 1, bytes: 0, used: performance.now(), error: '', ask: a } // prettier-ignore
     this.all.set(a.key, p)
-    void this.run({ base: this.base, rig: a.rig, clips: a.clips, scale: a.scale }).then(
+    // Figures are drawn at about a third of their size. Without smaller copies their fine lines would shimmer.
+    const mips = figure(a.rig) || this.high()
+    void this.run({ base: this.base, rig: a.rig, clips: a.clips, scale: a.scale, mips }).then(
       (r) => {
         if (this.all.get(a.key) !== p) return r.bitmap.close()
         const { width, height } = r.bitmap
-        p.tex = makeTex(r.bitmap, this.mips)
+        p.tex = makeTex(r.bitmap, mips)
         p.clips = r.clips
         p.cell = r.cell
         p.ppu = r.ppu
-        p.bytes = width * height * 4 * (this.mips ? 1.333 : 1)
+        p.bytes = width * height * 4 * (mips ? 1.333 : 1)
         this.fresh().push(p.tex)
         if (had?.tex) this.drop(had)
       },
@@ -153,7 +157,9 @@ export function sprite(b: Batch, p: Pack | null, clip: string, q: Time, x: numbe
     const k = Math.cos(o.rot)
     ;[dx, dy] = [dx * k - dy * s, dx * s + dy * k]
   }
-  b.quad(p.tex, f.at[0], f.at[1], f.at[2], f.at[3], x + dx, y + dy, f.off[2] * size, f.off[3] * size, {
+  const m = f.rim ?? 0
+  const [w, h] = [f.at[2] + 2 * m, f.at[3] + 2 * m]
+  b.quad(p.tex, f.at[0] - m, f.at[1] - m, w, h, x + dx, y + dy, (f.off[2] * size * w) / f.at[2], (f.off[3] * size * h) / f.at[3], {
     ...o, flipX: face < 0, flipY: g < 0,
   })
   return f

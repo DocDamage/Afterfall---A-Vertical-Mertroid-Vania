@@ -158,7 +158,11 @@ export class AfterView {
     this.v = v
     this.quiet = new LivingView(v, this)
     this.free = new FreeView(v, this)
-    this.packs = new Atlases(v.assets.base, () => v.assets.fresh)
+    this.packs = new Atlases(
+      v.assets.base,
+      () => v.assets.fresh,
+      () => v.assets.quality === 'high',
+    )
   }
   async start() {
     const root = `${this.v.assets.base}afterfall/`
@@ -170,7 +174,6 @@ export class AfterView {
   }
   reset() {
     this.packs.reset()
-    this.packs.mips = this.v.assets.quality === 'high'
     for (const t of this.words.values()) freeTex(t)
     this.words.clear()
     this.wood.clear()

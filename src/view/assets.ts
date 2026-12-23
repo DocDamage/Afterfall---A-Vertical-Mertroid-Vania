@@ -142,7 +142,8 @@ export class Assets {
           }
         }
         if (this.tex.get(path) !== me) return bmp.close()
-        const mips = this.quality === 'high' && !path.includes('/sky')
+        // Figures keep smaller copies at every quality, so fine lines stay calm in motion.
+        const mips = path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky'))
         me.tex = makeTex(bmp, mips, full)
         me.bytes = bmp.width * bmp.height * 4 * (mips ? 1.333 : 1)
         this.fresh.push(me.tex)

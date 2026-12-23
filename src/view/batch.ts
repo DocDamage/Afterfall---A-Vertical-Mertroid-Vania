@@ -13,10 +13,10 @@ varying vec2 vUv; varying vec4 vTint; varying vec4 vMode;
 void main(){ vUv = geo.zw; vTint = tint; vMode = mode; gl_Position = projectionMatrix * viewMatrix * vec4(geo.xy, 0.0, 1.0); }`
 // Textures are premultiplied on upload. mode = additive, flash, desaturate, cloth colours.
 const FRAG = `
-uniform sampler2D map; varying vec2 vUv; varying vec4 vTint; varying vec4 vMode;
+uniform sampler2D map; uniform float sharp; varying vec2 vUv; varying vec4 vTint; varying vec4 vMode;
 ${DYE}
 void main(){
-  vec4 t = texture2D(map, vUv);
+  vec4 t = texture2D(map, vUv, sharp);
   if (vMode.w > 0.0 && t.a > 0.01) t.rgb = dye(t.rgb / t.a, floor(vMode.w * 255.0 + 0.5), vUv) * t.a;
   float g = dot(t.rgb, vec3(0.299, 0.587, 0.114));
   vec3 c = mix(t.rgb, vec3(g), vMode.z) * vTint.rgb;
@@ -25,6 +25,8 @@ void main(){
   gl_FragColor = vec4(c, a * (1.0 - vMode.x));
 }`
 
+/** Picks a slightly larger copy than the graphics chip would. Measured with tools/fidelity.ts. */
+const SHARP = -0.6
 export function makeTex(
   source: TexImageSource & { width: number; height: number },
   mips: boolean,
@@ -39,14 +41,14 @@ export function makeTex(
   map.generateMipmaps = mips
   map.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter
   map.needsUpdate = true
-  return texOf(map, size?.[0] ?? source.width, size?.[1] ?? source.height)
+  return texOf(map, size?.[0] ?? source.width, size?.[1] ?? source.height, mips ? SHARP : 0)
 }
 /** Lets the batch draw any texture, for example a picture that was rendered a moment ago. */
-export function texOf(map: THREE.Texture, w: number, h: number): Tex {
+export function texOf(map: THREE.Texture, w: number, h: number, sharp = 0): Tex {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { map: { value: map } },
+    uniforms: { map: { value: map }, sharp: { value: sharp } },
     transparent: true,
     depthTest: false,
     depthWrite: false,

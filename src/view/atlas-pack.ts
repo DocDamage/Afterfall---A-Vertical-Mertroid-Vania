@@ -1,8 +1,8 @@
 /* Painted cast */
 import { fetchTwice } from './fetch.ts'
-export interface Order { base: string; rig: string; clips: string[]; scale: number } // prettier-ignore
+export interface Order { base: string; rig: string; clips: string[]; scale: number; /** Leaves room around every drawing, so smaller copies of the picture never mix neighbours. */ mips?: boolean } // prettier-ignore
 /** One trimmed drawing. `at` is its place in the packed picture, `off` its place in the original cell from 0 to 1. */
-export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]>; /** World size of the full cell, for sets whose drawings were fitted one by one. */ size?: number } // prettier-ignore
+export interface Trim { at: [number, number, number, number]; off: [number, number, number, number]; pivot: [number, number]; sockets: Record<string, [number, number]>; /** World size of the full cell, for sets whose drawings were fitted one by one. */ size?: number; /** Empty packed pixels around the drawing that are drawn with it, for a soft edge. */ rim?: number } // prettier-ignore
 export interface Strip { frames: Trim[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] } // prettier-ignore
 export interface Packed { bitmap: ImageBitmap; clips: Record<string, Strip>; cell: number; ppu: number } // prettier-ignore
 
@@ -16,6 +16,11 @@ interface Rig {
   clips: Record<string, { frames: string[]; fps: number; loop: boolean; phases?: number[]; ticks?: number[] }>
 } // prettier-ignore
 const EMPTY = 6
+/** Empty border that is drawn with a figure, and the space between two borders. */
+const RIM = 2
+const GAP = 6
+/** Rigs that hold effects and things. All others are people, creatures and guardians. */
+export const figure = (rig: string) => !/^(objects|signals|wonder|ub:(fx\d+|home|relic|arsenal|mantles))$/.test(rig)
 /** Folder of a supplied rig below the media folder. */
 export const folder = (rig: string) =>
   rig === 'wonder'
@@ -63,22 +68,23 @@ export async function pack(o: Order, load: (url: string) => Promise<Response> = 
       return { n, b, w: Math.max(1, Math.ceil(b[2] * k)), h: Math.max(1, Math.ceil(b[3] * k)), x: 0, y: 0 }
     })
     .sort((a, b) => b.h - a.h || (a.n < b.n ? -1 : 1))
-  const area = items.reduce((s, i) => s + (i.w + 2) * (i.h + 2), 0)
-  const widest = Math.max(...items.map((i) => i.w + 2))
+  const m = o.mips ? RIM * 2 + GAP : 2
+  const area = items.reduce((s, i) => s + (i.w + m) * (i.h + m), 0)
+  const widest = Math.max(...items.map((i) => i.w + m))
   const width = Math.min(4096, Math.max(widest, Math.ceil(Math.sqrt(area * 1.12) / 64) * 64))
   let x = 0
   let y = 0
   let row = 0
   for (const i of items) {
-    if (x + i.w + 2 > width) {
+    if (x + i.w + m > width) {
       x = 0
       y += row
       row = 0
     }
-    i.x = x + 1
-    i.y = y + 1
-    x += i.w + 2
-    row = Math.max(row, i.h + 2)
+    i.x = x + m / 2
+    i.y = y + m / 2
+    x += i.w + m
+    row = Math.max(row, i.h + m)
   }
   const out = new OffscreenCanvas(width, y + row)
   const g = out.getContext('2d')!
@@ -93,6 +99,7 @@ export async function pack(o: Order, load: (url: string) => Promise<Response> = 
       pivot: f.pivot,
       sockets: f.sockets ?? {},
       ...(f.size ? { size: f.size } : {}),
+      ...(o.mips ? { rim: RIM } : {}),
     })
   }
   if (rig.clean) {
