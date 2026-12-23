@@ -439,7 +439,7 @@ export function transitions(S: S) {
 /** Rest-room exit: closes the way back and starts the next route at its entry. */
 export function leaveRest(S: S) {
   const { R } = S
-  enterRoom(S, R.ord + 1, true)
+  enterRoom(S, S.C.x?.onward?.(S) ?? R.ord + 1, true)
 }
 
 export function camera(S: S) {

@@ -9,9 +9,11 @@ import { digest } from '../src/content/hash.ts'
 import { fullContent } from '../src/afterfall/registry.ts'
 import { livingContent } from '../src/living/registry.ts'
 import { unboundContent } from '../src/unbound/registry.ts'
+import { abyssContent } from '../src/abyss/registry.ts'
 import { contentOf, openTrace, play, type Trace } from '../src/input/trace.ts'
 import { geoFor } from '../src/sim/kit.ts'
 import type { GameState } from '../src/sim/types.ts'
+import { ABYSS } from './e2e.abyss.ts'
 import { AFTER } from './e2e.after.ts'
 import { LIVING } from './e2e.living.ts'
 import { UNBOUND } from './e2e.unbound.ts'
@@ -27,6 +29,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
   ...AFTER,
   ...LIVING,
   ...UNBOUND,
+  ...ABYSS,
   /** Fresh slot, opening, movement, pause pages, remapping, focus loss, suspend, reload and resume. */
   async first(t) {
     await t.open()
@@ -94,7 +97,10 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.pause()
     const rec = await t.ev<{ tr: Trace; d: GameState }>(`({tr: app.trace(), d: app.G})`)
     const again = play(
-      contentOf({ plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent() }, rec.tr),
+      contentOf(
+        { plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent(), abyss: abyssContent() },
+        rec.tr,
+      ),
       rec.tr,
     )
     t.same(digest(again.run), digest(rec.d.run), 'the session recording replays to the same descent')
@@ -184,7 +190,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.shot('prepare')
     await t.press('start')
     await t.until(`app.phase === 'playing' && app.G.run.tick > 5`, 'a new descent', 30000)
-    t.ok((await t.ev(`app.G.run.ord`)) === 1, 'the descent starts at the Limbo tether')
+    t.ok(await t.ev(`app.G.run.startOrd === 1 && app.G.run.ord === 100000`), 'the descent starts at the Limbo tether')
   },
 
   /** Limbo from its tether to the next circle, with every Sanctuary counter used by keyboard. */
@@ -711,6 +717,8 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.page.evaluate(() => {
       const app = (window as any).app
       app.G.profile.tethers = ['surface', 'lust']
+      // On the older route the room of the pack is the first one. In the shaft it lies behind a chapel.
+      app.G.af.ab.on = false
     })
     await t.ev(`app.begin({ mode: 'campaign', start: 6 })`)
     await t.until(`app.phase === 'playing' && !app.nav.open && !app.busy`, 'the descent', 30000)

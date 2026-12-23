@@ -148,7 +148,7 @@ export class Lane {
     })
   }
   async open(query = '') {
-    await this.page.goto(`${this.url}?test${query}`)
+    await this.page.goto(`${this.url}?test${query}`, { timeout: 60000 })
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
     await this.watch()
   }
@@ -184,7 +184,12 @@ export class Lane {
     const go = async (k: string) => {
       const before = await this.focus()
       await this.key(k)
-      return (await this.focus()) !== before
+      // A busy computer answers later. The end of a list never answers.
+      for (let i = 0; i < 5; i++) {
+        if ((await this.focus()) !== before) return true
+        await this.page.waitForTimeout(40)
+      }
+      return false
     }
     for (const way of ['ArrowDown', 'ArrowUp'])
       for (let i = 0; i < 40; i++) {

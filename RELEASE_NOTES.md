@@ -1,6 +1,6 @@
-# Vertical Vania 1.3.0 release notes
+# Vertical Vania 1.4.0 release notes
 
-This version brings Unbound and, for everyone who comes from 1.1.0, the Living World, which never had a package of its own. The Windows installer is made and tested. macOS and Linux packages are not made.
+This version brings the Abyss. The web build and the Windows installer are made and tested. macOS and Linux packages are not made.
 
 ## Before you install
 - The Windows package is **not signed**. Windows may show a warning from SmartScreen. Compare the file with `SHA256SUMS` before you run it.
@@ -24,10 +24,20 @@ This version brings Unbound and, for everyone who comes from 1.1.0, the Living W
 - Creatures from the annexes come into the circles once their letter is home.
 - **Lock character quality** is on from the start. On a slow computer the scenery gets softer first, never the figures.
 
+## Abyss
+- New expanded campaigns fall through one shaft of 30,000 m. The switch **The long shaft** under Settings → Unbound brings the older rooms back for the next descent.
+- A descent that was under way first finishes on its old route.
+- Every circle has seals. Break one and the next descent can begin below it.
+- The first chapel of each circle leads to its old rooms with their bell, cache, broker and vault, and back.
+- Crossing planes and turning valves uses 1, 2 and 3, or LB with the D-pad. All three can be changed. Assignments you made before stay. If one of these keys was already in use, the new action starts without a key.
+- Challenge modes, Quantum and practice are unchanged.
+- An Echo that lies in the shaft moves to the first room of its circle when the shaft is switched off.
+- The pictures are cruel: blood, flesh and bone. **Reduced motion** calms the shaft. **High contrast** draws a thicker line on every ledge and a darker ground behind the courier and the foes.
+
 ## Saves
 - Desktop saves are in the app data folder of `com.verticalvania.game`, under `saves`. Each slot has verified backups. Uninstalling keeps them unless you tick the box that deletes app data.
 - Browser saves belong to that browser and address. Move them with **Save slots → Export** and **Import**.
-- Saves of 1.1.0 and 1.2.0 open unchanged. They move to the new format with their next save. The save from before is kept beside it and can be opened again under **Older copies**. The earlier version refuses the new format as newer and leaves it alone.
+- Saves of 1.1.0, 1.2.0 and 1.3.0 open unchanged. They move to the new format with their next save. The save from before is kept beside it and can be opened again under **Older copies**. The earlier version refuses the new format as newer and leaves it alone.
 - Saves from 1.0.0 are converted when they are opened. Everything in them stays, and the untouched original is kept beside the new save. A descent that was under way first finishes under its old rules.
 - **Going back to 1.0.0**: version 1.0.0 refuses the new format and leaves it alone. Open **Save slots → Older copies** and press **Export** beside "Save from before Afterfall", then import that file in 1.0.0. Progress made since the upgrade is not in it.
 - Files from the first save format are converted as before.
@@ -36,7 +46,7 @@ This version brings Unbound and, for everyone who comes from 1.1.0, the Living W
 - Saves stay on this computer. Cloud copies need a platform account that this build does not have, and the page says so.
 
 ## Known issues
-- See `BUGS.md` and `AFTERFALL_KNOWN_ISSUES.md` for open issues, `TEST_RESULTS.md` for this version, `UNBOUND_REPORT.md` for what is complete and what is not, and `UNBOUND_IMPLEMENTATION.md` for the proof of each requirement.
+- See `BUGS.md` and `AFTERFALL_KNOWN_ISSUES.md` for open issues, `ABYSS_IMPLEMENTATION.md` for the proof of the shaft and what is open there, `TEST_RESULTS.md` for this version, `UNBOUND_REPORT.md` for what is complete and what is not, and `UNBOUND_IMPLEMENTATION.md` for the proof of each requirement.
 - No person has played this version from start to finish yet. Recorded inputs prove that every room, puzzle, climb and floor can be cleared, but difficulty and pacing have not been judged by players.
 - The balance of the new weapons, creatures and challenges is a first setting. Weapons share twelve drawings for 25 techniques, and creatures have four drawings each.
 - It has not been tried on a Steam Deck or with a physical controller.

@@ -1211,6 +1211,13 @@ body[dir='rtl'] .extra .style {
   border-radius: 4px;
   background: radial-gradient(circle at 50% 40%, #31465c, #101c2a 75%);
 }
+.viewer.cell {
+  aspect-ratio: 3 / 2;
+  max-width: 420px;
+  margin: 0 auto;
+  background-color: #101c2a;
+  background-repeat: no-repeat;
+}
 .viewer.dark {
   filter: brightness(0) opacity(0.6);
 }

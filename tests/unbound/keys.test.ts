@@ -33,9 +33,9 @@ describe('the nine controls of the layer', () => {
   it('can be moved to a free key, and never silently takes one that is in use', () => {
     const s = defaults()
     expect(assign(s, 'game', 'heavy', 0, 'KeyJ', false)).toBe(false)
-    expect(assign(s, 'game', 'heavy', 0, 'Digit1', false)).toBe(true)
+    expect(assign(s, 'game', 'heavy', 0, 'Digit7', false)).toBe(true)
     const k = new Sampler(s.game)
-    k.keyDown('Digit1')
+    k.keyDown('Digit7')
     expect(k.sample(0).pressed).toBe(BIT.heavy)
   })
 })

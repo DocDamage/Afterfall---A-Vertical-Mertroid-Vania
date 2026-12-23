@@ -13,6 +13,7 @@ import { choose as all } from '../unbound/hooks.ts'
 import { PROMPT as PLACES } from '../unbound/words.ts'
 import { prompt } from '../sim/rooms.ts'
 import { depthOf } from '../sim/shade.ts'
+import { ASKS, region } from '../abyss/words.ts'
 import type { GameState } from '../sim/types.ts'
 import { floorOf, REAPER_ORD } from '../world/route.ts'
 import { art, h } from './dom.ts'
@@ -270,12 +271,14 @@ export class Hud {
     })
     const deep = depthOf(R)
     const loop = 1 + Math.floor(R.ord / 6)
+    const part = R.af?.ab ? region(S) : ''
     const extra =
-      R.mode !== 'quantum' || R.ord === REAPER_ORD || side
+      part ||
+      (R.mode !== 'quantum' || R.ord === REAPER_ORD || side
         ? ''
         : f < 0
           ? `Loop +${loop} · Rest`
-          : `Loop +${loop} · Floor ${(f % 5) + 1}/5`
+          : `Loop +${loop} · Floor ${(f % 5) + 1}/5`)
     this.set('deep', `${side}${Math.round(deep)}${extra}`, () => {
       e.deep.replaceChildren(side ? '' : METRES(deep), ...(extra ? [h('br'), tr(extra)] : []))
     })
@@ -315,9 +318,11 @@ export class Hud {
       ? ''
       : q.kind.startsWith('ub.')
         ? this.placeText(S, q.kind, String(q.p ?? ''))
-        : q.kind.startsWith('living.')
-          ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id)
-          : this.promptText(G, C, q.kind, q.i)
+        : q.kind.startsWith('ab.')
+          ? (ASKS[q.kind] ?? '')
+          : q.kind.startsWith('living.')
+            ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id)
+            : this.promptText(G, C, q.kind, q.i)
     this.set('line', near ? `p${near}${device}` : `h${this.hint}${device}`, () => {
       if (near) e.line.replaceChildren(h('span', null, this.glyph('interact'), h('span', { class: 'say' }, ` ${near}`)))
       else if (this.hint) e.line.replaceChildren(h('span', null, ...this.rich(this.hint)))

@@ -83,4 +83,15 @@ describe('every figure comes from the painted art', () => {
     const media = Object.keys((JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')) as { bundle: { resources: Record<string, string> } }).bundle.resources)
     for (const f of media) expect(OLD_FIGURES.test(`${f.replace('../public/', '')}/`), f).toBe(false)
   }) // prettier-ignore
+  it('packs every picture and sound of the web build into the desktop program', () => {
+    const kept = Object.values((JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8')) as { bundle: { resources: Record<string, string> } }).bundle.resources)
+      .filter((f) => f.startsWith('media/'))
+      .map((f) => f.slice(6))
+    const all = (JSON.parse(readFileSync('tools/assets.lock.json', 'utf8')) as { path: string }[]).map((e) => e.path)
+    // Lists for the tools. The game never asks for them.
+    const lists = ['living/motion.json', 'living/paint.json', 'painted/arsenal.json', 'painted/arsenal.webp', 'painted/index.json']
+    for (const f of lists) for (const [name, text] of src) expect(text.includes(f), `${f} in ${name}`).toBe(false)
+    const lost = all.filter((f) => /\.(webp|svg|wav|ogg|json)$/.test(f) && !lists.includes(f) && !IDLE.test(f) && !kept.some((k) => f === k || f.startsWith(`${k}/`)))
+    expect(lost).toEqual([])
+  }) // prettier-ignore
 })

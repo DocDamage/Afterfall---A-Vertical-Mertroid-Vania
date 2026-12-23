@@ -15,6 +15,8 @@ import { isOwn } from '../unbound/state.ts'
 import { inSide, SIDE } from '../afterfall/state.ts'
 import { HALF } from '../afterfall/station.ts'
 import { REAPER_ORD, refAt } from '../world/route.ts'
+import { isShaft } from '../abyss/state.ts'
+import { AbyssView } from './abyss/view.ts'
 import { AfterView } from './after.ts'
 import { geoOf, type Geo, type GeoPlat, type GeoProp } from '../world/geo.ts'
 import { bossPose, courierPose, foePose, type Pose } from './anim.ts'
@@ -78,6 +80,8 @@ export class View {
   readonly debris = new Debris()
   /** Pictures of the expansion. It stays switched off until its catalog has loaded. */
   readonly after: AfterView
+  /** Pictures of the thirty kilometres. They rest unless a descent takes the shaft. */
+  readonly abyss: AbyssView
   private gl: THREE.WebGLRenderer
   private cam = new THREE.OrthographicCamera(-16, 16, 9, -9, -1, 1)
   private scene = new THREE.Scene()
@@ -126,7 +130,8 @@ export class View {
     this.gl.setClearColor(0x0e1b29)
     this.assets = new Assets(base, o.quality)
     this.after = new AfterView(this)
-    this.assets.extra = (look) => this.after.files(look)
+    this.abyss = new AbyssView(this)
+    this.assets.extra = (look) => [...this.after.files(look), ...this.abyss.files(look)]
     this.assets.setWorlds(C)
     this.scene.add(this.b.mesh)
     this.scene.matrixAutoUpdate = false
@@ -142,6 +147,7 @@ export class View {
   }
   private restore = () => {
     this.lost = false
+    this.abyss.reset()
     const far = this.far
     this.setScenery(1)
     this.setScenery(far)
@@ -270,6 +276,7 @@ export class View {
     this.canvas.removeEventListener('webglcontextlost', this.lose)
     this.canvas.removeEventListener('webglcontextrestored', this.restore)
     this.after.reset()
+    this.abyss.reset()
     this.assets.reset()
     this.debris.dispose()
     this.b.dispose()
@@ -298,13 +305,19 @@ export class View {
   /** Rooms whose artwork must be present before play continues, then the ones worth warming. */
   wants(G: GameState) {
     const R = G.run!
+    this.abyss.tell(G)
     const tid = (o: number) => R.rooms[o]?.tid ?? refAt(this.C, R.mode, R.seed, R.route, o)?.tid ?? ''
     const alone = R.ord === REAPER_ORD || R.ord >= SIDE
     const role = this.C.rooms[tid(R.ord)]?.role
     const shut = role === 'boss' || role === 'sanctuary'
     const back = R.af?.stack.at(-1)?.ord
-    const here = alone ? [R.ord] : [R.ord, R.ord + 1]
-    const ahead = alone ? (back === undefined ? [] : [back]) : [R.ord + 2, ...(shut ? [R.ord + 3] : [])]
+    const next = (o: number, n = 1): number => (n ? next(this.abyss.next(o), n - 1) : o)
+    const here = alone ? [R.ord] : [R.ord, next(R.ord)]
+    const ahead = alone
+      ? back === undefined
+        ? []
+        : [back]
+      : [next(R.ord, 2), ...(shut ? [next(R.ord, 3)] : []), ...this.abyss.below(R.ord)]
     // A locked guardian room needs only itself before the doors open.
     const now = shut ? [R.ord] : here
     const list = (ords: number[]) => {
@@ -316,6 +329,7 @@ export class View {
         worlds.add(this.look(G, o))
         for (const a of needs(this.C, id, this.swap(G, id, o))) actors.add(a)
         for (const a of this.after.quiet.cast(G, id)) actors.add(a)
+        for (const a of this.abyss.cast(o)) actors.add(a)
       }
       return { worlds: [...worlds], actors: [...actors].filter((k) => !isOwn(k)), own: [...actors].filter(isOwn) }
     }
@@ -371,6 +385,7 @@ export class View {
     const R = G.run
     const fx = this.fx
     const calm = this.o.calm
+    this.abyss.react(events)
     for (const e of events) {
       const g = R?.p.g ?? 1
       switch (e.kind) {
@@ -646,6 +661,7 @@ export class View {
       this.base = R.base
     }
     const S = context(this.C, G, idle())
+    this.abyss.frame(S, alpha)
     const w = this.look(G, R.ord)
     const side = inSide(S)
     if (w !== this.world) {
@@ -675,13 +691,16 @@ export class View {
     this.after.frame(S)
     this.distance(() => {
       if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
-      this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL)
+      this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL, () => this.abyss.far(S, this.blend))
     })
+    this.abyss.edges(S, hall ? HALF : WALL)
+    this.abyss.lens(true)
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
     for (const n of seen) this.structure(S, n.g, n.s.ord)
     for (const n of seen) this.after.dress(S, n.g, n.s.ord)
     for (const n of seen) this.dressing(S, n.g, n.s.ord)
     for (const n of seen) this.dangers(S, n.g, n.s.ord)
+    this.abyss.near(S)
     this.after.free.dim(S, cx, cy)
 
     for (const f of R.foes) this.foe(S, f, alpha)
@@ -693,11 +712,14 @@ export class View {
     for (const p of R.posts)
       this.object('spear', p.x, p.y + 0.9, 2.1, { rot: -Math.PI * 0.75, a: Math.min(1, (400 - p.t) / 30) })
     this.courier(S, alpha)
+    this.abyss.over(S)
     for (const q of R.shots) this.shot(q, alpha, R.boss)
     this.fx.draw(this.b, this.assets.sheet('art/shared/particles.json'), (i) =>
       this.assets.get(`art/shared/particles-${i}.webp`),
     )
     this.after.front(S, lerp(R.p.px, R.p.x, alpha), lerp(R.p.py, R.p.y, alpha), dt, playing)
+    this.abyss.lens(false)
+    this.abyss.veil(S)
     this.rubble(w)
     this.motes(w, cy)
     this.after.cutouts(w, this.blend, cy, cx, 1)
@@ -755,6 +777,11 @@ export class View {
     const at = (o: number) => refAt(this.C, R.mode, R.seed, R.route, o)
     let a = R.ord
     let z = R.ord
+    const own = this.abyss.live && this.abyss.span(R.ord)
+    if (own) {
+      this.spanKey = key
+      return (this.spanVal = own)
+    }
     const w = at(a) && this.C.rooms[at(a)!.tid]!.world
     if (R.ord !== REAPER_ORD && R.ord < SIDE) {
       while (at(a - 1) && this.C.rooms[at(a - 1)!.tid]!.world === w && R.ord - a < 6) a--
@@ -766,10 +793,14 @@ export class View {
     return this.spanVal
   }
 
-  private backdrop(look: string, a: number, cy: number, along: number, half: number) {
+  /** `mid` draws between the distance and the walls. */
+  private backdrop(look: string, a: number, cy: number, along: number, half: number, mid?: () => void) {
     const s = this.assets.scene(look)
     if (!s || a <= 0) return
-    if (this.after.backdrop(look, a, cy, along, this.x)) return this.walls(s, a, cy, half)
+    if (this.after.backdrop(look, a, cy, along, this.x)) {
+      mid?.()
+      return this.walls(s, a, cy, half)
+    }
     const calm = this.o.calm
     const world = s.world
     const par = this.o.parallax / 100
@@ -813,6 +844,7 @@ export class View {
       a * (this.o.contrast ? 0.62 : 0.26),
     )
     this.after.cutouts(look, a, cy, this.x, 0)
+    mid?.()
     this.walls(s, a, cy, half)
   }
   private walls(s: SceneDef, a: number, cy: number, half: number) {
@@ -850,6 +882,8 @@ export class View {
     return Math.abs(y - this.y) < this.vh / 2 + pad
   }
   private structure(S: S, g: Geo, ord: number) {
+    // The shelves of the shaft move and break. Their own painter draws them.
+    if (isShaft(ord)) return
     const s = S.R.rooms[ord]!
     const scene = this.assets.scene(this.look(S.G, ord))
     if (!scene) return
@@ -896,7 +930,7 @@ export class View {
     this.line(p.x0, p.y - 0.55, p.x1, p.y - 0.55, 0.05, IVORY, a * 0.6, 0.5)
   }
   /** Painted caps are cropped and repeated, never stretched. */
-  private shelf(sc: SceneDef, p: GeoPlat, g: number, a: number, jig: number, gate = false) {
+  shelf(sc: SceneDef, p: GeoPlat, g: number, a: number, jig: number, gate = false) {
     const t = this.assets.get(`art/${sc.world}/${sc.trim.file}`)
     const U = 5 / 512
     const w = p.x1 - p.x0
@@ -1620,7 +1654,7 @@ export class View {
   private courier(S: S, al: number) {
     const { P, R } = S
     const x = lerp(P.px, P.x, al)
-    const y = lerp(P.py, P.y, al)
+    const y = lerp(P.py, P.y, al) - this.abyss.sink(S)
     const calm = this.o.calm
     const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
     const feet = y - P.g * 0.8
@@ -1680,7 +1714,7 @@ export class View {
           this.clip(R.weapon, (t / len) * 7.9, cx, cy, size, { rot, flipX: back, a: 0.95, add: 0.25 })
       }
     }
-    body(pose, x, face, { a }, true)
+    body(pose, x, face, { a, tint: this.abyss.stain(S) }, true)
     if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
     if (P.glide > 0 && !calm && R.act % 3 === 0 && Math.random() < 0.4)
       this.fx.spawn('wind', x + (Math.random() - 0.5) * 2, y + 1, {

@@ -19,7 +19,7 @@ const run = (name, args) =>
     p.on('close', (code) => {
       const ok = code === 0
       results.push({ name, ok })
-      const tail = text.trim().split('\n').slice(ok ? -1 : -30).join('\n     ') // prettier-ignore
+      const tail = text.trim().split('\n').slice(ok ? -1 : -80).join('\n     ') // prettier-ignore
       console.log(
         `${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(18)} ${((Date.now() - at) / 1000).toFixed(1).padStart(6)} s  ${tail}`,
       )
@@ -49,6 +49,9 @@ await Promise.all([
   run('unbound play', ['tools/unbound-fuzz.ts', 'all', release ? '7' : '1']),
   run('texts', ['tools/strings.ts']),
 ])
+// Each leg of the shaft has a process of its own.
+await run('shaft recordings', ['tools/abyss/witness.ts', '--check'])
+await run('shaft play', ['tools/abyss/fuzz.ts', release ? '7' : '1'])
 const built =
   (await run('web build', [bin('vite/bin/vite.js'), 'build'])) && (await run('media copy', ['tools/media.mjs']))
 // Browser checks measure real time, so they never share the machine with the work above.

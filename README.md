@@ -1,6 +1,6 @@
 # Vertical Vania
 
-A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.3.0 includes the expansion **Afterfall** and its two updates, the **Living World** and **Unbound**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
+A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. This folder holds the whole product: source, supplied art and sound, tests, tools and the desktop shell.
 
 ## Run it
 
@@ -64,6 +64,14 @@ With Unbound:
 | Form step | Comma | LB and left stick click |
 | Guard and parry | H | LB and B |
 
+With the Abyss:
+
+| Action | Keyboard | Controller |
+|---|---|---|
+| Cross to the nearer plane | 1 | LB and D-pad up |
+| Cross to the farther plane | 2 | LB and D-pad down |
+| Turn the valve | 3 | LB and D-pad left |
+
 LB alone still opens the map when it is tapped. None of these is needed to finish the story. The game explains each one at the first moment it is useful, and again under Practice.
 
 Everything can be rebound under Settings.
@@ -71,6 +79,8 @@ Everything can be rebound under Settings.
 The **Living World** is on for new expanded campaigns. Its movement and each of its parts can be switched off under Settings → Living World.
 
 **Unbound** is on for new expanded campaigns and has its own page under Settings. It needs no menu to begin: the first inscription hangs near the lesson of the first circle. A descent that was started without it finishes under its old rules.
+
+The **Abyss** makes the descent of new expanded campaigns one shaft of thirty thousand metres. The switch **The long shaft** under Settings → Unbound brings the older rooms back. Challenge modes and Quantum are unchanged, and a descent that is under way keeps its route.
 
 **Afterfall** begins with a sealed letter beside the first Sanctuary bell, after the first guardian. A save that has finished the story also finds it on the title screen.
 
@@ -96,6 +106,10 @@ The **Living World** is on for new expanded campaigns. Its movement and each of 
 | `node tools/unbound-fuzz.ts all 7` | Random play through the Unbound layer with any seed. Checks numbers, bounds and saves |
 | `node tools/unbound-capture.ts OUT --only arms,moves,foes` | Pictures of weapons, techniques, forms, creatures, guardians, rooms and home |
 | `node tools/fidelity.ts` | Measures how close a drawn figure comes to its painted source |
+| `npm run abyss:witness` | Checks the recorded descent from the surface to 30,000 m, played with input frames only. `node tools/abyss/witness.ts` searches it again after a change of rules, `--renew` plays the same presses under the new ones |
+| `npm run abyss:fuzz -- 7` | Random play in every circle of the shaft with a reload in the middle |
+| `npm run abyss:capture -- OUT --legs 0,4` | Pictures along the recorded descent. `node tools/abyss/places.ts OUT` takes every set piece, room and seal |
+| `node tools/perf.ts --abyss` | Frame times in four parts of every circle of the shaft |
 | `node tools/perf.ts --unbound` | Frame times of recorded Unbound fights, guardians and routes |
 | `node tools/sheets.mjs`, `node tools/gallery.mjs` | Makes `docs/previews` and `docs/screenshots` again |
 | `node tools/previews.ts` | Records the watched combinations again after a change of rules |
@@ -131,6 +145,7 @@ macOS and Linux use the same command with `--bundles app` or `--bundles appimage
 | `src/afterfall` | Rules, places, guardians, events and modes of the expansion |
 | `src/living` | Rules, places, encounters and achievements of the Living World |
 | `src/unbound` | Rules, weapons, traversal, creatures, rooms and modes of Unbound |
+| `src/abyss` | Rules, route, seals, creatures and rooms of the shaft. `kit` holds the supplied files unchanged |
 | `docs` | Art audit, performance, preview sheets and screenshots |
 | `src/app` | Connects the parts |
 | `src-tauri` | Desktop window, save files and read-only media |
@@ -173,4 +188,4 @@ Import it in the game under Settings.
 
 ## More
 
-`UNBOUND_REPORT.md` what the Unbound update brought, how complete each part is and what is open. `UNBOUND_IMPLEMENTATION.md` its checklist with evidence. `docs/CHARACTER_ART.md` the audit of every figure. `docs/PERFORMANCE.md` measurements. `LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.
+`ABYSS_IMPLEMENTATION.md` every requirement of the Abyss with its evidence and what is open. `UNBOUND_REPORT.md` what the Unbound update brought, how complete each part is and what is open. `UNBOUND_IMPLEMENTATION.md` its checklist with evidence. `docs/CHARACTER_ART.md` the audit of every figure. `docs/PERFORMANCE.md` measurements. `LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.

@@ -37,6 +37,7 @@ export const ACTION: Record<Control, string> = {
   swap: 'Swap weapon', transform: 'Transform', ability: 'World ability', execute: 'Execute', photo: 'Photo mode', skill: 'Weapon skill',
   leisure: 'Quiet actions', heavy: 'Heavy attack', art: 'Weapon art', travel: 'Traversal technique', cycle: 'Change technique',
   overdrive: 'Overdrive', finish: 'Form finisher', power: 'Guardian power', stride: 'Form step', parry: 'Guard and parry',
+  near: 'Cross to the nearer plane', far: 'Cross to the farther plane', flood: 'Turn the valve',
 } // prettier-ignore
 export const MENUS: Record<MenuAction, string> = {
   confirm: 'Confirm',

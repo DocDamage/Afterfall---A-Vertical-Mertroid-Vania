@@ -29,7 +29,10 @@ import { livingContent } from '../living/registry.ts'
 import { newLife, OPEN_MODES } from '../living/state.ts'
 import { unboundContent } from '../unbound/registry.ts'
 import { newVault, OPEN } from '../unbound/state.ts'
+import { abyssContent } from '../abyss/registry.ts'
+import { newChart } from '../abyss/state.ts'
 import { schemaOf } from '../save/envelope.ts'
+import { AbyssApp } from './abyss.ts'
 import { After } from './after.ts'
 import { LivingApp } from './living.ts'
 import { UnboundApp } from './unbound.ts'
@@ -46,6 +49,8 @@ const AUTOSAVE = 1800
 const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'death'])
 /** Longest input recording that is kept in memory, well over an hour of busy play. */
 const RECORDED = 120000
+/** Finds of the shaft are stored beside the running fall, so the camera never waits for them. */
+const DEEP = /^abyss\.(seal|grand|scene\.new|relic|omen\.new|lock|found)\b/
 /** Expansion moments with a permanent result. */
 const KEPT =
   /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare)|ub\.(new|wall|solved|route|letter|home|mastered))\b/
@@ -66,6 +71,8 @@ export class App {
   living: Content | null
   /** All of it with the Unbound update on top. */
   unbound: Content | null
+  /** Everything with the open shaft on top. New campaigns use it. */
+  abyss: Content | null
   packs: Pack[] = []
   store!: Store
   slot: SlotId = 1
@@ -81,6 +88,7 @@ export class App {
   readonly after: After
   readonly world: LivingApp
   readonly free: UnboundApp
+  readonly deep: AbyssApp
   legacy: string | undefined
   settings: Settings
   phase: Phase = 'boot'
@@ -137,6 +145,7 @@ export class App {
     this.full = EXPANSION ? fullContent() : null
     this.living = this.full && livingContent()
     this.unbound = this.full && unboundContent()
+    this.abyss = this.full && abyssContent()
     this.settings = defaults(matchMedia('(prefers-reduced-motion: reduce)').matches)
     this.sampler = new Sampler(this.settings.game)
     setMedia(platform.media)
@@ -153,6 +162,7 @@ export class App {
     this.after = new After(this)
     this.world = new LivingApp(this)
     this.free = new UnboundApp(this)
+    this.deep = new AbyssApp(this)
     this.nav = new Nav(menu)
     this.nav.sound = (k) => this.audio.ui(k)
     this.nav.announce = (t) => this.hud.announce(t)
@@ -193,11 +203,16 @@ export class App {
   get C(): Content {
     const R = this.G?.run
     if (!this.full) return this.plain
-    if (R) return [this.plain, this.full, this.living, this.unbound].find((c) => c?.revision === R.rev) ?? this.full
-    return (this.G?.af?.ub?.on && this.unbound) || (this.G?.af?.lw && this.living) || this.full
+    if (R)
+      return (
+        [this.plain, this.full, this.living, this.unbound, this.abyss].find((c) => c?.revision === R.rev) ?? this.full
+      )
+    const k = this.G?.af
+    return (k?.ub?.on && ((k.ab?.on && this.abyss) || this.unbound)) || (k?.lw && this.living) || this.full
   }
   /** Rules for a new descent. Seeded contests and saves with the living world switched off keep the earlier ones. */
   rules(mode = ''): Content {
+    if (!mode && this.deep.on) return this.abyss!
     if (this.unbound && this.main.af?.ub?.on && (!mode || mode === 'visit' || mode === 'drill' || OPEN.includes(mode)))
       return this.unbound
     const on = this.living && this.main.af?.lw?.on && (!mode || mode === 'visit' || OPEN_MODES.includes(mode))
@@ -290,6 +305,7 @@ export class App {
       // An addition only. Nothing that the save already holds is changed by it.
       this.main.af.lw ??= newLife(true)
       this.main.af.ub ??= newVault(true)
+      this.main.af.ab ??= newChart(true)
     }
     this.sides = p?.after?.slots ?? {}
     this.legacy = x?.status === 'ok' ? x.env.payload.legacy : undefined
@@ -298,13 +314,16 @@ export class App {
     await this.store.backend.setMeta('slot', String(slot)).catch(() => {})
   }
   get lib() {
-    return this.full ? { plain: this.plain, full: this.full, living: this.living!, unbound: this.unbound! } : this.plain
+    return this.full
+      ? { plain: this.plain, full: this.full, living: this.living!, unbound: this.unbound!, abyss: this.abyss! }
+      : this.plain
   }
   useLibrary(packs: Pack[]) {
     this.plain = baseContent(packs)
     this.full = EXPANSION ? fullContent(packs) : null
     this.living = this.full && livingContent(packs)
     this.unbound = this.full && unboundContent(packs)
+    this.abyss = this.full && abyssContent(packs)
     this.view.setContent(this.C)
     this.store.setContent(this.lib)
     this.readyKey = ''
@@ -315,13 +334,15 @@ export class App {
     if (Object.values(this.sides).some((g) => g.run)) return 'Finish or abandon the open challenge first.'
     if (this.G.run) {
       const C = (
-        this.C === this.unbound
-          ? unboundContent
-          : this.C === this.living
-            ? livingContent
-            : this.C === this.full
-              ? fullContent
-              : baseContent
+        this.C === this.abyss
+          ? abyssContent
+          : this.C === this.unbound
+            ? unboundContent
+            : this.C === this.living
+              ? livingContent
+              : this.C === this.full
+                ? fullContent
+                : baseContent
       )(on)
       const r = applyCommand(this.G, { type: 'rescan' }, C)
       if (!r.ok) return r.why
@@ -678,7 +699,7 @@ export class App {
   /** Records a change that was made outside `act`. Rules that do not know it begin a new recording. */
   noted(cmd: Command) {
     if (!this.G.run || !this.rec) return
-    if ([this.living, this.unbound].some((c) => c && c.revision === this.G.run!.rev)) this.rec.command(cmd)
+    if ([this.living, this.unbound, this.abyss].some((c) => c && c.revision === this.G.run!.rev)) this.rec.command(cmd)
     else this.record()
   }
   /** The same, for a page that explains a refusal itself. */
@@ -808,7 +829,13 @@ export class App {
     const R = this.G.run!
     const g = geoFor(this.C, R, R.ord)!
     const w = this.C.worlds[g.room.world]!
-    if (this.free.greets(g.room.id) || this.after.greets(g) || this.world.greets(g.room.id)) return
+    if (
+      this.deep.greets(g.room.id) ||
+      this.free.greets(g.room.id) ||
+      this.after.greets(g) ||
+      this.world.greets(g.room.id)
+    )
+      return
     if (!force && this.greeted === `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`) return
     this.greeted = `${R.id}${w.id}${R.mode === 'quantum' ? Math.floor(R.ord / 6) : ''}`
     if (g.room.role !== 'sanctuary') this.hud.arrive(w.name, w.title, STORY[w.id]?.arrival ?? '')
@@ -823,6 +850,7 @@ export class App {
     this.after.react(events)
     this.world.react(events)
     this.free.react(events)
+    this.deep.react(events)
     for (const e of events) {
       switch (e.kind) {
         case 'shard':
@@ -942,6 +970,7 @@ export class App {
       this.after.frame(now, dt)
       this.world.frame(now, dt)
       this.free.frame(now)
+      this.deep.frame(now)
       if (!this.world.playing(dt)) this.run(now, dt)
     } catch (e) {
       this.crash(e)
@@ -1100,7 +1129,7 @@ export class App {
       ? ''
       : this.after.replaying
         ? 'Playback. Pause to stop it.'
-        : this.hints.text || this.free.note
+        : this.hints.text || this.free.note || this.deep.note || this.deep.hint
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
     if (now - this.swept > 2000) {
@@ -1127,6 +1156,7 @@ export class App {
     this.after.tick(f, ev)
     this.world.tick(f, ev)
     this.free.tick(ev)
+    this.deep.tick()
     this.audio.tick(G, this.C)
     if (ev.length) this.react(ev)
     this.hints.update(G, this.C, ev)
@@ -1155,7 +1185,7 @@ export class App {
       void this.commit()
       return false
     }
-    if (ev.some((e) => e.kind === 'room')) this.autosave()
+    if (ev.some((e) => e.kind === 'room' || (e.kind === 'af' && DEEP.test(e.id)))) this.autosave()
     return !R.ask
   }
   /** Rooms whose entry shuts the way back are written before play goes on. */

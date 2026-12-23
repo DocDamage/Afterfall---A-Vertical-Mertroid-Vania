@@ -5,6 +5,7 @@ import type { Keep } from './types.ts'
 import { checkLive, lifeSchema, mergeLife } from '../living/save.ts'
 import { checkPost, mergeVault, vaultSchema } from '../unbound/save.ts'
 import { isRelic } from '../unbound/state.ts'
+import { chartSchema, checkDive, mergeChart } from '../abyss/save.ts'
 
 const count = z.number().int().min(0).max(1e12)
 const real = z.number().finite()
@@ -70,14 +71,18 @@ export const keepSchema = z.strictObject({
   lw: lifeSchema.optional(),
   // Absent in every save from before the Unbound update.
   ub: vaultSchema.optional(),
+  // Absent in every save from before the open shaft.
+  ab: chartSchema.optional(),
 }) // prettier-ignore
 
 /** Reads untrusted expansion progress. Impossible combinations are refused rather than repaired. */
 export function readKeep(raw: unknown): { keep?: Keep; why: string } {
   const life = (raw as { lw?: unknown } | null)?.lw
   const vault = (raw as { ub?: unknown } | null)?.ub
+  const chart = (raw as { ab?: unknown } | null)?.ab
   const r = keepSchema.safeParse({
     ...(raw as object), ...(life === undefined ? {} : { lw: mergeLife(life) }), ...(vault === undefined ? {} : { ub: mergeVault(vault) }),
+    ...(chart === undefined ? {} : { ab: mergeChart(chart) }),
   }) // prettier-ignore
   if (!r.success) return { why: `Afterfall progress is damaged at ${r.error.issues[0]?.path.join('.') || 'its start'}` }
   const k = r.data as unknown as Keep
@@ -123,9 +128,10 @@ export function checkSess(raw: unknown): string[] {
   const ex = newSess({ id: 'shape' }, 'scythe', '') as unknown as Record<string, unknown>
   const out: string[] = []
   for (const k of Object.keys(ex)) if (!(k in a)) out.push(`run.af.${k} is missing`)
-  for (const k of Object.keys(a)) if (!(k in ex) && k !== 'lw' && k !== 'ub') out.push(`run.af.${k} is unknown`)
+  for (const k of Object.keys(a)) if (!(k in ex) && k !== 'lw' && k !== 'ub' && k !== 'ab') out.push(`run.af.${k} is unknown`)
   if (a.lw !== undefined) out.push(...checkLive(a.lw))
   if (a.ub !== undefined) out.push(...checkPost(a.ub))
+  if (a.ab !== undefined) out.push(...checkDive(a.ab))
   if (out.length) return out.slice(0, 8)
   for (const [k, v] of Object.entries(ex)) {
     const w = a[k]

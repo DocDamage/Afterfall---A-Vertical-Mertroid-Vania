@@ -18,6 +18,7 @@ import type { Draft, RelicRef } from '../sim/types.ts'
 import { floorLabel, REAPER_ORD, refAt } from '../world/route.ts'
 import { proveInWorker } from '../app/prove.ts'
 import notices from '../content/notices.json' with { type: 'json' }
+import { circleOrd, isShaft } from '../abyss/state.ts'
 import { art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
 import { STORY } from './hud.ts'
 import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
@@ -246,6 +247,7 @@ export class Screens {
       const snaps = await app.store.snapshots(s).catch(() => [])
       const first = await app.store.original(s).catch(() => null)
       const prior = await app.store.prior(s).catch(() => null)
+      const shallow = await app.store.shallow(s).catch(() => null)
       const at = (t: string) => {
         try {
           return String((JSON.parse(t) as { savedAtUtc?: string }).savedAtUtc ?? '')
@@ -255,6 +257,7 @@ export class Screens {
       }
       list = [
         ...snaps.map((x) => ({ text: x.text, at: day(x.at), name: 'Snapshot' })),
+        ...(shallow ? [{ text: shallow, at: day(at(shallow)), name: 'Save from before the Abyss' }] : []),
         ...(prior ? [{ text: prior, at: day(at(prior)), name: 'Save from before Unbound' }] : []),
         ...(first ? [{ text: first, at: day(at(first)), name: 'Save from before Afterfall' }] : []),
       ]
@@ -263,7 +266,7 @@ export class Screens {
     return {
       id: 'copies', first: 'back', back: pop,
       build: () => this.panel(`Copies of slot ${s}`, '', null, [
-        h('p', { class: 'quiet' }, 'The game keeps up to three snapshots, taken at least ten minutes apart, and an exact copy of a save from before Afterfall, the Living World and Unbound. Restoring one replaces the slot only after you confirm it.'),
+        h('p', { class: 'quiet' }, 'The game keeps up to three snapshots, taken at least ten minutes apart, and an exact copy of a save from before Afterfall, the Living World, Unbound and the Abyss. Restoring one replaces the slot only after you confirm it.'),
         list === null ? h('p', null, T.loading) : list.length ? this.list(...list.map((x, i) => h('div', { class: 'row' },
           this.btn({ key: `use${i}`, label: x.name, note: x.at }, () => void this.previewImport(s, x.text)),
           this.btn({ key: `save${i}`, label: T.export, cls: 'mini' }, async () => {
@@ -410,6 +413,7 @@ export class Screens {
             ord: 0,
             seed: undefined as number | undefined,
             why: undefined as string | undefined,
+            seal: false,
           },
           ...(e
             ? [
@@ -420,24 +424,30 @@ export class Screens {
                   ord: e.ord,
                   seed: e.seed as number | undefined,
                   why: undefined as string | undefined,
+                  seal: false,
                 },
               ]
             : []),
         ]
       }
       const e = p.echo?.mode === 'campaign' ? p.echo : null
-      return ['surface', ...CIRCLES].map((w) => {
+      return ['surface', ...CIRCLES].flatMap((w, i) => {
         const open = w === 'surface' || p.tethers.includes(w)
         const o = tetherOrd(w)
-        const pin = e && e.ord >= o && e.ord < (o === 0 ? 1 : o + 5)
-        return {
+        const pin =
+          e && (isShaft(e.ord) ? CIRCLES[circleOrd(e.ord)] === w : e.ord >= o && e.ord < (o === 0 ? 1 : o + 5))
+        const row = {
           key: w,
           label: this.C.worlds[w]!.name,
           note: pin ? 'Echo waits here' : this.C.worlds[w]!.title,
           ord: o,
           seed: undefined,
           why: open ? undefined : 'Ring a bell inside this circle first.',
+          seal: false,
         }
+        // In the shaft the last broken seal of a circle is a place to begin as well.
+        const seal = i ? app.deep.seal(i - 1) : null
+        return seal ? [row, { ...row, ...seal, key: `${w}-seal`, why: undefined, seal: true }] : [row]
       })
     }
     let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
@@ -504,7 +514,7 @@ export class Screens {
               app.G.run = keep
             }
             const wide = cur.key === 'qe' ? this.wideEcho() : expanded
-            await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed, ...(k && mode === 'quantum' && wide ? { af: { expanded: true } } : {}) })
+            await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed, ...(k && mode === 'quantum' && wide ? { af: { expanded: true } } : cur.seal ? { af: { seal: true } } : {}) })
           }),
           this.back(),
         ])
@@ -595,6 +605,7 @@ export class Screens {
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
               this.btn({ key: 'map', label: 'Tether map' }, () => nav.push(this.map(() => nav.pop('map')))),
               this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
+              app.deep.chart?.on || R.af?.ab ? this.btn({ key: 'chronicle', label: `The shaft${app.deep.dot ? ' •' : ''}` }, () => nav.push(app.deep.ui.chronicle(() => nav.pop('chronicle')))) : null,
               app.free.live ? this.btn({ key: 'codex', label: `Codex${app.free.dot ? ' •' : ''}` }, () => nav.push(app.free.ui.codex(() => nav.pop('codex')))) : null,
               app.free.canRest() ? this.btn({ key: 'home', label: 'Go home for a while' }, () => void app.free.goHome()) : null,
               this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
@@ -949,7 +960,7 @@ export class Screens {
         nav.refresh()
       }, packNote), // prettier-ignore
       () => app.world.book.prefs(s, change),
-      () => app.free.ui.prefs(s, change),
+      () => [...app.deep.ui.prefs(s, change), ...app.free.ui.prefs(s, change)],
     ]
     return {
       id: 'settings', first: 'master', tab: (d) => go(at + d),
@@ -1334,10 +1345,17 @@ export class Screens {
     const { app } = this
     const nav = app.nav
     const e = this.P.echo
+    // A descent through the shaft goes on below its last broken seal.
+    const deep =
+      s.mode === 'campaign' && s.retry.start > 0 && app.ghost?.run?.af?.ab
+        ? app.deep.seal(Math.floor((s.retry.start - 1) / 5))
+        : null
+    const more =
+      app.ghost?.run?.route[0] === 'expanded' ? { af: { expanded: true } } : deep ? { af: { seal: true } } : {}
     return {
       id: 'summary', clear: true, first: 'retry', back: () => app.toTitle(),
       build: () => this.panel(s.how === 'dead' ? T.breaks : T.retired, '', null, [this.facts(this.ledgerRows(s))], [
-        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start, ...(app.ghost?.run?.route[0] === 'expanded' ? { af: { expanded: true } } : {}) })),
+        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : deep ? deep.label : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start, ...more })),
         s.mode === 'quantum' && e?.mode === 'quantum' ? this.btn({ key: 'recover', label: 'Recover floor' }, () => void app.begin({ mode: 'quantum', start: e.ord, seed: e.seed, ...(this.wideEcho() ? { af: { expanded: true } } : {}) })) : null,
         this.btn({ key: 'prepare', label: 'Tether map' }, () => nav.push(this.prepare(s.mode))),
         this.btn({ key: 'title', label: 'Title' }, () => app.toTitle()),

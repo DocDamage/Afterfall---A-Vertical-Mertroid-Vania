@@ -19,6 +19,7 @@ import { failPuzzle } from './powers.ts'
 import { openStall } from './station.ts'
 import type { Act } from '../living/commands.ts'
 import type { Deed } from '../unbound/commands.ts'
+import type { Plunge } from '../abyss/commands.ts'
 import { armory, award, BRANCH, FORMS, inSide, isExtra, note, once, push, say, story } from './state.ts'
 
 export type AfCommand = { type: 'af' } & (
@@ -45,6 +46,7 @@ export type AfCommand = { type: 'af' } & (
   | { do: 'soul'; on: boolean }
   | { do: 'living'; act: Act; id?: string; n?: number; x?: number; y?: number; text?: string }
   | { do: 'unbound'; act: Deed; id?: string; n?: number; x?: number }
+  | { do: 'abyss'; act: Plunge; id?: string; n?: number }
 )
 
 const no = (why: string): Result => ({ ok: false, why })

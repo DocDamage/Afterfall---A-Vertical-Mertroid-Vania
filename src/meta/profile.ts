@@ -59,8 +59,9 @@ export function startRun(C: Content, G: GameState, o: Begin): GameEvent[] {
   } // prettier-ignore
   G.run = R
   C.x?.begin(G, R, o)
+  R.ord = C.x?.first?.(R) ?? o.start
   const S = context(C, G, idle())
-  enterRoom(S, o.start, true)
+  enterRoom(S, R.ord, true)
   R.hp = derive(C, G).maxHp
   R.low = R.p.y - R.base
   R.hold = 0

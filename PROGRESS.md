@@ -4,7 +4,7 @@ These four files (PROGRESS, DECISIONS, BUGS, TEST_RESULTS) did not exist when im
 
 Status words: **done** means the exit check passed and is recorded in TEST_RESULTS.md. **built** means implemented but some of its exit check is outstanding.
 
-Version 1.0.0 is the original plan below. Version 1.1.0 adds Afterfall, whose status is in `AFTERFALL_PROGRESS.md`. Version 1.2.0 adds the Living World, whose status is in `LIVING_IMPLEMENTATION.md`. Version 1.3.0 adds Unbound on branch `unbound`, whose status is in `UNBOUND_IMPLEMENTATION.md` and `UNBOUND_REPORT.md`.
+Version 1.0.0 is the original plan below. Version 1.1.0 adds Afterfall, whose status is in `AFTERFALL_PROGRESS.md`. Version 1.2.0 adds the Living World, whose status is in `LIVING_IMPLEMENTATION.md`. Version 1.3.0 adds Unbound on branch `unbound`, whose status is in `UNBOUND_IMPLEMENTATION.md` and `UNBOUND_REPORT.md`. Version 1.4.0 adds the Abyss on the same branch, whose status is in `ABYSS_IMPLEMENTATION.md`.
 
 | Task | Status | Notes |
 |---|---|---|

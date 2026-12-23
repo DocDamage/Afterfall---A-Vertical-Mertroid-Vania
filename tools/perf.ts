@@ -1,13 +1,16 @@
 /**
  * Measures live play on this computer.
- *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living | --unbound]
+ *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living | --unbound | --abyss]
  * With --living the recordings of the Living World are used, with its places, moth, effects and music.
  * With --unbound every circle is fought through with new weapons, techniques, powers and creatures, and each guardian once.
+ * With --abyss parts of 20 seconds from the proof of the shaft are played, four from every circle.
  * Recorded routes run at normal speed through the real loop. The report keeps the worst frames instead of averaging them away.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
-import { openTrace, type Trace } from '../src/input/trace.ts'
+import { gunzipSync } from 'node:zlib'
+import { abyssContent } from '../src/abyss/registry.ts'
+import { openTrace, play, type Trace } from '../src/input/trace.ts'
 import { livingContent } from '../src/living/registry.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { FAMILY } from '../src/unbound/state.ts'
@@ -24,6 +27,7 @@ const [width, height] = opt('--size', '1920x1080').split('x').map(Number) as [nu
 const only = opt('--only', '')
 const living = args.includes('--living')
 const unbound = args.includes('--unbound')
+const abyss = args.includes('--abyss')
 const L = living ? livingContent() : C
 const CIRCLES = ['limbo', 'lust', 'gluttony', 'greed', 'wrath', 'heresy', 'violence', 'fraud', 'treachery']
 const rec = (id: string): Trace => living ? JSON.parse(readFileSync(new URL(`./fixtures/living/${id}.json`, import.meta.url), 'utf8')) as Trace : trace(id) // prettier-ignore
@@ -51,6 +55,31 @@ function brawl(c: number, boss: boolean): { state: GameState; items: Trace['item
   }
   return { state: s.G, items }
 }
+/** Parts of the recorded descent through the shaft. A part begins where no button is held and holds no menu command. */
+function shaft(c: number): Map<string, { state: GameState; items: Trace['items'] }> {
+  const file = new URL(`./fixtures/abyss/leg-${c}.json.gz`, import.meta.url)
+  const tr = JSON.parse(gunzipSync(readFileSync(file)).toString()) as Trace
+  const long = (it: Trace['items'][number]) => (Array.isArray(it) ? it[1] : 0)
+  const total = tr.items.reduce((n, it) => n + long(it), 0)
+  const out = new Map<string, { state: GameState; items: Trace['items'] }>()
+  let state = tr.state!
+  let from = 0
+  let at = 0
+  for (let k = 0; k < 4; k++) {
+    let to = from
+    for (; at < (total * k) / 4 || (to && ((tr.items[to - 1] as number[])[0] || !Array.isArray(tr.items[to]))); to++) at += long(tr.items[to]!) // prettier-ignore
+    state = play(abyssContent(), { ...tr, state, items: tr.items.slice(from, to) })
+    from = to
+    const items: Trace['items'] = []
+    for (let i = to, n = 0; n < 20 * 120 && Array.isArray(tr.items[i]); i++) {
+      items.push(tr.items[i]!)
+      n += long(tr.items[i]!)
+    }
+    out.set(`${CIRCLES[c]}.${k + 1}`, { state: JSON.parse(JSON.stringify(state)) as GameState, items })
+  }
+  return out
+}
+const parts = new Map(abyss ? CIRCLES.flatMap((n, c) => (!only || only.includes(n) ? [...shaft(c)] : [])) : [])
 interface Sample { dt: number; cpu: number; sim: number; draw: number; draws: number; quads: number; mib: number; foes: number; shots: number; voices: number; at: string } // prettier-ignore
 
 const { browser, close, url } = await launch(
@@ -108,13 +137,17 @@ await t.page.evaluate(() => {
   requestAnimationFrame(loop)
 })
 const all: (Sample & { leg: string })[] = []
-const legs = (unbound ? CIRCLES.flatMap((n, c) => [`${n}.fight`, `${n}.guardian`, ...(c < 9 ? [`${n}.route`] : [])]) : (living ? JOBS.filter((j) => !j.plain) : jobs()).map((j) => j.id)).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
+const legs = (abyss ? [...parts.keys()] : unbound ? CIRCLES.flatMap((n, c) => [`${n}.fight`, `${n}.guardian`, ...(c < 9 ? [`${n}.route`] : [])]) : (living ? JOBS.filter((j) => !j.plain) : jobs()).map((j) => j.id)).filter((id) => !only || only.split(',').some((o) => id.startsWith(o))) // prettier-ignore
 const end = Date.now() + minutes * 60000
 let i = 0
 let pauses = 0
 while (Date.now() < end) {
   const id = legs[i++ % legs.length]!
-  if (unbound) {
+  if (abyss) {
+    const part = parts.get(id)!
+    await t.load(part.state, false)
+    await t.auto({ items: part.items } as Trace, 0, 100)
+  } else if (unbound) {
     const [name, kind] = id.split('.') as [string, string]
     const c = CIRCLES.indexOf(name)
     const own = kind === 'route' ? { state: routeStart(c), items: (JSON.parse(readFileSync(new URL(`../tests/unbound/routes/${c}.json`, import.meta.url), 'utf8')) as Trace).items } : brawl(c, kind === 'guardian') // prettier-ignore
@@ -183,6 +216,9 @@ The measuring browser keeps a copy of every download for its inspector. Four mus
 Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} (processor ${s.cpu.toFixed(1)} ms, textures ${grown(s) >= 0 ? '+' : ''}${grown(s).toFixed(0)} MiB)`).join('; ')}
 `
 mkdirSync('reports', { recursive: true })
-writeFileSync(`reports/performance-${unbound ? 'unbound-' : living ? 'living-' : ''}${quality}.md`, text)
+writeFileSync(
+  `reports/performance-${abyss ? 'abyss-' : unbound ? 'unbound-' : living ? 'living-' : ''}${quality}.md`,
+  text,
+)
 console.log(text)
 if (t.problems.length) console.log([...new Set(t.problems)].join('\n'))

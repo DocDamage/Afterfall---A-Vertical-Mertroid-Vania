@@ -7,17 +7,28 @@ import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { gunzipSync } from 'node:zlib'
 import { chromium, type Browser } from 'playwright-core'
+import { isShaft } from '../src/abyss/state.ts'
+import { play, type Trace } from '../src/input/trace.ts'
 import { digest } from '../src/content/hash.ts'
 import type { GameState } from '../src/sim/types.ts'
 import { open as unseal } from '../src/save/envelope.ts'
 import { fullContent } from '../src/afterfall/registry.ts'
 import { livingContent } from '../src/living/registry.ts'
 import { unboundContent } from '../src/unbound/registry.ts'
+import { abyssContent } from '../src/abyss/registry.ts'
 import { climb, into } from './after-fuzz.ts'
 import { C, Lane, role, when } from './lane.ts'
 
-const LIB = { plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent() }
+const LIB = { plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent(), abyss: abyssContent() }
+
+/** The fifth circle in the middle of the recorded descent. */
+function shaft(): GameState {
+  const file = new URL('./fixtures/abyss/leg-4.json.gz', import.meta.url)
+  const tr = JSON.parse(gunzipSync(readFileSync(file)).toString()) as Trace
+  return play(LIB.abyss, { ...tr, items: tr.items.slice(0, 700) })
+}
 
 const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/vertical-vania.exe')
 if (!existsSync(exe)) {
@@ -220,7 +231,10 @@ try {
   await t.until(`!app.busy`, 'the first save of the expansion')
   const grown = await unseal(disk(), LIB, 1)
   const keepNow = grown.ok ? grown.env.payload.after?.keep : undefined
-  t.ok(grown.ok && grown.env.schema === 5 && keepNow?.lw && keepNow.ub, 'the save has the format of this version')
+  t.ok(
+    grown.ok && grown.env.schema === 6 && keepNow?.lw && keepNow.ub && keepNow.ab,
+    'the save has the format of this version',
+  )
   const before1 = JSON.parse(old) as { payload: { profile: GameState['profile']; run: GameState['run'] } }
   t.ok(grown.ok && grown.env.payload.run?.id === before1.payload.run?.id, 'the unfinished descent is the same one')
   t.ok(
@@ -234,6 +248,7 @@ try {
     ['station', into(8, 'station', 0), 'station'],
     ['annex', into(3, 'annex.bellspring', 0), ''],
     ['climb', climb('lake'), ''],
+    ['shaft', shaft(), ''],
   ] as const) {
     await t.load(G)
     await t.until(`app.view.ready(app.G) && app.G.run.tick % 60 === 0`, name, 30000)
@@ -244,6 +259,10 @@ try {
     await t.press('suspend')
     await t.until(`app.phase === 'title' && !app.busy`, 'the title')
   }
+  // The last of them hangs in the shaft. Its ledges, liquids and creatures are in the file as they were on the screen.
+  const deep = await unseal(disk(), LIB, 1)
+  t.ok(deep.ok && isShaft(deep.env.payload.run?.ord ?? 0), 'the save file holds a descent in the shaft')
+  t.same(digest(deep.ok && deep.env.payload.run?.af?.ab), digest(await t.ev(`app.G.run.af.ab`)), 'with the same world')
   t.ok(media.ok > seen + 20, `${media.ok - seen} packaged files of the expansion arrived`)
   await quit(t)
   keep(t)

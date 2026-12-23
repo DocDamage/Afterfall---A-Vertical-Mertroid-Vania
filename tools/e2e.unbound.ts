@@ -303,15 +303,17 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
       const say = app.hud.toast.bind(app.hud)
       app.hud.toast = (s, ...a) => { if (s.startsWith('Playback is over')) window.ended = JSON.stringify(app.G.run); say(s, ...a) }
     })()`)
-    const foe = await t.ev<number>(`app.G.run.foes[0].x - app.G.run.p.x`)
-    await t.hold(
-      [foe > 0 ? 'KeyD' : 'KeyA'],
-      `app.G.run.foes.some((f) => Math.abs(f.x - app.G.run.p.x) < 1.6)`,
-      'the way to a dummy',
-    )
-    for (let i = 0; i < 8; i++) {
-      await t.page.keyboard.press('KeyJ', { delay: 40 })
-      await t.page.waitForTimeout(170)
+    // A run may carry the courier past the dummy, so every round walks back to it and turns towards it first.
+    for (let round = 0; round < 4 && !(await t.ev<boolean>(`app.after.blows.length > 2`)); round++) {
+      const foe = await t.ev<number>(`app.G.run.foes[0].x - app.G.run.p.x`)
+      const way = foe > 0 ? 'KeyD' : 'KeyA'
+      if (Math.abs(foe) > 1.6)
+        await t.hold([way], `Math.abs(app.G.run.foes[0].x - app.G.run.p.x) < 1.6`, 'the way to a dummy')
+      else await t.page.keyboard.press(way, { delay: 30 })
+      for (let i = 0; i < 8; i++) {
+        await t.page.keyboard.press('KeyJ', { delay: 40 })
+        await t.page.waitForTimeout(170)
+      }
     }
     await t.until(`app.after.blows.length > 2`, 'blows on the dummy')
     await t.pause('practice')

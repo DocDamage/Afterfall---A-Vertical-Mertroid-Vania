@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { cellOf, SWARM } from '../src/abyss/cells.ts'
 import { D } from '../src/afterfall/kit/rules.ts'
 import { cast, type Painting, type Release } from '../src/afterfall/release.ts'
 import { baseContent } from '../src/content/base.ts'
@@ -252,7 +253,26 @@ if (existsSync(pack))
     if (same === FINISHED.includes(r.path.slice(`${UB}art/`.length, -5))) bad.push(`${r.path} is ${same ? 'listed as finished but is the supplied file' : 'not the supplied file'}`)
   } // prettier-ignore
 
-// 7. Provenance and licences of everything shipped.
+// 7. The Abyss: its supplied sounds, unchanged, and a sheet for every circle with every painted cell the painters ask for.
+const AB = 'abyss/'
+const deepKit = here('../../Abyss/art/')
+const cells = json<{ own: string[]; shared: string[]; cell: [number, number]; cols: number; rows: number }>(`${AB}sheets.json`) // prettier-ignore
+const cellSpec = (rows: number) => `${cells.cols * cells.cell[0]}x${rows * cells.cell[1]}`
+for (let c = 0; c < 9; c++) {
+  for (const [k, rows] of [...cells.own.map((k) => [k, 2] as const), ...cells.shared.map((k) => [k, cells.rows] as const)]) {
+    const { page, x, y } = cellOf(k, c)
+    need(page, `${k} of circle ${c + 1}`)
+    const real = known.get(page)?.spec
+    if (real && (real.split('x')[0] !== cellSpec(rows).split('x')[0] || (y + 1) * cells.cell[1] > Number(real.split('x')[1]) || x >= cells.cols)) bad.push(`${page} is ${real} and has no room for ${k}`)
+  }
+} // prettier-ignore
+need(SWARM, 'the swarms')
+const cries = ['bell', 'crunch', 'echoes', 'heartbeat', 'splash']
+for (const s of cries) need(`${AB}${s}.wav`, `the sound ${s}`)
+if (!existsSync(deepKit)) note.push('The Abyss package is not beside this checkout, so its files were not compared.')
+else for (const s of cries) if (!existsSync(`${deepKit}${s}.wav`) || createHash('sha256').update(readFileSync(`${deepKit}${s}.wav`)).digest('hex') !== known.get(`${AB}${s}.wav`)?.sha256) bad.push(`${s}.wav is not the supplied file`) // prettier-ignore
+
+// 8. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
   { origin: string; terms: string }
@@ -286,6 +306,9 @@ console.log(
 )
 console.log(
   `Unbound: ${sets.length} drawing tables, ${ubBank.loops.length} arrangements of two layers, ${Object.keys(ubBank.effects).length} effects`,
+)
+console.log(
+  `Abyss: ${files.filter((f) => /^abyss\/.*webp$/.test(f)).length} sheets with ${9 * (cells.own.length + cells.shared.length)} painted cells, ${cries.length} sounds`,
 )
 console.log(`fallbacks in use: ${bad.filter((b) => b.startsWith('missing')).length}`)
 for (const [k, o] of Object.entries(origin)) console.log(`origin ${k}: ${o.origin}`)

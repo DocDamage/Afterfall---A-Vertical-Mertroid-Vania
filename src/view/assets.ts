@@ -33,6 +33,7 @@ function scaleOf(path: string, q: Quality, crisp: boolean): number {
   if (crisp && path.startsWith('actors/')) return 1
   // Painted plates of the Unbound update are drawn close to their own size.
   if (path.startsWith('unbound/')) return q === 'low' ? 0.6 : 1
+  if (path.startsWith('abyss/')) return { low: 0.5, medium: 0.75, high: 1 }[q]
   if (/objects-|materials-|art\/[a-z]+\/props/.test(path)) return 0.5
   if (q === 'high' || path.startsWith('actors/courier')) return 1
   if (/particles-|\/sky|actors\/nadir/.test(path)) return 0.5

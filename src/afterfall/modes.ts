@@ -57,7 +57,7 @@ export interface Setup {
   noAim?: boolean
 }
 /** Expansion part of a new descent. */
-export interface Launch { route?: string[]; ch?: Challenge; expanded?: boolean; world?: string; visit?: boolean } // prettier-ignore
+export interface Launch { route?: string[]; ch?: Challenge; expanded?: boolean; world?: string; visit?: boolean; seal?: boolean } // prettier-ignore
 
 /** Squad donors of the Randomizer. Identity is the verified default. */
 export function donors(seed: number): string[] {

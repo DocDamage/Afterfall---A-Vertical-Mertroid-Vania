@@ -5,6 +5,9 @@ import { WORLD } from '../afterfall/state.ts'
 import { placeOf } from '../afterfall/looks.ts'
 import { AfterAudio, spotOf } from './after.ts'
 import { Jukebox } from './jukebox.ts'
+import { AbyssAudio } from './abyss.ts'
+import { after, shaftRun } from '../abyss/state.ts'
+import { refAt } from '../world/route.ts'
 import { LivingAudio } from './living.ts'
 import { room, tapped } from './tap.ts'
 import { UnboundAudio } from './unbound.ts'
@@ -40,6 +43,8 @@ export class Director {
   living: LivingAudio | null = null
   /** Relics, creatures, techniques and fifteen arrangements of the Unbound update. */
   unbound: UnboundAudio | null = null
+  /** Bells, screams and blood of the shaft. */
+  abyss: AbyssAudio | null = null
   private rooms: ((under: boolean, hall: boolean) => void)[] = []
   onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
@@ -85,6 +90,7 @@ export class Director {
     this.living = new LivingAudio(media + 'living/', this.after, (c) => this.onCaption(c))
     this.living.heart = this.heart
     this.unbound = new UnboundAudio(media + 'unbound/audio/', this.after, (c) => this.onCaption(c))
+    this.abyss = new AbyssAudio(media + 'abyss/', this.after, (c) => this.onCaption(c))
     this.living.tempo = (w) =>
       this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
     this.living.env = (u, h) => this.rooms.forEach((f) => f(u, h))
@@ -185,6 +191,7 @@ export class Director {
   }
   leave(seconds = 0.25) {
     this.unfront()
+    this.ahead('')
     this.world = this.want = ''
     this.late = null
     this.audio?.leave(seconds)
@@ -234,6 +241,18 @@ export class Director {
     this.guard(() => this.audio?.resume())
   }
 
+  private soon = ''
+  /**
+   * Opens the score of the next circle on the bridge or in a Sanctuary. Its four layers are large, and to open them
+   * during the first fall costs several pictures. `enter` lets go of them once they play.
+   */
+  private ahead(world: string, here = '') {
+    if (this.soon === world || !this.audio) return
+    const stems = (w: string) => this.audio!.manifest.worlds[w]?.stems.map((s) => `${w}/${s}`) ?? []
+    if (this.soon && this.soon !== here) this.audio.release(stems(this.soon))
+    this.soon = world
+    if (world) void this.audio.warm(stems(world)).catch(() => {})
+  }
   /** Chooses the location and mix for the current state after a load or room change. */
   place(G: GameState, C: Content, offset = 0) {
     // Play begins from the title without a visit to `enter` or `leave`, so its score has to let go here.
@@ -251,6 +270,8 @@ export class Director {
           : R.rooms[R.ord]?.lock === 1
             ? 'combat'
             : 'explore'
+    const next = shaftRun(R) ? C.rooms[refAt(C, R.mode, R.seed, R.route, after(R.ord))?.tid ?? '']?.world : ''
+    this.ahead(next && next !== w ? next : '', w)
     if (w === 'reaper' && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
     this.unbound?.warm(G)
     const quiet = !!this.living?.place(G, C)
@@ -309,6 +330,7 @@ export class Director {
     for (const e of events) {
       this.living?.react(e, G, C, place)
       if (e.kind === 'af' && /^living\.(scene|left|train)\b/.test(e.id)) this.place(G, C)
+      if (this.abyss?.react(e)) continue
       if (this.unbound?.react(e, G)) continue
       if (
         this.after?.react(
@@ -451,6 +473,7 @@ export class Director {
     this.G = G
     this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
     this.unbound?.tick(G, C)
+    this.abyss?.tick(G)
     if (this.living?.bank && R.af?.lw) {
       this.living.tick(G, C, placeOf(C, R, R.ord)?.world ?? '')
       // The train leaves, and the Station takes its music back.

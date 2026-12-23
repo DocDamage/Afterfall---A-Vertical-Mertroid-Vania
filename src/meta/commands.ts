@@ -366,6 +366,7 @@ function summarize(C: Content, G: GameState, how: Summary['how'], lost: number):
       if (o > start && o >= R.startOrd && R.rooms[o]?.visited) start = o
     }
   if (R.mode === 'campaign' && start === 0 && R.startOrd > 0) start = R.startOrd
+  start = C.x?.retry?.(G) ?? start
   return {
     runId: R.id,
     how,

@@ -74,6 +74,12 @@ export interface Hooks {
   /** A reason that blocks an original command, or an empty string. */
   refuse(G: GameState, type: string): string
   echoless(G: GameState): boolean
+  /** First room of a descent when it is not the one that was asked for. */
+  first?(R: Run): number | undefined
+  /** Where a Sanctuary leads when it is not the next room. */
+  onward?(S: S): number | undefined
+  /** Start that a finished descent offers next. */
+  retry?(G: GameState): number | undefined
   /** After a guardian fight was put back to its checkpoint. */
   retried?(S: S): void
   ended(G: GameState, how: 'settle' | 'retire' | 'finish'): void

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.4.0
+
+The Abyss. New expanded campaigns fall through one shaft of thirty thousand metres. It is on from the start and can be switched off under Settings. Descents that began without it keep their route and rules, and every earlier recording still plays tick for tick.
+
+- One continuous fall from the bridge to the last guardian: 6,000 ledges in nine circles, each with six regions. The camera never cuts between them. Only guardians, chapels and the old halls are rooms of their own
+- 76 seals close the way until the act of their circle is done: bells, swings, mouths, scales, surges, pages, thorns, mirrors and ice
+- A broken seal is kept. The next descent, and the one after a defeat, can begin below it
+- 63 set pieces: six in every circle and one great scene each. Every one has an answer of its own
+- Four planes. Some ledges lead deeper into the picture or closer to it
+- Blood, slime and mud run from ledge to ledge, slow or throw the courier, freeze, and carry a shock
+- Rib walls, fountains, hives, bone piles, heart veins, hands, gas lanterns, springs, ten materials with a behaviour of their own, and ledges that lift, swing, break, bite and blow
+- The first chapel of a circle leads to its old rooms with their bell, cache, broker and vault. Dens and secrets from before stay where they were. 111 hidden chapels hold a find each
+- Seven things of one angel, and three endings to her story
+- Thirty rare signs
+- Creatures of the bestiary guard the ledges with their full attacks
+- A chronicle of circles, set pieces, the angel and signs, from the pause page
+- Three new controls: nearer plane, farther plane, turn the valve. Keyboard 1, 2 and 3, controller LB with the D-pad
+- Arenas, Sanctuaries and side rooms carry the ledges and ornaments of their circle
+- Five sounds, muffled by distance, with captions
+- Saves move to format 6 the next time they are written. The save from before is kept and can be opened again
+
 ## 1.3.0
 
 The Unbound Update. It is on for new expanded campaigns and can be switched off. Descents that began without it keep their rules, and every earlier recording still plays tick for tick.

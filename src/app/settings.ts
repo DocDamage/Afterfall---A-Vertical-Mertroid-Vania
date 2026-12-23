@@ -48,6 +48,10 @@ export const GAME_BINDS: Record<Control, Bind> = {
   power: ['KeyP', '', 'LB+RT', ''],
   stride: ['Comma', '', 'LB+LS', ''],
   parry: ['KeyH', '', 'LB+B', ''],
+  // The open shaft. The digits are free, and the directions of the second hand are too.
+  near: ['Digit1', '', 'LB+DUp', ''],
+  far: ['Digit2', '', 'LB+DDown', ''],
+  flood: ['Digit3', '', 'LB+DLeft', ''],
 }
 /** First choice of the expansion for keys that the original game already uses. The player decides who keeps them. */
 export const WANTED: Partial<Record<Control, [slot: number, code: string][]>> = {

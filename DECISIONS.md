@@ -89,3 +89,13 @@ Choices made where the plan was silent or two documents disagreed.
 - Supplied drawings with holes, pale paper or clipped scarves were finished in copies. One guardian, God, stays as supplied because finishing it damaged its glowing core.
 - Saves use format 5 only when they hold an Unbound record.
 - Practice playback starts where the recording starts. **Record from here** moves that moment. It is kept in memory only.
+
+## Abyss
+- The kit ships a complete small game with its own courier. Only its world is used: ledges, liquids, set pieces, creatures' places and story. Movement, blows, wounds, enemies, rewards and saves stay those of the game, otherwise there would be two of each.
+- The kit's files are copied unchanged and wrapped. A newer kit can be put in their place, and a test says when they differ.
+- The older rooms are not thrown away. The first chapel of each circle leads to its lesson, trial and vault, and guardians and Sanctuaries stand at the end of the circle. So every bell, cache, broker, den and letter keeps its place and its record.
+- Only a plain new campaign takes the shaft. Contests, Quantum, practice and seeded chapters keep the older rooms, otherwise old results could not be compared.
+- A broken seal counts like a rung bell for the next start. Thirty kilometres in one life would be too much to ask.
+- Results of sine, cosine and the exponential function are rounded to micrometres before the rules use them, because browsers and Node disagree in the last digit.
+- The pale paper around the painted organs was cleared in copies. The package keeps its originals.
+- Saves use format 6 only when they hold a record of the shaft.

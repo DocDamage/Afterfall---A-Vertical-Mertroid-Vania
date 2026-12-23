@@ -80,7 +80,8 @@ export interface Look {
   dye?: number
 }
 const NONE: Look = {}
-const MAX = 8192
+/** Highest number of corners that a 16 bit index can name, divided by four. */
+const MAX = 16384
 
 /** Immediate-mode quads. Draw order is call order and neighbours that share a texture share a draw. */
 export class Batch {
@@ -93,6 +94,8 @@ export class Batch {
   private n = 0
   private from = 0
   private last: Tex | null = null
+  /** Bends everything that follows: x' = ax + cy + e and y' = bx + dy + f. The planes behind the shaft stand further away. */
+  lens: readonly number[] | null = null
   /** Quads and draws of the previous frame. */
   quads = 0
   draws = 0
@@ -120,6 +123,7 @@ export class Batch {
     this.n = 0
     this.from = 0
     this.last = null
+    this.lens = null
     this.mats.length = 0
     this.geometry.clearGroups()
   }
@@ -169,6 +173,7 @@ export class Batch {
       g[k++] = i & 1 ? u1 : u0
       g[k++] = i & 2 ? v1 : v0
     }
+    if (this.lens) this.bend(this.lens)
     const rgb = o.tint ?? 0xffffff
     const a = Math.min(1, o.a ?? 1) * 255
     const add = (o.add ?? 0) * 255
@@ -184,6 +189,44 @@ export class Batch {
       this.mode[k + 1] = flash
       this.mode[k + 2] = gray
       this.mode[k + 3] = o.dye ?? 0
+    }
+    this.n++
+  }
+  private bend(m: readonly number[]) {
+    const g = this.geo
+    for (let k = this.n * 16, i = 0; i < 4; i++, k += 4) {
+      const x = g[k]!
+      const y = g[k + 1]!
+      g[k] = m[0]! * x + m[2]! * y + m[4]!
+      g[k + 1] = m[1]! * x + m[3]! * y + m[5]!
+    }
+  }
+  /**
+   * Four free corners: top left, top right, bottom left, bottom right. `g` holds x, y in the world and u, v in pixels for
+   * each of them, `c` one packed colour with alpha in the highest byte. The painters of the shaft shear and bend with it.
+   */
+  free(t: Tex | null, g: ArrayLike<number>, c: number, add = 0) {
+    if (!t || this.n >= MAX || c >>> 24 === 0) return
+    if (t !== this.last) {
+      this.cut()
+      this.last = t
+    }
+    let k = this.n * 16
+    for (let i = 0; i < 16; i += 4) {
+      this.geo[k++] = g[i]!
+      this.geo[k++] = g[i + 1]!
+      this.geo[k++] = g[i + 2]! / t.w
+      this.geo[k++] = g[i + 3]! / t.h
+    }
+    if (this.lens) this.bend(this.lens)
+    k = this.n * 16
+    for (let i = 0; i < 4; i++, k += 4) {
+      this.tint[k] = (c >> 16) & 255
+      this.tint[k + 1] = (c >> 8) & 255
+      this.tint[k + 2] = c & 255
+      this.tint[k + 3] = c >>> 24
+      this.mode[k] = add * 255
+      this.mode[k + 1] = this.mode[k + 2] = this.mode[k + 3] = 0
     }
     this.n++
   }

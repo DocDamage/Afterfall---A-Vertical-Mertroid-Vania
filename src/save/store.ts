@@ -16,10 +16,10 @@ export type SlotState =
 
 export interface Receipt { commit: number; at: string } // prettier-ignore
 
-/** True for a game version before 1.3.0, the first one with the Unbound update. */
-const early = (v: string) => {
+/** True for a game version before the given one of the first main line. */
+const early = (v: string, minor: number) => {
   const [a = 0, b = 0] = v.split('.').map(Number)
-  return a < 1 || (a === 1 && b < 3)
+  return a < 1 || (a === 1 && b < minor)
 }
 
 /** Single writer for the three slots. Writes run in order and only the newest waiting autosave is kept. */
@@ -34,6 +34,8 @@ export class Store {
   private originals = new Map<SlotId, string>()
   /** The same for a save from before the Unbound update. */
   private priors = new Map<SlotId, string>()
+  /** The same for a save from before the Abyss update. */
+  private depths = new Map<SlotId, string>()
   private shots = new Map<SlotId, number>()
   /** Seconds between two rotating snapshots. */
   snapEvery = 600
@@ -115,9 +117,12 @@ export class Store {
       notes.push('This save is from before Afterfall. An exact copy of it is kept.')
     }
     // This version also writes the older formats for a story without the update, so the format alone proves nothing.
-    if (library(this.lib).unbound && (env.schema === 3 || env.schema === 4) && early(env.gameVersion)) {
+    if (library(this.lib).unbound && (env.schema === 3 || env.schema === 4) && early(env.gameVersion, 3)) {
       this.priors.set(slot, best.text)
       notes.push('This save is from before the Unbound update. An exact copy of it is kept.')
+    } else if (library(this.lib).abyss && env.schema === 5 && early(env.gameVersion, 4)) {
+      this.depths.set(slot, best.text)
+      notes.push('This save is from before the Abyss update. An exact copy of it is kept.')
     }
     return { status: 'ok', env, notes, stranded: best.r.stranded }
   }
@@ -166,7 +171,7 @@ export class Store {
   private name = (what: string, slot: SlotId, n = 0) => `${what}${'abc'[slot - 1]!}${n ? 'abc'[n - 1]! : ''}`
   /** Must succeed before the first format 3 write. An earlier original is never replaced. */
   private async keepOriginal(slot: SlotId) {
-    for (const [what, all] of [['original', this.originals], ['prior', this.priors]] as const) {
+    for (const [what, all] of [['original', this.originals], ['prior', this.priors], ['depth', this.depths]] as const) {
       const text = all.get(slot)
       if (!text) continue
       const key = this.name(what, slot)
@@ -187,6 +192,12 @@ export class Store {
     return this.priors.has(slot)
       ? Promise.resolve(this.priors.get(slot)!)
       : this.backend.getMeta(this.name('prior', slot)).then((t) => t || null)
+  }
+  /** Exact text of the last save before the Abyss update. */
+  shallow(slot: SlotId): Promise<string | null> {
+    return this.depths.has(slot)
+      ? Promise.resolve(this.depths.get(slot)!)
+      : this.backend.getMeta(this.name('depth', slot)).then((t) => t || null)
   }
   /** Three rotating copies. Only a text that was just written and verified gets here. */
   private async rotate(slot: SlotId, text: string) {

@@ -22,6 +22,8 @@ src/view/animation.js
 tools/room-pack.schema.json
 src/unbound/kit
 tests/unbound/routes
+src/abyss/kit
+src/view/abyss/kit
 src/unbound/bodies.json
 src/living/previews.json
 tools/assets.lock.json

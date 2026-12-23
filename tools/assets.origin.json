@@ -30,5 +30,9 @@
   "unbound": {
     "origin": "The Unbound package: painted pages of the courier, 24 weapons, 114 creatures, 22 guardians and their last forms, new places, 15 arrangements in two layers and 245 effects derived from the earlier original scores and effects (Unbound/README.md, catalog.json). The drawing tables were built from these pages by tools/unbound/art.mjs.",
     "terms": "Supplied by the project owner for use in Vertical Vania."
+  },
+  "abyss": {
+    "origin": "The Abyss package, the cumulative edition of The Long Descent with the Living Hell foundation: painted chapters, visions, creatures, organs, relics and five sounds made for this update (Abyss/START HERE.md, ABYSS.md, manifest.json). tools/abyss/art.mjs repacks the paintings into sheets and clears the pale paper around the organs. The sounds are the supplied files.",
+    "terms": "Supplied by the project owner for use in Vertical Vania."
   }
 }
