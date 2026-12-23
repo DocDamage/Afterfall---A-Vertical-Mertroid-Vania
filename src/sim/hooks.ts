@@ -38,6 +38,10 @@ export interface Hooks {
   swing(S: S, a: Atk, m: Move): boolean
   /** Adjusts a strike volume in place of the base shape. */
   reach(S: S, m: Move): number
+  /** Whether an ordinary enemy turns this strike away. Only an expansion with its own guards has it. */
+  blocks?(S: S, f: Foe, m: Move): boolean
+  /** Fixed place in a guardian's pattern order, or undefined for the ordinary one. */
+  turn?(S: S): number | undefined
   struck(S: S, f: Foe | 'boss', m: Move, first: boolean): void
   bounced(S: S): void
   hookable(S: S, ord: number, i: number): boolean

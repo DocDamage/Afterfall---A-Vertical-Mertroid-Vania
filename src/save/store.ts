@@ -134,7 +134,7 @@ export class Store {
       schema: 2 as const, gameVersion: this.version, contentRevision: rev, slot, slotGeneration: stamp.generation, commitNumber: stamp.commit,
       savedAtUtc: at, payload,
     }
-    return seal(lineage ? { ...e, schema: 3, lineage } : e)
+    return seal(lineage ? { ...e, schema: payload.after?.keep.lw ? 4 : 3, lineage } : e)
   } // prettier-ignore
   private next(slot: SlotId): Lineage | null {
     if (!this.after) return null

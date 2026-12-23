@@ -631,7 +631,8 @@ function physics(S: S, I: Intent, stunned: boolean) {
     } else P.vx = toward(P.vx, 0, (ground ? c.groundBrake * (ice ? 0.16 : 1) : c.airBrake) * DT)
     if (ground && Math.abs(was) > 7 && Math.abs(P.vx) <= 7 && was * steer <= 0) emit(S, 'move', 'brake')
   }
-  P.vx = clamp(P.vx + windAt(S) * DT, -14, 14)
+  const vm = S.vmax ?? 14
+  P.vx = clamp(P.vx + windAt(S) * DT, -vm, vm)
 
   let u = rise(P)
   const wall = touching(S)

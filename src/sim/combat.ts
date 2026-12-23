@@ -267,6 +267,7 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
 const near = (S: S, f: Foe) => Math.abs(f.ord - S.R.ord) <= 1
 
 function blocked(S: S, f: Foe, m: Move): boolean {
+  if (S.C.x?.blocks?.(S, f, m)) return true
   if (f.kind !== 'sentinel' || !['idle', 'move', 'tell'].includes(f.mode)) return false
   const a = S.P.atk!
   if (!a.ax || m.effect === 'break' || m.effect === 'burst') return false

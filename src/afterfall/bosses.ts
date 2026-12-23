@@ -39,7 +39,8 @@ export function beginHidden(S: S, id: string, phase = 0) {
 }
 
 function nextTurn(S: S, b: Boss, h: Hidden) {
-  const m = moveAt(h.id, b.hp, h.turn++)
+  const own = S.C.x?.turn?.(S)
+  const m = moveAt(h.id, b.hp, own ?? h.turn++)
   h.key = m.id
   h.mode = 'tell'
   h.t = 0

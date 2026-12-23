@@ -295,8 +295,11 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       if (R.over !== 'dead' || !R.check) return no('No phase can be retried.')
       const text = R.check
       const back = JSON.parse(text) as GameState
+      const life = G.af?.lw
       Object.assign(p, back.profile)
       if (back.af) G.af = back.af
+      // The record of the living world remembers the defeat. Only the descent itself is restored.
+      if (G.af && life) G.af.lw = life
       G.run = back.run!
       G.run.check = text
       // Commit identity must keep advancing across retries.

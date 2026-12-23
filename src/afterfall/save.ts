@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { armory, BOSS, BRANCH, FORMS, isExtra, MODE, newKeep, newSess, WORLD } from './state.ts'
 import { D, techniques, weapons } from './kit/rules.ts'
 import type { Keep } from './types.ts'
+import { checkLive, lifeSchema, mergeLife } from '../living/save.ts'
 
 const count = z.number().int().min(0).max(1e12)
 const real = z.number().finite()
@@ -63,11 +64,14 @@ export const keepSchema = z.strictObject({
   })).max(90),
   days: count, best: z.record(name, best), stats: z.record(name, tally), queue: list(z.enum(TROPHIES), 10), tx: list(z.string().max(120), 96),
   splits: z.record(name, z.array(count).max(64)),
+  // Absent in every save from before the living world.
+  lw: lifeSchema.optional(),
 }) // prettier-ignore
 
 /** Reads untrusted expansion progress. Impossible combinations are refused rather than repaired. */
 export function readKeep(raw: unknown): { keep?: Keep; why: string } {
-  const r = keepSchema.safeParse(raw)
+  const life = (raw as { lw?: unknown } | null)?.lw
+  const r = keepSchema.safeParse(life === undefined ? raw : { ...(raw as object), lw: mergeLife(life) })
   if (!r.success) return { why: `Afterfall progress is damaged at ${r.error.issues[0]?.path.join('.') || 'its start'}` }
   const k = r.data as unknown as Keep
   const bad =
@@ -111,7 +115,8 @@ export function checkSess(raw: unknown): string[] {
   const ex = newSess({ id: 'shape' }, 'scythe', '') as unknown as Record<string, unknown>
   const out: string[] = []
   for (const k of Object.keys(ex)) if (!(k in a)) out.push(`run.af.${k} is missing`)
-  for (const k of Object.keys(a)) if (!(k in ex)) out.push(`run.af.${k} is unknown`)
+  for (const k of Object.keys(a)) if (!(k in ex) && k !== 'lw') out.push(`run.af.${k} is unknown`)
+  if (a.lw !== undefined) out.push(...checkLive(a.lw))
   if (out.length) return out.slice(0, 8)
   for (const [k, v] of Object.entries(ex)) {
     const w = a[k]

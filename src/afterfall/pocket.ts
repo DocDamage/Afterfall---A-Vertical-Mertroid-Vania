@@ -7,10 +7,13 @@ import { annexes } from './kit/rooms.ts'
 import { able, BRANCH, plain, push, say, SIDE, SIDE_TOP } from './state.ts'
 import type { Frame } from './types.ts'
 
+const OWN = new Map<string, number>()
 const ARENA = (id: string) => 200 + 10 * D.bosses.findIndex((b) => b.id === id)
 /** Every side room has one fixed ordinal, so its state survives a return. */
 export function sideOrd(tid: string): number {
   if (tid === 'station') return SIDE
+  const own = OWN.get(tid)
+  if (own !== undefined) return own
   const [kind, id] = tid.split('.') as [string, string]
   if (kind === 'annex') return SIDE + 10 + 10 * D.branches.findIndex((b) => b.id === id)
   if (kind === 'hidden') return SIDE + ARENA(id)
@@ -19,6 +22,12 @@ export function sideOrd(tid: string): number {
 const NAMES = new Map<number, string>()
 for (const id of ['station', 'training', ...D.branches.map((b) => `annex.${b.id}`), ...D.bosses.map((b) => `hidden.${b.id}`)])
   NAMES.set(sideOrd(id), id) // prettier-ignore
+/** Gives another side room its fixed ordinal. The rooms of this module keep theirs. */
+export function register(tid: string, ord: number) {
+  if (NAMES.has(ord)) throw new Error(`Side room ${tid} collides`)
+  NAMES.set(ord, tid)
+  OWN.set(tid, ord)
+}
 export const sideRef = (ord: number) => {
   const tid = NAMES.get(ord)
   return tid ? { tid, top: SIDE_TOP } : null
@@ -53,6 +62,19 @@ export function enterSide(S: S, tid: string, x?: number, fy?: number): boolean {
   arrive(S, tid)
   const at = entryOf(S)
   standAt(S, x ?? at.x, fy === undefined ? at.fy : S.geo.top + fy)
+  snap(S)
+  return true
+}
+/** Walks on from one side room to the next. The suspended parent stays where it is. */
+export function nextSide(S: S, tid: string, x?: number): boolean {
+  const { R, C } = S
+  if (!R.af!.stack.length || !C.rooms[tid]) return false
+  const here = R.ord
+  arrive(S, tid)
+  delete R.rooms[here]
+  refresh(S)
+  const at = entryOf(S)
+  standAt(S, x ?? at.x, at.fy)
   snap(S)
   return true
 }

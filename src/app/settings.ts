@@ -36,6 +36,8 @@ export const GAME_BINDS: Record<Control, Bind> = {
   execute: ['KeyF', '', 'Y', ''],
   photo: ['F8', '', '', ''],
   skill: ['KeyV', '', '', ''],
+  // V already belongs to the weapon skill, so the quiet actions start one key further.
+  leisure: ['KeyB', '', '', ''],
 }
 /** First choice of the expansion for keys that the original game already uses. The player decides who keeps them. */
 export const WANTED: Partial<Record<Control, [slot: number, code: string][]>> = {

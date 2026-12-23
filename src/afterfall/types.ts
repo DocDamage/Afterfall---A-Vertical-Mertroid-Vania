@@ -2,6 +2,7 @@ import type { WeaponId } from '../content/schema.ts'
 import type { Boss, Foe, RelicRef, Shot } from '../sim/types.ts'
 import type { Floor } from './kit/fields.ts'
 import type { Progress, Session } from './kit/rules.ts'
+import type { Life, Live } from '../living/types.ts'
 
 export interface Best { runs: number; clears: number; ticks: number; hits: number; score: number; assisted: boolean } // prettier-ignore
 export interface Tally {
@@ -63,6 +64,8 @@ export interface Keep {
   /** Recent transaction ids. A repeated id changes nothing. */
   tx: string[]
   splits: Record<string, number[]>
+  /** Progress of the living world. Absent until a save meets it. */
+  lw?: Life
 }
 
 export interface Bolt {
@@ -282,4 +285,6 @@ export interface Sess {
   /** Loops of an endless run whose reward was given. */
   drafted: number
   stat: { x: number; y: number }
+  /** Live state of the living world, only in descents that began with it. */
+  lw?: Live
 }

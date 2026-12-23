@@ -12,6 +12,8 @@ import { checkRun, profileSchema } from './shape.ts'
 /** Highest format of a build without the expansion, and of one with it. */
 export const SCHEMA = 2
 export const SCHEMA_AF = 3
+/** Written only when a save holds progress of the living world, so an earlier build calls it newer and not damaged. */
+export const SCHEMA_LW = 4
 export const MAX_BYTES = 8 * 1024 * 1024
 export type SlotId = 1 | 2 | 3
 export const SLOTS: SlotId[] = [1, 2, 3]
@@ -36,16 +38,19 @@ export interface Lineage { profile: string; id: string; ancestors: string[] } //
 export interface Library {
   plain: Content
   full: Content
+  /** The expansion with the living world on top. */
+  living?: Content
 }
-export const library = (c: Content | Library): { plain: Content; full: Content | null } =>
-  'plain' in c ? c : { plain: c, full: null }
+export interface Rules { plain: Content; full: Content | null; living: Content | null } // prettier-ignore
+export const library = (c: Content | Library): Rules =>
+  'plain' in c ? { living: null, ...c } : { plain: c, full: null, living: null }
 /** Content that a stored descent needs, or null when it is not active here. */
 export function contentFor(lib: Content | Library, run: Pick<Run, 'rev'>): Content | null {
-  const { plain, full } = library(lib)
-  return run.rev === plain.revision ? plain : full && run.rev === full.revision ? full : null
+  const { plain, full, living } = library(lib)
+  return [plain, full, living].find((c) => c?.revision === run.rev) ?? null
 }
 export interface Envelope {
-  schema: 2 | 3
+  schema: 2 | 3 | 4
   gameVersion: string
   contentRevision: string
   slot: SlotId
@@ -73,6 +78,7 @@ const head3 = head2.extend({
   payload: head2.shape.payload.extend({ after: z.strictObject({ keep: z.unknown(), slots: z.record(z.string().max(20), z.unknown()) }) }),
   lineage: z.strictObject({ profile: key, id: key, ancestors: z.array(key).max(32) }),
 }) // prettier-ignore
+const head4 = head3.extend({ schema: z.literal(4) })
 
 export async function sha256(text: string): Promise<string> {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -91,7 +97,7 @@ const bad = (why: string): Opened => ({ ok: false, why, kind: 'damaged' })
 
 /** Reads untrusted save text. Nothing in it is executed and no path in it is followed. */
 export async function open(text: string, lib: Content | Library, slot: SlotId): Promise<Opened> {
-  const { plain, full } = library(lib)
+  const { plain, full, living } = library(lib)
   if (text.length > MAX_BYTES) return { ok: false, why: 'This file is larger than 8 MiB.', kind: 'large' }
   let raw: unknown
   try {
@@ -101,15 +107,15 @@ export async function open(text: string, lib: Content | Library, slot: SlotId): 
   }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return bad('This file is not a readable save.')
   const o = raw as Record<string, unknown>
-  if (typeof o.schema === 'number' && o.schema > (full ? SCHEMA_AF : SCHEMA))
+  if (typeof o.schema === 'number' && o.schema > (living ? SCHEMA_LW : full ? SCHEMA_AF : SCHEMA))
     return { ok: false, why: 'This save comes from a newer version of Vertical Vania.', kind: 'newer' }
   if (o.schema === undefined || o.schema === 1) {
     const r = migrate(o, text, plain, slot)
     if (r.ok && full) r.env.payload.after = { keep: newKeep(r.env.payload.profile), slots: {} }
     return r
   }
-  const three = o.schema === 3
-  const h = (three ? head3 : head2).safeParse(o)
+  const three = o.schema === 3 || o.schema === 4
+  const h = (o.schema === 4 ? head4 : three ? head3 : head2).safeParse(o)
   if (!h.success) return bad(`This save has an invalid ${h.error.issues[0]?.path.join('.') || 'structure'}.`)
   const { checksum, ...body } = o
   let sum = ''
@@ -131,7 +137,7 @@ export async function open(text: string, lib: Content | Library, slot: SlotId): 
     after = { keep: k.keep, slots: {} }
     for (const [id, s] of Object.entries(raw.slots)) {
       // A damaged attempt is dropped alone. It can never take the campaign with it.
-      const g = readSide(full!, id, s)
+      const g = readSide(lib as Library, id, s)
       if (typeof g === 'string') notes.push(g)
       else after.slots[id] = g
     }
@@ -159,7 +165,7 @@ export async function open(text: string, lib: Content | Library, slot: SlotId): 
 }
 
 /** One challenge slot. Returns a note for the player when it cannot be used. */
-function readSide(C: Content, id: string, raw: unknown): GameState | string {
+function readSide(lib: Library, id: string, raw: unknown): GameState | string {
   const name = MODE[id]?.name ?? 'A challenge'
   const gone = (why: string) => `${name}: ${why} The campaign is not affected.`
   const o = raw as Partial<GameState> | null
@@ -169,7 +175,8 @@ function readSide(C: Content, id: string, raw: unknown): GameState | string {
   if (!p.success || !k.keep) return gone('the attempt was damaged and left out.')
   const G: GameState = { profile: p.data as Profile, run: null, af: k.keep }
   if (!o.run) return G
-  if (o.run.rev !== C.revision) return gone('the attempt belongs to another game version and has ended.')
+  const C = contentFor(lib, o.run)
+  if (!C || C === lib.plain) return gone('the attempt belongs to another game version and has ended.')
   const r = checkRun(C, G.profile, o.run, k.keep)
   if (!r.run) return gone('the attempt was damaged and left out.')
   G.run = r.run

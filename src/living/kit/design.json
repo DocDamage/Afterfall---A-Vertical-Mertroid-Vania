@@ -1,0 +1,373 @@
+{
+  "circles": [
+    [
+      "limbo",
+      "A lantern keeper waves twice",
+      "Stand still at the lesson bell for 360 ticks. Rescue Mira for a third wave.",
+      "Rain of Letters",
+      "letters"
+    ],
+    [
+      "lust",
+      "The wind repeats the last resident’s greeting",
+      "Face left in the final gust. Subtitles include the speaker.",
+      "A letter flies back up the shaft",
+      "letters"
+    ],
+    [
+      "gluttony",
+      "Plates decay one stage on each distinct return",
+      "Full, half, crumbs, flower. Rest at the kitchen to replenish.",
+      "A teacup sprouts an entire tree",
+      "names"
+    ],
+    [
+      "greed",
+      "Carved heads follow the pouch",
+      "Rotate only within eight units and clamp to 25 degrees.",
+      "Every coin hangs motionless for two beats",
+      "coin"
+    ],
+    [
+      "wrath",
+      "A submerged shape fills the river",
+      "Reveal on lightning for 48 ticks, use a slow silver outline in reduced flash mode.",
+      "The sleeper opens one eye",
+      "sleeper"
+    ],
+    [
+      "heresy",
+      "Burned books reassemble behind Iri",
+      "After 180 ticks facing away, replace ash with a single readable page.",
+      "Pages form a paper chapel",
+      "chamber"
+    ],
+    [
+      "violence",
+      "Trees recoil from the blade",
+      "Bend 16 degrees on draw within six units. Settle over 90 ticks on sheath.",
+      "A path of antlers blooms",
+      "names"
+    ],
+    [
+      "fraud",
+      "The mirror moves first",
+      "Project the buffered action 6 ticks early. Otherwise the reflection waves independently.",
+      "A second Iri climbs out of frame",
+      "again"
+    ],
+    [
+      "treachery",
+      "Figures change places under the ice",
+      "Rotate three silhouettes by one slot per new visit.",
+      "The Frozen Orchestra",
+      "orchestra"
+    ],
+    [
+      "nadir",
+      "Architecture pulses with Iri’s heart",
+      "Scale only distant light radius by 4% on each pulse.",
+      "The Silent Descent",
+      "descent"
+    ],
+    [
+      "quantum",
+      "A civilization lives inside a mote",
+      "Advance from seed to village to city to dark sky over 2400 ticks.",
+      "The Smallest Sunrise",
+      "sunrise"
+    ]
+  ],
+  "rare": [
+    [
+      "giant",
+      "The Long Stride",
+      "limbo",
+      "lesson",
+      "Remain by the upper tower for 8 seconds",
+      "A traveler with clouds around his ankles."
+    ],
+    [
+      "coin",
+      "The Last Coin",
+      "greed",
+      "vault",
+      "Carry exactly one loose coin",
+      "One is enough to look. Keep it."
+    ],
+    [
+      "scarves",
+      "The Lost Ends",
+      "lust",
+      "vault",
+      "Inspect the lowest cloth hook",
+      "No two were tied the same way."
+    ],
+    [
+      "truce",
+      "Lay Down Arms",
+      "violence",
+      "lesson",
+      "Sheathe for 3 seconds by the knight",
+      "I was waiting for someone else to stop first."
+    ],
+    [
+      "bed",
+      "Still Awake",
+      "quantum",
+      "dream",
+      "Inspect the unpowered loom",
+      "I know where the floorboard creaks."
+    ],
+    [
+      "fisher",
+      "Catch and Release",
+      "wrath",
+      "vault",
+      "Sit at the dock for 12 seconds",
+      "This one has another thousand years in it."
+    ],
+    [
+      "stairs",
+      "A Step Behind",
+      "fraud",
+      "vault",
+      "Walk backward for 3 seconds across the silver shelf",
+      "Count the risers twice."
+    ],
+    [
+      "again",
+      "First Names",
+      "heresy",
+      "vault",
+      "Read the blank page during New Game+",
+      "You kept the same name this time."
+    ],
+    [
+      "sleeper",
+      "Soft Ground",
+      "gluttony",
+      "lesson",
+      "Stand on the breathing shelf for 5 seconds",
+      "The hill is dreaming of summer."
+    ],
+    [
+      "mothcity",
+      "Night Shift",
+      "treachery",
+      "vault",
+      "Follow the moth after all nine rescues",
+      "Every ticket is punched in pairs."
+    ]
+  ],
+  "anomalies": [
+    [
+      "mobius",
+      "Starlight follows",
+      "Join 17 stars into the silhouette of the last landed pose."
+    ],
+    [
+      "garden",
+      "Ahead of me",
+      "Play the previous successful route 180 ticks early on the opposite branch. Use a fixed safe traversal on first visit."
+    ],
+    [
+      "fractal",
+      "Room within room",
+      "Render a half-scale copy in a crystal, then two smaller copies. Never recurse simulation."
+    ],
+    [
+      "library",
+      "The present tense",
+      "Print the active room name, last move and current exit direction on the lectern."
+    ],
+    [
+      "negative",
+      "The large and small",
+      "A harmless wisp casts a whale-sized shadow through a moving lens."
+    ],
+    [
+      "clock",
+      "Borrowed seconds",
+      "Count down to the next scheduled train visit. Display visits when outside a timed sequence."
+    ],
+    [
+      "nursery",
+      "A second moth",
+      "The moth exchanges a reflected wingbeat with its double, then both bow."
+    ],
+    [
+      "color",
+      "Before the step",
+      "Project the next 24 ticks of walking as dotted prints, cancel on direction change."
+    ],
+    [
+      "dream",
+      "The previous life",
+      "Mirror the last saved run’s final movement sample under the loom."
+    ],
+    [
+      "observer",
+      "Contained",
+      "Zoom into a mote to reveal the Station, then the recursive bridge."
+    ]
+  ],
+  "titles": [
+    "The Bellbreaker",
+    "The Unfallen",
+    "The Quiet One",
+    "The Red Courier",
+    "The Collector of Lost Things",
+    "The One Who Returned",
+    "The Last Witness"
+  ],
+  "achievements": [
+    "Gravity Is a Suggestion",
+    "Return to Sender",
+    "Occupational Hazard",
+    "The Floor Is Optional",
+    "Just One More Delivery",
+    "Professional Courtesy",
+    "A Very Patient Person",
+    "Against All Odds",
+    "The Wrong Direction",
+    "Technically Still Alive",
+    "You Again?",
+    "No Hard Feelings",
+    "An Unreasonable Number of Bells",
+    "The Long Way Home",
+    "I Have Been Here Before"
+  ],
+  "letters": [
+    "I thought I had enough time.",
+    "The bells sounded different on the way down.",
+    "I wonder how many versions of me have stood here.",
+    "If anyone finds this, please tell them I tried.",
+    "When the river went quiet I could hear the paper breathe.",
+    "I promised to bring back a map. All I have are folds.",
+    "Tell the gardener the seed was still warm.",
+    "I woke with someone else’s handwriting on my hands.",
+    "There is a light in the carriage at the end."
+  ],
+  "idles": [
+    [
+      5,
+      "look"
+    ],
+    [
+      12,
+      "adjust"
+    ],
+    [
+      25,
+      "inspect"
+    ],
+    [
+      45,
+      "play"
+    ],
+    [
+      90,
+      "sit"
+    ],
+    [
+      180,
+      "journal"
+    ],
+    [
+      300,
+      "sleep"
+    ],
+    [
+      600,
+      "dream"
+    ]
+  ],
+  "weapons": [
+    "scythe",
+    "fangs",
+    "cleaver",
+    "whip",
+    "greatsword",
+    "spear",
+    "bells",
+    "grimoire",
+    "gauntlets",
+    "thread",
+    "hourglass",
+    "razor"
+  ],
+  "bells": [
+    62,
+    64,
+    65,
+    67,
+    69,
+    70,
+    72,
+    74,
+    76
+  ],
+  "melody": [
+    1,
+    5,
+    3,
+    2,
+    1,
+    6,
+    4,
+    7,
+    8,
+    9
+  ],
+  "bosses": [
+    [
+      "courier",
+      "The First Courier",
+      "Old footprints match yours",
+      "Improvised copy of most used idle during entrance and after the final bow."
+    ],
+    [
+      "cathedral",
+      "The Bell That Walks",
+      "Dust falls in step with bronze footfalls",
+      "Two rooms out, play left then right footsteps every four beats. Silence at the threshold."
+    ],
+    [
+      "angel",
+      "The Angel of Unforgiveness",
+      "Discarded judgments nailed to lecterns",
+      "Read out spared, executed and rescued counts one line at a time before combat."
+    ],
+    [
+      "distance",
+      "The Devourer of Distance",
+      "Torn mile markers count down",
+      "Shorten the optional approach by 2 units per defeat from 16 to 4. Preserve arena anchors."
+    ],
+    [
+      "unborn",
+      "The Unborn King",
+      "A crown sits beside an egg",
+      "Age sprouts into trees and trees into ruins on phase changes."
+    ],
+    [
+      "archivist",
+      "The Archivist",
+      "Shelves of sketched monsters",
+      "Show the last two defeated species in bright ink before their summons."
+    ],
+    [
+      "ninth",
+      "The Ninth Reflection",
+      "A silver pane repeats the last sword arc",
+      "Replay the most frequent three-hit sequence as three telegraphed strikes."
+    ],
+    [
+      "god",
+      "The Last God",
+      "A choir loses one voice per landing",
+      "Mute danger, motif, pulse then air one beat apart at 10% HP until only heartbeat and safety cues remain."
+    ]
+  ]
+}

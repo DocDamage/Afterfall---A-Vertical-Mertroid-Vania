@@ -17,6 +17,7 @@ import { arenaStart, chal, restartRoom } from './modes.ts'
 import { annexOf, enterSide, leaveSide, openLatch, ordOf, rideTo, sideId } from './pocket.ts'
 import { failPuzzle } from './powers.ts'
 import { openStall } from './station.ts'
+import type { Act } from '../living/commands.ts'
 import { armory, award, BRANCH, FORMS, inSide, isExtra, note, once, push, say, story } from './state.ts'
 
 export type AfCommand = { type: 'af' } & (
@@ -41,9 +42,22 @@ export type AfCommand = { type: 'af' } & (
   | { do: 'note'; id: string }
   | { do: 'ack'; id: string }
   | { do: 'soul'; on: boolean }
+  | { do: 'living'; act: Act; id?: string; n?: number; x?: number; y?: number; text?: string }
 )
 
 const no = (why: string): Result => ({ ok: false, why })
+
+/** Reason why a hidden entrance stays shut, or an empty string. */
+export function arenaWhy(S: S, id: string): string {
+  const k = S.G.af!
+  // A door that was found once keeps opening, whatever its first condition was.
+  const known = k.hidden.includes(id)
+  const clock = id === 'courier' && canFight('courier', k.p, { loop: 0, clean: false, books: 0, voidExit: false, cocoons: 0, variety: 0 })
+  if (sideId(S) !== 'station' && S.R.ask !== 'af.hidden') return 'The entrance is not here.'
+  if (!known && !clock) return 'Its door has not been found.'
+  if (id === 'god' && k.p.seals.length < 7) return 'Seven seals open this lens.'
+  return ''
+} // prettier-ignore
 
 /** Copies the chosen slots into the durable profile and, when given, the running descent. */
 function setSlots(G: GameState, primary: string, reserve: string) {
@@ -257,13 +271,8 @@ export function applyAf(G: GameState, cmd: AfCommand, C: Content): Result {
       return done(`stall/${o.name}`)
     }
     case 'arena': {
-      // A door that was found once keeps opening, whatever its first condition was.
-      const known = k.hidden.includes(cmd.id)
-      const clock = cmd.id === 'courier' && canFight('courier', p, { loop: 0, clean: false, books: 0, voidExit: false, cocoons: 0, variety: 0 })
-      const from = sideId(S) === 'station' || R.ask === 'af.hidden'
-      if (!from) return no('The entrance is not here.')
-      if (!known && !clock) return no('Its door has not been found.')
-      if (cmd.id === 'god' && p.seals.length < 7) return no('Seven seals open this lens.')
+      const why = arenaWhy(S, cmd.id)
+      if (why) return no(why)
       R.ask = ''
       push(k.hidden, cmd.id)
       if (!enterSide(S, `hidden.${cmd.id}`)) return no('One more door cannot open from here.')

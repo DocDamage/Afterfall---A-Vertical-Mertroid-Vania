@@ -36,6 +36,8 @@ export interface S {
   sups: Sup[]
   half: number
   pull: number
+  /** Sideways speed limit of this tick when an expansion raised it. */
+  vmax?: number
 }
 
 export const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x)
