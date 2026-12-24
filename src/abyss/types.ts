@@ -3,6 +3,8 @@ import type { World } from './kit.ts'
 
 /** Durable part: what every descent through the shaft leaves behind. */
 export interface Chart {
+  memory?: import('./sin.ts').Memory
+  atlas?: import('./road/state.ts').Atlas
   v: 1
   /** New campaigns take the shaft. Off keeps the older route. */
   on: boolean
@@ -24,6 +26,7 @@ export interface Chart {
 
 /** Live part of one descent. */
 export interface Dive {
+  sin?: import('./sin.ts').Sin
   v: 1
   s: World
   /** A swing is out. Its first active tick is the blow that the shaft hears. */

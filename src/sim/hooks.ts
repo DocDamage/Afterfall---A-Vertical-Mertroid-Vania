@@ -20,6 +20,10 @@ export interface Ask { i: number; kind: string; x: number; y: number; p?: string
 export interface Hooks {
   /** Extra input edges that are kept through hit stop. */
   edge: number
+  interlude?(S: S): boolean
+  weaponDamage?(R: Run, weapon: string, base: number): number
+  directDamage?(S: S, f: Foe | null, dmg: number): { damage: number; landed?(): void } | undefined
+  slain?(S: S, f: Foe): void
   /** Rooms of an expanded route. Returns undefined when the base route applies. */
   ref(seed: number, route: string[], ord: number): RoomRef | null | undefined
   stats(st: Stats, G: GameState): void

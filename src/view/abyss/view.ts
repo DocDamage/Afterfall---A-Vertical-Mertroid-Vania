@@ -1,16 +1,35 @@
 /* Painted cast */
+import {
+  bare,
+  beatOf,
+  coreX,
+  coreY,
+  floorY,
+  lairOf,
+  liveStrike,
+  recipe,
+  strikes,
+  type Titan,
+} from '../../abyss/titans.ts'
 import { sideId } from '../../afterfall/pocket.ts'
 import { SIDE } from '../../afterfall/state.ts'
 import { kit, type Row, type World } from '../../abyss/kit.ts'
 import { anchors, chapel } from '../../abyss/hooks.ts'
 import { RELIC_X } from '../../abyss/rooms.ts'
 import { depthOf, holds, pose } from '../../abyss/rows.ts'
+import { coverStages, paintHall, paintLair, paintStages } from '../road.ts'
+import { halo, paintFight } from '../road-lair.ts'
+import { onRoad, stageAtRow, stageHere } from '../../abyss/road/road.ts'
 import { after, circleAt, circleOrd, endOf, isShaft, on, shaftRun, starts, STEP } from '../../abyss/state.ts'
 import type { Dive } from '../../abyss/types.ts'
+import type { Stage } from '../../abyss/road/types.ts'
+import { COMMON } from '../../abyss/cells.ts'
 import type { S } from '../../sim/kit.ts'
 import type { GameEvent, GameState } from '../../sim/types.ts'
 import { put } from '../hero.ts'
 import type { View } from '../scene.ts'
+import { DEN, overlook, VISTA } from '../road-set.ts'
+import { WORKS } from '../road-works.ts'
 import { filesOf, Sheets } from './art.ts'
 import { painters, type Art, type Look } from './kit.ts'
 import { colorOf, glow, line, Painter } from './paint.ts'
@@ -77,10 +96,15 @@ export class AbyssView {
   /** Reads which descent this is, before anybody asks for files. */
   tell(G: GameState) {
     this.live = shaftRun(G.run)
+    this.road = !!G.run?.af?.ab?.sin?.road
   }
   files(look: string): string[] {
     const c = CIRCLES.indexOf(look)
-    return this.live && c >= 0 ? filesOf(c) : []
+    const road = this.road ? [WORKS] : []
+    if (this.live && c >= 0) return [...filesOf(c), ...road]
+    // The rooms of the Nadir and the lairs use the machines of every circle.
+    // From the bridge one sees the first tower of Limbo.
+    return this.road ? [...COMMON, ...road, ...(look === 'surface' ? ['art/limbo/props.webp'] : [])] : []
   }
   /** The place whose artwork comes next. */
   next(ord: number): number {
@@ -106,6 +130,9 @@ export class AbyssView {
   // Once per frame
 
   private al = 1
+  private road = false
+  /** When the other courier jumped from the bridge, and in which descent. */
+  private peeked: [string, number] | null = null
   frame(S: S, al: number) {
     this.al = al
     const w = on(S)
@@ -120,7 +147,7 @@ export class AbyssView {
     this.feet = -depthOf(y)
     const tick = Math.max(0, s.tick - 1 + al)
     this.s = {
-      ...s, tick, x: lerp(P.px, P.x, al), y: depthOf(y), vx: P.vx, face: P.face, foes: [], secret: false, noGhosts: calm,
+      ...s, ...(w.a.sin&&s.crossing?{crossing:{...s.crossing,age:Math.max(0,s.crossing.age-1+al)}}:{}), tick, x: lerp(P.px, P.x, al), y: depthOf(y), vx: P.vx, face: P.face, foes: [], secret: false, noGhosts: calm,
       on: isShaft(S.R.ord) ? s.on : null,
     } as Look // prettier-ignore
     this.t = calm ? 0 : tick / 120
@@ -174,6 +201,11 @@ export class AbyssView {
     const c = this.flat()
     c.dim = k
     if (chapel(S)) return this.nave(S, c, a)
+    if (S.R.ord === 0 && this.road) {
+      if (this.peeked && this.peeked[0] !== S.R.id) this.peeked = null
+      if (a.sin!.road!.bridge > 0 || v.y < 42.5) this.peeked ??= [S.R.id, v.time]
+      return overlook(v, v.o.calm ? 0 : v.time, this.peeked ? v.time - this.peeked[1] : -1)
+    }
     if (!isShaft(S.R.ord)) return
     const calm = v.o.calm
     const n = Math.max(0, Math.min(5999, Math.floor(s.y / STEP)))
@@ -189,6 +221,11 @@ export class AbyssView {
     c.fillRect(-400, -300, 2240, 1410)
     c.fillStyle = v.o.contrast ? '#05091c9c' : '#05091c60'
     c.fillRect(-400, -300, 2240, 1410)
+    const titan = a.sin?.titan
+    if (titan?.live) return this.den(c, titan, i)
+    if (titan) return
+    const st = stageHere(S)
+    if (st) return this.vista(c, st, s, i, zone, n)
     const garden = Descent.rowAt(n).feature === 'garden'
     const ghost = Spirits.sample(s)
     if (!garden && !near && !lane) {
@@ -211,6 +248,68 @@ export class AbyssView {
       c.fillStyle = '#05091c70'
       c.fillRect(-400, -300, 2240, 1410)
     }
+  }
+  /** The hall of a giant: its painted scene, held back so that the giant stands out. */
+  private den(c: Pen, b: Titan, i: number) {
+    const { v, t } = this
+    const lean = v.o.calm ? 0 : v.o.parallax / 100
+    const up = Math.max(0, Math.min(1, (v.y - floorY(b)) / 34))
+    const w = 1900
+    const h = 1275
+    this.sheets.tile(
+      c,
+      DEN[i]![b.form]!,
+      i,
+      720 - w / 2 - (v.x / 14) * 60 * lean,
+      405 - h / 2 + (up - 0.5) * 320 * lean,
+      w,
+      h,
+    )
+    c.fillStyle = v.o.contrast ? '#05091cc8' : '#05091c80'
+    c.fillRect(-400, -300, 2240, 1410)
+    if (v.o.calm) return
+    const many = Math.round(60 * (v.o.particles / 100))
+    for (let j = 0; j < many; j++) {
+      const f = (j * 137 + t * (40 + i * 6)) % 930
+      c.glow((j * 179 + 80 * Math.sin(t + j) + 1440) % 1440, i % 2 ? 900 - f : f - 50, 2 + (j % 6), colorOf(i))
+    }
+  }
+  /** Every stretch of the road has a scene of its own in the distance, and the life of its circle in front of it. */
+  private vista(c: Pen, st: Stage, s: Look, i: number, zone: number, n: number) {
+    const { v, t } = this
+    const view = VISTA[st.id]
+    // It comes up out of the haze below the porch and sinks into it again above the floor.
+    const down = s.y - st.first * STEP
+    const k = Math.max(0, Math.min(1, (down + 2) / 7, (st.last * STEP - s.y + 4) / 6))
+    const lean = v.o.calm ? 0 : v.o.parallax / 100
+    if (view) {
+      const w = 1900
+      const h = 1275
+      const x = 720 - w / 2 - (v.x / Math.max(14, st.half)) * 150 * lean
+      const y = 405 - h / 2 - (Math.max(0, Math.min(1, down / st.top)) - 0.5) * 300 * lean
+      c.save()
+      c.globalAlpha = k
+      this.sheets.tile(c, view[0], view[1], x, y, w, h)
+      c.globalAlpha = 1
+      c.fillStyle = v.o.contrast ? '#05091cb8' : '#05091c6e'
+      c.fillRect(-400, -300, 2240, 1410)
+      c.restore()
+    }
+    const ghost = Spirits.sample(s)
+    c.save()
+    c.globalAlpha = 0.75
+    if (k < 1 || n % 100 > 50) this.giant(c, i, zone, s)
+    c.restore()
+    if (!v.o.calm) this.procession(c, i, n)
+    Spirits.draw(c, ghost, this.art, 0)
+    if (!v.o.calm) {
+      const many = Math.round(60 * (v.o.particles / 100))
+      for (let j = 0; j < many; j++) {
+        const f = (j * 137 + t * (40 + i * 6) + s.y * 18) % 930
+        c.glow((j * 179 + 80 * Math.sin(t + j) + 1440) % 1440, i % 2 ? 900 - f : f - 50, 2 + (j % 6), colorOf(i))
+      }
+    }
+    Spirits.draw(c, ghost, this.art, 1)
   }
   private giant(c: Pen, i: number, zone: number, s: Look) {
     const grand = Descent.rowAt(s.gate).grand && s.gate * STEP - s.y < 7
@@ -279,21 +378,148 @@ export class AbyssView {
     c.dim = 1
   }
 
+  private colossus(S: S, b: Titan) {
+    const v = this.v,
+      c = this.flat(),
+      ground = floorY(b),
+      y = coreY(b),
+      open = bare(b),
+      x = coreX(b),
+      t = beatOf(b)
+    const clock = v.o.calm ? 0 : b.tick / 75
+    const f = S.R.foes.find((q) => q.tag === 'titan')
+    const windup = Math.min(1, t / 88),
+      active = liveStrike(b)
+    const fade = b.phase === 2 && b.rest ? b.rest / 55 : 1
+    const tint = 0xffcf65,
+      fire = 0xff5245
+    const lair = lairOf(b)
+    if (lair) {
+      paintHall(v, lair.st)
+      halo(v, b, Math.max(ground + 6.25, v.y + 0.5), fade)
+    }
+    c.save()
+    // In a tall lair the giant rises with the courier and always fills the picture behind the fight.
+    const seen = b.live ? Math.max(ground + 6.25, v.y + 0.5) : y + (b.form === 2 ? 5.55 : 6.25)
+    c.aim(0, 0, 0, seen, 1 / 42)
+    c.translate(x * 13, Math.sin(clock) * 14 + (active && !v.o.calm ? 30 : 0) + (1 - fade) * 260)
+    const k = (b.form === 2 ? 1.72 : b.form === 1 ? 2.12 : 2.3) + 0.05 * Math.sin(clock) + (f?.hurtT ?? 0) * 0.006
+    c.scale(k * b.side, k)
+    c.globalAlpha = fade
+    if (b.form === 0) this.paint.wild(c, b.c, clock)
+    else if (b.form === 1) this.paint.beast(c, b.c, clock, true)
+    else {
+      c.rotate(0.045 * Math.sin(clock))
+      this.sheets.tile(c, 'idols', b.c, -254, -168, 508, 337)
+    }
+    c.restore()
+    if (lair) {
+      paintLair(v, S, lair.st, b.live!)
+      return paintFight(v, b, f?.hurtT ?? 0, f ? f.hp / f.max : 0, v.o.calm ? 0 : v.time)
+    }
+    v.fill(-15, ground - 4, 15, ground, 0x130f1f, 1)
+    for (let i = -12; i <= 12; i += 6) {
+      c.save()
+      c.aim(0, 0, i, ground, 1 / 42)
+      this.paint.ledge(c, b.c, clock, 267)
+      c.restore()
+    }
+    v.line(-15, ground, 15, ground, 0.08, 0xffdb99, 0.95)
+    if (!open && !b.rest) return
+    if (!b.rest) {
+      if (t < 88 || active) {
+        for (const a of strikes(b)) {
+          const h = a.y1
+          v.fill(a.x0, a.y0, a.x1, h, fire, active ? 0.61 : 0.09 + 0.17 * windup)
+          for (const u of [a.x0, a.x1]) v.line(u, a.y0, u, h, active ? 0.17 : 0.055, active ? 0xffefd1 : fire, 0.95)
+          v.line(a.x0, y + 0.1, a.x1, y + 0.1, 0.16, fire, 1)
+          if (active) {
+            const cx = (a.x0 + a.x1) / 2
+            v.kit('glow', cx, (y + h) / 2, a.x1 - a.x0, h - y, { tint: 0xffaf62, add: 1, a: 0.85 })
+            for (let j = 0; j < 12; j++) {
+              const u = (j * 0.618 + clock * 0.22) % 1,
+                ay = y + ((j * 0.37 + clock * 2) % 1) * (h - y)
+              v.kit('hex', a.x0 + (a.x1 - a.x0) * u, ay, 0.18, 0.33, { tint: 0xffecbb, a: 0.85, rot: j + clock })
+            }
+          }
+          if (recipe(b) !== 1)
+            v.line(a.x0, y + (h - y) * (1 - windup), a.x1, y + (h - y) * (1 - windup), 0.12, 0xffae82, 0.97)
+          else if (!active) {
+            v.line(-14, y + 0.53, 14, y + 0.53, 0.055, fire, 0.9)
+            for (let j = -12; j <= 12; j += 4)
+              for (const d of [-1, 1])
+                v.line(j, y + 0.53, j + 0.45 * Math.sign(a.x0 + a.x1), y + 0.53 + 0.32 * d, 0.08, fire, 1)
+          }
+        }
+      }
+      for (const d of [-1, 1]) {
+        let px = x,
+          py = y + 1.1
+        const anchor = d * 2.9 + x * 0.3,
+          count = Math.ceil(Math.hypot(anchor - x, 5.2) * 3)
+        for (let j = 1; j <= count; j++) {
+          const u = j / count,
+            ax = x + (anchor - x) * u,
+            ay = y + 1.1 + u * 5.2 - u * (1 - u) * (3 + 0.45 * Math.sin(3 * clock))
+          v.line(px, py, ax, ay, 0.14, 0x371b19, 0.95)
+          v.line(px, py, ax, ay, 0.054, 0xeab15b, 1)
+          v.kit('ring', ax, ay, 0.24, 0.35, {
+            tint: j % 2 === 0 ? 0xffe69d : 0xcf8642,
+            rot: Math.atan2(py - ay, px - ax) + Math.PI / 2,
+          })
+          px = ax
+          py = ay
+        }
+        v.kit('glow', px, py, 1.6, 1.6, { tint, a: 0.75, add: 1 })
+        v.kit('hex', px, py, 0.56, 0.56, { tint })
+      }
+    }
+    const radius = b.rest ? 2 + (55 - b.rest) / 12 : 2.15 + 0.14 * Math.sin(4 * clock)
+    const alpha = b.rest ? b.rest / 55 : 1
+    v.kit('glow', x, y + 1.1, 4, 4, { tint, a: alpha * 0.73, add: 1 })
+    v.kit('ring', x, y + 1.1, radius, radius, { tint, a: alpha })
+    if (b.rest && !v.o.calm)
+      for (let j = 0; j < 16; j++) {
+        const u = 1 - alpha,
+          r = 1 + u * (2 + (j % 4)),
+          angle = j * 2.4
+        v.kit('hex', x + Math.cos(angle) * r, y + 1.1 + Math.sin(angle) * r + u * (3 - 4 * u), 0.22, 0.4, {
+          tint,
+          a: alpha,
+          rot: angle + u * 5,
+        })
+      }
+    v.kit('hex', x, y + 1.1, 1.48, 1.64, { tint: f?.hurtT ? 0xffffff : tint, a: alpha, rot: clock })
+    for (let j = 0; j < 3; j++) {
+      const l = -5.9 + j * 4,
+        p = j < b.phase ? 0 : j > b.phase ? 1 : f ? f.hp / f.max : 0
+      v.fill(l - 0.05, y - 1.06, l + 3.85, y - 0.66, 0x0d0810, 0.96)
+      if (p) v.fill(l, y - 1, l + 3.8 * p, y - 0.72, j === b.phase ? tint : 0xba7652, 1)
+    }
+  }
   // The plane of the courier
 
   /** Shelves with their substances, machines and marks. Everything here lies behind the figures. */
   near(S: S) {
     const { s, v } = this
     if (!s) return
+    const titan=S.R.af?.ab?.sin?.titan
+    if(titan)return this.colossus(S,titan)
     if (chapel(S)) return this.relic(S)
+    if (S.R.ord >= SIDE && stageHere(S)) {
+      paintStages(v, S)
+      return this.stage(S)
+    }
     if (!S.near.some((n) => isShaft(n.s.ord))) return
     const c = this.world()
     const at = Math.max(0, Math.min(5999, Math.floor(s.y / STEP)))
     const i = isShaft(S.R.ord) ? circleOrd(S.R.ord) : 0
     const from = Math.max(starts[i]!, at - 4)
     const to = Math.min(endOf(i) - 1, at + 4)
-    const inside = isShaft(S.R.ord)
+    const road = onRoad(S.R)
+    const inside = isShaft(S.R.ord) && !stageHere(S)
     for (let n = from; n <= to; n++) {
+      if (road && stageAtRow(n)) continue
       const r = pose(s, n, s.tick)
       const site = s.sites[n]
       if (!s.back && site?.hidden) {
@@ -317,7 +543,8 @@ export class AbyssView {
     const thick = v.o.contrast ? 0.14 : 0.075
     for (const [x0, x1, y, tint] of this.rims) v.fill(x0, y - thick, x1, y, tint, 0.92)
     this.rims.length = 0
-    if (inside) this.stage(S)
+    if (road) paintStages(v, S)
+    if (isShaft(S.R.ord)) this.stage(S)
   } // prettier-ignore
   private rims: [number, number, number, number][] = []
   /** A quiet ground behind every figure, so it stands out from the busiest picture. */
@@ -454,7 +681,9 @@ export class AbyssView {
 
   over(S: S) {
     const { s, v } = this
-    if (!s || !isShaft(S.R.ord)) return
+    if (!s) return
+    if (stageHere(S)) return coverStages(v, S)
+    if (!isShaft(S.R.ord)) return
     const c = this.world()
     Pools.contact(c, s, this.art.px, this.art.screen)
     const at = Math.max(0, Math.min(5999, Math.floor(s.y / STEP)))
@@ -471,7 +700,7 @@ export class AbyssView {
   /** Closest layer: a creature or a spirit that passes in front. It gives way to every warning. */
   veil(S: S) {
     const { s, v } = this
-    if (!s || !isShaft(S.R.ord) || v.o.calm || v.warning) return
+    if (this.a?.sin?.titan || !s || !isShaft(S.R.ord) || v.o.calm || v.warning) return
     const i = circleOrd(S.R.ord)
     const c = this.flat()
     c.dim = 0.4

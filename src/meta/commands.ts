@@ -118,7 +118,10 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
   if (!R) return no('No descent is in progress.')
   if (cmd.type === 'rescan') {
     // The content passed in is the new selection. Rooms that already exist are never swapped or removed.
-    if (R.over || R.check) return no('Finish this guardian first.')
+    // A lantern of the long road keeps a checkpoint as well. No fight waits behind it.
+    const g = R.af?.ab?.sin
+    const lantern = !!g?.road && !g.titan && (!R.boss || R.boss.mode === 'dead')
+    if (R.over || (R.check && !lantern)) return no('Finish this guardian first.')
     const held = Object.keys(R.rooms).map(Number)
     if (held.some((o) => !C.rooms[R.rooms[o]!.tid]))
       return no('This part of the shaft belongs to that pack. Go deeper first.')
@@ -128,6 +131,8 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       R.route = R.route.map((id, o) => (o > last ? next[o]! : C.rooms[id] ? id : C.campaign[o]!))
     }
     R.rev = C.revision
+    // The kept moment still knows the old rooms, so the next tick keeps a new one.
+    if (R.check) R.check = 'due'
     return { ok: true, receipt: `${R.id}/${R.tick}/rescan`, events: [] }
   }
   const S = context(C, G, idle(R.tick))
@@ -299,10 +304,15 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       const text = R.check
       const back = JSON.parse(text) as GameState
       const life = G.af?.lw
+      const automatic = G.af?.ab?.memory?.auto
+      const diaries = G.af?.ab?.atlas?.diaries
       Object.assign(p, back.profile)
       if (back.af) G.af = back.af
       // The record of the living world remembers the defeat. Only the descent itself is restored.
       if (G.af && life) G.af.lw = life
+      if (G.af?.ab?.memory && automatic !== undefined) G.af.ab.memory.auto = automatic
+      // Neither does the diary of play forget the time that a failed attempt took.
+      if (G.af?.ab?.atlas && diaries) G.af.ab.atlas.diaries = diaries
       G.run = back.run!
       G.run.check = text
       // Commit identity must keep advancing across retries.
@@ -338,6 +348,7 @@ function descend(S: S, expanded: boolean) {
   const { R } = S
   R.over = ''
   R.deep0 = depthOf(R)
+  if (R.af?.ab?.sin) delete R.af.ab
   Object.assign(R, {
     mode: 'quantum', route: expanded ? ['expanded'] : [], rooms: {}, base: 0, low: 0, ord: 0, startOrd: 0, foes: [], shots: [], posts: [], decoys: [], waves: [],
     boss: null, shade: null, hist: [], cuts: [], check: null, reaper: '', reaperGate: null, banked: [], ask: '', loops: 0,

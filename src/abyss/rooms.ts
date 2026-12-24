@@ -1,5 +1,6 @@
 import { register } from '../afterfall/pocket.ts'
 import { SIDE } from '../afterfall/state.ts'
+import { shells } from './road/annex.ts'
 import type { Room } from '../content/load.ts'
 import { CIRCLES } from '../meta/profile.ts'
 import type { RoomRef } from '../world/route.ts'
@@ -30,7 +31,7 @@ const HALL = 20_000
 const heights = new Map<string, number>()
 export function addRooms(base: Record<string, Room>): Record<string, Room> {
   for (const r of Object.values(base)) heights.set(r.id, r.height)
-  return { ...base, ...Object.fromEntries(all.map((r) => [r.id, r])) }
+  return { ...base, ...Object.fromEntries([...all, ...shells].map((r) => [r.id, r])) }
 }
 
 /** Places every room of a shaft descent. The kit counts downward from row zero, which lies at height zero. */

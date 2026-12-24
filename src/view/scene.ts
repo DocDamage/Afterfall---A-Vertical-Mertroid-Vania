@@ -16,7 +16,12 @@ import { inSide, SIDE } from '../afterfall/state.ts'
 import { HALF } from '../afterfall/station.ts'
 import { REAPER_ORD, refAt } from '../world/route.ts'
 import { isShaft } from '../abyss/state.ts'
+import { imitation } from '../abyss/sin.ts'
+import { breaker } from './breaker.ts'
+import { arenaView, fallen } from './arena.ts'
+import { accents, passage } from './gravity.ts'
 import { AbyssView } from './abyss/view.ts'
+import { cavern } from './road.ts'
 import { PackView } from './pack.ts'
 import { AfterView } from './after.ts'
 import { geoOf, type Geo, type GeoPlat, type GeoProp } from '../world/geo.ts'
@@ -29,6 +34,9 @@ import { KIT, type KitName } from './kit.ts'
 import { BORROW, lookOf } from './looks.ts'
 import { QUIET, type QuietOptions } from './living.ts'
 import { skyOf } from './unbound.ts'
+
+// Visual scale only. Feet, physics and the attack arc stay in world coordinates.
+const COURIER_SCALE = 1.25
 
 export interface ViewOptions {
   quality: Quality
@@ -101,6 +109,9 @@ export class View {
   private traumaMax = 4
   private white = 0
   private clock = 0
+  private pullback = 1
+  /** Sideways place of the picture. */
+  private across = 0
   private deadAt = -1
   private base = 0
   private scale = 1
@@ -341,7 +352,8 @@ export class View {
       return { worlds: [...worlds], actors: [...actors].filter((k) => !isOwn(k)), own: [...actors].filter(isOwn) }
     }
     const a = list(now)
-    for (const f of R.foes) if (!isOwn(f.kind) && !a.actors.includes(f.kind)) a.actors.push(f.kind)
+    // The heart of a giant borrows the body of a creature and is painted by its own hall.
+    for (const f of R.foes) if (f.tag !== 'titan' && !isOwn(f.kind) && !a.actors.includes(f.kind)) a.actors.push(f.kind)
     const rooms = (ords: number[]) => ords.map((o): [string, number] => [tid(o), o]).filter(([t]) => t)
     const later = list([...here, ...ahead])
     const extra = this.after.wants(G, this.C, rooms(now), rooms([...here, ...ahead]))
@@ -691,11 +703,37 @@ export class View {
     this.blend = Math.min(1, this.blend + dt / (this.o.calm ? 0.4 : 1.1))
     this.trauma = Math.max(0, this.trauma - dt * 10)
     this.white = Math.max(0, this.white - dt * 5)
-    this.frame(this.lens?.zoom ?? 1)
+    const sin = R.af?.ab?.sin
+    const zoom =
+      !sin || this.o.calm
+        ? 1
+        : sin.course
+          ? 1
+          : R.boss?.mode && R.boss.mode !== 'dead'
+            ? 0.91
+            : Math.max(
+                0.79,
+                1 -
+                  Math.max(
+                    sin.peek / 420,
+                    (sin.distance - 6) / 100,
+                    R.foes.filter((f) => Math.abs(f.y - R.p.y) < 9).length >= 4 ? 0.09 : 0,
+                  ),
+              )
+    this.pullback = sin ? this.pullback + (zoom - this.pullback) * (1 - Math.exp(-dt * 6)) : 1
+    this.frame(this.lens?.zoom ?? this.pullback)
     const hall = S.geo.room.id === 'station' || S.geo.room.id === 'living.mothcity'
     this.after.quiet.dead = R.over === 'dead' ? this.clock - this.deadAt : 0
-    const reach = hall ? Math.max(0, HALF + 1.4 - this.vw / 2) : 0
-    const cx = Math.max(-reach, Math.min(reach, hall ? lerp(R.p.px, R.p.x, alpha) : 0)) + (this.lens?.x ?? 0)
+    const cave = cavern(S)
+    const broad = hall ? HALF : cave
+    // A cavern beside the shaft is followed sideways. The picture slides over instead of jumping.
+    const reach = broad ? Math.max(0, broad + 1.4 - this.vw / 2) : 0
+    const want = Math.max(-reach, Math.min(reach, broad ? lerp(R.p.px, R.p.x, alpha) : 0))
+    this.across =
+      hall || Math.abs(want - this.across) > 30
+        ? want
+        : this.across + (want - this.across) * (1 - Math.exp(-dt * (cave ? 9 : 5)))
+    const cx = this.across + (this.lens?.x ?? 0)
     const cy = lerp(R.pcam, R.cam, alpha) + (this.lens?.y ?? 0)
     this.x = cx
     this.y = cy
@@ -708,7 +746,7 @@ export class View {
     this.after.frame(S)
     this.distance(() => {
       if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
-      this.backdrop(w, this.blend, cy, along, hall ? HALF : WALL, () => this.abyss.far(S, this.blend))
+      this.backdrop(w, this.blend, cy, along, broad || WALL, () => this.abyss.far(S, this.blend))
     })
     // Keep the backdrop behind the action without darkening ledges or telegraphs.
     const danger =
@@ -717,23 +755,28 @@ export class View {
     if (playing) this.combatShade += (target - this.combatShade) * (1 - Math.exp(-dt * (danger ? 9 : 3)))
     if (this.combatShade > 0.002)
       this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0x070e18, this.combatShade)
-    this.abyss.edges(S, hall ? HALF : WALL)
+    this.abyss.edges(S, broad || WALL)
     this.abyss.lens(true)
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
-    for (const n of seen) this.structure(S, n.g, n.s.ord)
-    for (const n of seen) this.after.dress(S, n.g, n.s.ord)
-    for (const n of seen) this.dressing(S, n.g, n.s.ord)
-    for (const n of seen) this.dangers(S, n.g, n.s.ord)
+    if (sin?.arena && R.boss) arenaView(this, S, sin.arena, w)
+    else {
+      for (const n of seen) this.structure(S, n.g, n.s.ord)
+      for (const n of seen) this.after.dress(S, n.g, n.s.ord)
+      for (const n of seen) this.dressing(S, n.g, n.s.ord)
+      for (const n of seen) this.dangers(S, n.g, n.s.ord)
+    }
     this.abyss.near(S)
+    if (sin) accents(this, S, sin)
     this.after.free.dim(S, cx, cy)
     if (!isShaft(R.ord)) this.pack.weather(S, playing ? dt : 0, false)
     if (playing) this.pack.feet(S, dt)
 
     for (const f of R.foes) {
+      if (f.tag === 'titan') continue
       this.foe(S, f, alpha)
       this.pack.dizzy(f, lerp(f.px, f.x, alpha), lerp(f.py, f.y, alpha))
     }
-    if (R.boss) {
+    if (R.boss && !sin?.arena) {
       this.guardian(S, R.boss, alpha)
       this.pack.dizzy(R.boss, lerp(R.boss.px, R.boss.x, alpha), lerp(R.boss.py, R.boss.y, alpha))
       this.tells(S, R.boss)
@@ -769,6 +812,7 @@ export class View {
     }
     if (this.white > 0.01)
       this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0xffffff, this.white * 0.5, 1)
+    if (sin?.course) passage(this, S, sin)
     if (this.hitboxes) this.debug(S)
     this.b.end()
     this.gl.render(this.scene, this.cam)
@@ -845,13 +889,15 @@ export class View {
     const { vw, vh } = this
     const pal = s.palette.map(hex)
     const file = (n: string) => this.assets.get(`art/${world}/${n}`)
-    this.fill(-vw / 2 - 1, cy - vh / 2 - 1, vw / 2 + 1, cy + vh / 2 + 1, pal[1]!, a)
+    // Only a cavern moves the picture sideways here. Its distance goes along.
+    const ox = this.across
+    this.fill(ox - vw / 2 - 1, cy - vh / 2 - 1, ox + vw / 2 + 1, cy + vh / 2 + 1, pal[1]!, a)
     const sky = file('sky.webp')
     if (sky) {
       const h = Math.max(vh * 1.24, (vw * 1.05 * sky.h) / sky.w)
       const slack = (h - vh) / 2 - 0.4
       const off = calm ? 0 : lerp(-slack, slack, along)
-      this.b.quad(sky, 0, 0, sky.w, sky.h, 0, cy + off, (h * sky.w) / sky.h, h, { a })
+      this.b.quad(sky, 0, 0, sky.w, sky.h, ox, cy + off, (h * sky.w) / sky.h, h, { a })
     }
     const tile = (n: string, rate: number, width: number, al: number, tint = 0xffffff) => {
       const t = file(n)
@@ -861,22 +907,22 @@ export class View {
       const k0 = Math.floor((cy - vh / 2 - at) / h - 0.5)
       for (let k = k0; k <= k0 + Math.ceil(vh / h) + 2; k++) {
         const y = at + k * h
-        if (Math.abs(y - cy) < (h + vh) / 2) this.b.quad(t, 0, 0, t.w, t.h, 0, y, width, h, { a: a * al, tint })
+        if (Math.abs(y - cy) < (h + vh) / 2) this.b.quad(t, 0, 0, t.w, t.h, ox, y, width, h, { a: a * al, tint })
       }
     }
     const wide = Math.max(34, vw * 1.02)
     // Each layer is solid, with thin air between them for distance.
     const haze = (k: number) =>
-      this.fill(-vw / 2 - 1, cy - vh / 2 - 1, vw / 2 + 1, cy + vh / 2 + 1, mix(pal[2]!, pal[1]!, 0.35), a * k)
+      this.fill(ox - vw / 2 - 1, cy - vh / 2 - 1, ox + vw / 2 + 1, cy + vh / 2 + 1, mix(pal[2]!, pal[1]!, 0.35), a * k)
     haze(0.1)
     tile('landmark.webp', 0.18, wide, 1)
     haze(0.2)
     tile('middle.webp', 0.44, wide * 1.06, 1)
     // Haze and a quiet centre keep the courier readable against busy paintings.
     this.fill(
-      -vw / 2 - 1,
+      ox - vw / 2 - 1,
       cy - vh / 2 - 1,
-      vw / 2 + 1,
+      ox + vw / 2 + 1,
       cy + vh / 2 + 1,
       mix(pal[1]!, pal[2]!, 0.4),
       a * (this.o.contrast ? 0.62 : 0.26),
@@ -1419,6 +1465,31 @@ export class View {
   private foe(S: S, f: Foe, al: number) {
     const x = lerp(f.px, f.x, al) + this.after.quiet.offset(S, f)
     const y = lerp(f.py, f.y, al)
+    if (f.tag === 'fallen') {
+      const move = imitation(S.G.af!.ab!.memory!)
+      const left = move.period - (S.R.act % move.period)
+      fallen(
+        this,
+        x,
+        y,
+        f.face,
+        f.mode === 'stagger'
+          ? 8
+          : left < 12
+            ? move.clip === 'pogo'
+              ? 7
+              : 4
+            : left < 38
+              ? 3
+              : left > move.period - 15
+                ? 5
+                : 1 + (Math.floor(S.R.act / 15) % 2),
+      )
+      if (left < 45) this.kit('ring', x, y, move.radius * 2, 3, { tint: CORAL, a: 0.9 })
+      this.fill(-5, this.y + this.vh / 2 - 2.5, 5, this.y + this.vh / 2 - 2.28, 0x10121d, 0.9)
+      this.fill(-5, this.y + this.vh / 2 - 2.5, -5 + (10 * f.hp) / f.max, this.y + this.vh / 2 - 2.28, CORAL, 1)
+      return
+    }
     const d = this.C.enemies[f.kind]!
     const own = isOwn(f.kind)
     const wait = own ? warnOf(S, f) : Math.max(12, Math.round(d.tell * S.st.q.tell))
@@ -1500,11 +1571,16 @@ export class View {
     // Contact shadow. Only a real body casts one.
     if (b.y - b.size / 2 < b.by + 8) this.kit('glow', x, b.by + 0.06, b.size * 1.3, 0.5, { tint: 0, a: 0.6 })
     const a = b.mode === 'dead' ? Math.max(0, 1 - Math.max(0, b.t - 110) / 40) : 1
-    if (!this.after.free.boss(S, b, x, y))
-      this.rig(b.id, bossPose(b, this.clock), x, float ? y : y - b.size / 2, b.face, 1, {
+    const boat = b.id === 'limbo' || b.id === 'wrath'
+    const feet = y - b.size / 2
+    const bob = boat && !this.o.calm ? 0.105 * Math.sin(this.clock * 5.09) : 0
+    if (boat) breaker(this, x, feet, b.face, this.clock, false, a)
+    if (!this.after.free.boss(S, b, x, y + bob))
+      this.rig(b.id, bossPose(b, this.clock), x, float ? y : feet + bob - (b.id === 'gluttony' ? 0.13 : 0), b.face, 1, {
         a,
         flash: b.hurtT > 4 ? 0.4 : 0,
       })
+    if (boat) breaker(this, x, feet, b.face, this.clock, true, a)
     if (b.mode === 'stagger') {
       this.kit('ring', x, y, 6, 6, { tint: CYAN, a: 0.5 + 0.3 * Math.sin(this.clock * 6) })
       if (b.id === 'nadir' && !b.shell) this.object('bellShell', x, y + b.size / 2 + 1, 1.7)
@@ -1703,27 +1779,37 @@ export class View {
     if (!own.ground(S, x, feet) && P.sup !== null)
       this.kit('glow', x, feet - P.g * 0.02, 1.5, 0.3, { tint: 0, a: 0.55 })
     // The expansion draws the body when the present weapon, form or action has its own artwork.
-    const body = (p: Pose, bx: number, dir: number, q: Look, main = false, g = P.g) => {
-      const o = dye ? { ...q, dye } : q
-      if (own.body(S, p, bx, feet, dir, g, o, main)) return
-      const scarf = main ? this.scarf(p, bx, feet, dir, g) : null
-      if (main) own.over(S, false, bx, feet, dir, g, scarf)
-      this.rig('courier', p, bx, feet, dir, g, o)
-      if (main) own.over(S, true, bx, feet, dir, g, scarf)
-    }
+    const body = (p: Pose, bx: number, dir: number, q: Look, main = false, g = P.g) =>
+      this.b.scaled(bx, feet, COURIER_SCALE, () => {
+        const o = dye ? { ...q, dye } : q
+        if (own.body(S, p, bx, feet, dir, g, o, main)) return
+        const scarf = main ? this.scarf(p, bx, feet, dir, g) : null
+        if (main) own.over(S, false, bx, feet, dir, g, scarf)
+        this.rig('courier', p, bx, feet, dir, g, o)
+        if (main) own.over(S, true, bx, feet, dir, g, scarf)
+      })
     if (P.hook) {
       // Slack hangs in a bow. A rope that has just gone taut swings once and is still after a fifth of a second.
       const slack = own.quiet.w ? Math.max(0, P.hook.r - Math.hypot(P.hook.x - x, P.hook.y - y)) : 0
       const hum =
         own.quiet.w && P.hook.t < 24 && !this.o.calm ? 0.16 * Math.sin(P.hook.t * 0.8) * (1 - P.hook.t / 24) : 0
-      this.cable(x + P.face * 0.34, y + P.g * 0.72, P.hook.x, P.hook.y, Math.min(0.8, slack / 2) * P.g, hum)
+      this.cable(
+        x + P.face * 0.34 * COURIER_SCALE,
+        feet + P.g * 1.52 * COURIER_SCALE,
+        P.hook.x,
+        P.hook.y,
+        Math.min(0.8, slack / 2) * P.g,
+        hum,
+      )
     }
     for (const d of R.decoys)
-      this.rig('courier', { clip: 'dash', k: 0.5 }, d.x, d.y - P.g * 0.8, P.face, P.g, {
-        tint: CYAN,
-        a: Math.min(0.5, d.t / 120),
-        gray: 1,
-      })
+      this.b.scaled(d.x, d.y - P.g * 0.8, COURIER_SCALE, () =>
+        this.rig('courier', { clip: 'dash', k: 0.5 }, d.x, d.y - P.g * 0.8, P.face, P.g, {
+          tint: CYAN,
+          a: Math.min(0.5, d.t / 120),
+          gray: 1,
+        }),
+      )
     if (P.dash && !calm)
       for (let i = 1; i <= 3; i++)
         body(pose, x - P.dash.dir * i * 0.55, P.face, {

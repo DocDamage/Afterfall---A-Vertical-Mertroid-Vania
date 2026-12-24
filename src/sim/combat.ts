@@ -5,7 +5,7 @@ import {
 } from './kit.ts' // prettier-ignore
 import { round } from './stats.ts'
 import { detach, endDash, GROUND, rise, sweep, type Intent } from './player.ts'
-import { ceiling } from './kit.ts'
+import { ceiling, weaponPower } from './kit.ts'
 import { hurtBoss, bossBox, ringShell } from './boss.ts'
 import { BODIES, foeBox } from './foes.ts'
 import { shatterShade, shadeBox } from './shade.ts'
@@ -133,7 +133,8 @@ export function strikeBox(S: S, m: Move): Box {
 export function moveDamage(S: S, m: Move, spur: boolean): number {
   const w = S.C.weapons[S.R.weapon]
   const pogo = m.applyPogoModifier ? w.pogoDamage * (S.st.pogo + (spur ? 0.25 : 0)) * S.st.moth : 1
-  return Math.max(1, round(w.damage * S.st.dmg * m.damageFactor * pogo))
+  const power = weaponPower(S.C, S.R)
+  return Math.max(1, round(power * S.st.dmg * m.damageFactor * pogo))
 }
 
 export function stepAttack(S: S) {
@@ -212,12 +213,14 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
     connect(S)
     if (pogo) sprung = true
     if (pogo && !a.bounced) springReso(S)
-    hitFoe(S, f, dmg, {
+    const style = S.C.x?.directDamage?.(S, f, dmg)
+    hitFoe(S, f, style?.damage ?? dmg, {
       soul: c.first ? (pogo ? S.C.catalog.controller.pogoSoul : S.C.catalog.controller.hitSoul) : 0,
       reso: true,
     })
     S.C.x?.struck(S, f, m, c.first)
     if (f.hp > 0) affect(S, f, m)
+    style?.landed?.()
     if (P.needle > 0 && P.sup === null && !pogo && c.first) {
       P.needleHit = { id: f.id, at: R.act + 6, dmg: Math.max(1, round(dmg * 0.5)) }
       P.needle = 0
@@ -230,7 +233,9 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
       connect(S)
       if (pogo) sprung = true
       if (pogo && !a.bounced) springReso(S)
-      const did = hurtBoss(S, dmg, P.x + a.ax * 1.5, clamp(P.y, area.y0, area.y1))
+      const style = S.C.x?.directDamage?.(S, null, dmg)
+      const did = hurtBoss(S, style?.damage ?? dmg, P.x + a.ax * 1.5, clamp(P.y, area.y0, area.y1))
+      if (did) style?.landed?.()
       if (did && c.first) addSoul(S, round((pogo ? 14 : 8) * S.st.soul))
       if (did) S.C.x?.struck(S, 'boss', m, c.first)
       if (did && P.needle > 0 && P.sup === null && !pogo && c.first) {
@@ -267,6 +272,8 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
 const near = (S: S, f: Foe) => Math.abs(f.ord - S.R.ord) <= 1
 
 function blocked(S: S, f: Foe, m: Move): boolean {
+  // The giant's exposed heart uses a sentinel-sized hitbox without the directional shield.
+  if (f.tag === 'titan') return false
   if (S.C.x?.blocks?.(S, f, m)) return true
   if (f.kind !== 'sentinel' || !['idle', 'move', 'tell'].includes(f.mode)) return false
   const a = S.P.atk!
@@ -408,6 +415,7 @@ export function hitFoe(S: S, f: Foe, dmg: number, o: { soul: number; reso: boole
   if (f.summon) soul = o.soul
   if (o.reso && soul > 0) addSoul(S, round(soul * st.soul))
   if (dead) {
+    S.C.x?.slain?.(S, f)
     emit(S, 'kill', f.kind, f.x, f.y, f.summon ? 0 : 1)
     const room = R.rooms[f.ord]
     if (room && !f.summon) room.spawn[f.seq] = 2
@@ -487,7 +495,7 @@ export function stepSuper(S: S) {
   const { P, R } = S
   const u = P.sup2
   if (!u) return
-  const base = S.C.weapons[u.w].damage * S.st.dmg
+  const base = weaponPower(S.C, S.R, u.w) * S.st.dmg
   const pulse = (r: number, k: number, factor: number, lift = 0) => {
     const dmg = Math.max(1, round(base * factor))
     emit(S, 'super', `${u.w}.pulse`, P.x, P.y, r)
@@ -643,6 +651,9 @@ function hurt(S: S, c: Contact) {
   }
   let dmg = Math.max(1, round(c.dmg))
   if (R.assist) dmg = Math.max(1, Math.ceil(dmg / 2))
+  const sin = R.af?.ab?.sin
+  const vow = sin ? S.G.af?.ab?.memory?.vow : 0
+  if (vow === 6 && sin?.miss) dmg *= 2
   if (S.C.x) dmg = S.C.x.wound(S, c, dmg)
   R.hp = Math.max(0, R.hp - dmg)
   const pre = R.reso
@@ -665,9 +676,10 @@ function hurt(S: S, c: Contact) {
   P.sup = null
   P.grace = 0
   P.cut = false
-  P.vx = away * ctl.hitKnockbackXY[0] * st.knock
+  P.vx = away * ctl.hitKnockbackXY[0] * st.knock * (vow === 1 ? 1.5 : 1)
   P.vy = P.g * ctl.hitKnockbackXY[1] * st.knock
   P.stun = round(ctl.damageLock * (1 + 0.28 * (pre - 1)))
+  if (vow === 3) P.stun = P.vx = P.vy = 0
   P.inv = st.inv
   R.freeze = Math.max(R.freeze, 6)
   emit(S, 'hurt', c.id, P.x, P.y, dmg)

@@ -15,6 +15,7 @@ import { PROMPT as PLACES } from '../unbound/words.ts'
 import { prompt } from '../sim/rooms.ts'
 import { depthOf } from '../sim/shade.ts'
 import { ASKS, region } from '../abyss/words.ts'
+import { mine } from '../abyss/hooks.ts'
 import type { GameState } from '../sim/types.ts'
 import { floorOf, REAPER_ORD } from '../world/route.ts'
 import { h, picture } from './dom.ts'
@@ -330,13 +331,14 @@ export class Hud {
       P.sup !== null && !R.over && !R.ask
         ? R.af
           ? R.af.ub
-            ? all(
+            ? ((R.af.ab ? mine(S) : null) ??
+              all(
                 S,
                 choose(
                   S,
                   peek(S, () => prompt(S)),
                 ),
-              )
+              ))
             : choose(
                 S,
                 peek(S, () => prompt(S)),

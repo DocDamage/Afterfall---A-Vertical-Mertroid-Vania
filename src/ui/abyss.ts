@@ -1,3 +1,12 @@
+import { letter, settlers } from '../abyss/letters.ts'
+const portrait = new URL('../view/gravity-art/oath.png', import.meta.url).href
+import { techName } from '../unbound/tech.ts'
+import { imitation } from '../abyss/sin.ts'
+import { advice } from '../abyss/styles.ts'
+import { vows, laws } from '../abyss/sin.ts'
+import { geoFor } from '../sim/kit.ts'
+import { isShaft, starts } from '../abyss/state.ts'
+import type { Plunge } from '../abyss/commands.ts'
 import type { App } from '../app/app.ts'
 import { kit } from '../abyss/kit.ts'
 import { newChart } from '../abyss/state.ts'
@@ -38,6 +47,209 @@ export class AbyssScreens {
     })
   } // prettier-ignore
 
+  branches(c: number) {
+    const m = this.k.memory
+    if (!m) return null
+    const inside = (n: number) => n >= starts[c]! && n < starts[c + 1]!
+    const spans = m.visited.filter((k) => inside(k * 10))
+    if (!spans.length) return null
+    const doors = spans
+      .flatMap((k) => Array.from({ length: 10 }, (_, i) => k * 10 + i))
+      .filter((n) => inside(n) && kit.Descent.rowAt(n).kind === 'chapel')
+    const missing = doors.filter((n) => !this.k.chapels.includes(n) && n !== starts[c]! + 12)
+    return h(
+      'span',
+      { class: 'soul' },
+      spans.length +
+        ' stretches explored · ' +
+        (m.camps.includes(c) ? 'Camp lit' : 'No camp') +
+        (missing.length
+          ? ' · Unclaimed chapels at ' +
+            missing
+              .slice(0, 4)
+              .map((n) => METRE(n * 5))
+              .join(', ')
+          : ''),
+    )
+  }
+  gravity(close: () => void): Screen {
+    const { app } = this
+    const choose = async (act: Plunge, n = 0) => {
+      await app.deep.set({ act, n })
+      if (act === 'train' && app.G.run?.af?.ab?.sin?.training) app.unpause()
+      else app.nav.refresh()
+    }
+    return {
+      id: 'gravity',
+      first: 'back',
+      back: close,
+      build: () => {
+        const r = app.G.run!,
+          g = r.af!.ab!.sin!,
+          m = this.k.memory!,
+          c = g.met
+        const rest = geoFor(app.C, r, r.ord)?.room.role === 'sanctuary'
+        const safe = rest || r.ord === 0 || (isShaft(r.ord) && !g.combat && r.p.sup && !r.boss)
+        const pact = !m.duel && isShaft(r.ord) && g.rival === 1 && !m.choices.includes(c)
+        const talk = letter(m, c)
+        const heavy = ['cleaver', 'greatsword', 'gauntlets'].includes(r.weapon)
+        return this.s.panel(
+          'Gravity of Sin',
+          'wide',
+          app.deep.recap(),
+          [
+            h(
+              'div',
+              { class: 'two' },
+              h(
+                'div',
+                { class: 'scroll col', 'data-column': '' },
+                h('h3', null, 'Cursed blessings'),
+                ...vows.map(([label, text], n) =>
+                  h(
+                    'div',
+                    null,
+                    this.s.btn(
+                      {
+                        key: 'vow' + n,
+                        label,
+                        on: m.vow === n,
+                        why: safe && !g.course ? undefined : 'Rest on a quiet shelf first.',
+                      },
+                      () => void choose('vow', n),
+                    ),
+                    h('p', { class: 'quiet' }, text),
+                  ),
+                ),
+              ),
+              h(
+                'div',
+                { class: 'scroll col', 'data-column': '' },
+                h('h3', null, 'The Fallen Courier'),
+                h('div', {
+                  style: {
+                    width: '6rem',
+                    height: '6rem',
+                    backgroundImage: 'url("' + portrait + '")',
+                    backgroundSize: '200% 200%',
+                  },
+                }),
+                pact ? h('p', { class: 'soul' }, '“' + talk.line + '”') : null,
+                m.choices.length
+                  ? h(
+                      'p',
+                      { class: 'quiet' },
+                      (m.signed?.length ?? 0) +
+                        ' letters shared · ' +
+                        (m.choices.length - (m.signed?.length ?? 0)) +
+                        ' purses taken',
+                    )
+                  : null,
+                h(
+                  'p',
+                  null,
+                  m.duel
+                    ? 'You carry the last letter.'
+                    : m.allegiance > 0
+                      ? 'An ally will intervene when your health runs low.'
+                      : m.allegiance < 0
+                        ? 'Your rival is studying your attacks. At the ice, a reckoning.'
+                        : 'One letter, two couriers. Who gets there first?',
+                ),
+                m.allegiance < 0 && !m.duel
+                  ? h('p', { class: 'quiet' }, 'Copied technique · ' + techName(r.weapon, imitation(m).slot))
+                  : null,
+                m.duel
+                  ? h(
+                      'p',
+                      { class: 'quiet' },
+                      '“I carried an empty envelope all this way. I wanted someone to wait for me.”',
+                    )
+                  : null,
+                pact
+                  ? this.s.btn({ key: 'ally', label: talk.share, note: 'Gain an ally' }, () => void choose('pact', 1))
+                  : null,
+                pact
+                  ? this.s.btn(
+                      { key: 'rival', label: talk.take, note: '12 shards · Rivalry' },
+                      () => void choose('pact', -1),
+                    )
+                  : null,
+                h('h3', null, 'Sanctuary'),
+                rest && c < 9 && !m.camps.includes(c)
+                  ? this.s.btn(
+                      {
+                        key: 'camp',
+                        label: 'Shelter the pilgrims',
+                        note: '10 shards · Gain a barrier',
+                        why: r.pouch < 10 ? 'Carry ten shards.' : undefined,
+                      },
+                      () => void choose('camp'),
+                    )
+                  : null,
+                ...(rest && m.camps.includes(c)
+                  ? settlers.map(([name, label, reply], i) =>
+                      h(
+                        'div',
+                        null,
+                        h('h3', null, name),
+                        m.projects?.includes(c * 3 + i)
+                          ? h('p', { class: 'soul' }, '“' + reply + '”')
+                          : this.s.btn(
+                              {
+                                key: 'project' + i,
+                                label,
+                                note:
+                                  '20 shards · ' +
+                                  ['Repair ruins and gain a barrier', 'Restore Soul', 'Heal two hearts'][i],
+                                why: r.pouch < 20 ? 'Carry twenty shards.' : undefined,
+                              },
+                              () => void choose('project', i),
+                            ),
+                      ),
+                    )
+                  : []),
+                rest
+                  ? this.s.btn({ key: 'train', label: 'Enter the practice shaft' }, () => void choose('train'))
+                  : h('p', { class: 'quiet' }, 'Visit a sanctuary to train or settle a group of pilgrims.'),
+                this.s.btn(
+                  { key: 'retry', label: 'Automatic phase retry', on: m.auto, note: m.auto ? 'On' : 'Off' },
+                  () => void choose('retry', +!m.auto),
+                ),
+                h('h3', null, 'Try with your ' + r.weapon),
+                h('p', { class: 'soul' }, advice(r.weapon) + ' Direct hits deal 25% more damage.'),
+                g.tuning === 3 && g.giants && (r.weapon === 'bells' || r.weapon === 'thread')
+                  ? h(
+                      'p',
+                      { class: 'quiet' },
+                      r.weapon === 'bells'
+                        ? 'Giant hearts take 50% more direct damage during red attack warnings.'
+                        : 'After the first wound, direct strikes deal 20% more damage to that giant heart.',
+                    )
+                  : null,
+                h(
+                  'p',
+                  null,
+                  ...app.hud.rich(
+                    heavy
+                      ? '{heavy} near a wall, then {execute} beside a staggered enemy.'
+                      : 'Hold {up} and press {strike} to launch. Jump, then {down} and {strike} to plunge.',
+                  ),
+                ),
+                h('p', { class: 'quiet' }, laws[c] ?? 'Hold down during a fall to build momentum.'),
+                h(
+                  'p',
+                  { class: 'quiet' },
+                  m.camps.length + ' camps · ' + m.won.length + ' guardians · ' + m.ruins.length + ' broken shelves',
+                ),
+              ),
+            ),
+          ],
+          [this.s.back(T.back, close)],
+        )
+      },
+    }
+  }
   chronicle(close: () => void): Screen {
     const { app } = this
     app.deep.dot = false

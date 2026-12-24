@@ -42,6 +42,7 @@ export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
   }
   R.act++
   if (R.act % 120 === 0) G.profile.timePlayed++
+  if (X?.interlude?.(S)) return S.ev
   const contacts: Contact[] = []
   X?.early(S)
   if (R.over) return S.ev

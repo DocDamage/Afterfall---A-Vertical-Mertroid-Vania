@@ -41,6 +41,7 @@ import { FreeView } from './unbound.ts'
 import type { View } from './scene.ts'
 import { painted } from './painted.ts'
 import { Traces, WET } from './traces.ts'
+import { folkOf } from './road.ts'
 
 /** World units per model pixel. It gives every supplied figure the height of the original courier. */
 const K = 0.016
@@ -52,6 +53,7 @@ const IVORY = 0xfff1cf
 const CYAN = 0x55dfd7
 const INK = 0x0e1b29
 const TINTS: Record<string, number> = { pride: 0xffe08a, envy: 0x7fe0a0, wrath: 0xff7a55, sloth: 0x9fb6e8, greed: 0xffc64a, gluttony: 0xd99be0, lust: 0xff9ab8 } // prettier-ignore
+const CROWD = ['rest0', 'rest1', 'rest2', 'wave0', 'wave1', 'wave2']
 const NPC = [
   'idle',
   'wait',
@@ -215,6 +217,13 @@ export class AfterView {
     const obj = (key: string, clips: string[]) => out.push({ key: `obj.${key}`, rig: 'objects', clips, scale: s })
     const sig = (key: string, clips: string[]) => out.push({ key: `sig.${key}`, rig: 'signals', clips, scale: s })
     const [a, b = ''] = tid.split('/').pop()!.split('.') as [string, string?]
+    const camp=R.af?.ab?.sin?.met
+    if(room.role==='sanctuary'&&camp!==undefined&&camp<9&&tid!=='station'){
+      for(const [i,person] of D.branches.entries())if(k.p.letters.includes(person.id)&&(i+(k.p.choices[person.id]??0))%9===camp)
+        out.push({key:'npc.'+person.id,rig:'npc_'+person.id,clips:NPC,scale:s})
+    }
+    // Pilgrims of the long road come from the crowd of the station.
+    for (const i of folkOf(tid, R)) out.push({ key: 'crowd.' + i, rig: 'crowd_' + i, clips: CROWD, scale: s })
     if (tid === 'station') {
       const p = k.p
       obj('station', ['window.dark', 'window.lit', 'station.lock', 'station.lift', 'station.letter', 'station.gate', ...D.branches.map((v) => `lift.${v.id}`)])
@@ -223,7 +232,7 @@ export class AfterView {
       if (k.shown.length) obj('shown', k.shown.map((v) => `decor.${v}`))
       for (const v of D.branches) out.push({ key: `npc.${v.id}`, rig: `npc_${v.id}`, clips: p.letters.includes(v.id) ? NPC : ['idle'], scale: s })
       for (let i = 0; i < 10; i++) {
-        out.push({ key: 'crowd.' + i, rig: 'crowd_' + i, clips: ['rest0','rest1','rest2','wave0','wave1','wave2'], scale: s })
+        out.push({ key: 'crowd.' + i, rig: 'crowd_' + i, clips: CROWD, scale: s })
       }
       sig('w.station', ['world.dust'])
     } else if (a === 'annex') {
@@ -315,6 +324,13 @@ export class AfterView {
     if (wide) return tall / Math.max(...c.frames.map((f) => f.off[2]))
     return tall / c.frames[0]!.off[3]
   }
+  /** A pilgrim of the road: one of the travellers of the station. */
+  pilgrim(group: number, near: boolean, x: number, fy: number, face: number) {
+    const p = this.packs.get(`crowd.${group}`)
+    if (!p) return
+    const still = this.v.o.calm
+    sprite(this.v.b, p, `${near && !still ? 'wave' : 'rest'}${group % 3}`, { t: still ? 0 : this.v.time * 120 }, x, fy, 1.95, face, 1)
+  } // prettier-ignore
   npc(id: string, clip: string, x: number, fy: number, face: number, o: Look = {}) {
     const p = this.packs.get(`npc.${id}`)
     if (!p) return

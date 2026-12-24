@@ -1,3 +1,5 @@
+import { awaken, contain, floorY, lairOf, titanTick } from './titans.ts'
+import { supportsOf } from './road/engine.ts'
 import { enterSide, leaveSide, sideId } from '../afterfall/pocket.ts'
 import { SIDE } from '../afterfall/state.ts'
 import { BIT } from '../input/frame.ts'
@@ -19,6 +21,29 @@ import {
 } from './state.ts' // prettier-ignore
 import { after, forget, steer, world } from './tick.ts'
 
+import { course } from './course.ts'
+import { campaignDamage, signature } from './styles.ts'
+import { freshSin, memory } from './sin.ts'
+import { beforeGravity, gravity, aftermath } from './gravity.ts'
+import { drift, fight, flying, ledges } from './arena.ts'
+import {
+  enterStage,
+  gateOn,
+  leaveStage,
+  lifeOf,
+  onRoad,
+  roadHooks,
+  roadLate,
+  roadMid,
+  roadSprings,
+  roadSupports,
+  roadTick,
+  roadTransit,
+  stageHere,
+} from './road/road.ts'
+import { newAtlas, newRoad } from './road/state.ts'
+import { all, baseOf } from './road/engine.ts'
+import { comforts, crafted, errand, hunting } from './road/ways.ts'
 const inner = unbound
 /** Controls of this layer. The base keeps their presses through hit stop. */
 export const KEYS = BIT.near | BIT.far | BIT.flood
@@ -26,6 +51,76 @@ export const KEYS = BIT.near | BIT.far | BIT.flood
 export const abyss: Hooks = {
   ...inner,
   edge: inner.edge | KEYS,
+  harm(S, dmg, x, y) {
+    const a = S.R.af?.ab?.sin?.arena,
+      b = S.R.boss
+    if (a?.c === 9 && a.ascent < 1188 && b && dmg >= b.hp && S.C.bosses[b.id]!.thresholds[b.phase] === undefined) {
+      b.hp = 1
+      return true
+    }
+    return inner.harm(S, dmg, x, y)
+  },
+  weaponDamage(R, weapon, base) {
+    const revision = R.af?.ab?.sin?.tuning
+    if (!revision) return base
+    const power = campaignDamage(weapon, base)
+    // Apply the shared boost before rounding individual moves, including arts and supers.
+    return revision >= 2 ? power * 1.05 : power
+  },
+  directDamage(S, f, dmg) {
+    const q = signature(S, f, dmg)
+    const more = onRoad(S.R) ? crafted(S, f?.x ?? S.R.boss?.x ?? S.P.x, q?.damage ?? dmg) : null
+    if (!more) return q
+    return {
+      damage: more.damage,
+      landed() {
+        q?.landed?.()
+        more.landed?.()
+      },
+    }
+  },
+  arena(S) {
+    // The last guardian waits until the way through the Nadir is done.
+    if (onRoad(S.R) && S.geo.room.role === 'boss' && S.R.ord < 47) {
+      const r = S.R.af!.ab!.sin!.road!
+      if (S.R.ord === 46 && !r.solved.includes('nadir.memory3')) return true
+      if (S.R.ord < 46 && r.beaten.includes(Math.floor(S.R.ord / 5))) {
+        S.room.lock = 2
+        return true
+      }
+    }
+    return inner.arena(S)
+  },
+  defeated(S, id) {
+    if (inner.defeated(S, id)) return true
+    return id === 'nadir' && onRoad(S.R) && !S.R.af!.ab!.sin!.road!.solved.includes('nadir.home')
+  },
+  retried(S) {
+    inner.retried?.(S)
+    // Nobody has to watch the same entrance twice.
+    const b = S.R.boss
+    if (onRoad(S.R) && b?.mode === 'intro') b.t = Math.max(b.t, b.n - 24)
+  },
+  interlude(S) {
+    const g = S.R.af?.ab?.sin
+    if (!g?.course) return false
+    course(S, g)
+    return true
+  },
+  slain(S, f) {
+    const m = S.G.af?.ab?.memory
+    if (!m || !S.R.af?.ab?.sin) return
+    if (f.tag === 'titan' && S.R.af.ab.sin.titan) S.R.af.ab.sin.titan.rest = 55
+    if (f.tag === 'fallen') {
+      m.duel = true
+      credit(S, 100, f.x, f.y)
+      tell(S, 'sin:The Fallen Courier leaves you the last letter.')
+    }
+    if (f.tag === 'scavenger') {
+      credit(S, 25, f.x, f.y)
+      S.R.aegis++
+    }
+  },
 
   ref(seed, route, ord) {
     return route[route.length - 1] === MARK && ord < SIDE ? shaftRef(seed, route, ord) : inner.ref(seed, route, ord)
@@ -39,6 +134,31 @@ export const abyss: Hooks = {
     const c = Math.floor((o.start - 1) / 5)
     const seal = o.start > 0 && x?.seal ? k.seals[c]! : -1
     R.af!.ab = newDive(seal >= 0 ? seal : o.start > 0 ? starts[c]! : 0, R.seed)
+    // App launches opt in. Earlier suspended runs and traces contain no live sin state.
+    if (x?.gravity) {
+      k.memory ??= memory()
+      R.af!.ab.sin = freshSin()
+      if (x.giants) R.af!.ab.sin.giants = []
+      if (x.tuning) R.af!.ab.sin.tuning = x.tuning
+      if (x.road) {
+        k.atlas ??= newAtlas()
+        R.af!.ab.sin.road = newRoad()
+        if (x.again && k.atlas.world) {
+          // The finished world opens again. Its seals and guardians stay as they were left.
+          const w = k.atlas.world
+          R.af!.ab.s.cleared.push(...w.cleared)
+          R.af!.ab.sin.giants = [...w.giants]
+          Object.assign(R.af!.ab.sin.road, {
+            solved: [...w.solved],
+            beaten: [0, 1, 2, 3, 4, 5, 6, 7, 8],
+            far: { ord: ordAt(LAST - 1), row: LAST - 1 },
+            bridge: 3,
+          })
+          k.atlas.stops = [...new Set([...k.atlas.stops, 0, 1, 2, 3, 4, 5, 6, 7, 8])]
+        }
+      }
+      R.af!.ab.s.broken.push(...k.memory.ruins)
+    }
     const s = R.af!.ab.s
     if (seal >= 0) s.gate = gateFrom(seal + 1)
   },
@@ -53,8 +173,12 @@ export const abyss: Hooks = {
   },
   refresh(S) {
     inner.refresh(S)
+    const arena = S.R.af?.ab?.sin?.arena
+    if (arena && flying(arena)) S.pull = 0
     const { R, C } = S
     if (!shaftRun(R)) return
+    const wide = stageHere(S)
+    if (wide) S.half = wide.half
     const add = (o: number) => {
       const s = R.rooms[o]
       if (s) S.near.push({ g: geoOf(C, s.tid, s.top, s.mir, o), s })
@@ -67,8 +191,26 @@ export const abyss: Hooks = {
     }
   },
   supports(S, out) {
+    const titan = S.R.af?.ab?.sin?.titan
+    if (titan) {
+      out.length = 0
+      const lair = lairOf(titan)
+      if (lair) return supportsOf(lair.st, titan.live!, out, floorY(titan), S.R.ord)
+      out.push({ key: 'titan', i: 0, x0: -15, x1: 15, y: floorY(titan), mat: 'stone', ord: S.R.ord })
+      return
+    }
+    const arena = S.R.af?.ab?.sin?.arena
+    if (arena && S.R.boss) return ledges(S, out, arena)
     inner.supports(S, out)
-    if (shaftRun(S.R)) supports(S, out)
+    if (onRoad(S.R) && S.R.ord >= SIDE) roadSupports(S, out)
+    else if (shaftRun(S.R)) {
+      supports(S, out)
+      if (onRoad(S.R)) roadSupports(S, out)
+    }
+  },
+  camera(S) {
+    const titan = S.R.af?.ab?.sin?.titan
+    return titan ? floorY(titan) + Math.max(5, titan.live ? S.P.y - floorY(titan) + 1 : 0) : inner.camera(S)
   },
   ceiling(S) {
     if (!inShaft(S)) return inner.ceiling(S)
@@ -77,19 +219,49 @@ export const abyss: Hooks = {
     return S.geo.top + 4
   },
   foes(S, list, step, boss) {
-    world(S, list)
+    awaken(S)
+    const titan = S.R.af?.ab?.sin?.titan
+    if (titan) {
+      titanTick(S, list, titan)
+      if (S.R.af?.ab?.sin?.titan) return
+    }
+    if (!roadTick(S, list)) world(S, list)
+    if (S.R.af?.ab?.sin) beforeGravity(S)
+    const arena = S.R.af?.ab?.sin?.arena
+    if (arena && S.R.boss && S.R.boss.mode !== 'dead') {
+      const before = S.P.sup?.startsWith('sin:') ? S.sups.find((p) => p.key === S.P.sup) : null
+      fight(S, list, arena)
+      if (before && (arena.c === 1 || arena.c === 2)) {
+        const platforms: typeof S.sups = []
+        ledges(S, platforms, arena)
+        const after = platforms.find((p) => p.key === before.key)
+        if (after) {
+          S.P.y = after.y + HY
+          S.P.x += after.x0 - before.x0
+        }
+      }
+      return
+    }
     inner.foes(S, list, step, boss)
   },
   prompt(S, base) {
+    if (S.R.af?.ab?.sin?.titan) return null
     const q = mine(S)
     if (!q) return inner.prompt(S, base)
     touch(S, q)
     return null
   },
-  control: (S, I) => steer(S, I, () => inner.control(S, I)),
+  control: (S, I) =>
+    S.R.af?.ab?.sin?.titan || stageHere(S) ? inner.control(S, I) : steer(S, I, () => inner.control(S, I)),
   mid(S, list) {
     inner.mid(S, list)
-    after(S, list)
+    const titan = S.R.af?.ab?.sin?.titan
+    if (titan) return contain(S, titan)
+    const arena = S.R.af?.ab?.sin?.arena
+    if (arena && S.R.boss) drift(S, arena)
+    const staged = roadMid(S)
+    if (!staged) after(S, list)
+    if (S.R.af?.ab?.sin) gravity(S, list, staged)
     if (chapel(S)) strike(S)
   },
   wound(S, c, dmg) {
@@ -100,18 +272,28 @@ export const abyss: Hooks = {
     tell(S, 'plate', S.P.x, S.P.y, s.armor)
     return 0
   },
-  extraHooks: (S) => (inShaft(S) ? [...inner.extraHooks(S), ...anchors(S)] : inner.extraHooks(S)),
+  extraHooks: (S) =>
+    S.R.af?.ab?.sin?.titan
+      ? []
+      : (roadHooks(S) ?? (inShaft(S) ? [...inner.extraHooks(S), ...anchors(S)] : inner.extraHooks(S))),
+  springs: (S) => (onRoad(S.R) ? [...inner.springs(S), ...roadSprings(S)] : inner.springs(S)),
   transit(S) {
+    if (S.R.af?.ab?.sin?.titan) return true
     const w = on(S)
     const { R, P, geo } = S
+    if (w && roadTransit(S)) return true
     if (!w || R.ord >= SIDE) return inner.transit(S)
     if (isShaft(R.ord)) {
       const c = circleOrd(R.ord)
+      // A turned courier crosses from one stretch to the next without being set upright.
+      const g = P.g
+      P.g = 1
       if (P.y < geo.bottom) enterRoom(S, R.ord === ordAt(endOf(c) - 1) ? 4 + 5 * c : R.ord + 1)
       else if (P.y > geo.top) {
         if (R.ord > ordAt(starts[c]!)) enterRoom(S, R.ord - 1)
         else if (R.ord === SHAFT && R.startOrd === 0) enterRoom(S, 0)
       }
+      if (isShaft(R.ord)) P.g = g
       return true
     }
     if (inner.transit(S)) return true
@@ -133,6 +315,8 @@ export const abyss: Hooks = {
     if (!w) return
     const { R, C } = S
     if (R.ord === 0) ensureRoom(C, R, SHAFT)
+    if (R.ord === 46 && onRoad(R) && !R.af!.ab!.sin!.road!.solved.includes('nadir.memory3'))
+      return void enterStage(S, 'nadir.camps')
     if (!isShaft(R.ord)) return
     const { a } = w
     const s = a.s
@@ -140,7 +324,8 @@ export const abyss: Hooks = {
     const c = circleAt(here)
     if (S.P.sup === S.geo.plats[0]!.key) {
       const n = ordAt(a.from) === R.ord ? a.from : here
-      if (circleAt(s.gate) !== c || s.gate < n) s.gate = gateFrom(n === s.gate ? n : Math.max(n, starts[c]!))
+      if (circleAt(s.gate) !== c || s.gate < n)
+        s.gate = (onRoad(R) ? (m: number) => gateOn(S, m) : gateFrom)(n === s.gate ? n : Math.max(n, starts[c]!))
       standOn(S, n, s.cleared.includes(n) ? -6 : undefined)
     }
     for (const o of Object.keys(R.rooms).map(Number)) if (isShaft(o) && Math.abs(o - R.ord) > 1) delete R.rooms[o]
@@ -150,6 +335,12 @@ export const abyss: Hooks = {
     const w = inShaft(S)
     if (w && S.R.act % 120 === 0) forget(w.a.s)
     inner.late(S)
+    if (S.R.af?.ab?.sin) aftermath(S)
+    if (onRoad(S.R)) {
+      hunting(S)
+      comforts(S)
+      roadLate(S)
+    }
     if (w?.a.door === -2) {
       // The coffin of a passing funeral opens like a chapel.
       w.a.door = w.a.s.on ?? rowNear(depthOf(S.P.y))
@@ -195,6 +386,17 @@ export function mine(S: S): Ask | null {
   const { a } = w
   const ask = (i: number, kind: string, x: number, fy: number, p?: string | number): Ask | null =>
     Math.hypot(P.x - x, P.y - fy - HY) < REACH ? { i, kind, x, y: fy + 0.9, ...(p === undefined ? {} : { p }) } : null
+  const st = stageHere(S)
+  if (st) {
+    const L = lifeOf(S, st)
+    for (const [i, f] of st.folk.entries()) {
+      if (!all(L, f.when)) continue
+      const kind = f.id === 'leave' ? 'leave' : f.id.startsWith('door.') ? 'door' : f.id.startsWith('quest.') ? 'quest' : f.look === 'altar' ? 'read' : 'talk' // prettier-ignore
+      const q = ask(1000 + i, `ab.road.${kind}`, f.x, baseOf(st) + f.y, f.id)
+      if (q) return q
+    }
+    return null
+  }
   if (chapel(S)) {
     const y = S.geo.plats[0]!.y
     return ask(990, 'ab.out', -11, y) ?? (a.s.found.includes(a.door) ? null : ask(991, 'ab.relic', RELIC_X, y))
@@ -216,6 +418,14 @@ export function mine(S: S): Ask | null {
 function touch(S: S, q: Ask) {
   const w = on(S)!
   const { a } = w
+  if (q.kind.startsWith('ab.road.')) {
+    const id = String(q.p)
+    if (q.kind === 'ab.road.door') enterStage(S, id.slice(5))
+    else if (q.kind === 'ab.road.leave') leaveStage(S, stageHere(S)!)
+    else if (q.kind === 'ab.road.quest') errand(S, Number(id.slice(6)))
+    else tell(S, `road.talk:${id}`)
+    return
+  }
   if (q.kind === 'ab.out') {
     const n = a.door
     leaveSide(S)
@@ -243,7 +453,7 @@ function claim(S: S) {
   const { a, k } = on(S)!
   if (a.s.found.includes(a.door)) return
   a.s.found.push(a.door)
-  credit(S, 45, RELIC_X, S.geo.plats[0]!.y + 1.5)
+  credit(S, a.sin?.stolen ? 40 : 45, RELIC_X, S.geo.plats[0]!.y + 1.5)
   S.R.hp = Math.min(S.st.maxHp, S.R.hp + 2)
   a.s.armor = Math.min(7, (a.s.armor ?? 0) + 1)
   tell(S, `found:${a.door}`, RELIC_X, S.geo.plats[0]!.y + 1.5, put(k.chapels, a.door) ? 1 : 0)

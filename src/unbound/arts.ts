@@ -1,7 +1,7 @@
 import { hostile, zap } from '../afterfall/arms.ts'
 import { bossBox } from '../sim/boss.ts'
 import { foeBox, foeSize } from '../sim/foes.ts'
-import { addSoul, clamp, DT, hitBall, HX, HY, sign, type S } from '../sim/kit.ts'
+import { weaponPower, addSoul, clamp, DT, hitBall, HX, HY, sign, type S } from '../sim/kit.ts'
 import { detach } from '../sim/player.ts'
 import type { Foe } from '../sim/types.ts'
 import { bosses, weapons } from './kit/content.mjs'
@@ -213,7 +213,7 @@ export function art(S: S, key: string, dmg: number, big = false, at: Aim | null 
 } // prettier-ignore
 
 /** Damage unit of this layer's own effects. It follows the weapon in hand and every ordinary bonus. */
-export const unit = (S: S) => S.C.weapons[S.R.weapon].damage * S.st.dmg
+export const unit = (S: S) => weaponPower(S.C, S.R) * S.st.dmg
 
 /** Advances everything that acts on its own. */
 export function stepFx(S: S) {

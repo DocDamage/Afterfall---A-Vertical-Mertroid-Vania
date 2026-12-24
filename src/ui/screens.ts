@@ -1,3 +1,4 @@
+import { ending as courierEnding } from '../abyss/letters.ts'
 import type { App } from '../app/app.ts'
 import { assign, clash, defaults, type Bind, type Context, type Settings } from '../app/settings.ts'
 import { checkPack } from '../content/load.ts'
@@ -11,7 +12,7 @@ import { bankable, checkEquip, echoPlace, equipCost, placeName, type Summary } f
 import { CIRCLES, tetherOrd } from '../meta/profile.ts'
 import { SLOTS, type SlotId } from '../save/envelope.ts'
 import { EFFECTS } from '../sim/draft.ts'
-import { geoFor } from '../sim/kit.ts'
+import { geoFor, weaponPower } from '../sim/kit.ts'
 import { depthOf } from '../sim/shade.ts'
 import { capacity, derive, price } from '../sim/stats.ts'
 import type { Draft, RelicRef } from '../sim/types.ts'
@@ -437,24 +438,40 @@ export class Screens {
         ]
       }
       const e = p.echo?.mode === 'campaign' ? p.echo : null
-      return ['surface', ...CIRCLES].flatMap((w, i) => {
-        const open = w === 'surface' || p.tethers.includes(w)
-        const o = tetherOrd(w)
-        const pin =
-          e && (isShaft(e.ord) ? CIRCLES[circleOrd(e.ord)] === w : e.ord >= o && e.ord < (o === 0 ? 1 : o + 5))
-        const row = {
-          key: w,
-          label: this.C.worlds[w]!.name,
-          note: pin ? 'Echo waits here' : this.C.worlds[w]!.title,
-          ord: o,
-          seed: undefined,
-          why: open ? undefined : 'Ring a bell inside this circle first.',
-          seal: false,
-        }
-        // In the shaft the last broken seal of a circle is a place to begin as well.
-        const seal = i ? app.deep.seal(i - 1) : null
-        return seal ? [row, { ...row, ...seal, key: `${w}-seal`, why: undefined, seal: true }] : [row]
-      })
+      return ['surface', ...CIRCLES]
+        .flatMap((w, i) => {
+          const open = w === 'surface' || p.tethers.includes(w)
+          const o = tetherOrd(w)
+          const pin =
+            e && (isShaft(e.ord) ? CIRCLES[circleOrd(e.ord)] === w : e.ord >= o && e.ord < (o === 0 ? 1 : o + 5))
+          const row = {
+            key: w,
+            label: this.C.worlds[w]!.name,
+            note: pin ? 'Echo waits here' : this.C.worlds[w]!.title,
+            ord: o,
+            seed: undefined,
+            why: open ? undefined : 'Ring a bell inside this circle first.',
+            seal: false,
+          }
+          // In the shaft the last broken seal of a circle is a place to begin as well.
+          const seal = i ? app.deep.seal(i - 1) : null
+          return seal ? [row, { ...row, ...seal, key: `${w}-seal`, why: undefined, seal: true }] : [row]
+        })
+        .concat(
+          app.full && app.deep.on && app.G.af?.ab?.atlas?.world
+            ? [
+                {
+                  key: 'again',
+                  label: 'The world you finished',
+                  note: 'Seals open, guardians down',
+                  ord: 0,
+                  seed: undefined,
+                  why: undefined,
+                  seal: false,
+                },
+              ]
+            : [],
+        )
     }
     const scene = mode === 'quantum' ? 'nadir' : 'tower'
     let at = starts().findLast((s) => !s.why && s.note.startsWith('Echo'))?.key ?? starts()[0]!.key
@@ -521,6 +538,7 @@ export class Screens {
               app.G.run = keep
             }
             const wide = cur.key === 'qe' ? this.wideEcho() : expanded
+            if (cur.key === 'again') return void (await app.deep.road.again())
             await app.begin({ mode, start: cur.ord, seed: cur.seed ?? seed, ...(k && mode === 'quantum' && wide ? { af: { expanded: true } } : cur.seal ? { af: { seal: true } } : {}) })
           }),
           this.back(),
@@ -612,6 +630,9 @@ export class Screens {
             h('div', { class: 'scroll col', 'data-column': '' },
               this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
+              R.af?.ab?.sin ? this.btn({key:'sin',label:'Gravity of Sin',note:'Blessings and pacts'},()=>nav.push(app.deep.ui.gravity(()=>nav.pop('sin')))):null,
+              app.deep.road.live ? this.btn({ key: 'road', label: 'The long road', note: 'Travel, workshop and stories' }, () => nav.push(app.deep.road.book(() => nav.pop('road')))) : null,
+              ...(app.deep.road.aside() as HTMLElement[]),
               this.btn({ key: 'map', label: 'Map' }, () => nav.push(this.map(() => nav.pop('map')))),
               this.btn({ key: 'journal', label: 'Journal' }, () => nav.push(this.journal())),
               app.deep.chart?.on || R.af?.ab ? this.btn({ key: 'chronicle', label: `The shaft${app.deep.dot ? ' •' : ''}` }, () => nav.push(app.deep.ui.chronicle(() => nav.pop('chronicle')))) : null,
@@ -621,7 +642,7 @@ export class Screens {
               this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
               app.full && R.af ? app.after.ui.anew() : null,
               app.world.ui.way(),
-              app.world.live && R.check && R.check !== 'due' ? this.btn({ key: 'restart', label: 'Begin this fight again' }, () => { const p = app.world.book.restart(); if (p) nav.push(p) }) : null,
+              app.world.live && R.check && R.check !== 'due' ? this.btn({ key: 'restart', label: app.deep.road.quiet ? 'Back to the last lantern' : 'Begin this fight again' }, () => { const p = app.world.book.restart(); if (p) nav.push(p) }) : null,
               app.world.live && app.world.book.stuck() ? this.btn({ key: 'hint', label: 'A hint' }, () => nav.push(app.world.book.hint())) : null,
               app.world.shot ? this.btn({ key: 'shot', label: 'Save the victory picture' }, () => void app.world.saveShot()) : null,
               app.full && R.af ? this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => { app.unpause(); app.after.photo() }) : null,
@@ -673,7 +694,7 @@ export class Screens {
               nav.refresh()
             }, rest ? '' : `${T.locked}.`)),
             h('div', { class: 'card' }, h('h3', null, w.name), this.facts([
-              ['Damage', `${Math.max(1, Math.round(w.damage * st.dmg))} per strike`], ['Bounce damage', `×${(w.pogoDamage * st.pogo * st.moth).toFixed(2)}`],
+              ['Damage', `${Math.max(1, Math.round(weaponPower(this.C,R) * st.dmg))} per strike`], ['Bounce damage', `×${(w.pogoDamage * st.pogo * st.moth).toFixed(2)}`],
               ['Reach', `${w.reach.toFixed(2)} m`], ['Start-up', ms(a)], ['Active', ms(b)], ['Recovery', ms(c)], ['Super', w.super],
               ['Health', `${R.hp} of ${st.maxHp}`], ['Shard bonus', `×${st.shards.toFixed(2)}`], ['Dash cooldown', ms(st.dashCd)], ['Protection when hit', ms(st.inv)],
               ['Bell secures', `${Math.round(st.bank * 100)}%`],
@@ -699,7 +720,7 @@ export class Screens {
         const R = app.G.run
         const world = R ? geoFor(this.C, R, R.ord)?.room.world : ''
         return this.panel('Tether map', '', art('compass', 72), [
-          h('div', { class: 'scroll cord' }, ...RUNG.map((w, i) => {
+          h('div', { class: 'scroll cord' }, R?.af?.ab?.sin?h('p',{class:'soul'},app.deep.recap()):null, ...RUNG.map((w, i) => {
             const d = this.C.worlds[w]!
             const clear = p.bossClears.includes(w)
             const got = p.tethers.includes(w)
@@ -712,6 +733,7 @@ export class Screens {
               h('div', { class: 'bits' }, got ? 'Tethered' : seen ? 'Not tethered' : ''),
               h('div', { class: 'bits' }, !seen ? (w === 'nadir' ? 'Below the ninth circle' : 'Ring its bell to begin here') : w === 'surface' ? 'Village bridge' : clear ? 'Guardian defeated' : 'Guardian waits',
                 p.memories.includes(w) ? h('span', null, 'Memory found') : null, vault && p.solved.includes(vault.id) ? h('span', null, 'Cache opened') : null,
+                R?.af?.ab?.sin && i>0 && i<=9 ? app.deep.ui.branches(i-1):null, i > 0 && i <= 9 ? app.deep.road.brief(i - 1) : null,
                 app.world.life ? app.world.book.pin(w) : null, echo ? h('span', { class: 'soul' }, `Echo: ${NUM(p.echo!.pouch)} shards`) : null, world === w ? h('span', { class: 'soul' }, 'You are here') : null),
             )
           })),
@@ -1166,6 +1188,7 @@ export class Screens {
           b.querySelector('.lab')!.append(h('small', { class: 'why' }, at === 0 ? `${now(i, own)} → ${now(i, own + 1)}. Leaves ${NUM(left)}` : `${this.C.catalog.blessings[i]![2]}. Leaves ${NUM(left)}`))
         })
         return this.panel('The broker', '', this.tabs(['Upgrades', 'Blessings'], at, go), [
+          app.G.run?.af?.ab?.sin?h('p',{class:'quiet'},'“That '+app.G.run.weapon+' has seen '+app.G.run.stats.kills+' kills. '+(app.G.af?.ab?.memory?.won.length?'Even the guardians know its name.”':'Mind the edge.”')):null,
           h('div', { class: 'row spread' }, h('span', null, 'Secured ', h('b', { class: 'brass num' }, NUM(p.secured))), h('span', null, 'Carried ', h('b', { class: 'brass num' }, NUM(R.pouch)))),
           h('p', { class: 'quiet' }, at === 0 ? 'Upgrades are permanent and use secured shards.' : 'Blessings use carried shards and last until this descent ends.'),
           this.list(...rows),
@@ -1355,7 +1378,7 @@ export class Screens {
     const { app } = this
     return {
       id: 'phase', first: 'retry', back: () => {},
-      build: () => this.panel(T.breaks, 'slim', null, [h('p', null, app.world.live ? 'The door behind you is still open. The fight can begin again at once, without its introduction.' : 'The shell you rang still holds its note. The last phase can be tried again exactly as it began.')], [
+      build: () => this.panel(T.breaks, 'slim', null, [h('p', null, app.deep.road.quiet?'The last lantern still burns. Everything that you opened stays open.':app.G.run?.af?.ab?.sin?'The guardian waits. Retry from the most recent phase or end this descent.':app.world.live ? 'The door behind you is still open. The fight can begin again at once, without its introduction.' : 'The shell you rang still holds its note. The last phase can be tried again exactly as it began.')], [
         this.btn({ key: 'retry', label: app.world.live ? 'Try again' : 'Retry phase' }, () => void app.retryPhase()),
         app.world.live && app.world.book.stuck() ? this.btn({ key: 'hint', label: 'A hint' }, () => app.nav.push(app.world.book.hint())) : null,
         this.btn({ key: 'end', label: 'End run' }, () => void app.endRun()),
@@ -1394,11 +1417,12 @@ export class Screens {
     const { app } = this
     const R = app.G.run!
     return {
-      id: 'victory', clear: true, first: 'seed', back: () => {},
+      id: 'victory', clear: true, first: app.deep.road.live ? 'world' : 'seed', back: () => {},
       build: () => this.panel(T.delivered, '', h('span', { class: 'brass' }, `Campaign complete${this.P.clears > 1 ? ` ×${this.P.clears}` : ''}`), [this.facts([
         ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Best Resonance', `×${R.stats.peak.toFixed(2)}`],
         ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(R.stats.banked)}`)], ['Carried', NUM(R.pouch)],
-      ]), h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
+      ]), R.af?.ab?.sin&&app.G.af?.ab?.memory?h('p',{class:'soul'},courierEnding(app.G.af.ab.memory)):null,...(app.deep.road.live ? app.deep.road.farewell() as Node[] : []),h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
+        app.deep.road.live ? this.btn({ key: 'world', label: 'Back into the open world', note: 'Seals stay open' }, () => void app.deep.road.again()) : null,
         this.btn({ key: 'seed', label: 'Enter the seed' }, () => {
           if (!app.full || !R.af) return void app.enterSeed()
           app.nav.push({

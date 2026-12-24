@@ -52,7 +52,8 @@ const DURABLE = new Set(['purchase', 'bell', 'victory', 'refund', 'draft', 'deat
 /** Longest input recording that is kept in memory, well over an hour of busy play. */
 const RECORDED = 120000
 /** Finds of the shaft are stored beside the running fall, so the camera never waits for them. */
-const DEEP = /^abyss\.(seal|grand|scene\.new|relic|omen\.new|lock|found)\b/
+const DEEP =
+  /^abyss\.(seal|grand|scene\.new|relic|omen\.new|lock|found|road\.(save|solved|room|left|ride|pick|quest|time))\b/
 /** Expansion moments with a permanent result. */
 const KEPT =
   /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare)|ub\.(new|wall|solved|route|letter|home|mastered))\b/
@@ -557,7 +558,9 @@ export class App {
         rate: s.rate,
         assist: !this.full && s.dmg <= 50,
         noAim: !s.autoAim,
-        ...(this.full && o.af ? { af: o.af } : {}),
+        ...(this.full && (o.af || this.deep.on)
+          ? { af: { ...o.af, gravity: true, tuning: 3, giants: true, road: true } }
+          : {}),
       },
       this.rules(),
     )
@@ -658,6 +661,7 @@ export class App {
     this.record()
     this.readyKey = ''
     this.play(!R.over)
+    if (R.af?.ab?.sin && !R.over) this.hud.toast(this.deep.recap(), 5200)
   }
   record() {
     this.view.setContent(this.C)
@@ -1038,8 +1042,10 @@ export class App {
           this.stall = -1e9
           this.world.wake()
           this.hud.root.hidden = true
-          if (this.G.run?.check && !this.C.x?.refuse(this.G, 'phase')) this.nav.reset(this.screens.phaseChoice())
-          else void this.endRun()
+          if (this.G.run?.check && !this.C.x?.refuse(this.G, 'phase')) {
+            if (this.G.run.af?.ab?.sin && this.G.af?.ab?.memory?.auto) void this.retryPhase()
+            else this.nav.reset(this.screens.phaseChoice())
+          } else void this.endRun()
         }
         return
       case 'ledger':
@@ -1078,11 +1084,14 @@ export class App {
   private endSequence() {
     if (this.phase === 'ending') {
       if (this.nav.open) return
+      this.deep.road.watched(this.seq)
       this.setTale('')
       this.skipNote.hidden = true
       this.nav.reset(this.screens.victory())
-    } else if (this.view.ready(this.G)) this.play()
-    else {
+    } else if (this.view.ready(this.G)) {
+      if (this.phase === 'opening') this.deep.road.watched(this.seq)
+      this.play()
+    } else {
       this.wait.hidden = false
       if (!this.preparing) void this.prepare()
     }
@@ -1141,6 +1150,7 @@ export class App {
         this.owed = 0
         return this.system(owed)
       }
+      this.clock.rate = this.settings.rate * (this.G.run?.af?.ab?.sin?.slow ? 0.46 : 1)
       const n = this.clock.advance(now)
       if (n < 0) {
         this.stalls++

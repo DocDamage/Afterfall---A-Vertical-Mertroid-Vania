@@ -1,3 +1,4 @@
+import { settlers } from './letters.ts'
 import type { S } from '../sim/kit.ts'
 import { kit } from './kit.ts'
 import { chapel } from './hooks.ts'
@@ -47,6 +48,14 @@ const PLACE: Record<string, string> = {
 
 /** One line of help for the shelf under the courier. `quiet` keeps only what a seal or a set piece asks. */
 export function hint(S: S, quiet = false): string {
+  const g = S.R.af?.ab?.sin
+  if (g && !quiet && S.geo.room.role === 'sanctuary' && S.P.x < -6) {
+    const j = Math.max(0, Math.min(2, Math.round((S.P.x + 11.65) / 2.62)))
+    const m = S.G.af!.ab!.memory!
+    if (!m.camps.includes(g.met)) return 'Pause · Gravity of Sin · Settle the pilgrims'
+    const [name, label, reply] = settlers[j]!
+    return name + ' · ' + (m.projects?.includes(g.met * 3 + j) ? reply : 'Pause · Gravity of Sin · ' + label)
+  }
   const w = inShaft(S)
   if (!w)
     return chapel(S) && on(S) && !on(S)!.a.s.found.includes(on(S)!.a.door) ? 'Something shines at the far end' : ''
@@ -98,7 +107,8 @@ export const circleHere = (S: S) => (isShaft(S.R.ord) ? circleOrd(S.R.ord) : -1)
 
 export const ASKS: Record<string, string> = {
   'ab.out': 'Leave the chapel', 'ab.relic': 'Take what was left here', 'ab.halls': 'Enter the old halls', 'ab.door': 'Enter the hidden chapel',
-  'ab.back': 'Go back to the shaft',
+  'ab.back': 'Go back to the shaft', 'ab.road.door': 'Open the hidden door', 'ab.road.leave': 'Leave this room', 'ab.road.quest': 'Look closer',
+  'ab.road.talk': 'Speak', 'ab.road.read': 'Read',
 } // prettier-ignore
 /** Short answers. An empty text says nothing. */
 export const HEARD: Record<string, string> = {
@@ -117,6 +127,10 @@ export const relicDepth = (j: number) => relics[j]?.[0] ?? 0
 export const relicCircle = (j: number) => circleAt(Math.min(5999, Math.floor(relicDepth(j) / 5)))
 
 export const LESSONS: { id: string; title: string; text: string }[] = [
+  {id:'look',title:'Look below',text:'Stand still and hold {down} to look below. The gold line marks your landing.'},
+  {id:'falling',title:'Impact',text:'Hold {down} as you fall. Nine metres sends out a shockwave. Eighteen can break the shelf.'},
+  {id:'flock',title:'Freefall',text:'Hold {down} and tap {flood} on a quiet shelf to dive. Release {down} and hold {jump} to glide.'},
+  {id:'vows',title:'Cursed blessings',text:'Pause on a quiet shelf to choose a blessing in Gravity of Sin.'},
   { id: 'shaft', title: 'The shaft', text: 'Thirty kilometres in one fall. Every circle has its seals and a guardian. A broken seal is kept, so the next descent can begin below it.' },
   { id: 'seal', title: 'Seals', text: 'A closed seal holds until you do what its circle asks. Its marks show where and when.' },
   { id: 'planes', title: 'Planes', text: 'Some ledges lead to other planes. {far} goes deeper into the picture, {near} comes closer again.' },

@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### The long road
+
+New Gravity of Sin campaigns are built for a first clear of about four hours. Descents that began earlier keep their route, giants and rules. See [the long road](docs/THE_LONG_ROAD.md).
+
+- 45 stretches in the shaft, five in every circle, each around one machine: bells, sails, valves, scales, sluices, mirrors, anchors, strings and frost. Ten of them fork into two ways with a cost of their own, and nine wind through halls twice as wide as the shaft
+- The 27 giants have three jobs now: climb it, run from it, or open its armor. Every hall has machines and dangers of its own, and every broken heart is a checkpoint that restores them
+- Nadir is a place: ruins shaped by camps and by the pact, nine memories that rise in three groups, a new last page and a way back into the open world
+- Travel between sanctuaries, chapel lifts and the deepest place. Two gifts, three pieces of work for the workshop, and camps with lasting use
+- Nine pilgrims whose answers return a circle later, three errands, nine hidden rooms, nine hunts and nine trials against the clock
+- Checkpoints at lanterns, hearts and guardian phases. A stretch can be passed after three setbacks
+- Every descent on the road keeps a diary of active time, retries and choices per stretch. `tools/road/times.ts` reads it from exported saves
+- A lever that turns with every blow answers once to a string of blows
+
+### Gravity of Sin
+
+- In new descents, Bells deal 50% extra direct damage to giant hearts during attack warnings. Thread deals 20% extra direct damage to a heart after its first wound.
+
+- New descents include 27 giant fights in the shaft. Each has three breakable hearts, a checkpoint per heart and a shard reward. Earlier saves and recordings retain the original route.
+
+- All 24 weapons gain 5% power before rounding in new shaft campaigns. Previous balance adjustments remain in place.
+
+- New shaft campaigns add high-speed dives, impact landings, a hunting flock, close-pass rewards and a camera that follows the fall.
+- Each circle has a local rule. Camps, death scars, broken shelves and the Fallen Courier carry consequences into future descents.
+- Campaign playtests led to stronger whip and gauntlet hits and reduced Razor damage in new Gravity of Sin runs. See the [weapon playtest](docs/WEAPON_PLAYTEST.md).
+- Six cursed blessings and 24 weapon effects are explained on the Gravity of Sin pause page.
+- Ten campaign guardians have live arena phases, including moving platforms, reversing gravity and an ascent through nine memories. Sanctuaries offer practice, and automatic checkpoint retries are optional.
+- Existing runs and recordings keep their original simulation rules. See the [player guide](docs/GRAVITY_OF_SIN.md) for controls.
+
+### Other changes
+
 - Improved courier and warning visibility, menu focus, scrolling and currency icons. Combat quiets the backdrop and shortens arrival text.
 - Storms follow flash strength and background depth. Zero particles hides supplemental animations while gameplay warnings stay visible.
 - Fixed concurrent audio playback exceeding the shared voice limit. Added credits for Epic Stock Media and Pozac.

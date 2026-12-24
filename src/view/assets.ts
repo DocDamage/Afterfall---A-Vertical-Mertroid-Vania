@@ -122,7 +122,11 @@ export class Assets {
     const me = e
     me.job = (async () => {
       try {
-        const r = await fetchTwice(this.base + (path.startsWith('actors/') ? painted(path) : path))
+        const r = await fetchTwice(
+          path.startsWith(location.origin + '/')
+            ? path
+            : this.base + (path.startsWith('actors/') ? painted(path) : path),
+        )
         if (!r.ok) throw new Error(String(r.status))
         const blob = await r.blob()
         const opt: ImageBitmapOptions = { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }

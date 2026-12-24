@@ -73,6 +73,7 @@
       "../public/living/index.json": "media/living/index.json",
       "../public/unbound": "media/unbound",
       "../public/abyss": "media/abyss",
+      "../public/road": "media/road",
       "../THIRD_PARTY_NOTICES.txt": "THIRD_PARTY_NOTICES.txt"
     },
     "windows": {

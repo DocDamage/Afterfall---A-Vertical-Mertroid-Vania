@@ -19,9 +19,13 @@ const DRIFT = ((1 - 0.19) / 0.19) * PACE * DT
 const BLOW = 6
 const NOTES = 10
 
-interface Now { keys: Keys; hurt: boolean; why: string; x: number; y: number; launched: boolean } // prettier-ignore
+interface Now { keys: Keys; hurt: boolean; why: string; x: number; y: number; launched: boolean; act: number } // prettier-ignore
 const ticks = new WeakMap<object, Now>()
-const nowOf = (S: S) => ticks.get(S.P)
+/** What the shaft noted in this tick. On the road a stretch may have taken the tick, and then older notes are worthless. */
+const nowOf = (S: S) => {
+  const now = ticks.get(S.P)
+  return now && (now.act === S.R.act || !S.R.af!.ab!.sin?.road) ? now : undefined
+}
 
 function read(S: S, a: Dive): Keys {
   const { P, fr } = S
@@ -80,7 +84,7 @@ export function world(S: S, list: Contact[]) {
   const { P } = S
   const s = a.s
   const keys = read(S, a)
-  const now: Now = { keys, hurt: false, why: '', x: P.x, y: P.y, launched: false }
+  const now: Now = { keys, hurt: false, why: '', x: P.x, y: P.y, launched: false, act: S.R.act }
   ticks.set(P, now)
   if (s.crossing) return void pass(S, a, now)
   enter(S, a)

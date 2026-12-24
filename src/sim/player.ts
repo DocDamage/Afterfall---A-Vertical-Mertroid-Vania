@@ -559,7 +559,7 @@ function grabLedge(S: S, I: Intent): boolean {
   const dir = sign(I.ix)
   const head = P.g * P.y + HY
   for (const p of S.sups) {
-    if (p.mat !== 'stone' || p.x1 - p.x0 <= 2) continue
+    if ((p.mat !== 'stone' && p.mat !== 'rock') || p.x1 - p.x0 <= 2) continue
     const edge = dir > 0 ? p.x0 : p.x1
     if (Math.abs(edge) > WALL - 0.05) continue
     if (Math.abs(head - P.g * p.y) > 0.7 || Math.abs(P.x + dir * HX - edge) > 0.55) continue
@@ -620,11 +620,14 @@ function physics(S: S, I: Intent, stunned: boolean) {
   const ground = P.sup !== null
   const ice = ground && isIce(P.mat)
   P.ice = ice
+  const sin = R.af?.ab?.sin
+  const vow = sin ? S.G.af?.ab?.memory?.vow : 0
+  const handling = vow === 3 ? 0.8 : !ground && vow === 1 ? 1.35 : !ground && vow === 5 && P.fast >= 12 ? 0.5 : 1
   const steer = stunned || P.wallLock > 0 ? 0 : I.ix * (P.fast >= 12 ? 0.7 : 1)
   if (!(stunned || P.wallLock > 0)) {
     const was = P.vx
     if (Math.abs(steer) > 0.01) {
-      const want = steer * c.runSpeed
+      const want = steer * c.runSpeed * handling
       const over = Math.abs(P.vx) > Math.abs(want) && P.vx * want > 0
       const acc = over ? (ground ? c.groundBrake : c.airBrake) : ground ? c.groundAcceleration : c.airAcceleration
       P.vx = toward(P.vx, want, acc * (ice ? (over ? 0.16 : 0.42) : 1) * DT)
@@ -671,6 +674,7 @@ function physics(S: S, I: Intent, stunned: boolean) {
       P.glide = 0
     }
     let cap = (P.fast >= 12 ? 34 : c.fallMax) * st.fall
+    if (sin && P.fast >= 12 && sin.distance >= 10) cap = Math.max(cap, Math.min(54, 34 + (sin.distance - 10) * 1.2))
     if (P.glide >= 8) cap = Math.min(cap, c.glideMax)
     if (into && u < 0) cap = Math.min(cap, c.wallMax)
     if (u < -cap) u = cap < 10 ? Math.min(-cap, u + 420 * DT) : -cap

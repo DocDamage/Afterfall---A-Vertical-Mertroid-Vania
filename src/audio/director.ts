@@ -28,6 +28,7 @@ export class Director {
   private world = ''
   private want = ''
   private mode: Mode = 'explore'
+  private hushed = false
   private calm = 0
   private stride = 0
   private lastShard = 0
@@ -490,6 +491,13 @@ export class Director {
     const p = R.p
     this.G = G
     this.after?.tick(G, C, (k) => this.audio?.volumes({ ...this.mix, music: this.mix.music * Math.sqrt(k) }))
+    const hush = !!R.af?.ab?.sin?.quiet
+    if (hush !== this.hushed) {
+      this.hushed = hush
+      const mix = hush ? { ...this.mix, music: 0, ambience: 0 } : this.mix
+      this.audio?.volumes(mix)
+      this.after?.volumes(mix)
+    }
     this.unbound?.tick(G, C)
     this.pack?.tick(G, C)
     this.abyss?.tick(G)

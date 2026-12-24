@@ -24,7 +24,7 @@ export class Painter {
   constructor(s: Sheets) {
     this.s = s
   }
-  beast = (c: Pen, i: number, a: number) => {
+  beast = (c: Pen, i: number, a: number, close = false) => {
     const color = colorOf(i)
     c.save()
     c.translate(0, 8 * sin(a))
@@ -52,7 +52,9 @@ export class Painter {
       else part(502 - hinge, 511)
       c.restore()
     }
-    part(hinge, 512 - hinge)
+    // Overlap the moving wings at arena scale so the background cannot show through the shoulders.
+    const overlap = close ? 22 : 0
+    part(hinge - overlap, 512 - hinge + overlap)
     c.globalCompositeOperation = 'screen'
     for (const [x, y] of EYES[i]!) c.glow(x!, y!, 17 + 12 * sin(a), color)
     c.restore()

@@ -52,6 +52,10 @@ await Promise.all([
 // Each leg of the shaft has a process of its own.
 await run('shaft recordings', ['tools/abyss/witness.ts', '--check'])
 await run('shaft play', ['tools/abyss/fuzz.ts', release ? '7' : '1'])
+await Promise.all([
+  run('road descents', ['tools/road/campaign.ts', '--check']),
+  run('road play', ['tools/road/fuzz.ts', release ? '7' : '1', release ? '3000' : '1200']),
+])
 const built =
   (await run('web build', [bin('vite/bin/vite.js'), 'build'])) && (await run('media copy', ['tools/media.mjs']))
 // Browser checks measure real time, so they never share the machine with the work above.
@@ -59,6 +63,8 @@ if (built) {
   const e2e = ['tools/e2e.ts', '--built']
   if (release) {
     await run('play test', e2e)
+    await run('road pages', ['tools/road/ui.ts', 'built'])
+    await run('road strain', ['tools/road/strain.ts', 'built'])
     await run('soak', ['tools/soak.ts', '--built'])
   } else await run('browser smoke', [...e2e, 'first', 'sound'])
 }

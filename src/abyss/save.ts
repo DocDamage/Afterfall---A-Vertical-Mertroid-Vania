@@ -1,4 +1,6 @@
+import { memorySchema, sinSchema } from './sin.ts'
 import { z } from 'zod'
+import { atlasSchema } from './road/state.ts'
 import { kit } from './kit.ts'
 import { LAST, newChart, newDive } from './state.ts'
 
@@ -13,7 +15,7 @@ const seals = z
   .refine((a) => a.every((n, c) => n < 0 || (kit.Descent.circle(n) === c && kit.Descent.rowAt(n).kind === 'trial')), 'Names no seal') // prettier-ignore
 
 export const chartSchema = z.strictObject({
-  v: z.literal(1), on: z.boolean(), seals, seen: nums(62, 63), kept: nums(62, 63), solved: nums(511, 512), omens: nums(511, 512), locks: nums(LAST, 512),
+  memory:memorySchema.optional(), atlas: atlasSchema.optional(), v: z.literal(1), on: z.boolean(), seals, seen: nums(62, 63), kept: nums(62, 63), solved: nums(511, 512), omens: nums(511, 512), locks: nums(LAST, 512),
   chapels: nums(LAST, 512), ends: text(16), opened: count, shown: text(200),
 }) // prettier-ignore
 
@@ -55,7 +57,8 @@ export function checkDive(raw: unknown): string[] {
       if (typeof w !== kind || w === null || (v !== null && Array.isArray(w) !== Array.isArray(v))) out.push(`${at}.${k} has the wrong type`)
     }
   }
-  match(newDive(0, 1) as unknown as Record<string, unknown>, raw, 'run.af.ab')
+  match(newDive(0, 1) as unknown as Record<string, unknown>, raw, 'run.af.ab', {sin:{}})
+  if(raw.sin!==undefined&&!sinSchema.safeParse(raw.sin).success)out.push('Invalid Gravity of Sin state')
   if (out.length) return out.slice(0, 8)
   const s = raw.s as Record<string, unknown>
   match(newDive(0, 1).s as unknown as Record<string, unknown>, s, 'run.af.ab.s', LATER)

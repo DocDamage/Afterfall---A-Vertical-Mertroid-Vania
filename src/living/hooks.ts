@@ -377,7 +377,7 @@ export const living: Hooks = {
     if (a.tid !== S.geo.room.id || a.at !== S.R.ord) enter(S, k, a, false)
     const { R } = S
     // The way back to the arena door closes with the fight.
-    if (R.check && R.check !== 'due' && !R.over && (!R.boss || R.boss.mode === 'dead')) R.check = null
+    if (R.check && R.check !== 'due' && !R.over && !R.af?.ab?.sin?.titan && !R.af?.ab?.sin?.road && (!R.boss || R.boss.mode === 'dead')) R.check = null
     if (sideId(S) === '') stepPlace(S, k, a)
     else {
       a.t++

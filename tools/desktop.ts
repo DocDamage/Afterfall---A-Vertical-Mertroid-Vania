@@ -20,6 +20,9 @@ import { unboundContent } from '../src/unbound/registry.ts'
 import { abyssContent } from '../src/abyss/registry.ts'
 import { climb, into } from './after-fuzz.ts'
 import { C, Lane, role, when } from './lane.ts'
+import { beside } from './road/hunt.ts'
+import { above } from './road/pilot.ts'
+import { stageOf } from '../src/abyss/road/road.ts'
 
 const LIB = { plain: C, full: fullContent(), living: livingContent(), unbound: unboundContent(), abyss: abyssContent() }
 
@@ -65,6 +68,7 @@ const outside: string[] = []
 /** What the first page of the last start showed. */
 let first = ''
 const media = { ok: 0, bad: [] as string[] }
+const arrived = new Set<string>()
 const lane = { checks: 0, failures: [] as string[], problems: [] as string[] }
 /** The window whose checks are not counted yet. A step that never ends must not hide the failures before it. */
 let pending: Lane | null = null
@@ -97,8 +101,10 @@ async function open(): Promise<{ t: Lane; p: ChildProcess; b: Browser }> {
   })
   page.on('response', (r) => {
     if (!r.url().includes('media.localhost')) return
-    if (r.ok()) media.ok++
-    else media.bad.push(r.url())
+    if (r.ok()) {
+      media.ok++
+      arrived.add(new URL(r.url()).pathname)
+    } else media.bad.push(r.url())
   })
   const t = new Lane('desktop', page, ctx, 'http://tauri.localhost/')
   // Reloading interrupts whatever the first page was fetching. Only what the second page reports counts.
@@ -143,8 +149,9 @@ try {
   await t.until(`app.audio.audio.status().world === 'surface'`, 'packaged music', 30000)
   await t.hold(['KeyD'], `app.G.run.p.x > 1`, 'running right')
   await t.shot('bridge')
+  t.ok(await t.ev(`!!app.G.run.af?.ab?.sin?.road`), 'a new campaign takes the long road')
   await t.load(when('limbo', (G) => role(G) === 'boss' && !!G.run!.boss && G.run!.boss.mode === 'tell'))
-  await t.until(`app.G.run.boss && app.G.run.tick % 60 === 0`, 'a guardian fight')
+  await t.until(`app.G.run.boss && app.G.run.tick % 60 < 2`, 'a guardian fight')
   await t.shot('guardian')
   await t.key('Escape')
   await t.until(`app.nav.top?.id === 'pause'`, 'pause')
@@ -248,10 +255,14 @@ try {
     ['station', into(8, 'station', 0), 'station'],
     ['annex', into(3, 'annex.bellspring', 0), ''],
     ['climb', climb('lake'), ''],
+    // A stretch, a giant and the ruins of the long road.
+    ['road', above(stageOf('gluttony.teeth')!), ''],
+    ['giant', beside(1061), ''],
+    ['camps', above(stageOf('nadir.camps')!), ''],
     ['shaft', shaft(), ''],
   ] as const) {
     await t.load(G)
-    await t.until(`app.view.ready(app.G) && app.G.run.tick % 60 === 0`, name, 30000)
+    await t.until(`app.view.ready(app.G) && app.G.run.tick % 60 < 2`, name, 30000)
     if (music) await t.until(`app.audio.after.bank?.current?.cue.id === '${music}'`, `the music of ${name}`, 30000)
     await t.shot(name)
     await t.key('Escape')
@@ -263,6 +274,10 @@ try {
   const deep = await unseal(disk(), LIB, 1)
   t.ok(deep.ok && isShaft(deep.env.payload.run?.ord ?? 0), 'the save file holds a descent in the shaft')
   t.same(digest(deep.ok && deep.env.payload.run?.af?.ab), digest(await t.ev(`app.G.run.af.ab`)), 'with the same world')
+  t.ok(
+    [...arrived].some((f) => f.endsWith('/road/works.webp')),
+    'the machines of the long road are packaged',
+  )
   t.ok(media.ok > seen + 20, `${media.ok - seen} packaged files of the expansion arrived`)
   await quit(t)
   keep(t)
@@ -270,6 +285,15 @@ try {
   if (!(await gone(p))) lane.failures.push('Quit did not end the program after the expansion')
   await b.close().catch(() => {})
 } catch (e) {
+  const last = pending as Lane | null
+  if (last)
+    console.log(
+      await last
+        .ev(
+          `JSON.stringify({ focus: document.hasFocus(), phase: app.phase, page: app.nav.top?.id, tick: app.G.run?.tick, ready: app.view.ready(app.G) })`,
+        )
+        .catch(String),
+    )
   if (pending) keep(pending)
   lane.failures.push(e instanceof Error ? e.message : String(e))
 } finally {

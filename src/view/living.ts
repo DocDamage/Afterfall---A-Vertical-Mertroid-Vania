@@ -15,7 +15,7 @@ import { envelope, FIGURES, GATE, SCARVES, STEP } from '../living/scene.ts'
 import { active, HEAVY } from '../living/state.ts'
 import { slopeOf, waterOf } from '../living/terrain.ts'
 import type { Life, Live } from '../living/types.ts'
-import { context, HY, type S } from '../sim/kit.ts'
+import { context, weaponPower, HY, type S } from '../sim/kit.ts'
 import type { Foe, GameEvent, GameState } from '../sim/types.ts'
 import type { Geo } from '../world/geo.ts'
 import { courierPose, type Pose } from './anim.ts'
@@ -466,7 +466,7 @@ export class LivingView {
     this.v.jolt(heavy ? 0.6 : 0.2, heavy ? 3 : 1)
     if (this.o.blood && f && !['wisp', 'gargoyle', 'sentinel'].includes(f.kind)) for (let i = 0; i < 3; i++) this.mote(e.x, e.y, dx * (2 + rnd(e.seq + i) * 3), 1 + rnd(e.seq * 7 + i) * 2, 0.5, 0.07, 0x8a3324, e.y - 1)
     if (this.o.numbers === 'off') return
-    const big = !!P.sup2 || !!S.R.af?.exec || e.n >= 1.5 * (S.C.weapons[R.weapon]?.damage ?? 1e9) * S.st.dmg
+    const big = !!P.sup2 || !!S.R.af?.exec || e.n >= 1.5 * weaponPower(S.C,R) * S.st.dmg
     if (this.o.numbers === 'crit' && !big) return
     const id = f?.id ?? (R.boss ? 'boss' : '')
     const had = this.nums.find((n) => n.id === id && R.act - n.at < 6)

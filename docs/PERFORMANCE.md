@@ -1,5 +1,34 @@
 # Performance
 
+## The long road
+
+Measured on 24 December 2026 with `node tools/perf.ts --road --built --minutes 19` on the finished web build in Microsoft Edge without a window. The computer is the one below. One recorded way through each of the 45 stretches and the fights with all 27 giants ran at normal speed, 19 minutes for each quality. The Nadir, the hidden rooms and the trials were not part of it.
+
+| 1920×1080 | Median | 95 % | 99 % | Longest |
+| --- | --- | --- | --- | --- |
+| Medium: time between two pictures | 16.7 ms | 16.9 ms | 17.0 ms | 100.0 ms |
+| Medium: processor time | 1.8 ms | 2.9 ms | 4.1 ms | 64.3 ms |
+| High: time between two pictures | 16.7 ms | 16.9 ms | 17.0 ms | 66.7 ms |
+| High: processor time | 1.8 ms | 2.8 ms | 3.5 ms | 56.4 ms |
+
+| Memory | Medium | High |
+| --- | --- | --- |
+| Pictures on the graphics card, median and most | 228, 286 MiB | 425, 548 MiB |
+| Script memory at the end | 44 MiB | 57 MiB |
+
+This is a steady 60 pictures a second. Long pictures of 33 to 67 ms come in the first moments after the tool jumps into a place, while its pictures load. The medium run also had one pause and a few slow pictures in The Tooth Gates and What Floats. Neither the high run nor three more minutes in just these two stretches showed them again.
+
+### A slower processor
+
+The same 19 minutes at medium quality, with `--slow 2` and `--slow 4`. The browser then gives the page a half or a quarter of the processor. This stands in for an older processor. Graphics, memory and disk stay as fast as they are, so it does not replace a test on a weak computer.
+
+| Time between two pictures | Median | 95 % | 99 % | Longest |
+| --- | --- | --- | --- | --- |
+| Half the processor | 16.7 ms | 16.8 ms | 16.9 ms | 133.3 ms |
+| A quarter of the processor | 16.7 ms | 33.5 ms | 66.5 ms | 233.4 ms |
+
+At half speed the road keeps 60 pictures a second. At a quarter it mostly does, and one picture in twenty takes longer than 33 ms. The project names no lowest supported computer yet.
+
 ## Version 1.4.0, the shaft
 
 Measured on 23 December 2026 with `node tools/perf.ts --abyss --built --minutes 13` on the finished web build in Microsoft Edge without a window. Computer: Intel Core i7-1185G7 with Iris Xe graphics, 16 GiB, on mains power. The recorded descent is played at normal speed, four parts of 20 seconds from every circle.

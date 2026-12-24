@@ -1,3 +1,8 @@
+import { goalOf, titanName } from '../abyss/titans.ts'
+import { cues, memoryIndex } from '../abyss/arena.ts'
+import type { Plunge } from '../abyss/commands.ts'
+import { laws } from '../abyss/sin.ts'
+import { courses } from '../abyss/course.ts'
 import type { AfCommand } from '../afterfall/commands.ts'
 import { inShaft, isShaft, circleOrd, circleAt, STEP } from '../abyss/state.ts'
 import type { Chart } from '../abyss/types.ts'
@@ -10,12 +15,17 @@ import { applyCommand } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
 import type { GameEvent } from '../sim/types.ts'
 import { AbyssScreens } from '../ui/abyss.ts'
+import { RoadScreens } from '../ui/road.ts'
+import { stageOf } from '../abyss/road/road.ts'
+import { quests, taleOf } from '../abyss/road/tales.ts'
+import { PAR, TRIALS } from '../abyss/road/annex.ts'
 import type { App } from './app.ts'
 
 /** Everything that the shaft says outside its picture. It reads events and never decides anything. */
 export class AbyssApp {
   private readonly app: App
   private pages: AbyssScreens | null = null
+  private ways: RoadScreens | null = null
   /** Something new stands in the chronicle since it was opened last. */
   dot = false
   /** Lesson on the prompt line. */
@@ -29,6 +39,9 @@ export class AbyssApp {
   get ui(): AbyssScreens {
     return (this.pages ??= new AbyssScreens(this.app))
   }
+  get road(): RoadScreens {
+    return (this.ways ??= new RoadScreens(this.app))
+  }
   get chart(): Chart | null {
     return (this.app.abyss && this.app.G?.af?.ab) || null
   }
@@ -38,22 +51,32 @@ export class AbyssApp {
     return !!this.app.abyss && !!af?.ub?.on && !!af.ab?.on
   }
   /** Choices belong to the player and not to one descent. */
-  async set(order: { act: 'on' | 'seen'; id?: string; n?: number }) {
+  async set(order: { act: Plunge; id?: string; n?: number }): Promise<boolean> {
     const { app } = this
-    if (!app.abyss) return
+    if (!app.abyss) return false
     const cmd = { type: 'af', do: 'abyss', ...order } as AfCommand
     const r = applyCommand(app.G.af ? app.G : app.main, cmd, app.abyss)
-    if (!r.ok) return app.hud.toast(r.why)
+    if (!r.ok) {
+      app.hud.toast(r.why)
+      return false
+    }
     // Rules that do not know this command would refuse it in a playback.
     if (app.G.run?.rev === app.abyss.revision) app.noted(cmd)
     else if (app.G.run && app.phase !== 'title') app.record()
+    if (r.events.length) app.react(r.events)
     await app.commit()
+    return true
   }
 
   greets(id: string): boolean {
     const { app } = this
     const R = app.G.run
     if (!R?.af?.ab) return false
+    if (id.startsWith('rd.')) {
+      const st = stageOf(id.slice(3))
+      if (st) app.hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
+      return true
+    }
     if (id.startsWith('ab.chapel.')) {
       app.hud.arrive('Hidden chapel', CIRCLE[Number(id.slice(10))] ?? '', '')
       return true
@@ -82,6 +105,19 @@ export class AbyssApp {
     const [what, arg = ''] = e.id.slice(6).split(':') as [string, string?]
     const n = Number(arg)
     switch (what) {
+      case 'sin':
+        if (e.id.length > 40) hud.toast(e.id.slice(10), 3600)
+        else hud.trick(e.id.slice(10))
+        break
+      case 'law':
+        if (app.settings.coach) hud.toast(laws[n]!, 4600)
+        break
+      case 'course':
+        hud.toast((R?.af?.ab?.sin?.training ? 'Practice' : courses[n]) + ' · Steer to gold. Strike the red cores.', 4100)
+        break
+      case 'finish':
+        hud.trick('Last rites')
+        break
       case 'cross':
         hud.trick(planes[e.n + 1] ?? '')
         if (e.n) this.teach('planes')
@@ -122,7 +158,76 @@ export class AbyssApp {
         hud.toast('Somebody left a plate of armor and a purse here.', 3400)
         break
       default:
+        if (what.startsWith('road.')) return this.along(what.slice(5), arg, e)
         if (HEARD[what]) this.brief(what, HEARD[what], R ? e.x - R.p.x : 0)
+    }
+  } // prettier-ignore
+
+  /** Events of the four-hour road. */
+  private along(what: string, arg: string, e: GameEvent) {
+    const { app } = this
+    const { hud } = app
+    const R = app.G.run
+    const st = stageOf(arg)
+    switch (what) {
+      case 'enter':
+        if (st) hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
+        break
+      case 'solved':
+        if (st?.kind !== 'home') hud.toast(st?.seal ? 'The seal breaks' : st?.kind === 'hidden' ? 'The room opens below' : 'The way is open', 2200)
+        break
+      case 'save':
+        hud.trick('Lantern lit')
+        break
+      case 'back':
+        this.brief('back', 'Back at the lantern')
+        break
+      case 'wrong':
+        this.brief('wrong', 'Wrong order. The marks begin again')
+        break
+      case 'relic':
+        this.dot = true
+        hud.toast('A relic for your shelf', 3000)
+        break
+      case 'page':
+        hud.toast('A lost page. 40 shards', 2600)
+        break
+      case 'lift':
+        hud.toast('The chapel lift is running. Find it in The long road on pause.', 4200)
+        break
+      case 'bread':
+        hud.toast(`Bread from the camp heals three hearts. ${e.n} left`, 3000)
+        break
+      case 'pick':
+        hud.toast(e.n === 1 ? 'Somebody below will hear of this.' : 'Twenty shards. Somebody below will hear of this.', 3000)
+        break
+      case 'talk': {
+        const page = taleOf(arg) && R && !R.over ? this.road.tale(arg) : null
+        if (page) app.nav.push(page)
+        break
+      }
+      case 'quest': {
+        const q = quests.find((v) => v.id === arg)
+        if (!q) break
+        this.dot = true
+        if (e.n < 3) app.world.paper(q.steps[e.n]!, 7, q.name)
+        else hud.toast(e.n >= 20 ? 'Everything here has been said.' : `Something is still missing. ${q.hints[e.n - 10]!}`, 3600)
+        break
+      }
+      case 'hidden':
+        this.dot = true
+        break
+      case 'time': {
+        const c = TRIALS.indexOf(arg.slice(6) as (typeof TRIALS)[number])
+        hud.toast(`${(e.n / 120).toFixed(1)} s${e.n <= PAR[c]! * 120 ? ' · Gold' : ''}`, 4200)
+        break
+      }
+      case 'hunted':
+        hud.toast(e.n ? 'The hunt is won. 100 shards' : 'The hunt is won', 3600)
+        break
+      case 'bridge':
+        if (app.settings.coach) hud.toast(BRIDGE[Number(arg)] ?? '', 4200)
+        break
     }
   } // prettier-ignore
 
@@ -141,6 +246,13 @@ export class AbyssApp {
     const w = inShaft(S)
     if (!w) return
     this.teach('shaft')
+    if (w.a.sin && isShaft(R.ord)) {
+      const depth = Math.max(0, -R.p.y)
+      if (depth > 7) this.teach('look')
+      if (depth > 40) this.teach('falling')
+      if (depth > 100) this.teach('vows')
+      if (depth > 160) this.teach('flock')
+    }
     const { s } = w.a
     if (s.on === null) return
     const r = kit.Descent.rowAt(s.on)
@@ -158,6 +270,31 @@ export class AbyssApp {
     void this.set({ act: 'seen', id })
   }
   /** Help for the shelf under the courier, with the controls of the player. */
+  recap() {
+    const R = this.app.G.run!,
+      a = R.af!.ab!,
+      g = a.sin!
+    const here = this.road.goal()
+    if (here) return here.name + ' · ' + here.goal
+    if (g.titan) return titanName(g.titan) + ' · Heart ' + (g.titan.phase + 1) + '/3 · ' + goalOf(g.titan)
+    if (g.course) return 'Steer to gold. Strike red cores as you pass.'
+    if (g.arena) {
+      if (g.arena.c === 9)
+        return g.arena.ascent >= 1188
+          ? 'Nine memories passed · Finish the guardian'
+          : 'Rising · ' + CIRCLE[memoryIndex(g.arena)] + ' · ' + (9 - memoryIndex(g.arena)) + '/9'
+      if (g.arena.broken === 127) return 'Freefall · Steer in all directions'
+      return cues[g.arena.c]!
+    }
+    if (R.boss && R.boss.mode !== 'dead') return 'Guardian · Phase ' + (R.boss.phase + 1)
+    if (isShaft(R.ord)) {
+      const c = circleOrd(R.ord)
+      const objective =
+        a.s.gate >= kit.Descent.starts[c + 1]! ? 'Reach the guardian' : 'Next seal at ' + a.s.gate * 5 + ' m'
+      return CIRCLE[c] + ' · ' + Math.max(0, Math.round(-R.p.y)) + ' m · ' + objective
+    }
+    return R.ord === 0 ? 'Cross the bridge and descend to Limbo.' : 'Return to the shaft to continue your descent.'
+  }
   get hint(): string {
     const { app } = this
     const R = app.G.run
@@ -173,4 +310,11 @@ export class AbyssApp {
     return { label: `${CIRCLE[c]!}, below seal ${seals.length}`, note: `${(n * STEP).toLocaleString('en-US')} m` }
   }
 }
+const BRIDGE = [
+  '',
+  'That is the way down. Choose a blessing on pause, or simply go.',
+  'Hold down for nine metres and land. The impact clears a shelf.',
+  'Good landing. Ten shards. The first bell tower waits in the mist.',
+]
+
 export { bound }

@@ -5,6 +5,12 @@ import { derive, type Stats } from './stats.ts'
 import { geoOf, type Geo } from '../world/geo.ts'
 import { refAt } from '../world/route.ts'
 
+/** Resolve per-campaign weapon power before move, relic and character multipliers. */
+export function weaponPower(C: Content, R: Run, weapon = R.weapon) {
+  const base = C.weapons[weapon].damage
+  return C.x?.weaponDamage?.(R, weapon, base) ?? base
+}
+
 export const DT = 1 / 120
 export const EPS = 1e-5
 export const WALL = 14
@@ -98,7 +104,7 @@ export function refresh(S: S) {
 
 export const isGate = (m: string) => m === 'gate' || m === 'iceGate'
 /** Surfaces the courier cannot drop through. */
-export const isFirm = (m: string) => isGate(m) || m === 'rest' || m === 'cap' || m === 'net'
+export const isFirm = (m: string) => isGate(m) || m === 'rest' || m === 'cap' || m === 'net' || m === 'rock'
 export const isIce = (m: string) => m === 'ice' || m === 'iceGate'
 export const gateOpen = (s: RoomState) => s.lock === 2
 

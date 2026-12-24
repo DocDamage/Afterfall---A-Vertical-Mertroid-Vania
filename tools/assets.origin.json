@@ -54,5 +54,9 @@
         "gameUse": true
       }
     }
+  },
+  "road": {
+    "origin": "One page of machines, doors, thorns, water and cloth for the four-hour descent. tools/road/works.mjs draws it from the project's own places (art/*/props.webp, art/*/trim.webp) and with its own painted shapes. No outside material.",
+    "terms": "Created for use in Vertical Vania."
   }
 }

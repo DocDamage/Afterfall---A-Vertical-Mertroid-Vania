@@ -307,11 +307,12 @@ export class BookScreens {
       return null
     }
     const pop = () => this.nav.pop('restart')
+    const lantern = app.deep.road.quiet
     const row = (a: number, b: number) => `${NUM(a)} → ${NUM(b)}`
     return {
       id: 'restart', over: true, first: 'yes', back: pop,
-      build: () => this.s.panel('Begin this fight again?', 'slim', h('span', { class: 'quiet' }, this.C.worlds[this.C.rooms[roomKey(context(app.C, app.G, idle()))]?.world ?? '']?.name ?? ''), [
-        h('p', null, 'You return to the door of this guardian, exactly as you came in.'),
+      build: () => this.s.panel(lantern ? 'Back to the last lantern?' : 'Begin this fight again?', 'slim', h('span', { class: 'quiet' }, this.C.worlds[this.C.rooms[roomKey(context(app.C, app.G, idle()))]?.world ?? '']?.name ?? ''), [
+        h('p', null, lantern ? 'You return to the last lantern, exactly as you left it.' : 'You return to the door of this guardian, exactly as you came in.'),
         this.s.facts([['Health', row(R.hp, was.run.hp)], ['Soul', row(Math.floor(R.soul), Math.floor(was.run.soul))], ['Carried shards', row(R.pouch, was.run.pouch)], ['Secured shards', row(app.G.profile.secured, was.profile.secured)], ['Time taken back', DURATION(R.act - was.run.act)]]),
       ], [this.btn({ key: 'yes', label: 'Begin again', why: app.writing ? 'The save is still being written.' : undefined }, () => void app.retryPhase(true)), this.s.back(T.cancel, pop)]),
     } // prettier-ignore

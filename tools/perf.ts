@@ -1,9 +1,11 @@
 /**
  * Measures live play on this computer.
- *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living | --unbound | --abyss]
+ *   node tools/perf.ts [--minutes 1] [--quality high|medium|low] [--size 1920x1080] [--built | --url ...] [--headed] [--only lust,wrath] [--living | --unbound | --abyss | --road] [--slow 4]
  * With --living the recordings of the Living World are used, with its places, moth, effects and music.
  * With --unbound every circle is fought through with new weapons, techniques, powers and creatures, and each guardian once.
  * With --abyss parts of 20 seconds from the proof of the shaft are played, four from every circle.
+ * With --road every recorded way of the four-hour descent and every fight with a giant is played, 25 seconds of each.
+ * With --slow 4 the page gets a quarter of the processor. That stands in for a slower processor, not for slower graphics.
  * Recorded routes run at normal speed through the real loop. The report keeps the worst frames instead of averaging them away.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -25,9 +27,11 @@ const minutes = Number(opt('--minutes', '1'))
 const quality = opt('--quality', 'medium')
 const [width, height] = opt('--size', '1920x1080').split('x').map(Number) as [number, number]
 const only = opt('--only', '')
+const slowed = Number(opt('--slow', '1'))
 const living = args.includes('--living')
 const unbound = args.includes('--unbound')
-const abyss = args.includes('--abyss')
+const road = args.includes('--road')
+const abyss = args.includes('--abyss') || road
 const L = living ? livingContent() : C
 const CIRCLES = ['limbo', 'lust', 'gluttony', 'greed', 'wrath', 'heresy', 'violence', 'fraud', 'treachery']
 const rec = (id: string): Trace => living ? JSON.parse(readFileSync(new URL(`./fixtures/living/${id}.json`, import.meta.url), 'utf8')) as Trace : trace(id) // prettier-ignore
@@ -79,7 +83,28 @@ function shaft(c: number): Map<string, { state: GameState; items: Trace['items']
   }
   return out
 }
-const parts = new Map(abyss ? CIRCLES.flatMap((n, c) => (!only || only.includes(n) ? [...shaft(c)] : [])) : [])
+/** Recorded ways of the four-hour road, from the middle of each where the machines run. */
+async function ways(): Promise<Map<string, { state: GameState; items: Trace['items'] }>> {
+  const { above, C, kept } = await import('./road/pilot.ts')
+  const { beside } = await import('./road/hunt.ts')
+  const { stages } = await import('../src/abyss/road/stages.ts')
+  const { giants } = await import('../src/abyss/road/giants.ts')
+  const out = new Map<string, { state: GameState; items: Trace['items'] }>()
+  const list = [
+    ...stages.map((q) => ({ id: q.id, c: q.c, file: `${q.id}-0`, G: () => above(q) })),
+    ...giants.map((q) => ({ id: `${CIRCLES[q.c]}.giant${q.row}`, c: q.c, file: `giant-${q.row}-scythe`, G: () => beside(q.row) })), // prettier-ignore
+  ].sort((a, b) => a.c - b.c)
+  for (const q of list) {
+    const items = kept(q.file)
+    if (!items || (only && !only.split(',').some((o) => q.id.startsWith(o)))) continue
+    out.set(q.id, { state: { ...q.G() }, items: items.filter((it) => Array.isArray(it)) as Trace['items'] })
+  }
+  if (!out.size) throw Error(`No recorded way under ${C.revision}`)
+  return out
+}
+const parts = road
+  ? await ways()
+  : new Map(abyss ? CIRCLES.flatMap((n, c) => (!only || only.includes(n) ? [...shaft(c)] : [])) : [])
 interface Sample { dt: number; cpu: number; sim: number; draw: number; draws: number; quads: number; mib: number; foes: number; shots: number; voices: number; at: string } // prettier-ignore
 
 const { browser, close, url } = await launch(
@@ -87,7 +112,9 @@ const { browser, close, url } = await launch(
   args.includes('--headed'),
 )
 const ctx = await browser.newContext({ viewport: { width, height } })
-const t = new Lane('perf', await ctx.newPage(), ctx, url)
+const page = await ctx.newPage()
+if (slowed > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slowed })
+const t = new Lane('perf', page, ctx, url)
 await t.open()
 await t.ev(`app.apply({ ...app.settings, quality: '${quality}' })`)
 await t.key('ArrowDown')
@@ -193,7 +220,7 @@ const grown = (s: Sample) => s.mib - (all[Math.max(0, all.indexOf(s as (typeof a
 const slow = [...all].sort((a, b) => b.dt - a.dt).slice(0, 12)
 const text = `# Performance capture
 
-- Processor: ${cpus()[0]?.model.trim()} (${cpus().length} threads), ${Math.round(totalmem() / 2 ** 30)} GiB memory
+- Processor: ${cpus()[0]?.model.trim()} (${cpus().length} threads)${slowed > 1 ? `, slowed ${slowed} times for the page` : ''}, ${Math.round(totalmem() / 2 ** 30)} GiB memory
 - Graphics: ${gpu}
 - ${width}×${height}, ${quality} quality, ${args.includes('--headed') ? 'visible window' : 'headless window'}, ${all.length} frames over ${minutes} minutes of recorded play in ${new Set(all.map((s) => s.leg)).size} areas
 - Pauses caused by a gap over 250 ms: ${pauses}. Script memory at the end: ${heap} MiB
@@ -217,7 +244,7 @@ Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} 
 `
 mkdirSync('reports', { recursive: true })
 writeFileSync(
-  `reports/performance-${abyss ? 'abyss-' : unbound ? 'unbound-' : living ? 'living-' : ''}${quality}.md`,
+  `reports/performance-${road ? 'road-' : abyss ? 'abyss-' : unbound ? 'unbound-' : living ? 'living-' : ''}${quality}${slowed > 1 ? `-slow${slowed}` : ''}.md`,
   text,
 )
 console.log(text)

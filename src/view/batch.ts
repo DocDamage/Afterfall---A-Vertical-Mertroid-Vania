@@ -127,6 +127,28 @@ export class Batch {
     this.mats.length = 0
     this.geometry.clearGroups()
   }
+  /** Scale a layered sprite around its anchor, before the current plane transform. */
+  scaled(x: number, y: number, k: number, draw: () => void) {
+    const outer = this.lens
+    const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = outer ?? []
+    this.lens = [a * k, b * k, c * k, d * k, e + (1 - k) * (a * x + c * y), f + (1 - k) * (b * x + d * y)]
+    try {
+      draw()
+    } finally {
+      this.lens = outer
+    }
+  }
+  /** Draws upside down around a height, for places where everything falls upward. */
+  upended(y: number, draw: () => void) {
+    const outer = this.lens
+    const [a = 1, b = 0, c = 0, d = 1, e = 0, f = 0] = outer ?? []
+    this.lens = [a, b, -c, -d, e + 2 * c * y, f + 2 * d * y]
+    try {
+      draw()
+    } finally {
+      this.lens = outer
+    }
+  }
   private cut() {
     if (this.last && this.n > this.from) {
       this.geometry.addGroup(this.from * 6, (this.n - this.from) * 6, this.mats.length)

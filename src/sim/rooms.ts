@@ -455,6 +455,8 @@ export function camera(S: S) {
   else if (geo.room.role === 'sanctuary') to = geo.top - 8
   else {
     to = P.y - clamp(-P.vy * 0.14, -1.5, 4)
+    const g = R.af?.ab?.sin
+    if (g && geo.room.role === 'shaft') to = P.y - clamp(Math.max(g.peek / 7, -P.vy * 0.165), -1.5, 6)
     const top = R.ord === R.startOrd || R.mode === 'quantum' ? geo.top + 1.5 : Infinity
     to = Math.min(to, top - 9 + 4)
   }

@@ -2,6 +2,8 @@
 
 A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. Git holds the source, tests, tools and desktop shell. The licensed media stays in a separate private snapshot.
 
+**[Gravity of Sin](docs/GRAVITY_OF_SIN.md)** is available in new expanded shaft campaigns. Pause on the bridge to choose a blessing and see your weapon’s special damage condition. New campaigns take **[the long road](docs/THE_LONG_ROAD.md)**, built for a first clear of about four hours.
+
 ## Restoring game media
 
 Keep the private .vvmedia snapshot beside the checkout. Run `npm run media:restore` before the first build, or pass its location with `npm run media:restore -- "path/to/snapshot.vvmedia"`. Node reads the index in tools/assets.lock.json, checks the byte length and SHA-256 of every file and refuses to replace changed files. A second restore verifies the existing tree. Run `npm run assets:release` after installing dependencies.
@@ -117,6 +119,9 @@ The **Abyss** makes the descent of new expanded campaigns one shaft of thirty th
 | `npm run abyss:fuzz -- 7` | Random play in every circle of the shaft with a reload in the middle |
 | `npm run abyss:capture -- OUT --legs 0,4` | Pictures along the recorded descent. `node tools/abyss/places.ts OUT` takes every set piece, room and seal |
 | `node tools/perf.ts --abyss` | Frame times in four parts of every circle of the shaft |
+| `node tools/road/campaign.ts --check`, `ui.ts`, `strain.ts` | Checks of the four-hour descent. All of its tools are listed in [its guide](docs/THE_LONG_ROAD.md#checks) |
+| `node tools/road/times.ts FOLDER` | Reads the diaries in exported saves of testers and compares them with the plan |
+| `node tools/perf.ts --road` | Frame times on every stretch and giant of the long road |
 | `node tools/perf.ts --unbound` | Frame times of recorded Unbound fights, guardians and routes |
 | `node tools/sheets.mjs`, `node tools/gallery.mjs` | Makes `docs/previews` and `docs/screenshots` again |
 | `node tools/previews.ts` | Records the watched combinations again after a change of rules |

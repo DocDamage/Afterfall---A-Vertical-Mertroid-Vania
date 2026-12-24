@@ -2371,6 +2371,7 @@
 {"path":"painted/sharp/living/iri_spear/rig.json","spec":"data","bytes":4150,"sha256":"74934ad396793f6c3e8242524f8e7a885bea0c9736f3c08120e3260585c8e81a"},
 {"path":"painted/sharp/living/iri_thread/rig.json","spec":"data","bytes":4168,"sha256":"cdc0d1065d1bb370ff19c4bd96542f6f22eba505bb6e2f3535d11f128ce1f932"},
 {"path":"painted/sharp/living/iri_whip/rig.json","spec":"data","bytes":4142,"sha256":"804cf4193f4cb950f7e2a28d55a5a55a134a60a34784fb901e009a76d7a58967"},
+{"path":"road/works.webp","spec":"2048x2416","bytes":1229764,"sha256":"89a1ba028ccef3e92d4563aef0cc78c60ce3b74c8dd487db25a82fd316e12dda"},
 {"path":"ui/altar.svg","spec":"64x64 viewBox","bytes":772,"sha256":"9d31a83558ac3cba82ac04c64ede1b7820301da709f22e7567a3300f79ce2c8c"},
 {"path":"ui/arrow.svg","spec":"64x64 viewBox","bytes":696,"sha256":"97f76075f4822d26e07b647686bc0e045fdb1b4c265c68d57acd6490883b9f56"},
 {"path":"ui/barrier.svg","spec":"64x64 viewBox","bytes":726,"sha256":"41d8e8022a6750a087599f86774d6119ebee27a6e8a6f4a12d2e9b3400ece557"},
