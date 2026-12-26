@@ -1,8 +1,8 @@
 # Go to Hell : GOD Won't Follow
 
-[![Watch the one-minute gameplay trailer for Go to Hell : GOD Won't Follow. The Courier stands beneath a bell with a letter tied to its clapper.](docs/trailer/go-to-hell.jpg)](https://raw.githubusercontent.com/DocDamage/Afterfall---A-Vertical-Mertroid-Vania/main/docs/trailer/go-to-hell.mp4)
+[![Watch the one-minute gameplay trailer for Go to Hell : GOD Won't Follow. The Courier stands beneath a bell with a letter tied to its clapper.](docs/trailer/go-to-hell.jpg)](https://raw.githubusercontent.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/main/docs/trailer/go-to-hell.mp4)
 
-**[Watch or download the trailer · 1:00](https://raw.githubusercontent.com/DocDamage/Afterfall---A-Vertical-Mertroid-Vania/main/docs/trailer/go-to-hell.mp4)** · [Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
+**[Watch or download the trailer · 1:00](https://raw.githubusercontent.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/main/docs/trailer/go-to-hell.mp4)** · [Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
 
 A letter for the keeper below. A bell that rings across the water. And **30,000 metres** between Village Bridge and the last delivery.
 
@@ -102,7 +102,9 @@ Tap Grapple to pull yourself to a ring. Hold to swing, steer left or right, and 
 
 The public repository includes the source, desktop shell, tests, input recordings and promotional media. **A playable build also needs the matching private game media.** The licensed artwork and sound files are distributed separately. If you already have the Windows installer, you can play without the development tools.
 
-Use Node.js 26 and npm. Keep the matching `.vvmedia` file beside the checkout, then run these commands from the repository root.
+Use Node.js 26 and npm. To check a public checkout without licensed media, run `npm ci`, `npm run test:source` and `npm run build:shell`. The shell includes the game code and interface but needs the separate artwork and audio to play.
+
+For a playable build, keep the matching `.vvmedia` file beside the checkout, then run these commands from the repository root.
 
 ```powershell
 npm ci
@@ -126,7 +128,8 @@ The Windows build needs Rust, the Visual Studio C++ build tools and WebView2. Th
 
 | Command | Coverage |
 |---|---|
-| `npm run lint` and `npm test` | Formatting, module boundaries and game rules |
+| `npm run lint` and `npm run test:source` | Formatting, module boundaries and tests that run without licensed media |
+| `npm test` | Full suite including artwork, animation and audio checks after restoring media |
 | `node tools/road/descent.ts` | Replay the full nine-circle campaign through the virtual controller sampler |
 | `node tools/road/pad.ts` | Check gamepad polling and menus in Microsoft Edge |
 | `npm run verify` | Type checks, assets, recordings, tests, browser smoke test and web build |
@@ -134,6 +137,8 @@ The Windows build needs Rust, the Visual Studio C++ build tools and WebView2. Th
 
 The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and the ending reached on the recorded route. Its timings exclude reading and menus.
 
-Keep private snapshots out of Git. The [build workflow](.github/workflows/build.yml) needs a protected HTTPS download configured as `VV_MEDIA_URL`. See [media provenance](tools/assets.origin.json) and [third-party notices](THIRD_PARTY_NOTICES.txt).
+The [public build workflow](https://github.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/actions/workflows/build.yml) checks source, content, tests, the web bundle and recorded gameplay. It runs on pushes to `main` and pull requests without private credentials.
+
+Maintainers run desktop builds manually in a separate private repository. Each build restores the snapshot for the checked-out media inventory. The licensed files and installer artifacts stay private. See [media provenance](tools/assets.origin.json) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
 The trailer uses footage from the controller replay, the game’s illustrations and effects, and “Cathedral of Echoes” by sakte from *Crimson Nocturne*. The [screenshot gallery](docs/screenshots) shows the in-game interface at 1920 × 1080.

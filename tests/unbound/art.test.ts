@@ -8,6 +8,7 @@ import { IDLE, OLD_FIGURES } from '../../tools/idle.mjs'
  * The painted cast is the only cast. The supplied older sheets stay in public/ as originals, and these checks keep the
  * game, its builds and its preview tools from ever reaching them.
  */
+const mediaTest = it.skipIf(import.meta.env.MODE === 'source')
 const json = <T>(f: string) => JSON.parse(readFileSync(`public/${f}`, 'utf8')) as T
 interface Rig { pages: string[]; frames: Record<string, { page: number; rect: number[] }>; clips: Record<string, { frames: string[] }> } // prettier-ignore
 const files = (dir: string) => (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.(ts|js|css|html)$/.test(f)).map((f) => `${dir}/${f}`.replaceAll('\\', '/')) // prettier-ignore
@@ -15,7 +16,7 @@ const src = files('src').map((f) => [f, readFileSync(f, 'utf8')] as const)
 const WEAPONS = ['scythe', 'fangs', 'cleaver', 'whip', 'greatsword', 'spear', 'bells', 'grimoire', 'gauntlets', 'thread', 'hourglass', 'razor'] // prettier-ignore
 
 describe('every figure comes from the painted art', () => {
-  it('sends each rig name to a painted folder', () => {
+  mediaTest('sends each rig name to a painted folder', () => {
     const rigs = [
       'living:iri_quiet', ...WEAPONS.flatMap((w) => [`iri_${w}`, `living:iri_${w}`]), 'ub:hero', 'ub:moth', 'moth',
       ...Object.keys(json<Record<string, unknown>>('afterfall/motion.json')).filter((r) => !['objects', 'signals'].includes(r)),
@@ -25,13 +26,13 @@ describe('every figure comes from the painted art', () => {
     // What is left of the older sheets holds things and signs, never a person.
     expect(['objects', 'signals', 'wonder'].map(folder)).toEqual(['afterfall/motion/objects', 'afterfall/motion/signals', 'living/motion/wonder']) // prettier-ignore
   })
-  it('has a painted sheet for every actor of the base game', () => {
+  mediaTest('has a painted sheet for every actor of the base game', () => {
     for (const id of readdirSync('public/actors')) {
       const rig = json<Rig>(`painted/actors/${id}/rig.json`)
       for (const p of rig.pages) expect(existsSync(`public/painted/actors/${id}/${p}`), `${id}/${p}`).toBe(true)
     }
   })
-  it('prefers the finished copy of a painted sheet, and every copy is there with the same cells', () => {
+  mediaTest('prefers the finished copy of a painted sheet, and every copy is there with the same cells', () => {
     expect(painted('actors/courier/rig.json')).toBe('painted/actors/courier/rig.json')
     expect(painted('actors/greed/page-0.webp')).toBe('painted/clean/actors/greed/page-0.webp')
     expect(folder('event_ghost')).toBe('painted/clean/afterfall/event_ghost')
@@ -59,7 +60,7 @@ describe('every figure comes from the painted art', () => {
     const loader = src.find(([f]) => f === 'src/view/assets.ts')![1]
     expect(loader.match(/path\.startsWith\('actors\/'\) \? painted\(path\) : path/g)).toHaveLength(2)
   }) // prettier-ignore
-  it('draws no person and no moth from the older object sheet', () => {
+  mediaTest('draws no person and no moth from the older object sheet', () => {
     const view = src.filter(([f]) => /^src\/view\/living/.test(f)).map(([, t]) => t).join('\n')
     const lists = view.slice(view.indexOf('const TELLS'), view.indexOf('const FOE'))
     for (const c of ['wave', 'mirror', 'frozen']) {

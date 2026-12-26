@@ -1,6 +1,6 @@
 # Go to Hell : GOD Won't Follow
 
-[Watch the one-minute trailer](https://raw.githubusercontent.com/DocDamage/Afterfall---A-Vertical-Mertroid-Vania/main/docs/trailer/go-to-hell.mp4) · [Campaign guide](../../OUTER_ROADS.md) · [Return to the README](../../README.md)
+[Watch the one-minute trailer](https://raw.githubusercontent.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/main/docs/trailer/go-to-hell.mp4) · [Campaign guide](../../OUTER_ROADS.md) · [Return to the README](../../README.md)
 
 These 1920 × 1080 captures show the current game with its interface visible. Select any image to open it at full resolution.
 

@@ -10,7 +10,8 @@ import { keyOf } from '../../src/unbound/tech.ts'
 import { B, contest, free, range, rich, ring, U, type Free } from './util.ts'
 
 const DIR = 'public/unbound/audio'
-const files = readdirSync(DIR).filter((f) => f.endsWith('.ogg')).map((f) => f.slice(0, -4)) // prettier-ignore
+const mediaTest = it.skipIf(import.meta.env.MODE === 'source')
+const soundFiles = () => readdirSync(DIR).filter((f) => f.endsWith('.ogg')).map((f) => f.slice(0, -4)) // prettier-ignore
 const event = (kind: string, id: string, n = 0) => ({ seq: 1, kind, id, x: 0, y: 0, n }) as unknown as GameEvent
 /** The real map of events to sounds with a silent player. */
 function ears() {
@@ -22,14 +23,16 @@ function ears() {
 } // prettier-ignore
 
 describe('the supplied sounds', () => {
-  it('are 15 arrangements of two layers and 245 effects, as the catalog says', () => {
+  mediaTest('are 15 arrangements of two layers and 245 effects, as the catalog says', () => {
+    const files = soundFiles()
     const c = JSON.parse(readFileSync(`${DIR}/catalog.json`, 'utf8')) as { loops: { id: string; source: string; bpm: number; seconds: number }[]; effects: Record<string, unknown> } // prettier-ignore
     expect(files).toHaveLength(275)
     expect(LOOPS.map(([id, title, bpm, s]) => [id, title, bpm, s.toFixed(6)])).toEqual(c.loops.map((l) => [l.id, l.source, l.bpm, l.seconds.toFixed(6)])) // prettier-ignore
     for (const [id] of LOOPS) for (const n of [0, 1]) expect(files).toContain(`${id}${n}`)
     expect(Object.keys(c.effects)).toHaveLength(245)
   })
-  it('are all heard somewhere in play, and nothing asks for a file that is missing', () => {
+  mediaTest('are all heard somewhere in play, and nothing asks for a file that is missing', () => {
+    const files = soundFiles()
     const { a, said } = ears()
     const L = ring()
     const G = L.G

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { baseInput } from '../src/content/base.ts'
 import { ContentError, loadContent } from '../src/content/load.ts'
@@ -18,11 +18,14 @@ const fails = (f: (b: ReturnType<typeof copy>) => void): string => {
   return ''
 }
 
-test('P base content matches the plan and its counts', () => {
+const plan = new URL('../../Plan/', import.meta.url)
+test.skipIf(!existsSync(plan))('P base content matches the supplied plan', () => {
   for (const f of ['catalog.json', 'rooms.json'])
     expect(readFileSync(new URL('../src/content/base/' + f, import.meta.url), 'utf8')).toBe(
-      readFileSync(new URL('../../Plan/' + f, import.meta.url), 'utf8'),
+      readFileSync(new URL(f, plan), 'utf8'),
     )
+})
+test('P base content has the expected counts', () => {
   expect(Object.keys(C.rooms)).toHaveLength(66)
   expect(C.campaign).toHaveLength(47)
   expect(C.catalog.worlds).toHaveLength(15)

@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit -p .",
     "lint": "node tools/lint.mjs",
     "test": "vitest run",
+    "test:source": "vitest run --mode source --exclude tests/pack/view.test.ts --exclude tests/pack/sound.test.ts --exclude tests/pack/regression.test.ts --exclude tests/opening.test.ts",
     "validate": "node tools/validate.ts",
     "media:save": "node tools/private-media.mjs save",
     "media:restore": "node tools/private-media.mjs restore",

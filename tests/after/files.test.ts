@@ -13,7 +13,8 @@ import { ALL, D, drill, F, full, story } from './util.ts'
 
 const root = 'public/afterfall/'
 const json = (p: string) => JSON.parse(readFileSync(root + p, 'utf8')) as any
-const fx = json('audio/fx.json') as Record<string, { path: string }>
+const mediaTest = test.skipIf(import.meta.env.MODE === 'source')
+const effects = () => json('audio/fx.json') as Record<string, { path: string }>
 const has = (p: string) => existsSync(root + p)
 const source = '../Afterfall/'
 
@@ -25,7 +26,8 @@ describe('supplied files', () => {
     same('src/view/story.js', 'public/afterfall/story.mjs')
     same('src/view/animation.js', 'public/afterfall/animation.mjs')
   })
-  test('every binding of the release leads to a file', () => {
+  mediaTest('every binding of the release leads to a file', () => {
+    const fx = effects()
     const lost: string[] = []
     const need = (p: string) => has(p) || lost.push(p)
     for (const c of json('audio/music.json').cues) for (const s of Object.values(c.stems)) need(`audio/${s as string}`)
@@ -44,7 +46,8 @@ describe('supplied files', () => {
       for (const mood of ['neutral', 'doubt', 'relief']) need(`portraits/${b.id}-${mood}.webp`)
     expect(lost).toEqual([])
   })
-  test('every weapon, form, guardian, world and event has its own sounds and music', () => {
+  mediaTest('every weapon, form, guardian, world and event has its own sounds and music', () => {
+    const fx = effects()
     const want = [
       ...ALL.flatMap((w) => ['swing', 'contact', 'miss'].flatMap((k) => [1, 2, 3].map((n) => `weapon.${w}.${k}.${n}`))),
       ...D.forms.flatMap((f) => [`form.${f.id}.enter`, `form.${f.id}.exit`]), ...D.quantum.map((w) => `power.${w.id}`),
@@ -69,7 +72,8 @@ function listen() {
   return { a, heard, warmed: said }
 }
 describe('sound', () => {
-  test('every sound asked for in all recordings exists, and warmed sounds do too', () => {
+  mediaTest('every sound asked for in all recordings exists, and warmed sounds do too', () => {
+    const fx = effects()
     const { a, heard, warmed } = listen()
     const dir = 'tools/fixtures/after'
     for (const f of readdirSync(dir)) {
@@ -96,7 +100,7 @@ describe('sound', () => {
     // The original places keep the original music.
     expect(at(story(6).G).id).toBe('')
   })
-  test('swings start with the active frames and a miss is heard only without a target', () => {
+  mediaTest('swings start with the active frames and a miss is heard only without a target', () => {
     const { a, heard } = listen()
     const L = story(6, '', (G) => void (G.af!.primary = 'spear'))
     L.R.foes = []

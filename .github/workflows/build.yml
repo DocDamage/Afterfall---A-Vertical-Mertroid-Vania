@@ -1,4 +1,4 @@
-# Private game assets are restored from a lock-verified snapshot.
+# This repository is public. Only the separate, private desktop workflow handles licensed media.
 name: build
 on:
   push:
@@ -7,57 +7,39 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+
 jobs:
   check:
-    runs-on: windows-latest
-    timeout-minutes: 45
+    name: Source, tests and web bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-        with: { lfs: true }
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
-        with: { node-version: 26, cache: npm }
-      - run: npm run media:restore
-        env:
-          VV_MEDIA_URL: ${{ secrets.VV_MEDIA_URL }}
+        with:
+          node-version: 26
+          cache: npm
       - run: npm ci
-      - run: npm run assets:release
-      - run: npm run verify
-      - run: npm run desktop:test
-      - if: failure()
-        uses: actions/upload-artifact@v5
-        with: { name: reports, path: reports }
-  package:
-    needs: check
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, name: windows-x64, bundle: nsis }
-          - { os: macos-15, name: macos-arm64, bundle: app }
-          - { os: macos-15-intel, name: macos-x64, bundle: app }
-          - { os: ubuntu-22.04, name: linux-x64, bundle: appimage }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+      - run: npm run lint
+      - run: npm run validate
+      - name: Type-check and bundle the game without private media
+        run: npm run build:shell
+      - run: npm run test:source -- --maxWorkers=3
+      - run: npm run replay
+
+  campaign:
+    name: Nine-circle controller replay
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-        with: { lfs: true }
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v5
-        with: { node-version: 26, cache: npm }
-      - if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf libssl-dev
-      - run: npm run media:restore
-        env:
-          VV_MEDIA_URL: ${{ secrets.VV_MEDIA_URL }}
+        with:
+          node-version: 26
+          cache: npm
       - run: npm ci
-      # Signing is used only when its credentials are configured for the repository. Without them the packages are unsigned test builds.
-      - run: npm run desktop:build -- --bundles ${{ matrix.bundle }}
-      - if: runner.os == 'macOS'
-        run: |
-          product=$(node -p "require('./src-tauri/tauri.conf.json').productName")
-          version=$(node -p "require('./package.json').version")
-          ditto -c -k --keepParent "src-tauri/target/release/bundle/macos/$product.app" "src-tauri/target/release/bundle/macos/${product}_${version}_${{ matrix.name }}.zip"
-      - run: node tools/release.mjs
-      - uses: actions/upload-artifact@v5
-        with: { name: '${{ matrix.name }}-unsigned', path: release }
+      - run: node tools/road/descent.ts
