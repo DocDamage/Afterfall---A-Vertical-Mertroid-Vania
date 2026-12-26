@@ -1,7 +1,7 @@
 # Bugs
 
 ## Open
-- The built Edge memory test exceeds the 10% process growth budget on repeated Quantum runs. Run `node tools/soak.ts --view 10 --built` after building. See [the verification report](docs/REVIEW.md) for the measurements. The cause is unresolved.
+- Repeat the built Edge memory test across machines and longer sessions. The latest [ten-loop check](reports/soak.md) passed after releasing gameplay textures on exit to the title. Process memory grew 3.3% between loops 2 and 10 against a 10% limit. The test uses a fixed replay and an accelerated clock. The earlier failure is recorded in [the verification report](docs/REVIEW.md).
 
 ## Fixed
 - Storm lightning ignored flash strength and one weather tile never advanced its lightning timer.

@@ -165,6 +165,10 @@ export function hunt(
       if (t.done(G)) continue
       // A stray blow may have thrown the lever already.
       if (s[0] === 's' && steps[i + 1]?.[0] === 'c' && target(q.st, steps[i + 1]!).done(G)) continue
+      // A long-stroke lever can still be travelling when a heart breaks.
+      // Hitting it again would send it back to the locked position.
+      const trigger = s[0] === 's' ? q.st.switches[Number(s.slice(1))] : undefined
+      if (trigger && steps[i + 1] === 'c' + trigger.ch + '>0.95' && sin().titan?.live?.u[trigger.ch] === 1) continue
       // Where the recorded course keeps missing the heart, the hunter looks for another one.
       const old = round < 2 ? known?.get(`${phase}.${s}`) : undefined
       let hit = old ? recall(q.st, { G, prior, from: null, segs: [], score: 0 }, t, old) : null

@@ -191,7 +191,7 @@ function settle(S: S, landed: boolean) {
 
 // Guard
 
-const span = (S: S) => 12 * S.R.af!.rules.guard + (node(S, 'guard') ? 2 : 0)
+const span = (S: S) => 12 * S.R.af!.rules.guard + (node(S, 'guard') ? 2 : 0) + (S.st.guardBonus ?? 0)
 function tryGuard(S: S, I: Intent): boolean {
   const { P, R } = S
   const a = R.af!

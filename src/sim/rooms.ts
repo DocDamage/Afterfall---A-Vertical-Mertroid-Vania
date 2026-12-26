@@ -391,6 +391,7 @@ export function prompt(S: S): { i: number; kind: string; x: number; y: number; p
   let best = null as ReturnType<typeof prompt>
   let bd = 2.2 + 1e-9
   for (const q of S.geo.props) {
+    if (R.af?.ab?.sin?.road?.spine && ['bell', 'broker', 'forge', 'altar'].includes(q.kind)) continue
     if (!INTERACT.has(q.kind) || q.kind === 'inverter') continue
     if (q.kind === 'shrine' && S.room.prop[q.i]! < 2) continue
     if ((q.kind === 'shrine' || q.kind === 'reaperGate') && R.reaper && R.reaper !== 'ready') continue

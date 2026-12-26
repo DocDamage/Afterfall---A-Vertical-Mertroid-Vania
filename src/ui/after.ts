@@ -1,6 +1,7 @@
 import type { App } from '../app/app.ts'
 import type { Outcome } from '../app/after.ts'
 import { assisted, clash, assign, WANTED, type Settings } from '../app/settings.ts'
+import { HALLS } from '../abyss/road/pupil.ts'
 import type { AfCommand } from '../afterfall/commands.ts'
 import { forecast, offer } from '../afterfall/events.ts'
 import { D, station as growth } from '../afterfall/kit/rules.ts'
@@ -882,9 +883,73 @@ export class AfterScreens {
         }))], [this.s.back(T.back, pop)]),
     } // prettier-ignore
   }
+  /** Asked once, before the first descent of a save. */
+  welcome(go: () => void): Screen {
+    const { app } = this
+    return {
+      id: 'welcome', first: 'school', back: () => this.nav.pop('welcome'),
+      build: () => this.s.panel('Before the bridge', 'slim', null, [
+        h('p', null, 'The couriers keep a school above the bridge. Nine halls show you everything a courier can do, one step at a time.'),
+        h('p', { class: 'quiet' }, 'You can leave at any moment and come back from the title.'),
+      ], [
+        this.btn({ key: 'school', label: 'Go to the school' }, () => void app.after.startSchool()),
+        this.btn({ key: 'bridge', label: 'Straight to the bridge' }, () => { void app.remember('school'); go() }),
+      ]),
+    } // prettier-ignore
+  }
+  /** The nine halls. Every one can be entered at once. */
+  halls(close: () => void): Screen {
+    const { app } = this
+    const has = (id: string) => app.main.profile.hints.includes(id)
+    const next = HALLS.find((q) => !has(q.id)) ?? HALLS[0]!
+    return {
+      id: 'halls', first: next.id, back: close,
+      build: () => this.s.panel('The couriers’ school', 'slim', h('span', { class: 'quiet num' }, `${HALLS.filter((q) => has(q.id)).length} of ${HALLS.length}`), [
+        h('p', { class: 'quiet' }, 'Nothing here can be lost, and nothing you find here is kept.'),
+        h('div', { class: 'scroll col' }, ...HALLS.map((q) => this.btn({ key: q.id, label: `${has(q.id) ? '✓ ' : ''}${q.name}`, note: `${q.n} exercises` }, () => void app.after.startSchool(q.id)))),
+      ], [this.s.back(T.back, close)]),
+    } // prettier-ignore
+  }
+  /** Pause page of the school. */
+  private lesson(): Screen {
+    const { app } = this
+    return {
+      id: 'school', first: 'resume', back: () => app.unpause(),
+      build: () => {
+        const c = app.after.card!
+        return this.s.panel(c.name, 'slim', h('span', { class: 'quiet num' }, `${c.done} of ${c.all}`), [
+          h('p', { class: 'brass' }, c.title), h('p', null, ...app.hud.rich(c.text)),
+          h('div', { class: 'col' },
+            this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
+            this.btn({ key: 'skip', label: 'Skip this exercise', why: c.id ? undefined : 'No exercise is asked for where you stand.' }, async () => { if (await app.deep.set({ act: 'learn', id: c.id })) app.unpause() }),
+            this.btn({ key: 'halls', label: 'Another hall' }, () => this.nav.push(this.halls(() => this.nav.pop('halls')))),
+            this.btn({ key: 'controls', label: 'Controls' }, () => this.nav.push(this.s.settings(4))),
+            this.btn({ key: 'settings', label: T.settings }, () => this.nav.push(this.s.settings())),
+            this.btn({ key: 'leave', label: 'Leave the school', note: app.after.waiting ? 'Back to your descent' : 'Back to the title' }, () => app.after.leaveDrill())),
+        ])
+      },
+    } // prettier-ignore
+  }
+  /** Behind the last hall. */
+  graduate(): Screen {
+    const { app } = this
+    const fresh = !app.main.run
+    const leave = () => app.after.leaveDrill()
+    return {
+      id: 'graduate', first: 'go', back: leave,
+      build: () => this.s.panel('The last bell', 'slim', null, [
+        h('p', null, 'You know everything that can be taught up here. The rest is down there.'),
+        h('p', { class: 'quiet' }, 'The school stays open. You find it at the title.'),
+      ], [
+        fresh ? this.btn({ key: 'go', label: 'Begin the descent' }, () => { leave(); void app.begin({ mode: 'campaign', start: 0 }) }) : this.btn({ key: 'go', label: app.after.waiting ? 'Back to your descent' : 'Title' }, leave),
+        fresh ? this.btn({ key: 'title', label: 'Title' }, leave) : null,
+      ]),
+    } // prettier-ignore
+  }
   /** Pause page of practice. Weapons change by starting the same place again. */
   practice(): Screen {
     const { app } = this
+    if (app.after.card) return this.lesson()
     const R = app.G.run!
     const all = !!R.af!.ub
     const own = all ? [...FAMILY] : armory(app.G)

@@ -7,7 +7,7 @@
  * --again starts over instead of going on from the last stored place.
  */
 import { spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { beat, flying } from '../../src/abyss/arena.ts'
@@ -29,7 +29,7 @@ import { clone } from '../../src/world/prover.ts'
 import { Bot, mood } from '../abyss/bot.ts'
 import { wayHere } from './forms.ts'
 import { hunt } from './hunt.ts'
-import { C, itemsOf, learn, notes, prove, reach, recite, type Knot } from './pilot.ts'
+import { C, EARLIER, itemsOf, learn, notes, prove, reach, recite, type Knot } from './pilot.ts'
 import { report } from './times.ts'
 
 const HOME = fileURLToPath(new URL('../fixtures/road-campaign/', import.meta.url))
@@ -72,7 +72,7 @@ function order(p: Place, cmd: Command): boolean {
 }
 
 /** Down the open shaft, until a stretch, a giant or another room begins or some shelves have passed. */
-function fall(top: Place, k: number): Place | null {
+export function fall(top: Place, k: number): Place | null {
   const p = at(top)
   const bot = new Bot(mood(k), p.prior)
   const { tick, hp } = p.G.run!
@@ -90,7 +90,8 @@ function fall(top: Place, k: number): Place | null {
     const s = R.af!.ab!.s
     if (n !== null && n > from + 0.5 && !s.back && !s.crossing) {
       // Rest on the last shelf above a stretch. From there its porch is in sight.
-      const next = stageAtRow(n + 2) ?? stageAtRow(n + 1)
+      const road = sin(p.G).road
+      const next = stageAtRow(n + 2, road) ?? stageAtRow(n + 1, road)
       if (next && !solved(p.G, next)) return p
       if (s.gate !== gate || n - from >= 6) return p
     }
@@ -98,8 +99,9 @@ function fall(top: Place, k: number): Place | null {
   return null
 }
 /** One stretch from its porch to its open floor, and on through it. */
-function stretch(from: Place, st: Stage, k: number): Place | null {
+export function stretch(from: Place, st: Stage, k: number): Place | null {
   const way = wayHere(from.G, st, k)
+  if (!way) return null
   const p = at(from)
   // Another try begins a little later, when the machines stand differently.
   for (let i = 0; i < 40 * Math.floor(k / st.way.length); i++) press(p, 0)
@@ -129,6 +131,8 @@ export function drop(from: Place, st: Stage, fall: number = BIT.down): Place | n
 }
 /** Out of a finished stretch or a room of the Nadir, through the floor that has opened. */
 export function leave(from: Place, st: Stage): Place | null {
+  // The last press may already have carried the courier through.
+  if (here(from.G)?.id !== st.id) return from
   const g = st.g ?? 1
   const root: Knot = { G: clone(from.G), prior: from.prior, from: null, segs: [], score: 0 }
   const by = baseOf(st)
@@ -194,13 +198,13 @@ function guardian(from: Place, k: number): Place | null {
   return null
 }
 /** A sanctuary: pay for the camp and what it builds, then go. */
-function rest(from: Place): Place | null {
+export function rest(from: Place): Place | null {
   const p = at(from)
   const R = p.G.run!
   const x = geoFor(C, R, R.ord)!.props.find((q) => q.kind === 'exit')!.x
   for (let i = 0; i < 40; i++) press(p, 0)
   const ask = (act: 'camp' | 'project', n: number) => order(p, { type: 'af', do: 'abyss', act, n } as Command)
-  if (ask('camp', 0)) for (const n of [2, 0, 1]) ask('project', n)
+  if (!sin(p.G).road!.spine && ask('camp', 0)) for (const n of [2, 0, 1]) ask('project', n)
   for (let i = 0; i < 900 && !R.ask; i++) {
     const dx = x - R.p.x
     press(p, Math.abs(dx) > 0.45 ? (dx > 0 ? BIT.right : BIT.left) : i % 5 === 0 ? BIT.interact : 0)
@@ -332,7 +336,8 @@ function play(weapon: string, seed: number) {
   }
   const end = path.at(-1)!
   const items = path.flatMap((q) => q.items)
-  writeFileSync(file(weapon, seed), gzipSync(JSON.stringify({ weapon, seed, rev: C.revision, items, digest: stateDigest(end.G) }), { level: 9 })) // prettier-ignore
+  writeFileSync(file(weapon, seed), gzipSync(JSON.stringify({ weapon, seed, rev: C.revision, feel: 1, items, digest: stateDigest(end.G) }), { level: 9 })) // prettier-ignore
+  rmSync(part, { force: true })
   console.log(verify(file(weapon, seed)).join('\n'))
 }
 /** The presses alone must lead to the state that the search has found. */
@@ -354,9 +359,12 @@ function save(part: string, path: Place[]) {
 }
 /** Plays a stored descent from a new save and counts what it met. */
 export function verify(path: string): string[] {
-  const t = JSON.parse(gunzipSync(readFileSync(path)).toString()) as { weapon: string; seed: number; rev: string; items: Item[]; digest: string } // prettier-ignore
+  const t = JSON.parse(gunzipSync(readFileSync(path)).toString()) as { weapon: string; seed: number; rev: string; feel?: 1; items: Item[]; digest: string } // prettier-ignore
   if (t.rev !== C.revision) throw Error('Recorded with other content')
+  // A descent from before the blows had weight keeps the rules of its time.
+  const own = t.feel ? C : EARLIER
   let G = begin(t.weapon, t.seed)
+  if (!t.feel) delete G.run!.af!.ub!.kit
   const reload = process.argv.includes('--reload') ? 97 : 0
   const met = { giants: new Set<string>(), low: 99, lost: 0 }
   // Ticks and hearts: against giants, against guardians.
@@ -365,13 +373,13 @@ export function verify(path: string): string[] {
   let hp = G.run!.hp
   for (const it of t.items) {
     if (!Array.isArray(it)) {
-      const r = applyCommand(G, it, C)
+      const r = applyCommand(G, it, own)
       if (!r.ok) throw Error(r.why)
       continue
     }
     for (let i = 0; i < it[1]; i++) {
       if (reload && G.run!.tick % reload === 0) G = JSON.parse(JSON.stringify(G)) as GameState
-      step(G, frameFrom(G.run!.tick + 1, it[0], prior), C)
+      step(G, frameFrom(G.run!.tick + 1, it[0], prior), own)
       prior = it[0]
       const R = G.run!
       const b = sin(G).titan

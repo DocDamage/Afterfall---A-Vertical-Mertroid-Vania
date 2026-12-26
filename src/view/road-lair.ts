@@ -1,7 +1,8 @@
+import { pool } from './illustrations.ts'
 import { giants } from '../abyss/road/giants.ts'
 import { bare, beatOf, coreX, coreY, liveStrike, recipe, strikes, type Titan } from '../abyss/titans.ts'
 import {
-  cell, chain, CORAL, GOLD, INK, LIQUID, part, PARTS, spikes, strip, TINT, WORKS, type PartName,
+  cell, chain, CORAL, GOLD, INK, part, PARTS, spikes, strip, TINT, WORKS, type PartName,
 } from './road-works.ts' // prettier-ignore
 import type { View } from './scene.ts'
 
@@ -179,7 +180,7 @@ function column(v: View, c: number, q: Box, y: number, now: number, t: number) {
   const h = q.y1 - y
   const light = FURY[c]!
   const u = Math.min(1, (now - 88) / 14)
-  v.fill(q.x0, q.y0, q.x1, q.y1, LIQUID[c]![0], 0.62)
+  pool(v, true, q.x0, q.y0, q.x1, q.y1, 0.73)
   v.fill(q.x0, q.y0, q.x1, q.y1, CORAL, 0.2)
   v.kit('glow', x, y + h / 2, w * 1.25, h * 1.15, { tint: light, a: 0.8, add: 1 })
   // Torn sheets of light race down in columns of their own.
@@ -237,7 +238,7 @@ function sweep(v: View, b: Titan, q: Box, y: number, wind: number, live: boolean
   for (let j = 1; j < 6; j++)
     part(v, 'wisp', x - dir * (1 + j * 0.9), y + 0.25 + 0.16 * (j % 3), 2.6, 0.5, { tint: FURY[c]!, a: 0.85 - j * 0.13, flipX: dir < 0 }) // prettier-ignore
   part(v, 'mist', x - dir * 1.8, y + 0.5, 5, 1.6, { tint: FURY[c]!, a: 0.7 })
-  v.fill(q.x0, q.y0, q.x1, q.y1, LIQUID[c]![0], 0.75)
+  pool(v, c === 4 || c === 6, q.x0, q.y0, q.x1, q.y1, 0.8)
   spikes(v, c, q.x0, q.x1, y, h)
   if (c >= 3 && c <= 5) strip(v, 'flames', q.x0, y + 0.75, q.x1, y + 0.75, 0.011, { run: t * 5, a: 0.9, tint: c === 5 ? 0xd7a6ff : 0xffffff }) // prettier-ignore
   if (!v.o.calm)

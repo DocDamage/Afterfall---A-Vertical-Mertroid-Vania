@@ -11,7 +11,7 @@ import { circleHere, spots, type Spot } from '../unbound/places.ts'
 import { partOf, TRACKS } from '../unbound/rooms.ts'
 import { SPECIES } from '../unbound/species.ts'
 import { CHAPTER_NAMES, FAMILY, familyOf, speciesOf } from '../unbound/state.ts'
-import { SLOTS, techName } from '../unbound/tech.ts'
+import { CLASSIC, SLOTS, techName } from '../unbound/tech.ts'
 import type { Post, Vault } from '../unbound/types.ts'
 import {
   found,
@@ -248,7 +248,9 @@ export class UnboundApp {
     const arms = app.G.run!.weapon
     if (!SLOTS[slot] || familyOf(arms) !== w) return
     const seen = Math.floor((k.used[arms] ?? 0) / 2 ** slot) % 2
-    if (app.where === 'drill' || (app.settings.coach && !seen)) app.hud.trick(techName(arms, slot))
+    const m = app.C.moves[app.G.run!.p.atk?.key ?? '']
+    const name = CLASSIC.some((c) => c.verb === m?.id) ? m!.label : techName(arms, slot)
+    if (app.where === 'drill' || (app.settings.coach && !seen)) app.hud.trick(name)
   }
 
   // Lessons

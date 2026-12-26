@@ -2,6 +2,8 @@ import { D } from '../afterfall/kit/rules.ts'
 import type { GameState } from '../sim/types.ts'
 import type { AfterAudio } from './after.ts'
 import type { LivingAudio } from './living.ts'
+import { TRACKS, type TrackId } from './tracks.ts'
+import type { Ost } from './ost.ts'
 import type { UnboundAudio } from './unbound.ts'
 import type { Mode, VerticalAudio } from './verticalAudio.js'
 
@@ -28,12 +30,15 @@ export class Jukebox {
   onChange: () => void = () => {}
   private readonly third: LivingAudio | null
   private readonly fourth: UnboundAudio | null
+  private readonly fifth: Ost | null
   constructor(
     base: VerticalAudio,
     after: AfterAudio,
     third: LivingAudio | null = null,
     fourth: UnboundAudio | null = null,
+    fifth: Ost | null = null,
   ) {
+    this.fifth = fifth
     this.fourth = fourth
     this.base = base
     this.after = after
@@ -46,6 +51,10 @@ export class Jukebox {
   /** A piece of the Unbound update, with two layers and a player of its own. */
   private get loose() {
     return !!this.now && this.now.id.startsWith('ub.')
+  }
+  /** A piece of the soundtrack. It was recorded as a whole and has no layers. */
+  private get whole() {
+    return !!this.now && this.now.id.startsWith('ost.')
   }
   private hum() {
     if (this.loose)
@@ -72,13 +81,15 @@ export class Jukebox {
     const order = D.quantum.length ? Object.values(this.base.manifest.worlds) : []
     const record = G.af?.lw?.scenes.includes('chamber') ? [{ id: 'living.chamber', title: 'The Bell Chamber' }] : []
     const free = this.fourth?.heard(G) ?? []
-    this.known = [...record, ...extra, ...free, ...order.filter((w) => past.has(w.id)).map((w) => ({ id: `base.${w.id}`, title: `${w.name} · ${w.title}` }))] // prettier-ignore
+    const heard = this.fifth?.heard(past, G.profile.clears) ?? []
+    this.known = [...heard, ...record, ...extra, ...free, ...order.filter((w) => past.has(w.id)).map((w) => ({ id: `base.${w.id}`, title: `${w.name} · ${w.title}` }))] // prettier-ignore
     return this.known
   }
   begin() {
     this.after.leave(0.4)
     this.after.held = 'jukebox'
     this.base.leave(0.4)
+    this.fifth?.show('')
     this.now = null
     this.layers = []
     this.paused = false
@@ -89,6 +100,7 @@ export class Jukebox {
     if (this.old) this.base.leave(0.4)
     this.third?.show('')
     this.fourth?.show('')
+    this.fifth?.show('')
     this.now = null
     this.after.release()
   }
@@ -99,6 +111,10 @@ export class Jukebox {
     clearTimeout(this.timer)
     if (this.old && !id.startsWith('base.')) this.base.leave(0.38)
     if (!this.old && !/^(living|ub)\./.test(id)) this.after.bank?.stop(0.38)
+    if (id.startsWith('ost.')) {
+      this.after.bank?.stop(0.38)
+      this.fifth?.show(id.slice(4))
+    } else if (this.whole) this.fifth?.show('')
     if (!id.startsWith('ub.')) this.fourth?.show('')
     else this.after.bank?.stop(0.38)
     if (id.startsWith('living.')) this.after.bank?.stop(0.38)
@@ -107,7 +123,8 @@ export class Jukebox {
     this.paused = false
     this.at = 0
     try {
-      if (this.old) {
+      if (this.whole) this.layers = []
+      else if (this.old) {
         this.layers = MOODS.map(([, name], i) => ({ name, on: i === 0 }))
         await this.base.enter(id.slice(5), 'explore')
       } else if (this.loose) {
@@ -154,6 +171,7 @@ export class Jukebox {
   pause() {
     if (!this.now) return
     this.paused = !this.paused
+    if (this.whole) return this.paused ? this.fifth?.pause('room') : this.fifth?.resume('room')
     if (this.quiet || this.loose) return this.hum()
     if (this.old) {
       if (this.paused) {
@@ -179,15 +197,17 @@ export class Jukebox {
     const w = this.old ? this.base.manifest.worlds[this.now!.id.slice(5)] : null
     const c = this.after.bank?.current?.cue
     const q = this.quiet ? this.third?.bank?.manifest.audio.music[this.now!.id.slice(7)] : null
-    const length = this.loose
-      ? (this.fourth?.length ?? 0)
-      : q
-        ? q.loopEnd / 48000
-        : w
-          ? w.loopFrames / this.base.manifest.sampleRate
-          : c
-            ? c.loopEnd / 48000
-            : 0
+    const length = this.whole
+      ? TRACKS[this.now!.id.slice(4) as TrackId].out
+      : this.loose
+        ? (this.fourth?.length ?? 0)
+        : q
+          ? q.loopEnd / 48000
+          : w
+            ? w.loopFrames / this.base.manifest.sampleRate
+            : c
+              ? c.loopEnd / 48000
+              : 0
     const mine = this.ticket
     let left = length
     const step = () => {

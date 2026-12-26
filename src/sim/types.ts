@@ -52,7 +52,20 @@ export interface Profile {
   echo: EchoRecord | null
 }
 
+export interface ChainLink {
+  x: number
+  y: number
+  px: number
+  py: number
+}
+export interface Lash {
+  /** The tip is taut until the player holds through the crack. */
+  links?: ChainLink[]
+  retract?: number
+  next?: Record<string, number>
+}
 export interface Atk {
+  lash?: Lash
   key: string
   t: number
   ax: number
@@ -62,6 +75,8 @@ export interface Atk {
   hits: string[]
   landed: boolean
   bounced: boolean
+  /** Contact point and attack clock of the first strike. The pose recoils as hit stop releases. */
+  impact?: { x: number; y: number; at: number; weight: number; guard: boolean }
   chained: boolean
   /** Set for pogo and plunge moves boosted by Cinder Spur. */
   spur: boolean
@@ -85,10 +100,10 @@ export interface Player {
   abx: number
   aby: number
   cut: boolean
-  dash: { t: number; dir: number; air: boolean } | null
+  dash: { t: number; dir: number; air: boolean; back?: boolean; dy?: number } | null
   dashCd: number
   air: number
-  hook: { id: string; x: number; y: number; t: number; swing: boolean; r: number } | null
+  hook: { id: string; x: number; y: number; t: number; swing: boolean; r: number; whip?: number } | null
   hookCd: number
   hookT: number
   wallLock: number

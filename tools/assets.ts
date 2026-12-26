@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { cellOf, SWARM } from '../src/abyss/cells.ts'
 import { D } from '../src/afterfall/kit/rules.ts'
 import { cast, type Painting, type Release } from '../src/afterfall/release.ts'
+import { TRACKS } from '../src/audio/tracks.ts'
 import { baseContent } from '../src/content/base.ts'
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
@@ -31,6 +32,11 @@ const hash = (f: string) =>
 /** Measured size of a file, in the same words as the plan. */
 function measure(f: string): string {
   const b = readFileSync(PUB + f)
+  if (f.endsWith('.png')) {
+    if (b.length < 24 || b.toString('hex', 0, 8) !== '89504e470d0a1a0a' || b.toString('ascii', 12, 16) !== 'IHDR')
+      throw Error('Invalid PNG header in ' + f)
+    return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20)
+  }
   if (f.endsWith('.webp')) {
     if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP') return 'not a WebP image'
     const kind = b.toString('latin1', 12, 16)
@@ -64,6 +70,12 @@ function measure(f: string): string {
     if (v < 0 || last < 0) return 'not a Vorbis file'
     return `${b.readUInt32LE(v + 12)} ${b[v + 11] === 1 ? 'mono' : 'stereo'} Vorbis ${b.readBigInt64LE(last + 6)} frames`
   }
+  if (f.endsWith('.mp3')) {
+    // Version, layer and rate of the first frame that is followed by another one of its kind.
+    for (let i = 0; i < b.length - 4; i++)
+      if (b[i] === 0xff && (b[i + 1]! & 0xfe) === 0xfa) return `${[44100, 48000, 32000][(b[i + 2]! >> 2) & 3]} ${b[i + 3]! >> 6 === 3 ? 'mono' : 'stereo'} MP3`
+    return 'not an MP3 file'
+  } // prettier-ignore
   if (f.endsWith('.svg'))
     return `${/viewBox="0 0 (\d+) (\d+)"/.exec(b.toString('utf8'))?.slice(1).join('x') ?? '?'} viewBox`
   if (f.endsWith('.mjs')) return 'script'
@@ -272,6 +284,27 @@ for (const s of cries) need(`${AB}${s}.wav`, `the sound ${s}`)
 if (!existsSync(deepKit)) note.push('The Abyss package is not beside this checkout, so its files were not compared.')
 else for (const s of cries) if (!existsSync(`${deepKit}${s}.wav`) || createHash('sha256').update(readFileSync(`${deepKit}${s}.wav`)).digest('hex') !== known.get(`${AB}${s}.wav`)?.sha256) bad.push(`${s}.wav is not the supplied file`) // prettier-ignore
 
+// Atlas dimensions are part of the renderer's frame layout.
+for (const [id, size] of Object.entries({
+  keepers: '1254x1254',
+  quiet: '1254x1254',
+  truce: '1254x1254',
+  mural: '1536x1024',
+  readers: '1254x1254',
+  reunion: '1672x941',
+  treasures: '1536x1024',
+  unwritten: '1536x1024',
+})) {
+  const f = 'road/' + id + '.png'
+  need(f, 'the outer roads')
+  if (have.has(f) && measure(f) !== size) bad.push(f + ' must be ' + size)
+}
+
+// The soundtrack: every piece that the player knows, and no other.
+for (const id of Object.keys(TRACKS)) need(`ost/${id}.mp3`, `the piece ${id}`)
+for (const f of files.filter((f) => f.startsWith('ost/') && f.endsWith('.mp3')))
+  if (!(f.slice(4, -4) in TRACKS)) bad.push(`${f} is a piece that nothing plays`)
+
 // 8. Provenance and licences of everything shipped.
 const origin = JSON.parse(readFileSync(here('./assets.origin.json'), 'utf8')) as Record<
   string,
@@ -309,7 +342,7 @@ for (const d of deps) {
 }
 const type = (x: string) => files.filter((f) => f.endsWith(x)).length
 console.log(
-  `${files.length} files, ${(bytes / 1e9).toFixed(2)} GB: ${type('.webp')} images, ${type('.svg')} icons, ${type('.wav') + type('.ogg')} sounds, ${type('.json')} data`,
+  `${files.length} files, ${(bytes / 1e9).toFixed(2)} GB: ${type('.webp') + type('.png')} images, ${type('.svg')} icons, ${type('.wav') + type('.ogg')} sounds, ${type('.json')} data`,
 )
 console.log(
   `${planned} planned entries, ${sheets.length} atlases with ${frames} drawings, ${Object.keys(lib.cues).length} cues`,

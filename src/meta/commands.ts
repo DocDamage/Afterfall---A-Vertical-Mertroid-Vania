@@ -83,6 +83,16 @@ const askProp = (S: S) => {
 
 /** Applies one validated command. A refusal never changes state. */
 export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
+  const R = G.run
+  if (!R?.af?.ab?.sin?.road?.spine) return apply(G, cmd, C)
+  if (['retire', 'settle', 'descend'].includes(cmd.type) && R.over !== 'won')
+    return no('This campaign returns to its save room.')
+  const checkpoint = R.check
+  const result = apply(G, cmd, C)
+  if (G.run === R) R.check = checkpoint
+  return result
+}
+function apply(G: GameState, cmd: Command, C: Content): Result {
   const p = G.profile
   if (cmd.type === 'af') return C.x ? C.x.command(G, cmd, C) : no('The expansion is switched off.')
   const stop = C.x?.refuse(G, cmd.type)
@@ -309,7 +319,7 @@ export function applyCommand(G: GameState, cmd: Command, C: Content): Result {
       Object.assign(p, back.profile)
       if (back.af) G.af = back.af
       // The record of the living world remembers the defeat. Only the descent itself is restored.
-      if (G.af && life) G.af.lw = life
+      if (G.af && life && !R.af?.ab?.sin?.road?.spine) G.af.lw = life
       if (G.af?.ab?.memory && automatic !== undefined) G.af.ab.memory.auto = automatic
       // Neither does the diary of play forget the time that a failed attempt took.
       if (G.af?.ab?.atlas && diaries) G.af.ab.atlas.diaries = diaries

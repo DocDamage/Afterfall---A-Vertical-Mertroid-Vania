@@ -1,3 +1,5 @@
+import { art, pool } from './illustrations.ts'
+import { part as paintPart, strip } from './road-works.ts'
 import { hiddenId } from '../afterfall/bosses.ts'
 import { D as AF } from '../afterfall/kit/rules.ts'
 import { FLOOR, LOFT } from '../afterfall/station.ts'
@@ -14,10 +16,6 @@ import { sprite } from './atlas.ts'
 import { AMBER, clamp, CORAL, CYAN, INK, IVORY, lerp, rnd, type LivingView } from './living.ts'
 
 type Here = Spot & { id: string }
-/** Seventeen points of a standing figure, from the head to the feet. */
-const STARS = [[0, 1.9], [-0.18, 1.72], [0.18, 1.72], [0, 1.5], [-0.42, 1.35], [0.42, 1.35], [-0.6, 0.98], [0.62, 1.02], [-0.7, 0.62], [0.8, 0.72], [0, 1.1], [-0.2, 0.78], [0.2, 0.78], [-0.28, 0.4], [0.3, 0.42], [-0.34, 0], [0.4, 0]] as const // prettier-ignore
-const BONES = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 7], [6, 8], [7, 9], [3, 10], [10, 11], [10, 12], [11, 13], [12, 14], [13, 15], [14, 16]] as const // prettier-ignore
-
 /** Sights of the circles, quiet spaces, approaches and anomalies. One short drawing for each. */
 export class LivingScenes {
   private readonly q: LivingView
@@ -116,7 +114,7 @@ export class LivingScenes {
       }
       case 'gluttony': {
         const n = plate(k)
-        v.fill(s.x - 0.9, s.fy, s.x + 0.9, s.fy + 0.5, 0x5a3a24, 0.95)
+paintPart(v,'table',s.x,s.fy+.25,1.8,.5)
         if (n < 3) q.won('decay', s.x, s.fy + 0.7, 0.34, { k: [0.05, 0.4, 0.95][n]! })
         else q.foot('flower', s.x, s.fy + 0.5, 0.8)
         break
@@ -132,7 +130,7 @@ export class LivingScenes {
       case 'wrath': {
         const lit = lightning(S.room.t)
         const y = s.fy - 1.6
-        if (v.o.calm || v.o.flash < 40) for (let i = -6; i < 6; i++) v.line(s.x + i, y + Math.cos(i / 4) * 1.2, s.x + i + 1, y + Math.cos((i + 1) / 4) * 1.2, 0.08, 0xc9d8e4, lit || seen ? 0.7 : 0.25)
+        if (v.o.calm || v.o.flash < 40) q.won('fish',s.x,y,4.4,{t:0},{tint:0xa5cce4,a:lit||seen?.88:.5})
         else if (lit) {
           v.fill(-14, y - 3, 14, y + 3, 0xdfeaff, 0.16, 1)
           q.won('fish', s.x, y, 4.4, { t: v.time * 60 }, { tint: 0x0b1420, a: 0.85 })
@@ -154,9 +152,7 @@ export class LivingScenes {
       case 'fraud': {
         // The glass already shows what the hand is about to do.
         const near = d < 5 && P.sup !== null
-        v.fill(s.x - 1, s.fy, s.x + 1, s.fy + 2.8, 0x9fc6de, 0.24)
-        for (const x of [-1, 1]) v.line(s.x + x, s.fy, s.x + x, s.fy + 2.8, 0.09, 0xeaf6ff, 0.95)
-        v.line(s.x - 1, s.fy + 2.8, s.x + 1, s.fy + 2.8, 0.09, 0xeaf6ff, 0.95)
+paintPart(v,'mirror',s.x,s.fy+1.4,2.2,2.94,{a:.8})
         if (near) q.ghost(courierPose(S.R, S.C, v.time), s.x - clamp(dx + P.vx * 0.05, -0.6, 0.6), s.fy + 0.1, -P.face, 0xcfe8ff, 0.6, 1, 1, 0.6)
         else q.ghost({ clip: 'idle', t: v.time * 120 }, s.x, s.fy + 0.1, -1, 0xcfe8ff, 0.5, 1, 1, 0.7)
         break
@@ -214,7 +210,7 @@ export class LivingScenes {
         }
         break
       case 'wrath':
-        v.fill(-14, s.fy - 5.4, 14, s.fy - 1, 0x16323f, 0.55 * fade)
+        pool(v,false,-14,s.fy-5.4,14,s.fy-1,.62*fade)
         q.won('leviathan', s.x, s.fy - 3, 3.2 * Math.min(1, w.t / 90), { t: 0 }, { a: fade })
         break
       case 'heresy':
@@ -235,14 +231,63 @@ export class LivingScenes {
         break
       case 'fraud': {
         const x = s.x + 1.4 - 4.4 * k
-        v.fill(s.x - 1.1, s.fy, s.x + 1.1, s.fy + 3, 0x9fc6de, 0.3 * fade)
+paintPart(v,'mirror',s.x,s.fy+1.5,2.27,3,{a:fade})
         // The steps run backwards, and the figure keeps looking at the glass.
         q.ghost({ clip: 'run', t: 1e5 - w.t }, x, s.fy + Math.max(0, 0.8 - k * 3), 1, 0xcfe8ff, 0.7 * fade, 1, 1, 0.7)
-        for (const m of [-1.1, 1.1]) v.line(s.x + m, s.fy, s.x + m, s.fy + 3, 0.09, 0xeaf6ff, fade)
+
       }
     }
     void S
   } // prettier-ignore
+
+  // Brass hooks are part of the scarf paintings. Pivot each cloth around its own hook.
+  private scarf(index: number, x: number, top: number, height: number, alpha = 1) {
+    const left = [25, 273, 508, 756, 1016][index]!
+    const hook = [148, 395, 632, 874, 1120][index]!
+    const angle = this.v.o.calm ? 0 : 0.065 * Math.sin(this.t * 1.6 + index + x)
+    const width = height * 0.42
+    const dx = ((left + 114 - hook) * width) / 228
+    const drop = height * 0.466
+    this.v.b.quad(
+      this.v.assets.get('road/quiet.png'),
+      left,
+      24,
+      228,
+      659,
+      x + dx * Math.cos(angle) + drop * Math.sin(angle),
+      top + dx * Math.sin(angle) - drop * Math.cos(angle),
+      width,
+      height,
+      { rot: angle, a: alpha },
+    )
+  }
+
+  private flank(x: number, floor: number, width: number, breath: number) {
+    const sheet = this.v.assets.get('road/quiet.png')
+    const height = width * (0.159 + 0.018 * breath)
+    this.v.b.quad(sheet, 2, 916, 1250, 272, x, floor + height * 0.46, width, height)
+    this.v.b.quad(sheet, 5, 703, 1244, 156, x, floor + width * 0.018, width, width * 0.051)
+  }
+
+  private knight(x: number, floor: number, pose: 0 | 1 | 2 | 3, flipX = false) {
+    // The boots move a few pixels across exposures. Anchor the last pose at the sword on the floor.
+    const foot = [576, 576, 594, 556][pose]!
+    const side = 627
+    const scale = 3.08 / side
+    const center = [310, 322, 323, 285][pose]!
+    this.v.b.quad(
+      this.v.assets.get('road/truce.png'),
+      (pose % 2) * side,
+      Math.floor(pose / 2) * side,
+      side,
+      side,
+      x + (side / 2 - center) * scale * (flipX ? -1 : 1),
+      floor + (foot - side / 2) * scale,
+      side * scale,
+      side * scale,
+      { flipX },
+    )
+  }
 
   // Doorsteps of the encounters
 
@@ -262,24 +307,21 @@ export class LivingScenes {
         v.kit('ring', s.x, s.fy + 1.5, 1.3, 1.3, { tint: 0xcfe8ff, a: 0.8 })
         break
       case 'scarves':
-        v.object('hook', s.x, s.fy + 2.5, 1)
-        for (let i = 0; i < 6; i++) v.line(s.x + Math.sin(t * 2 + i) * 0.08, s.fy + 2.3 - i * 0.3, s.x + Math.sin(t * 2 + i + 1) * 0.08, s.fy + 2 - i * 0.3, 0.2 - i * 0.015, 0xba3e2e, 0.95)
+        this.scarf(0, s.x, s.fy + 3.12, 2.12)
         break
       case 'truce':
-        v.rig('sentinel', { clip: 'idle', t: 0 }, s.x, s.fy, S.P.x < s.x ? -1 : 1, 1, { tint: 0xa9b3bd, gray: 0.5 })
+        this.knight(s.x, s.fy, 0, S.P.x >= s.x)
         break
       case 'bed':
         wood.put(v.b, 'grille', s.x, s.fy, { tint: 0xc9b8e8 }, 0.75)
-        for (let i = 0; i < 5; i++) v.line(s.x - 0.7 + i * 0.35, s.fy + 0.2, s.x - 0.7 + i * 0.35, s.fy + 2, 0.03, 0xd9484f, 0.8)
+        art(v,'warp',s.x,s.fy+1.13,1.9,2.1)
         break
       case 'fisher':
-        for (let i = 0; i < 4; i++) v.fill(s.x - 1.5 + i * 0.78, s.fy, s.x - 0.8 + i * 0.78, s.fy + 0.16, 0x7d5433, 1)
-        v.line(s.x + 1, s.fy + 0.2, s.x + 2.2, s.fy + 1.9, 0.07, 0xa97a4a, 1)
-        v.line(s.x + 2.2, s.fy + 1.9, s.x + 2.3, s.fy - 0.6, 0.025, IVORY, 0.8)
+paintPart(v,'dock',s.x,s.fy-.14,3,.52);paintPart(v,'rod',s.x+1.65,s.fy+1.16,1.75,2.22)
         break
       case 'stairs':
-        v.fill(s.x - 2, s.fy + 0.01, s.x + 2, s.fy + 0.08, 0xeaf6ff, 0.8)
-        for (let i = 0; i < Math.floor(a.back / 60); i++) v.line(s.x - 1.6 + i * 0.6, s.fy + 0.4 + i * 0.32, s.x - 1.1 + i * 0.6, s.fy + 0.4 + i * 0.32, 0.05, 0xeaf6ff, 0.7, 0.2)
+        art(v,'span',s.x,s.fy-.48,4.2,1.25,{a:.82})
+        for (let i = 0; i < Math.floor(a.back / 60); i++) paintPart(v, 'ice', s.x - 1.35 + i * 0.6, s.fy + 0.32 + i * 0.32, 0.61, 0.16, { a: 0.85 })
         break
       case 'again':
         wood.put(v.b, 'plinth', s.x, s.fy, { tint: 0xb8a8a0 })
@@ -287,7 +329,7 @@ export class LivingScenes {
         break
       case 'sleeper': {
         const b = 0.5 + 0.5 * Math.sin(t * 0.8)
-        for (let i = -4; i <= 4; i++) v.kit('dot', s.x + i * 0.5, s.fy - 0.35, 0.7, 0.5 + 0.12 * b, { tint: 0xd99aa0, a: 0.5 })
+        this.flank(s.x, s.fy, 4.7, b)
         break
       }
       case 'mothcity':
@@ -306,9 +348,7 @@ export class LivingScenes {
     switch (s.id) {
       case 'mobius': {
         const lean = clamp(P.vx * 0.03, -0.3, 0.3)
-        const at = STARS.map(([x, h]) => [s.x + (x + lean * h) * 1.7, y + 3 + h * 1.7] as const)
-        for (const [i, j] of BONES) v.line(...at[i]!, ...at[j]!, 0.03, 0xdbe8ff, 0.5, 0.15)
-        at.forEach(([x, h], i) => v.kit('glow', x, h, 0.4 + 0.12 * Math.sin(t * 3 + i), 0.4, { tint: 0xffffff, a: 0.9, add: 1 }))
+        art(v,'stars',s.x+lean,y+4.66,3.28,3.82,{rot:v.o.calm?0:-lean*.35,a:v.o.calm?.95:.87+.12*Math.cos(t*2)})
         break
       }
       case 'garden': {
@@ -357,7 +397,7 @@ export class LivingScenes {
         const b = (v.time % 6) / 6
         const clip = b > 0.8 ? 'bow' : 'exchange'
         const o = clip === 'bow' ? { k: Math.min(0.99, (b - 0.8) * 5) } : { t: v.time * 120 }
-        v.line(s.x, y + 0.3, s.x, y + 2.8, 0.05, 0xeaf6ff, 0.6, 0.3)
+        art(v,'silk',s.x,y+1.55,.23,2.5,{a:.7})
         q.won(clip, s.x - 0.9, y + 1.6, 0.7, o)
         q.won(clip, s.x + 0.9, y + 1.6, 0.7, o, { a: 0.6, tint: 0xd8ecff }, -1)
         break
@@ -443,8 +483,7 @@ export class LivingScenes {
           const b = AF.branches[i]!
           const got = S.G.af!.p.letters.includes(b.id)
           const p = q.host.packs.get('obj.names')
-          v.fill(x - 0.55, y, x + 0.55, y + 0.45, 0x7a4a2c, 1)
-          v.fill(x - 0.65, y + 0.38, x + 0.65, y + 0.52, 0xb46a3a, 1)
+paintPart(v,'crate',x,y+.38,1.25,.76)
           if (!got || !p) return
           const f = p.clips[`garden.${b.id}`]?.frames[0]
           if (f) sprite(v.b, p, `garden.${b.id}`, { t: v.time * 120 }, x, y + 0.5 + (f.off[1] + f.off[3] - f.pivot[1]) * 3, 3)
@@ -482,7 +521,7 @@ export class LivingScenes {
         hang(0.55)
         for (const x of [-8, 0, 8]) {
           wood.put(v.b, 'post', x, y, { tint: 0x6f7f90 }, 1.6)
-          v.fill(x - 1.1, y + 4.9, x + 1.1, y + 5.4, 0x3a4658, 0.9)
+paintPart(v,'beam',x,y+5.15,2.2,.5)
         }
         const at = s?.t ?? 0
         const x = -14 + Math.min(4, at / 192) * 8
@@ -499,21 +538,19 @@ export class LivingScenes {
         break
       case 'scarves':
         hang(0.6)
-        for (const r of [0, 1, 2]) v.line(-11, y + 3 + r * 1.5, 11, y + 3 + r * 1.5, 0.05, 0xa97a4a, 0.9)
+        for (const r of [0, 1, 2]) strip(v, 'chain', -11, y + 3 + r * 1.5, 11, y + 3 + r * 1.5, 0.0036, { upright: true })
         SCARVES.forEach((x, i) => {
           for (const r of [0, 1, 2]) {
-            const tint = [0xba3e2e, 0x2f7472, 0xc98a4b, 0x7c5a8c, 0x5a6ba5][(i + r * 2) % 5]!
             const o = s && s.bits & (1 << i) && r === 0
-            for (let j = 0; j < 5; j++) v.line(x + r * 0.5 + Math.sin(t * 1.6 + i + j) * 0.1, y + 3 + r * 1.5 - j * 0.26, x + r * 0.5 + Math.sin(t * 1.6 + i + j + 1) * 0.1, y + 2.74 + r * 1.5 - j * 0.26, 0.24 - j * 0.02, tint, r ? 0.75 : 1)
+            this.scarf((i + r * 2) % 5, x + r * 0.5, y + 3 + r * 1.5, o ? 1.76 : 1.42, r ? 0.86 : 1)
             if (o) v.kit('ring', x, y + 2.4, 1.2, 1.2, { tint: AMBER, a: 0.8 })
           }
         })
         break
       case 'truce': {
         hang(0.7)
-        const down = clamp(((s?.n ?? 0) - 180) / 60, 0, 1)
-        v.rig('sentinel', { clip: 'idle', t: 0 }, 3, y, -1, 1, { tint: 0xc3ccd4, gray: 0.4 })
-        v.line(2.3, y + 1.3, 2.3 - Math.cos(lerp(1.2, -0.9, down)) * 1.6, y + 1.3 + Math.sin(lerp(1.2, -0.9, down)) * 1.6, 0.12, 0xe6edf2, 1)
+        const wait = s?.n ?? 0
+        this.knight(3, y, s?.on ? 3 : wait >= 240 ? 2 : wait >= 200 ? 1 : 0)
         if (s?.on) q.won('flower', 2.4, y + 2.8, 0.6)
         break
       }
@@ -522,7 +559,7 @@ export class LivingScenes {
         const on = !((s?.bits ?? 0) & 1)
         wood.put(v.b, 'bed', 0, y)
         if (on) q.foot('lamp', 3, y + 0.6, 1.2)
-        v.fill(2.6, y, 3.4, y + 0.6, 0x7d5433, 1)
+paintPart(v,'crate',3,y+.3,.8,.6)
         // The shadow behind the lamp is as deep as the night.
         v.fill(4.4, y, 8.4, y + 5, 0x070b1c, on ? 0.35 : 0.85)
         if (!on) for (let i = 0; i < 46; i++) {
@@ -533,11 +570,9 @@ export class LivingScenes {
       }
       case 'fisher': {
         hang(0.75)
-        for (let i = 0; i < 8; i++) v.fill(1 + i * 0.7, y, 1.62 + i * 0.7, y + 0.18, 0x7d5433, 1)
-        v.fill(7, y - 0.4, 14, y + 0.25, 0x2f7f9c, 0.6)
+paintPart(v,'dock',3.8,y-.08,5.68,.74);paintPart(v,'surface',10.5,y,7,.84,{tint:0x67bbda})
         const up = (s?.t ?? 0) >= 960 && !s?.on
-        v.line(5, y + 0.6, 7.4, y + 2.2, 0.08, 0xa97a4a, 1)
-        v.line(7.4, y + 2.2, 8, y + (up ? 0.9 : 0.35), 0.03, IVORY, 0.9)
+paintPart(v,'rod',6.43,y+1.35,3.2,2.18,{rot:up?.18:0})
         v.kit('dot', 8, y + (up ? 0.9 : 0.35) + Math.sin(t * 2) * 0.05, 0.4, 0.4, { tint: 0xd9484f })
         if (up) q.won('ripples', 8, y + 0.3, 0.7)
         if (s?.on) {
@@ -551,8 +586,7 @@ export class LivingScenes {
         hang(0.6)
         for (const p of S.sups) {
           if (p.i < 340) continue
-          v.fill(p.x0, p.y - 0.3, p.x1, p.y, 0x9fc6de, 0.85)
-          v.fill(p.x0, p.y - 0.08, p.x1, p.y, 0xffffff, 0.95)
+paintPart(v,'ice',(p.x0+p.x1)/2,p.y-.2,p.x1-p.x0,.4)
           if (p.i === 346) this.door((p.x0 + p.x1) / 2, p.y)
         }
         break
@@ -566,9 +600,8 @@ export class LivingScenes {
         const b = v.o.calm ? 0.5 : 0.5 - 0.5 * Math.cos((((s?.t ?? 0) % 480) / 480) * Math.PI * 2)
         const open = clamp(((s?.t ?? 0) - 480) / 200, 0, 1)
         // A long flank rises and falls behind the grass. The shelf in front of it never moves.
-        for (let i = -5; i <= 5; i++) v.kit('glow', i * 1.7, y + 0.6 + (1 - (i / 6) ** 2) * (1.2 + b * 0.3), 6, 5, { tint: 0x4d6b4a, a: 0.75 })
+        this.flank(0, y, 18, b)
         q.won('leviathan', 0.5, y + 1.7 + b * 0.2, 0.1 + 1.3 * open, { t: v.time * 60 }, { tint: 0xf0e2c0 })
-        for (let i = -6; i <= 6; i++) v.line(i * 1.2, y, i * 1.2 + 0.1, y + 0.35 + 0.1 * b, 0.06, 0x7da06a, 0.9)
         break
       }
       case 'mothcity':
@@ -663,8 +696,7 @@ export class LivingScenes {
       case 'unborn': {
         const x = -1
         v.object('seed', x, y + 0.5, 1.8, { tint: 0xf4e6c8 })
-        for (const i of [-1, 0, 1]) v.line(x + 1.6 + i * 0.3, y + 0.1, x + 1.6 + i * 0.42, y + 0.75, 0.12, AMBER, 1)
-        v.fill(x + 1.15, y, x + 2.05, y + 0.22, AMBER, 1)
+paintPart(v,'candles',x+1.6,y+.5,1,1.1)
         break
       }
       case 'archivist':
@@ -676,8 +708,7 @@ export class LivingScenes {
         }
         break
       case 'ninth': {
-        v.fill(-2.4, y, 0.4, y + 3.6, 0xb8cfe0, 0.3)
-        for (const x of [-2.4, 0.4]) v.line(x, y, x, y + 3.6, 0.1, 0xeaf6ff, 1)
+paintPart(v,'mirror',-1,y+1.8,2.8,3.6,{a:.68})
         v.clip(S.R.weapon, (t * 9) % 14 > 7.9 ? 7 : (t * 9) % 14, -1, y + 1.7, 2.8, { flipX: true, a: 0.8, tint: 0xcfe8ff })
         break
       }
@@ -711,7 +742,7 @@ export class LivingScenes {
     const w = a.weight
     if (!w || w.hit) return
     const h = w.pulls < 2 ? y + 6.6 : y + 6.6 - Math.max(0, w.t - 84) * 1.1
-    v.line(w.x, h + 1, w.x, y + 16, 0.08, w.pulls ? CORAL : 0xa97a4a, 0.95, w.pulls ? 0.3 : 0)
+    art(v,'rope',w.x,(h+y+17)/2,.26,y+15-h,{tint:w.pulls?CORAL:0xffffff})
     q.host.wood.put(v.b, 'weight', w.x, h, {}, 1.6)
     if (w.pulls) q.won('crack', w.x, h + 0.7, 0.8, { k: 0.9 }, { tint: 0x120d10 })
     if (w.pulls < 2) v.object('hook', w.x, h + 1.8, 0.9)

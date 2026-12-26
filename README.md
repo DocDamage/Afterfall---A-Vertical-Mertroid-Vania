@@ -2,7 +2,9 @@
 
 A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. Git holds the source, tests, tools and desktop shell. The licensed media stays in a separate private snapshot.
 
-**[Gravity of Sin](docs/GRAVITY_OF_SIN.md)** is available in new expanded shaft campaigns. Pause on the bridge to choose a blessing and see your weapon’s special damage condition. New campaigns take **[the long road](docs/THE_LONG_ROAD.md)**, built for a first clear of about four hours.
+Select **New campaign** for the 30,000-metre shaft. Visit the western landmark and defeat the eastern warden in each circle, then descend through the guardian gate. [The campaign guide](OUTER_ROADS.md) covers the first loop, controls and save rooms. Continue keeps the rules of an older descent.
+
+The [director’s cut guide](DIRECTORS_CUT.md) covers the new outer roads, weapon techniques, letters and alternate ending. See [the controls](OUTER_ROADS.md) and [artwork notes](docs/DIRECTOR_ART.md) for more.
 
 ## Restoring game media
 
@@ -36,41 +38,47 @@ On Windows the installer in `src-tauri/target/release/bundle/nsis` needs none of
 |---|---|---|
 | Move, aim | Arrows or WASD | Left stick or D-pad |
 | Jump, glide | Space | A |
+| Second jump | Space again in the air | A again in the air |
 | Attack | J or Z | X |
 | Dash | Shift or K | RT |
 | Grapple | L or C | RB |
-| Super | Q | LT |
-| Interact | E | Y |
+| Super | Q | LB and Y |
+| Interact | E | D-pad up |
+| Backstep | Left Ctrl or Comma | B |
+| Inspect loadout | Tab | Flick right stick down |
+| Map | M | View |
 
-With Afterfall, once its letter is accepted:
+With Afterfall active
 
 | Action | Keyboard | Controller |
 |---|---|---|
 | Change weapon | R | Right stick click |
 | Take on a form | T | Left stick click |
-| World ability | G | B |
-| Finish a staggered enemy | F | Y |
-| Weapon skill | V, or Grapple and Attack together | RB and X together |
+| World ability | G | LB and RB |
+| Hidden technique | Hold G and press J | Hold both bumpers and press X |
+| Finish a staggered enemy | F | D-pad up |
+| Weapon skill, weapons 5 to 12 | V, or Grapple and Attack together | RB and X together |
 
 With the Living World:
 
 | Action | Keyboard | Controller |
 |---|---|---|
-| Quiet actions (tap), soft steps (hold) | B | From the map page, or any button you assign |
+| Quiet actions (tap), soft steps (hold) | B | LB and D-pad right |
+| Photo mode | F8 | LB and Menu |
 
 With Unbound:
 
 | Action | Keyboard | Controller |
 |---|---|---|
-| Heavy attack, hold to charge | U | LB and X |
-| Weapon art | X | LB and right stick click |
+| Heavy attack, hold to charge | U | Y |
+| Weapon art | X | LB and X |
 | Traversal technique | I | LB and A |
-| Next traversal technique | O | LB and RB |
+| Next traversal technique | O | LB and B |
 | Overdrive | N | LB and LT |
-| Form finisher | Y | LB and Y |
+| Form finisher | Y | LB and right stick click |
 | Guardian power | P | LB and RT |
-| Form step | Comma | LB and left stick click |
-| Guard and parry | H | LB and B |
+| Form step | Left Ctrl or Comma | B |
+| Guard and parry | H | LT |
 
 With the Abyss:
 
@@ -80,7 +88,19 @@ With the Abyss:
 | Cross to the farther plane | 2 | LB and D-pad down |
 | Turn the valve | 3 | LB and D-pad left |
 
-LB alone still opens the map when it is tapped. None of these is needed to finish the story. The game explains each one at the first moment it is useful, and again under Practice.
+With any weapon, aim and tap Grapple to pull, or hold to swing. Steer left and right, reel with Up and Down, and jump to launch from the swing. After release you can catch another ring in a quarter second. These controls are the defaults for new players. Existing layouts stay with their saves.
+
+With the Styx Chain-Whip, tap X or J to crack the chain. Aim with the stick, D-pad or movement keys. You can strike diagonally, sweep low on the ground or lash straight down in midair. Hold through the crack to let the chain hang. Steer to swing it into enemies and break fragile shots. A loose chain deals lighter damage and does not earn extra Soul. Hold an upward strike at a grapple ring to catch it, swing left or right, and climb or descend with Up or Down. Release to carry momentum or jump off. Hold Y or U for a charged attack.
+
+The first four weapons have four more moves on the attack button: a second and a third stroke in the air, a heavy end to a string on the ground, and a stroke right after a wall kick. The move list under Practice shows every move of the weapon in hand.
+
+Press **View** or **M** for the map. Pan with the stick, D-pad or arrows. Use LT / RT or − / + to zoom and A or Enter to centre. Mark a ledge with X. Use Menu or G for the regional view and RB or R for travel.
+
+The two sides of each circle branch from the shaft at different heights. Strike the western mechanism and defeat the eastern warden in either order. The pause screen tracks both objectives. Optional courts, hidden chambers, letters and bridges reward detours.
+
+Step through a red arch to save at a chapel. The bridge is your first save and sanctuaries after guardians are safe too. Death restores the entire last save, including the equipment, experience and map you had then. **System → Return to title** lets you continue from where you left off without moving that checkpoint.
+
+Hold down in the air to fall. Release down before pressing Jump for a second jump.
 
 Everything can be rebound under Settings.
 
@@ -90,7 +110,11 @@ The **Living World** is on for new expanded campaigns. Its movement and each of 
 
 The **Abyss** makes the descent of new expanded campaigns one shaft of thirty thousand metres. The switch **The long shaft** under Settings → Unbound brings the older rooms back. Challenge modes and Quantum are unchanged, and a descent that is under way keeps its route.
 
-**Afterfall** begins with a sealed letter beside the first Sanctuary bell, after the first guardian. A save that has finished the story also finds it on the title screen.
+**The couriers' school** walks a new player through everything in nine halls: running and both jumps, dashes and walls, the rope, every kind of blow, machines, falling and the planes, water and gravity, the map and the quiet actions, and three opponents at the end. A new save is asked about it before the bridge. Every hall can be left at any time, single exercises can be skipped, and the title opens each hall again. Nothing in it touches the save.
+
+**The soundtrack** has forty more pieces. One piece plays at a time and gives way to the next as danger grows, passes or the place changes. Settings → Sound brings the original score back.
+
+In a fresh campaign, open Equipment on the bridge to change traveller or equip the Styx Chain-Whip.
 
 ## Commands
 
@@ -106,6 +130,8 @@ The **Abyss** makes the descent of new expanded campaigns one shaft of thirty th
 | `npm run replay` | Replays the stored recordings, one recording, or compares two |
 | `npm run assets`, `assets:release` | Presence, dimensions, references, fingerprints and origin of every asset |
 | `npm run e2e` | Plays the real game in Edge with key presses. Add lane names to run only some, `--built` for the finished build |
+| `node tools/ost.mjs`, `node tools/ost-check.ts` | Brings the forty pieces from `OST/` into `public/ost`, and listens in Edge whether they fade into each other as they should |
+| `node tools/road/school.ts` | Walks through the starter area in Edge, from the first question to the last hall |
 | `npm run perf -- --minutes 10` | Frame, simulation, draw and texture measurements of recorded play |
 | `npm run soak` | 100 simulated and 10 displayed Quantum loops with memory measurements |
 | `npm run witness`, `chains` | Search again for the route and weapon-chain recordings after a rules or room change |
@@ -120,6 +146,8 @@ The **Abyss** makes the descent of new expanded campaigns one shaft of thirty th
 | `npm run abyss:capture -- OUT --legs 0,4` | Pictures along the recorded descent. `node tools/abyss/places.ts OUT` takes every set piece, room and seal |
 | `node tools/perf.ts --abyss` | Frame times in four parts of every circle of the shaft |
 | `node tools/road/campaign.ts --check`, `ui.ts`, `strain.ts` | Checks of the four-hour descent. All of its tools are listed in [its guide](docs/THE_LONG_ROAD.md#checks) |
+| `node tools/road/descent.ts` | Replays a fresh nine-circle campaign with a virtual gamepad and checks saves, collectibles, guardian phases and the ending. See the [controller playtest](CONTROLLER_PLAYTEST.md). |
+| `node tools/road/pad.ts` | Checks controller polling, movement, the map and pause menus in a separate Edge profile |
 | `node tools/road/times.ts FOLDER` | Reads the diaries in exported saves of testers and compares them with the plan |
 | `node tools/perf.ts --road` | Frame times on every stretch and giant of the long road |
 | `node tools/perf.ts --unbound` | Frame times of recorded Unbound fights, guardians and routes |
@@ -130,6 +158,7 @@ The **Abyss** makes the descent of new expanded campaigns one shaft of thirty th
 | `npm run strings` | Collects every text a player can see |
 | `npm run pack -- list` | Room packs: `list`, `scaffold ROOM OUT.json`, `export ROOM OUT.json`, `validate FILE.json` |
 | `npm run desktop:test`, `desktop:build`, `desktop:play` | Tests of the desktop shell, the native package for this computer, and a play test of it |
+| `node tools/clean.mjs` | Setup, first start, desktop test, update and uninstall in Windows Sandbox, a throwaway Windows that never had the game |
 | `node tools/release.mjs` | Collects packages, checksums and notes in `release/` |
 
 The browser tools use the installed Microsoft Edge. Nothing here uploads anything.

@@ -11,10 +11,14 @@ import { unlockRelic } from './shade.ts'
 export const bossBox = (b: Boss): Box => box(b.x, b.y, b.size, b.size)
 const stand = (b: Boss) => b.by + b.size / 2
 
+// Aerial arenas and the inverted ceiling offer fewer melee openings.
+export const campaignVitality = [4800, 6400, 7800, 8800, 7400, 22800, 19300, 22000, 20800, 17500]
 export function newBoss(S: S, id: string, x: number, by: number, ord: number): Boss {
   const def = S.C.bosses[id]!
   const size = id === 'nadir' ? 4 : 3
-  const hp = round(def.hp * S.st.q.hp)
+  // The shaft grants permanent arms and levels before the very first guardian.
+  const main = S.R.af?.ab?.sin?.road?.spine && ord > 0 && ord <= 46 && (ord % 5 === 4 || ord === 46)
+  const hp = round((main ? campaignVitality[ord === 46 ? 9 : Math.floor(ord / 5)]! : def.hp) * S.st.q.hp)
   const lift = id === 'nadir' ? 2 : 0
   const b: Boss = {
     id, ord, x, y: by + size / 2 + lift, px: x, py: by + size / 2, by, size, face: -1, hp, max: hp, phase: 0, step: 0, mode: 'intro',
@@ -559,6 +563,12 @@ export function hurtBoss(S: S, dmg: number, x: number, y: number): boolean {
   const thr = C.bosses[b.id]!.thresholds[b.phase]
   const floor = thr === undefined ? 0 : Math.ceil(b.max * thr)
   const was = b.hp
+  if (R.af?.ab?.sin?.road?.spine && b.ord > 0 && b.ord <= 46) {
+    // Reward answering a telegraph and unloading during recovery.
+    const counter = R.p.parryPose > 0 || b.mode === 'stagger'
+    const scale = counter ? 1.75 : b.mode === 'recover' ? 1.28 : b.mode === 'tell' ? 0.8 : 1
+    dmg = Math.max(1, round(dmg * scale))
+  }
   b.hp = Math.max(floor, b.hp - dmg)
   b.hurtT = 8
   R.stats.hits++

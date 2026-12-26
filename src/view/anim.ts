@@ -1,6 +1,12 @@
 import type { Boss, Foe, Run } from '../sim/types.ts'
 import type { Content } from '../content/load.ts'
 
+/** World scale of the painted courier. Every layer shares one pivot at the feet. */
+const statureBoost = 1.1
+export const COURIER_SCALE = 1.75 * statureBoost
+/** Character height before the shared 1.75× readability zoom. */
+export const COURIER_HEIGHT_M = 1.66 * statureBoost
+
 /** Clip name and progress. `k` runs 0–1 for one-shots, `t` counts ticks for loops and exposures. */
 export interface Pose { clip: string; k?: number; t?: number } // prettier-ignore
 
@@ -25,8 +31,11 @@ export function courierPose(R: Run, C: Content, clock: number): Pose {
     return p.hook.swing
       ? { clip: 'swing', k: 0.5 + clampUnit((p.x - p.hook.x) / 8) / 2 }
       : { clip: 'hook', k: p.hook.t / 24 }
-  if (p.slide) return p.slide.roll ? { clip: 'roll', k: p.slide.t / 24 } : { clip: 'slide', k: p.slide.t / 30 }
-  if (p.dash) return { clip: 'dash', k: p.dash.t / 17 }
+  if (p.slide)
+    return p.slide.roll ? { clip: 'roll', k: p.slide.t / 24 } : { clip: 'slide', k: p.slide.t / (C.feel?.slide ?? 30) }
+  if (p.dash?.back) return { clip: 'returnStep', k: p.dash.t / 18 }
+  if (p.dash) return { clip: 'dash', k: p.dash.t / C.catalog.controller.dashDuration }
+  if (R.af?.ub?.leapt && rise > 1.5) return { clip: 'roll', k: Math.max(0, Math.min(1, 1 - rise / 15.5)) }
   if (p.turnT > 0) return { clip: 'airTurn', k: 1 - p.turnT / 12 }
   if (p.kickT > 0) return { clip: 'kick', k: 1 - p.kickT / 24 }
   if (p.sup === null) {

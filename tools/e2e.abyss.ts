@@ -107,6 +107,8 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
   async abfirst(t) {
     await t.open()
     await t.key('Enter')
+    await t.until(`app.nav.top?.id === 'welcome'`, 'the question about the school')
+    await t.press('bridge')
     await t.until(`app.phase === 'opening'`, 'the opening letter')
     await t.until(`app.G.run && app.canSkip()`, 'the moment from which the letter can be skipped')
     await t.key('Enter')
@@ -151,6 +153,7 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
 
   /** The recorded first circle runs through the live loop to the same end, without one cut in the picture. */
   async abroute(t) {
+    t.before = true
     await t.open()
     const all = leg(0)
     // The last entry opens the next circle. The lane looks at the state right before the tale that covers it.
@@ -343,6 +346,7 @@ export const ABYSS: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Reduced motion and high contrast from the system settings and from the page. */
   async abcalm(t) {
+    t.before = true
     await t.page.emulateMedia({ reducedMotion: 'reduce' })
     await t.open()
     t.ok(await t.ev(`app.settings.calm`), 'a new slot follows the system')

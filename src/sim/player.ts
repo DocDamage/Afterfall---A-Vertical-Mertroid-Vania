@@ -85,13 +85,20 @@ export function control(S: S) {
   const c = C.catalog.controller
   const I = intent(S)
   P.pend = 0
+  if (
+    P.atk?.lash?.links &&
+    I.pressed & (BIT.strike | BIT.dash | BIT.hook | BIT.parry | BIT.swap | BIT.heavy | BIT.art | BIT.super | BIT.travel)
+  ) {
+    endAtk(P)
+    P.parryAt = S.R.act + 12
+  }
   if (I.pressed & BIT.jump) P.jb = c.jumpBuffer
   if (I.pressed & BIT.dash) P.db = c.dashBuffer
   if (I.pressed & BIT.strike) {
-    P.ab = 12
+    P.ab = C.feel?.impact ? 20 : 12
     P.abx = I.ix
     P.aby = I.iy
-    P.charge = 1
+    P.charge = C.feel?.impact && S.R.weapon === 'whip' ? 0 : 1
   } else if (I.held & BIT.strike && P.charge > 0) {
     if (P.charge < 54 && ++P.charge === 54) emit(S, 'soul', 'charge')
   } else if (P.charge > 0) {
@@ -114,6 +121,30 @@ export function control(S: S) {
     } else leave(S, st.graceTicks)
   }
 
+  if (C.feel?.impact && !P.slide) {
+    P.small = !!P.sup && I.dn && !P.dash && !P.stun && !P.ledge && !P.jb
+    if (
+      I.pressed & BIT.stride &&
+      !S.R.af?.s.active &&
+      !P.stun &&
+      !P.ledge &&
+      !P.hook &&
+      !P.dash &&
+      !P.slide &&
+      !P.sup2 &&
+      P.dashCd <= 0 &&
+      canCancel(S) &&
+      (P.sup !== null || P.air > 0)
+    ) {
+      I.pressed &= ~BIT.stride
+      const face = P.face
+      startDash(S, { ...I, ix: -face }, P.sup === null)
+      P.dash!.back = true
+      P.face = face
+      P.small = false
+      P.dashCd = Math.min(P.dashCd, 35)
+    }
+  }
   if (P.stun > 0) {
     physics(S, { ...I, ix: 0, dn: false, up: false, held: 0 }, true)
     return
@@ -138,7 +169,8 @@ export function control(S: S) {
   if (!P.atk || P.sup === null) {
     if (Math.abs(I.ix) > 0.2 && P.wallLock === 0 && !P.atk) P.face = sign(I.ix)
   }
-  physics(S, I, false)
+  const held = P.atk?.lash?.links && !!(I.held & BIT.strike)
+  physics(S, held ? { ...I, ix: P.sup !== null ? 0 : I.ix * 0.4, dn: false, up: false } : I, false)
   void s
 }
 
@@ -171,7 +203,7 @@ function tryJump(S: S, I: Intent) {
     const u = rise(P)
     detach(S)
     if (swing) {
-      launch(Math.min(18, u + 7))
+      launch(C.feel?.impact && !h.whip ? clamp(u + 9, 10, 18) : Math.min(18, u + 7))
       P.vx = vx
     } else {
       launch(c.jump)
@@ -206,7 +238,7 @@ function tryJump(S: S, I: Intent) {
       return
     }
     if (P.dash) endDash(S)
-    launch(c.jump)
+    launch(I.up && S.G.af?.ab?.atlas?.ledger?.feats.includes('cloister.0') ? c.jump * 1.32 : c.jump)
     emit(S, 'jump')
     return
   }
@@ -237,14 +269,28 @@ function tryJump(S: S, I: Intent) {
     P.jb = 0
     P.oppT = 0
     emit(S, 'move', 'airTurn')
+    return
   }
+  // A second jump in the air. Close above a floor the press waits for the landing instead, and whoever holds down means to
+  // fall: many thin shelves in a row are left with one press after the other.
+  const more = C.feel?.leap
+  if (!more || I.dn || P.wallLock > 0 || (rise(P) < 0 && lands(S, P.jb)) || !C.x?.leap?.(S)) return
+  if (P.dash) endDash(S)
+  launch(more)
+  P.climb = 0
+  P.climbed = false
+  if (Math.abs(I.ix) > 0.2) {
+    P.face = sign(I.ix)
+    P.vx = P.face * Math.max(P.vx * P.face, 6)
+  }
+  emit(S, 'jump', 'double')
 }
 
 const canCancel = (S: S) => {
   const a = S.P.atk
   if (!a) return true
   const m = S.C.moves[a.key]!
-  return a.t >= m.windup + m.active
+  return a.t >= m.windup + m.active || (!!a.impact && a.t >= a.impact.at + 5)
 }
 
 function tryDash(S: S, I: Intent) {
@@ -303,7 +349,13 @@ function startDash(S: S, I: Intent, air: boolean) {
   P.dashCd = st.dashCd
   P.dodge = 12
   P.charge = 0
-  if (air) P.air--
+  if (air) {
+    P.air--
+    if (S.C.feel?.impact && Math.abs(I.iy) > 0.48) {
+      P.dash.dy = I.iy / Math.hypot(I.ix, I.iy)
+      P.dash.dir = I.ix / Math.hypot(I.ix, I.iy)
+    }
+  }
   P.climb = 0
   P.glide = 0
   P.cut = false
@@ -312,7 +364,7 @@ function startDash(S: S, I: Intent, air: boolean) {
 export function endDash(S: S) {
   const { P } = S
   if (!P.dash) return
-  P.vx = P.dash.dir * 9
+  P.vx = P.dash.dir * (P.dash.back ? 2 : 9)
   P.dash = null
 }
 /** Ends a swing early. A dash, grapple or slide out of a confirmed hit carries the chain into its own strike. */
@@ -331,8 +383,20 @@ function dashing(S: S) {
   const { P, C } = S
   const c = C.catalog.controller
   const d = P.dash!
-  P.vx = d.dir * c.dashSpeed
-  P.vy = 0
+  const duration = d.back ? 18 : c.dashDuration
+  P.vx = d.dir * c.dashSpeed * (d.back ? 1.45 - (1.1 * d.t) / duration : 1)
+  P.vy = (d.dy ?? 0) * c.dashSpeed
+  if (d.dy) {
+    const y = Math.min(ceiling(S) - HY, P.y + P.vy * DT)
+    const floor = P.vy * P.g < 0 ? sweep(S, P.x, P.y, P.x + P.vx * DT, y) : null
+    if (floor) {
+      P.y = floor.sup.y + P.g * HY
+      endDash(S)
+      land(S, floor.sup, Math.abs(P.vy))
+      return
+    }
+    P.y = y
+  }
   const from = P.x
   P.x += P.vx * DT
   const lim = S.half - HX
@@ -343,11 +407,12 @@ function dashing(S: S) {
     P.sup = null
     P.grace = 0
   }
-  if (++d.t >= c.dashDuration || wall) endDash(S)
+  if (++d.t >= duration || wall) endDash(S)
 }
 /** Phase Spool opens a marked chest when a dash crosses its marker. */
 function phaseMarkers(S: S, a: number, b: number) {
-  if (!S.st.rel(2)) return
+  // The campaign keeps the movement technique without the old relic slots.
+  if (!S.R.af?.ab?.sin?.road?.spine && !S.st.rel(2)) return
   for (const q of S.geo.props)
     if (q.kind === 'phase' && S.room.prop[q.i] === 0 && Math.abs(S.P.y - q.y) < 1.6)
       if (Math.min(a, b) - HX <= q.x && Math.max(a, b) + HX >= q.x) {
@@ -371,7 +436,7 @@ function sliding(S: S, I: Intent) {
     leave(S, S.st.graceTicks)
     return
   }
-  if (++l.t >= (l.roll ? 24 : 30) || wall) {
+  if (++l.t >= (l.roll ? 24 : (S.C.feel?.slide ?? 30)) || wall) {
     endSlide(P)
     P.vx = l.dir * (Math.abs(I.ix) > 0.2 ? 9 : 5)
   }
@@ -384,34 +449,37 @@ export function detach(S: S) {
   P.hookCd = C.catalog.controller.grappleCooldown
   P.hookT = 18
 }
-export function findHook(S: S, ix: number, iy: number) {
+export function findHook(S: S, ix: number, iy: number, lash = 0) {
   const { P, R } = S
   const c = S.C.catalog.controller
   const aimed = Math.hypot(ix, iy) > 0.3
   if (!aimed && R.noAim) return null
   const al = Math.hypot(ix, iy) || 1
   let best = null as null | { id: string; x: number; y: number }
-  let bd = c.grappleRadius + EPS
+  const range = (lash || c.grappleRadius) + EPS
+  let score = Infinity
+  const consider = (id: string, x: number, y: number) => {
+    const dx = x - P.x
+    const dy = y - P.y
+    const d = Math.hypot(dx, dy)
+    if (d >= range || d < 0.7 || !aligned(dx, dy, d)) return
+    // A ring directly under the stick wins over a slightly closer, off-axis ring.
+    const penalty = S.C.feel?.impact && aimed && !lash ? 9 * (1 - (dx * ix + dy * iy) / (d * al)) : 0
+    if (d + penalty >= score) return
+    score = d + penalty
+    best = { id, x, y }
+  }
+  const aligned = (dx: number, dy: number, d: number) =>
+    lash
+      ? dy * P.g > 1.5 && d >= 3.6 && dx * ix + dy * iy > 0 && Math.abs(dx * iy - dy * ix) / al < 1.03
+      : !aimed || (dx * ix + dy * iy) / (d * al) >= 0.5
   for (const { g, s } of S.near)
     for (const q of g.props) {
       if (q.kind !== 'hook' || Math.abs(q.y - R.cam) > 9) continue
       if (S.C.x && !S.C.x.hookable(S, s.ord, q.i)) continue
-      const dx = q.x - P.x
-      const dy = q.y - P.y
-      const d = Math.hypot(dx, dy)
-      if (d >= bd || d < 0.7) continue
-      if (aimed && (dx * ix + dy * iy) / (d * al) < 0.5) continue
-      bd = d
-      best = { id: `${s.ord}:${q.i}`, x: q.x, y: q.y }
+      consider(`${s.ord}:${q.i}`, q.x, q.y)
     }
-  for (const q of S.C.x?.extraHooks(S) ?? []) {
-    const dx = q.x - P.x
-    const dy = q.y - P.y
-    const d = Math.hypot(dx, dy)
-    if (d >= bd || d < 0.7 || (aimed && (dx * ix + dy * iy) / (d * al) < 0.5)) continue
-    bd = d
-    best = q
-  }
+  for (const q of S.C.x?.extraHooks(S) ?? []) consider(q.id, q.x, q.y)
   return best
 }
 function tryHook(S: S, I: Intent) {
@@ -480,7 +548,9 @@ function rope(S: S, I: Intent) {
     }
     return
   }
-  if (!(I.held & BIT.hook)) return release(S)
+  if (!(I.held & (h.whip ? BIT.strike : BIT.hook))) return release(S)
+  if (h.whip) h.r = clamp(h.r - I.iy * P.g * 4.8 * DT, 3.6, h.whip)
+  else if (C.feel?.impact) h.r = clamp(h.r - I.iy * P.g * 6 * DT, 2, c.grappleRadius)
   // Constrained pendulum: gravity and steering act along the tangent.
   const nx = (P.x - h.x) / (d || 1)
   const ny = (P.y - h.y) / (d || 1)
@@ -488,7 +558,8 @@ function rope(S: S, I: Intent) {
   const ty = nx
   let v = P.vx * tx + P.vy * ty
   const steer = I.ix * tx > 0 ? 1 : I.ix * tx < 0 ? -1 : 0
-  v += (-P.g * c.gravity * S.pull * ty + 19 * steer * Math.abs(I.ix)) * DT
+  const pump = C.feel?.impact && !h.whip ? 26 : 19
+  v += (-P.g * c.gravity * S.pull * ty + pump * steer * Math.abs(I.ix)) * DT
   v = clamp(v, -20, 20)
   const a = Math.atan2(ny, nx) + (v * DT) / h.r
   P.x = h.x + Math.cos(a) * h.r
@@ -496,6 +567,16 @@ function rope(S: S, I: Intent) {
   P.vx = -Math.sin(a) * v
   P.vy = Math.cos(a) * v
   if (Math.abs(P.vx) > 2) P.face = sign(P.vx)
+  if ((h.whip || C.feel?.impact) && (P.py - P.y) * P.g > EPS) {
+    const hit = sweep(S, P.px, P.py, P.x, P.y)
+    if (hit) {
+      P.y = hit.sup.y + P.g * HY
+      P.vy = 0
+      P.mat = hit.sup.mat
+      P.sup = hit.sup.key
+      return release(S)
+    }
+  }
   if (Math.abs(P.x) > lim || P.y + HY > ceiling(S)) {
     P.x = clamp(P.x, -lim, lim)
     P.y = Math.min(P.y, ceiling(S) - HY)
@@ -623,7 +704,7 @@ function physics(S: S, I: Intent, stunned: boolean) {
   const sin = R.af?.ab?.sin
   const vow = sin ? S.G.af?.ab?.memory?.vow : 0
   const handling = vow === 3 ? 0.8 : !ground && vow === 1 ? 1.35 : !ground && vow === 5 && P.fast >= 12 ? 0.5 : 1
-  const steer = stunned || P.wallLock > 0 ? 0 : I.ix * (P.fast >= 12 ? 0.7 : 1)
+  const steer = stunned || P.wallLock > 0 ? 0 : I.ix * (P.small && ground ? 0.25 : P.fast >= 12 ? 0.7 : 1)
   if (!(stunned || P.wallLock > 0)) {
     const was = P.vx
     if (Math.abs(steer) > 0.01) {
@@ -631,7 +712,12 @@ function physics(S: S, I: Intent, stunned: boolean) {
       const over = Math.abs(P.vx) > Math.abs(want) && P.vx * want > 0
       const acc = over ? (ground ? c.groundBrake : c.airBrake) : ground ? c.groundAcceleration : c.airAcceleration
       P.vx = toward(P.vx, want, acc * (ice ? (over ? 0.16 : 0.42) : 1) * DT)
-    } else P.vx = toward(P.vx, 0, (ground ? c.groundBrake * (ice ? 0.16 : 1) : c.airBrake) * DT)
+    } else
+      P.vx = toward(
+        P.vx,
+        0,
+        (ground ? c.groundBrake * (ice ? 0.16 : 1) : C.feel?.impact && P.atk ? c.airBrake * 0.18 : c.airBrake) * DT,
+      )
     if (ground && Math.abs(was) > 7 && Math.abs(P.vx) <= 7 && was * steer <= 0) emit(S, 'move', 'brake')
   }
   const vm = S.vmax ?? 14
@@ -646,7 +732,13 @@ function physics(S: S, I: Intent, stunned: boolean) {
       P.cut = false
     }
     // A single short climb per airborne sequence.
-    if (wall && I.up && !stunned && !P.climbed && P.wallLock === 0) {
+    if (
+      wall &&
+      I.up &&
+      !stunned &&
+      (!P.climbed || S.G.af?.ab?.atlas?.ledger?.feats.includes('cloister.3')) &&
+      P.wallLock === 0
+    ) {
       P.climbed = true
       P.climb = 60
       emit(S, 'move', 'wallClimb')
@@ -685,7 +777,13 @@ function physics(S: S, I: Intent, stunned: boolean) {
     P.fast = 0
     if (P.atk) {
       const m = C.moves[P.atk.key]!
-      if (m.effect === 'step' && P.atk.t >= m.windup && P.atk.t < m.windup + m.active && Math.abs(P.vx) < 3)
+      if (
+        !P.atk.impact &&
+        m.effect === 'step' &&
+        P.atk.t >= m.windup &&
+        P.atk.t < m.windup + m.active &&
+        Math.abs(P.vx) < 3
+      )
         P.vx = 3 * P.atk.face
     }
   }
@@ -766,6 +864,16 @@ export function land(S: S, sup: Sup | null, speed: number) {
   P.drop = null
   P.dropT = 0
   P.cut = false
+  const m = P.atk && S.C.moves[P.atk.key]
+  if (
+    S.C.feel?.impact &&
+    m &&
+    P.atk &&
+    !P.atk.lash?.links &&
+    ['air', 'turn', 'drop', 'pogo', 'wall', 'hook', 'u14', 'u23'].includes(m.id) &&
+    P.atk.t >= m.windup + m.active
+  )
+    endAtk(P)
   P.landV = speed
   P.landT = 14
   if (P.rollWant > 0) {

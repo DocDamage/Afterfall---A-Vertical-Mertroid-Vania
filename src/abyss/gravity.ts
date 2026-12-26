@@ -1,3 +1,4 @@
+import { tough } from '../content/feel.ts'
 import { BIT } from '../input/frame.ts'
 import { beginArena } from './arena.ts'
 import { startCourse } from './course.ts'
@@ -92,7 +93,7 @@ export function beforeGravity(S: S) {
       if (g.wind++ % 114 === 0 && g.wind < 700 && R.foes.filter((f) => f.tag === 'flock').length < 5) {
         const x = clamp(P.x + (g.wind % 228 === 1 ? -5 : 5), -12, 12)
         const f = spawnFoe(S, { kind: 'valkyrie', tag: 'flock', seq: 0, ord: R.ord, x, sy: P.y - 5, summon: true })
-        f.hp = f.max = 32
+        f.hp = f.max = tough(S.C, 32)
       }
       for (const f of R.foes)
         if (f.tag === 'flock') {
@@ -115,7 +116,7 @@ export function beforeGravity(S: S) {
     note(S, 'A fallen guardian returns a little Soul.')
   }
   if (g.distance >= 10 && P.fast >= 12 && P.vy < 0) P.vy -= 0.35
-  if (!m.duel && !g.rival && n >= starts[c]! + 4) {
+  if (!g.road?.spine && !m.duel && !g.rival && n >= starts[c]! + 4) {
     g.rival = 1
     note(
       S,
@@ -150,7 +151,7 @@ export function beforeGravity(S: S) {
       sy: P.y - HY,
       summon: true,
     })
-    f.hp = f.max = deaths.length > 1 ? 160 : 42
+    f.hp = f.max = tough(S.C, deaths.length > 1 ? 160 : 42)
     note(S, deaths.length > 1 ? 'A scavenger feeds on your deaths.' : 'A grave wisp guards the scar.')
   }
   if (c === 8 && !m.duel && m.allegiance < 0 && g.rival === 1 && n >= starts[c]! + 12) {
@@ -163,7 +164,7 @@ export function beforeGravity(S: S) {
       ord: R.ord,
       summon: true,
     })
-    f.hp = f.max = g.living ? 260 + 20 * (m.choices.length - (m.signed?.length ?? 0)) : 320
+    f.hp = f.max = tough(S.C, g.living ? 260 + 20 * (m.choices.length - (m.signed?.length ?? 0)) : 320)
     g.rival = 3
     note(S, 'The Fallen Courier has learned your hand.')
   }

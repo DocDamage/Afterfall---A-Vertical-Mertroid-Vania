@@ -2,46 +2,63 @@
 
 An automated player went down [the long road](THE_LONG_ROAD.md) with real button presses. It searches ahead, so it never hesitates, reads, explores or gets lost. **None of these times say how long a person needs.** They show that every route, giant and weapon works, and how the weapons compare with each other. Human sessions follow [the playtest guide](PLAYTEST.md#the-four-hour-descent).
 
+## With the present feel
+
+On 24 December 2026 the owner asked for a larger courier, longer and heavier blows, tougher enemies and a second jump. The rules and what they change are in `src/content/feel.ts`. Every stage was proven again under them:
+
+| What | Result |
+| --- | --- |
+| 45 stretches in all their ways, hidden rooms, Nadir in six forms | Every one can be finished |
+| Nine halls of the couriers' school | Every one can be finished, and each leads on to the next |
+| 27 giants with the scythe | All fell at the first try, in 15 to 26 seconds, with 0 to 3 hearts lost |
+| 27 giants with the fangs, the slowest weapon | All fell, one at the second try |
+| Three giants with each of the 24 weapons | All fell. Bottomless Gut 14.8–24.1 s, Chainbreaker 15.3–28.2 s, Pale Leviathan 24.6–37.4 s |
+| A whole descent with each of the 24 weapons | All reached the last letter, in 85.2 to 89.9 minutes. Before, it took 76.5 to 81.3 |
+
+The next section is from the present feel. **Weapons against giants** and the table of giants after it are from before. `node tools/road/campaign.ts <weapon> --again` records a weapon anew and takes about an hour.
+
 ## Whole descents
 
 One weapon from the bridge to the last letter, with nothing else unlocked for the route. The presses are then played again from a new save. A descent counts only if that replay ends in exactly the same state and has met all 27 giants with their 81 hearts, ten guardians, 76 different seals and the ending. Health lost includes hearts that were healed later.
 
 | Weapon | Seed | Minutes | Against giants | Against guardians | Health lost: all / giants / guardians | Least health |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Scythe | 7 | 76.5 | 7.5 | 1.5 | 246 / 22 / 26 | 2 |
-| Fangs | 7 | 77.3 | 7.8 | 1.7 | 255 / 30 / 25 | 2 |
-| Cleaver | 7 | 80.3 | 9.7 | 2.0 | 229 / 25 / 35 | 1 |
-| Whip | 7 | 78.2 | 8.1 | 1.7 | 251 / 16 / 35 | 1 |
-| Greatsword | 7 | 79.9 | 9.5 | 1.6 | 220 / 19 / 25 | 1 |
-| Spear | 7 | 77.9 | 8.2 | 1.4 | 234 / 28 / 19 | 2 |
-| Bells | 7 | 78.4 | 8.8 | 1.5 | 242 / 25 / 25 | 1 |
-| Grimoire | 7 | 79.0 | 9.7 | 1.2 | 237 / 30 / 20 | 1 |
-| Gauntlets | 7 | 79.7 | 9.9 | 1.7 | 247 / 31 / 26 | 2 |
-| Thread | 7 | 80.3 | 10.7 | 1.8 | 244 / 31 / 29 | 1 |
-| Hourglass | 7 | 80.3 | 10.8 | 1.6 | 230 / 28 / 23 | 2 |
-| Razor | 7 | 80.4 | 10.6 | 1.3 | 260 / 27 / 23 | 1 |
-| Unwritten | 7 | 80.2 | 10.3 | 1.7 | 243 / 29 / 28 | 2 |
-| Serpent | 7 | 79.9 | 10.1 | 1.7 | 258 / 30 / 28 | 2 |
-| Devourer | 7 | 80.4 | 9.7 | 1.6 | 239 / 28 / 30 | 1 |
-| Midas | 7 | 78.0 | 9.4 | 1.1 | 240 / 24 / 18 | 1 |
-| Leviathan | 7 | 81.0 | 10.0 | 1.6 | 216 / 27 / 28 | 1 |
-| Prophet | 7 | 81.3 | 10.2 | 1.9 | 242 / 30 / 28 | 1 |
-| Labyrinth | 7 | 80.5 | 9.8 | 1.8 | 215 / 22 / 29 | 1 |
-| Double | 7 | 78.4 | 9.6 | 1.4 | 229 / 26 / 24 | 1 |
-| Zero | 7 | 80.0 | 10.0 | 1.8 | 236 / 25 / 28 | 1 |
-| Paradox | 7 | 79.8 | 9.7 | 1.6 | 242 / 25 / 24 | 1 |
-| Letter | 7 | 80.2 | 10.1 | 1.7 | 231 / 29 / 22 | 2 |
-| Scarf | 7 | 80.1 | 10.4 | 1.9 | 222 / 21 / 19 | 1 |
-| Scythe | 11 | 76.5 | 7.5 | 1.5 | 246 / 22 / 26 | 2 |
-| Scythe | 20261224 | 76.5 | 7.5 | 1.5 | 246 / 22 / 26 | 2 |
+| Scythe | 7 | 86.3 | 11.4 | 2.9 | 309 / 41 / 47 | 1 |
+| Fangs | 7 | 89.7 | 13.1 | 3.4 | 365 / 55 / 56 | 2 |
+| Cleaver | 7 | 87.6 | 11.3 | 3.1 | 262 / 28 / 48 | 1 |
+| Whip | 7 | 89.1 | 13.2 | 3.5 | 312 / 43 / 58 | 1 |
+| Greatsword | 7 | 87.5 | 12.1 | 2.8 | 266 / 33 / 49 | 1 |
+| Spear | 7 | 88.1 | 12.3 | 2.7 | 323 / 38 / 49 | 1 |
+| Bells | 7 | 89.3 | 13.3 | 3.3 | 322 / 36 / 62 | 1 |
+| Grimoire | 7 | 87.2 | 11.4 | 2.3 | 310 / 28 / 48 | 1 |
+| Gauntlets | 7 | 87.9 | 13.0 | 3.6 | 279 / 29 / 53 | 2 |
+| Thread | 7 | 89.5 | 13.3 | 3.7 | 320 / 37 / 68 | 1 |
+| Hourglass | 7 | 88.7 | 12.8 | 3.3 | 312 / 38 / 56 | 1 |
+| Razor | 7 | 87.1 | 11.8 | 2.6 | 327 / 36 / 40 | 1 |
+| Unwritten | 7 | 89.4 | 13.5 | 3.6 | 308 / 32 / 67 | 1 |
+| Serpent | 7 | 89.3 | 12.3 | 3.5 | 326 / 31 / 55 | 1 |
+| Devourer | 7 | 88.0 | 11.7 | 3.0 | 287 / 30 / 48 | 1 |
+| Midas | 7 | 85.2 | 11.1 | 2.2 | 296 / 31 / 34 | 1 |
+| Leviathan | 7 | 87.8 | 11.9 | 2.8 | 258 / 32 / 47 | 1 |
+| Prophet | 7 | 88.0 | 12.0 | 3.2 | 298 / 36 / 56 | 1 |
+| Labyrinth | 7 | 87.6 | 11.7 | 2.8 | 253 / 31 / 47 | 1 |
+| Double | 7 | 87.5 | 12.3 | 3.1 | 289 / 30 / 46 | 1 |
+| Zero | 7 | 89.9 | 12.6 | 3.5 | 290 / 29 / 55 | 1 |
+| Paradox | 7 | 87.9 | 12.0 | 2.9 | 309 / 29 / 51 | 1 |
+| Letter | 7 | 87.3 | 12.1 | 3.1 | 289 / 28 / 48 | 1 |
+| Scarf | 7 | 89.4 | 13.9 | 3.3 | 293 / 41 / 34 | 1 |
+| Scythe | 11 | 86.0 | 11.4 | 2.9 | 304 / 39 / 46 | 1 |
+| Scythe | 20261224 | 86.0 | 11.4 | 2.9 | 304 / 39 / 46 | 1 |
 
-All 26 descents ended as stored, with and without reloads. The seed changes nothing on this route: the scythe's three descents are the same press for press.
+All 26 descents ended as stored, with and without reloads. The seed changes nothing on this route: seeds 11 and 20261224 are the same press for press. Seed 7 was searched first, with older hints, and differs by 20 seconds.
 
 Compare weapons with the next table, not with this one. Here every weapon arrives at a fight with different health, and the player did not take the same way through every hall: it searched longer for shorter ways with the first few weapons than with the later ones. A step that led to defeat was searched again, so no descent contains a death and the table says nothing about how often a person fails.
 
 `node tools/road/campaign.ts --check` plays all of them again. With `--reload` the save is also written and read every 97 ticks on the way, and the end must still be the same.
 
 ## Weapons against giants
+
+*Fought before the courier's feel was changed. Three of these giants were fought again with every weapon, see [above](#with-the-present-feel).*
 
 Every weapon fought every giant alone, from the shelf above it, with six hearts and no healing vow. That makes 648 matched fights. A failed attempt is a fight that had to be started again.
 

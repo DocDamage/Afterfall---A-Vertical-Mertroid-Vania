@@ -1,3 +1,5 @@
+import { art } from './illustrations.ts'
+import { part as paintPart } from './road-works.ts'
 import { fallen } from './arena.ts'
 import { D } from '../afterfall/kit/rules.ts'
 import type { View } from './scene.ts'
@@ -114,7 +116,7 @@ export function accents(v: View, S: S, g: Sin) {
       v.line(p.x0, y + 0.16, p.x0 + (p.x1 - p.x0) * Math.min(1, g.wait / 145), y + 0.16, 0.11, red, 1)
     if (m.dead.includes(n) && !g.claims.includes(n)) {
       shade(v, x, y + (c === 8 ? -1 : 0.8), 0, c === 8 ? cyan : red, 0.5)
-      for (let i = -1; i <= 1; i++) v.line(x + i * 0.75, y, x + i * 0.14, y - 1.2, 0.06, red, 0.86)
+      art(v, 'claws', x, y - 0.51, 1.7, 1.25, { tint: red, a: 0.9 })
     }
     if (c === 0 && n % 50 === 12) shade(v, x, y + 0.8, t / 2, cyan, 0.68)
     if (c === 0 && n % 5 === 2 && n % 50 !== 12) {
@@ -125,8 +127,7 @@ export function accents(v: View, S: S, g: Sin) {
     if (c === 1) v.kit('glow', x, y + 0.45, 4, 1, { a: 0.53, tint: 0xff89bd })
     if (c === 5 && n % 4 === 0) {
       const dx = x > 0 ? -8 : 8
-      v.fill(x + dx - 2, y - 0.38, x + dx + 2, y, 0x756285, g.peek ? 0.09 : 0.87)
-      v.line(x + dx - 2, y, x + dx + 2, y, 0.065, 0xc098ff, g.peek ? 0.32 : 0.9, 0.3)
+      paintPart(v, 'beam', x + dx, y - 0.2, 4, 0.4)
     }
     if (c === 7 && n % 7 === 0 && fragile(n) && !g.claims.includes(n)) {
       v.object('shard', x, y + 0.7, 1.3)
@@ -169,11 +170,12 @@ export function accents(v: View, S: S, g: Sin) {
       for (const d of [-1, 1])
         v.line(P.x + d * 0.5, P.y, P.x + d * 0.8, P.y + Math.min(6, g.distance * 0.25), 0.08, gold, 0.8)
   }
-  if (c === 4 && g.storm) v.line(g.target, v.y - 13, g.target, v.y + 13, 0.1 + (60 - g.storm) * 0.047, red, 0.65)
+  if (c === 4 && g.storm)
+    art(v, 'bolt', g.target, v.y, 2.3 + (60 - g.storm) * 0.07, 26, { a: 0.87, tint: red, add: 0.54 })
   if (g.thorn)
     for (let i = -2; i <= 2; i++) {
       const l = 1 - g.thorn / 106
-      v.line(g.tx + i * 0.6, g.ty - 0.8, g.tx + i * 0.89, g.ty + 2 * l, 0.12, red, 0.98)
+      art(v, 'briar', g.tx + i * 0.71, g.ty - 0.4 + l, 0.77, 0.8 + 2 * l, { rot: -i * 0.095 })
     }
 }
 
@@ -217,7 +219,7 @@ export function passage(v: View, S: S, g: Sin) {
       }
     v.kit('glow', o.x, h, 6, 6, { tint: red, a: 0.85, add: 1 })
     v.kit('hex', o.x, h, 2.25, 2.6, { tint: red, a: 1 })
-    v.line(o.x - 0.7, h - 0.7, o.x + 0.7, h + 0.7, 0.19, 0xffefdf, 1)
+    art(v, 'claws', o.x, h, 1.32, 1.48)
   } else {
     for (const d of [-1, 1]) {
       const edge = o.x + d * 2.5

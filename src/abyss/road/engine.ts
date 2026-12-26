@@ -1,5 +1,6 @@
+import { returned, wardens } from './returns.ts'
 import { BIT } from '../../input/frame.ts'
-import { strikeBox, threaten, type Contact } from '../../sim/combat.ts'
+import { hitFoe, strikeBox, threaten, type Contact } from '../../sim/combat.ts'
 import { spawnFoe } from '../../sim/foes.ts'
 import {
   body,
@@ -195,6 +196,15 @@ export function stageTick(S: S, list: Contact[], st: Stage, L: Live, by = baseOf
   if (L.back) respawn(S, st, L, by)
   last.set(P, { x: P.x, y: P.y, key: P.sup, act: R.act })
   L.t++
+  const mail = S.G.af?.ab?.atlas?.ledger
+  if (mail && st.id === 'walk.' + st.c + '.2' && mail.feats.includes('delivered.' + st.c)) {
+    const channel = st.channels.findIndex((q) => q.k === 'fact' && q.id === 'delivered')
+    if (channel >= 0) L.v[channel] = L.u[channel] = 1
+    if (st.c === 0 && !S.R.af?.ab?.sin?.road?.spine) {
+      const drain = st.switches.find((q) => q.look === 'bell')
+      if (drain) L.v[drain.ch] = L.u[drain.ch] = 1
+    }
+  }
   const on = pieceOf(P.sup)
   const was = on >= 0 ? poseAt(st, L, on) : null
   const olds = st.pieces.map((p, i) => (p.move ? poseAt(st, L, i) : null))
@@ -244,6 +254,15 @@ export function stageTick(S: S, list: Contact[], st: Stage, L: Live, by = baseOf
   if (!R.over) harms(S, list, st, L, by)
 }
 
+/** Whether the courier swims. In water a press of jump is a stroke and nothing else. */
+export function swims(S: S, st: Stage, L: Live): boolean {
+  const own = pullOf(st)
+  const y = own * (S.P.y - baseOf(st))
+  return st.fields.some((f) => {
+    if (f.k !== 'water' || S.P.x < f.box.x0 || S.P.x > f.box.x1 || !all(L, f.when)) return false
+    return y - HY < own * levelOf(L, f, own) - 1.5 && y + HY > (own > 0 ? f.box.y0 : -f.box.y1)
+  })
+}
 function fields(S: S, st: Stage, L: Live, by: number) {
   const { P } = S
   const own = pullOf(st)
@@ -276,7 +295,7 @@ function fields(S: S, st: Stage, L: Live, by: number) {
         // Under water every press of jump is a stroke, and rest carries upward.
         const y = own * S.fr.y
         P.vy += own * (clamp(y / 127, -1, 1) * 5 + (y < -57 ? 0 : 2.4) - P.vy * own) * 0.06
-        if (S.fr.pressed & BIT.jump) P.vy = 8.5 * own
+        if (S.fr.pressed & BIT.jump) P.vy = (S.G.af?.ab?.atlas?.ledger?.feats.includes('cloister.2') ? 13 : 8.5) * own
         P.jb = 0
       } else if (P.vy * own < 0) {
         P.vy *= 0.86
@@ -285,6 +304,8 @@ function fields(S: S, st: Stage, L: Live, by: number) {
       P.vx *= 0.985
     }
   }
+  const b = S.G.af?.ab?.atlas?.ledger
+  if (st.id.startsWith('cloister.') && b?.feats.includes('cloister.5') && S.fr.y > 60 && S.fr.held & BIT.parry) g = -1
   if (P.g !== g) {
     P.g = g
     P.sup = null
@@ -318,7 +339,7 @@ function switches(S: S, st: Stage, L: Live, by: number) {
     st.switches.forEach((q, i) => {
       const at = switchAt(st, L, i, by)
       const d = Math.hypot(P.x - at.x, P.y - at.y)
-      if (d < near && all(L, q.when)) {
+      if (q.look !== 'crack' && d < near && all(L, q.when)) {
         near = d
         best = i
       }
@@ -365,7 +386,8 @@ function collect(S: S, st: Stage, L: Live, by: number) {
   st.loot.forEach((q, i) => {
     if (L.got.includes(i) || !all(L, q.when)) return
     const at = placeOf(st, L, q)
-    if (Math.hypot(P.x - at.x, P.y - by - at.y) > Math.max(1, S.st.pickup)) return
+    const reach = q.k === 'shard' ? S.st.pickup : Math.min(4, S.st.pickup)
+    if (Math.hypot(P.x - at.x, P.y - by - at.y) > Math.max(1, reach)) return
     if (q.k === 'sack') {
       if (L.carry >= 3) return
       L.carry += q.n
@@ -378,11 +400,30 @@ function collect(S: S, st: Stage, L: Live, by: number) {
 /** Creatures come once the courier has reached their part of the stage. */
 function guests(S: S, st: Stage, L: Live, by: number) {
   st.foes.forEach((q, i) => {
-    if (L.came & (1 << i) || !all(L, q.when)) return
+    if (!all(L, q.when)) return
+    if (q.kind === 'sentinel' && q.opens === undefined && S.G.af?.ab?.atlas?.ledger?.worn.includes('lace')) return
+    if (q.opens !== undefined) {
+      if (
+        (L.done && !st.loot.some((l) => l.k === 'crest')) ||
+        L.v[q.opens] ||
+        S.R.foes.some((f) => f.tag === 'road' && f.seq === i)
+      )
+        return
+    } else if (L.came & (1 << i) || (L.done && S.C.feel?.impact && !st.loot.some((l) => l.k === 'crest'))) return
     const p = poseAt(st, L, q.on)
     if (Math.abs(S.P.y - by - p.y) > 11 || Math.abs(S.P.x - p.x - q.x) > 19) return
     L.came |= 1 << i
     const f = spawnFoe(S, { kind: q.kind, tag: 'road', seq: i, ord: S.R.ord, x: p.x + q.x, sy: by + p.y, summon: true })
+    const guest = returned(st.id, i)
+    const warden = guest === undefined ? undefined : wardens[guest]
+    if (warden && S.R.af?.ab?.sin?.road?.bounty !== undefined)
+      tell(S, 'sin:' + warden[0] + ' · ' + (st.kind === 'vault' ? 'Warden of the vault' : 'Warden of the cloister'))
+    if (st.id.startsWith('verse.') && i === 0) f.hp = f.max = 365 + st.c * 42
+    if (st.id === 'redpost') f.hp = f.max = 445
+    if (st.id.startsWith('cloister.')) f.hp = f.max = 320 + st.c * 40
+    if (st.kind === 'vault') f.hp = f.max = 270 + st.c * 25 - (f.kind === 'ub103' ? 82 : 0) + (f.max > 1000 ? 75 : 0)
+    // Keep the unique summon id but pay ordinary spoils. Training and giant encounters stay separate.
+    if (S.C.feel?.impact && !S.R.af?.ab?.sin?.titan && st.kind !== 'trial' && st.kind !== 'school') f.summon = false
     f.x0 = Math.max(-st.half, p.x - p.w / 2)
     f.x1 = Math.min(st.half, p.x + p.w / 2)
   })
@@ -394,6 +435,23 @@ function harms(S: S, list: Contact[], st: Stage, L: Live, by: number) {
     if (harmState(L, h) !== 2) continue
     const area = harmBox(st, L, h, by)
     if (Math.abs((area.y0 + area.y1) / 2 - P.y) > 40) continue
+    // Only a launched enemy counts. An unattended trap cannot farm the room.
+    if (S.C.feel?.impact)
+      for (const f of [...S.R.foes]) {
+        if (
+          f.tag === 'road' &&
+          f.mode === 'stagger' &&
+          f.lofted &&
+          f.ord === S.R.ord &&
+          hitBall(area, f.x, f.y, 0.72)
+        ) {
+          f.lofted = false
+          f.vx = 0
+          f.vy = 0
+          hitFoe(S, f, Math.ceil(f.max * 0.48), { soul: 0, reso: false })
+          emit(S, 'shatter', 'collision', f.x, f.y)
+        }
+      }
     const touch = hitBox(body(P), area)
     if (touch && h.back) L.back = true
     threaten(S, list, (b) => hitBox(b, area), {
@@ -445,6 +503,17 @@ export function solid(S: S, st: Stage, L: Live, by = baseOf(st)) {
       if (b.y1 <= y0 + 1e-6 || b.y0 >= y1 - 1e-6) continue
       const part = halves(L, w.x0, w.x1).find(([x0, x1]) => b.x1 > x0 + 1e-6 && b.x0 < x1 - 1e-6)
       if (!part) continue
+      const feats = S.G.af?.ab?.atlas?.ledger?.feats
+      if (
+        w.look === 'screen' &&
+        P.dash?.dir &&
+        (feats?.includes('cloister.1') || feats?.includes('cloister.6') || S.G.af?.ab?.atlas?.ledger?.hero === 'ember')
+      ) {
+        P.x = P.dash.dir > 0 ? w.x1 + HX + 0.02 : w.x0 - HX - 0.02
+        if (feats?.includes('cloister.6')) R.soul = Math.min(100, R.soul + 4)
+        emit(S, 'move', 'airTurn')
+        continue
+      }
       const q = { x0: part[0], x1: part[1] }
       const top = P.py - HY >= y1 - 0.02
       const low = P.py + HY <= y0 + 0.02

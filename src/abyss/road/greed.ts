@@ -194,7 +194,8 @@ const add = (p: Plan) => void greed.push(p.s)
   p.loot('shard', 1, 34, 1)
   p.win([[seal, 0.99]])
   p.way(...k.map((i) => `p${i}`), `p${end}`, `s0`)
-  pilgrim(p, 3, 0, 9)
+  // Stand clear of the chute that opens when the winch is raised.
+  pilgrim(p, 3, 5, 9)
   add(p)
 }
 {

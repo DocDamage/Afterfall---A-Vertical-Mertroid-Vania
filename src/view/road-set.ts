@@ -1,5 +1,6 @@
 import type { Block, Piece, Stage } from '../abyss/road/types.ts'
 import { cell, chain, CIRCLES, ledge, part, PARTS, prop, ruin, TINT, WORKS, type PartName } from './road-works.ts'
+import { wings } from '../abyss/road/wings.ts'
 import { heartsOf } from './road-lair.ts'
 import type { View } from './scene.ts'
 
@@ -12,6 +13,9 @@ interface Room { back: Thing[]; stand: Thing[]; hang: Thing[]; rays: { x: number
 
 /** Scene in the distance of every stretch, chosen for what happens there. */
 export const VISTA: Record<string, readonly [string, number]> = {
+  'limbo.transept': ['chapels', 0], 'limbo.gallery': ['vision3', 0], 'lust.gallery': ['vision2', 1],
+  'gluttony.gallery': ['vision0', 2], 'greed.gallery': ['vision3', 3], 'wrath.gallery': ['vision3', 4],
+  'heresy.gallery': ['vision0', 5], 'violence.gallery': ['vision3', 6], 'fraud.gallery': ['vision4', 7], 'treachery.gallery': ['vision3', 8],
   'limbo.bell': ['epics', 0], 'limbo.procession': ['vision1', 0], 'limbo.nave': ['chapels', 0], 'limbo.belfry': ['vision0', 0], 'limbo.falling': ['vision2', 0],
   'lust.sails': ['vision5', 1], 'lust.ballroom': ['vision1', 1], 'lust.hands': ['vision4', 1], 'lust.breath': ['epics', 1], 'lust.palm': ['vision3', 1],
   'gluttony.drain': ['chapels', 2], 'gluttony.throat': ['epics', 2], 'gluttony.teeth': ['vision2', 2], 'gluttony.rafts': ['vision1', 2], 'gluttony.gut': ['vision4', 2],
@@ -21,7 +25,10 @@ export const VISTA: Record<string, readonly [string, number]> = {
   'violence.anchors': ['vision4', 6], 'violence.tide': ['vision2', 6], 'violence.waves': ['vision0', 6], 'violence.snare': ['epics', 6], 'violence.wound': ['vision1', 6],
   'fraud.string': ['vision2', 7], 'fraud.mirror': ['chapels', 7], 'fraud.puppets': ['vision1', 7], 'fraud.shortcut': ['vision4', 7], 'fraud.puppeteer': ['vision5', 7],
   'treachery.freeze': ['vision1', 8], 'treachery.lake': ['epics', 8], 'treachery.footprint': ['vision4', 8], 'treachery.crevasse': ['vision0', 8], 'treachery.hammers': ['vision2', 8],
+  'school.yard': ['vision5', 0], 'school.loft': ['vision0', 1], 'school.hall': ['vision5', 4], 'school.armoury': ['vision5', 3], 'school.works': ['vision5', 2],
+  'school.shafts': ['vision3', 8], 'school.reading': ['vision1', 5], 'school.gallery': ['vision3', 7], 'school.tower': ['vision5', 6],
 } // prettier-ignore
+for (const [i, s] of wings.entries()) VISTA[s.id] = ['vision' + (i % 6), s.c]
 /** Scenes of the lairs. One for each giant of a circle. */
 export const DEN = [
   ['vision3', 'vision4', 'vision5'], ['vision0', 'vision2', 'chapels'], ['vision0', 'vision3', 'vision5'], ['vision3', 'vision5', 'epics'], ['vision3', 'vision2', 'vision5'],
@@ -190,11 +197,11 @@ export function roomOf(st: Stage, c: number): Room {
     }
   }
   // Columns far behind, and shafts of light between them.
-  const span = 13
+  const span = 18
   for (let y = 4; y < st.top; y += span)
-    for (let x = -st.half + 9; x < st.half - 4; x += 19) {
+    for (let x = -st.half + 9; x < st.half - 4; x += 24) {
       const dx = (next() - 0.5) * 9
-      room.back.push({ k: 'column', x: x + dx, y: y + next() * 4, h: 12 + next() * 5, key: next() < 0.62 ? 'arch' : 'landmark', i: 0, flip: next() < 0.5, seed: Math.floor(next() * 1000) }) // prettier-ignore
+      room.back.push({ k: 'column', x: x + dx, y: y + next() * 4, h: 18 + next() * 7, key: next() < 0.62 ? 'arch' : 'landmark', i: 0, flip: next() < 0.5, seed: Math.floor(next() * 1000) }) // prettier-ignore
       if (next() < 0.75) room.rays.push({ x: x + dx + 5, y: y + 12, h: 15 + next() * 6, w: 4 + next() * 4 })
     }
   return room
@@ -210,12 +217,26 @@ export function dressRoom(v: View, st: Stage, c: number, by: number, t: number, 
   const quiet = v.o.contrast ? 0.45 : 1
   const lean = v.o.calm ? 0 : v.o.parallax / 100
   const draw = (y: number, fn: () => void) => (g < 0 ? v.b.upended(y, fn) : fn())
+  if (only !== 'front' && st.half >= 38 && c < 9) {
+    // A receding line of monumental figures gives each district a landmark.
+    for (const x of [-st.half * 0.72, 0, st.half * 0.72]) {
+      const px = x + (v.x - x) * 0.43 * lean
+      if (Math.abs(px - v.x) > v.vw * 0.5 + 18) continue
+      const h = x === 0 ? 24 : 17
+      cell(v, 'idols', c, px, by + h * 0.44 + (v.y - by - h * 0.44) * lean * 0.26, (h * 512) / 341, h, {
+        gray: 0.58,
+        tint: 0x9fabc6,
+        a: 0.26 * quiet,
+        flipX: x < 0,
+      })
+    }
+  }
   for (const q of only === 'front' ? [] : room.back) {
     const y = by + q.y
     if (!v.onView(y + q.h / 2, q.h / 2 + 3)) continue
     if (q.k === 'column') {
       // It stands further away and moves less than the shelves.
-      const x = q.x + (v.x - q.x) * 0.22 * lean
+      const x = q.x + (v.x - q.x) * 0.32 * lean
       const h = y + (v.y - y - q.h / 2) * 0.16 * lean
       // In a bright room of its own the haze is bright as well.
       const o = st.by === undefined ? { tint: 0x4a5676, a: 0.94 * quiet } : { tint: 0xa9b0c4, a: 0.46 * quiet }
@@ -234,7 +255,7 @@ export function dressRoom(v: View, st: Stage, c: number, by: number, t: number, 
   for (const q of room.stand) {
     const y = by + q.y
     if (!v.onView(y, q.h + 1)) continue
-    const o = { tint: 0xa9afc0, a: 0.96 * quiet, flipX: q.flip }
+    const o = { tint: 0x8a96b2, gray: 0.45, a: 0.55 * quiet, flipX: q.flip }
     draw(y, () => {
       v.kit('glow', q.x, y + 0.2, q.h * 1.5, 1, { tint: 0x05060f, a: 0.6 })
       if (q.k === 'prop') part(v, `local${c}` as PartName, q.x, y + q.h / 2 - 0.12, q.h, q.h, o)
@@ -304,7 +325,7 @@ export function overlook(v: View, t: number, gone: number) {
   const calm = v.o.calm
   const sway = calm ? 0 : Math.sin(t * 0.5) * 0.4
   const a = 0.3 + 0.62 * near
-  const [x, foot, h] = [5.4 + (v.x - 5.4) * 0.1 * (v.o.parallax / 100), 6, 25]
+  const [x, foot, h] = [5.4 + (v.x - 5.4) * 0.1 * (calm ? 0 : v.o.parallax / 100), 6, 25]
   v.kit('glow', x, foot + h * 0.62, 20, 20, { tint: 0xffe3b0, a: 0.26 * a, add: 1 })
   ruin(v, 'limbo', 'landmark', x, foot, h, { tint: 0x8ea6bd, a })
   // Its bell rings now and then. One hears it first and sees it later.
@@ -322,22 +343,32 @@ export function overlook(v: View, t: number, gone: number) {
   const look = { tint: 0x8d8aa8, a: 0.95 }
   if (gone < 0) {
     v.rig('courier', { clip: 'idle', t: t * 120 }, px, py + 0.66, -1, 1, look, 0.8)
-    scarf(v, px + 0.05, py + 1.2, t, 0, calm)
+    const neck = v.scarf({ clip: 'idle', t: t * 120 }, px, py + 0.66, -1, 1, 0.8)
+    if (neck) scarf(v, ...neck, t, 0, calm)
   } else if (gone < 2.6) {
     const fx = px - gone * 2.2
     const fy = py + 0.66 + 5 * gone - 7.5 * gone * gone
     const b = Math.min(1, (2.6 - gone) * 1.4)
     v.rig('courier', { clip: 'fall', t: 0 }, fx, fy, -1, 1, { ...look, a: 0.95 * b }, 0.8)
-    scarf(v, fx + 0.05, fy + 0.5, t, Math.min(1, gone), calm, b)
+    const neck = v.scarf({ clip: 'fall', t: 0 }, fx, fy, -1, 1, 0.8)
+    if (neck) scarf(v, ...neck, t, Math.min(1, gone), calm, b)
   }
 }
 function scarf(v: View, x: number, y: number, t: number, up: number, calm: boolean, a = 1) {
-  let [px, py] = [x, y]
-  for (let i = 1; i < 8; i++) {
-    const w = calm ? 0 : 0.1 * Math.sin(t * 7 - i * 0.8)
-    const [qx, qy] = [x + i * 0.17 * (1 - 0.7 * up), y - 0.03 * i + up * i * 0.2 + w]
-    v.line(px, py, qx, qy, 0.15 - i * 0.012, 0xe0414f, 0.95 * a)
-    ;[px, py] = [qx, qy]
-  }
+  // Use the loose embroidered silk below the brass peg. The top stays pinned at the neck.
+  const rot = 1.4 + up * 1.02 + (calm ? 0 : 0.09 * Math.sin(t * 7))
+  const drop = 0.68
+  v.b.quad(
+    v.assets.get('road/quiet.png'),
+    29,
+    94,
+    216,
+    583,
+    x + Math.sin(rot) * drop,
+    y - Math.cos(rot) * drop,
+    0.38,
+    drop * 2,
+    { rot, a, add: 0.12 },
+  )
 }
 export { chain }

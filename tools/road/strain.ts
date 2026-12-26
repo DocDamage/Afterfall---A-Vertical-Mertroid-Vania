@@ -8,7 +8,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { annexes } from '../../src/abyss/road/annex.ts'
 import { giants } from '../../src/abyss/road/giants.ts'
-import { baseOf } from '../../src/abyss/road/engine.ts'
 import { stageOf } from '../../src/abyss/road/road.ts'
 import { stages } from '../../src/abyss/road/stages.ts'
 import { frameFrom, idle } from '../../src/input/frame.ts'
@@ -20,6 +19,7 @@ import { Lane, launch } from '../lane.ts'
 import { weigh } from '../soak.view.ts'
 import { beside } from './hunt.ts'
 import { above, C, kept } from './pilot.ts'
+import { bookScene, leverScene, rest, talkScene } from './scenes.ts'
 
 const args = process.argv.slice(2)
 const parts = ['comfort', 'pad', 'memory'].filter((p) => !args.some((a) => ['comfort', 'pad', 'memory'].includes(a)) || args.includes(p)) // prettier-ignore
@@ -28,10 +28,6 @@ const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } })
 const l = new Lane('strain', await ctx.newPage(), ctx, url)
 l.out = 'reports/road/strain'
 mkdirSync(l.out, { recursive: true })
-const rest = (G: GameState, n = 1) => {
-  for (let i = 0; i < n; i++) step(G, idle(G.run!.tick + 1), C)
-  return G
-}
 /** A recorded way, stopped after a share of its presses. */
 function along(name: string, share: number, G: GameState): GameState {
   const items = kept(name)!
@@ -82,16 +78,11 @@ async function pad() {
       }
     throw Error(`The controller never reaches ${key}, last at ${await l.focus()}`)
   }
-  const A = 0, B = 1, X = 2, Y = 3, RB = 5, START = 9 // prettier-ignore
-  const talk = stages.find((s) => s.folk.some((f) => f.id === 'limbo.pilgrim'))!
-  const G = above(talk)
-  const f = talk.folk.find((q) => q.id === 'limbo.pilgrim')!
-  const P = G.run!.p
-  Object.assign(P, { x: f.x - 0.6, px: f.x - 0.6, y: baseOf(talk) + f.y + 1, py: baseOf(talk) + f.y + 1, vx: 0, vy: 0 })
-  await l.load(rest(G, 40))
+  const A = 0, B = 1, X = 2, RB = 5, START = 9 // prettier-ignore
+  await l.load(talkScene())
   await l.ev(`(padOn = true, dispatchEvent(Object.assign(new Event('gamepadconnected'), { gamepad: pad })))`)
   await l.page.waitForTimeout(300)
-  await push(Y)
+  await push(B)
   await l.until(`app.nav.top?.id === 'tale'`, 'the story from the controller')
   await l.shot('pad-tale')
   await focus('b')
@@ -101,13 +92,7 @@ async function pad() {
   await l.until(`!app.nav.open`, 'play after the story')
 
   // A lever answers to a blow and to the interact button.
-  const st = stageOf('limbo.bell')!
-  const H = above(st)
-  const s = st.switches[0]!
-  const Q = H.run!.p
-  const y = baseOf(st) + st.pieces.reduce((best, p) => (Math.abs(p.x - s.x) < p.w / 2 && p.y <= s.y && p.y > best ? p.y : best), 0) + 0.8 // prettier-ignore
-  Object.assign(Q, { x: s.x - 1, px: s.x - 1, y, py: y, vx: 0, vy: 0, face: 1 })
-  await l.load(rest(H, 30))
+  await l.load(leverScene())
   await l.page.waitForTimeout(200)
   await push(X)
   await l.until(`app.G.run.af.ab.sin.road.live.sw[0] > 0`, 'the lever from the controller')
@@ -116,11 +101,7 @@ async function pad() {
   l.ok(!/\{\w+\}/.test(await l.ev<string>(`document.querySelector('#hud').innerText`)), 'labels for the controller')
 
   // The book: pages with the shoulder buttons, a journey, a trial and the way out.
-  const T = above(stages[0]!)
-  T.run!.af!.ab!.sin!.road!.beaten = [0, 1, 2]
-  T.af!.ab!.atlas!.stops = [0, 1, 2]
-  enterRoom(context(C, T, idle(T.run!.tick)), 15, true)
-  await l.load(rest(T, 30))
+  await l.load(bookScene())
   await push(START)
   await l.until(`app.nav.top?.id === 'pause'`, 'the pause page from the controller')
   await focus('road')

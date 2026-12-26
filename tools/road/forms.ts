@@ -36,7 +36,14 @@ export function wayHere(G: GameState, st: Stage, k: number): string[] {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let bad = 0
   for (const f of forms) {
-    const r = prove(stageOf(f.id)!, f.way.split(' '), process.argv.includes('-v'), formed(f))
+    const r = prove(
+      stageOf(f.id)!,
+      f.way.split(' '),
+      process.argv.includes('-v'),
+      formed(f),
+      0,
+      process.argv.includes('--again'),
+    )
     if (!r.ok) bad++
     if (r.ok && process.argv.includes('--save')) keep(f.name, r.items)
     console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${f.name}  ${(r.ticks / 120).toFixed(1)} s played, ${r.lost} lost  ${r.why}`)

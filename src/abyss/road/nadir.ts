@@ -10,8 +10,8 @@ const add = (p: Plan) => void nadir.push(p.s)
 {
   const p = new Plan('nadir.camps', N, [0, 12], {
     name: 'The Ruined Camps',
-    goal: 'Find a way down through what you built',
-    tip: 'Whatever you raised in the camps changes this place. With or without it, there is a way down.',
+    goal: 'Descend through the ruins',
+    tip: 'The broken shelves lead around the wall on the left.',
   }, { next: 'nadir.crossing', mark: 'landmark' }) // prettier-ignore
   const mason = p.fact('mason')
   const bell = p.fact('bell')

@@ -37,7 +37,7 @@ export const ACTION: Record<Control, string> = {
   hook: 'Grapple', super: 'Weapon Super', interact: 'Interact', loadout: 'Inspect loadout', map: 'Tether map', pause: 'Pause',
   swap: 'Swap weapon', transform: 'Transform', ability: 'World ability', execute: 'Execute', photo: 'Photo mode', skill: 'Weapon skill',
   leisure: 'Quiet actions', heavy: 'Heavy attack', art: 'Weapon art', travel: 'Traversal technique', cycle: 'Change technique',
-  overdrive: 'Overdrive', finish: 'Form finisher', power: 'Guardian power', stride: 'Form step', parry: 'Guard and parry',
+  overdrive: 'Overdrive', finish: 'Form finisher', power: 'Guardian power', stride: 'Backstep / Form step', parry: 'Guard and parry',
   near: 'Cross to the nearer plane', far: 'Cross to the farther plane', flood: 'Turn the valve',
 } // prettier-ignore
 export const MENUS: Record<MenuAction, string> = {
@@ -54,7 +54,7 @@ const KEYS: Record<string, string> = {
   Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', CapsLock: 'Caps Lock',
 } // prettier-ignore
 const PADS: Record<string, string> = {
-  A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'LB', RB: 'RB', LT: 'LT', RT: 'RT', View: 'View', Start: 'Menu', LS: 'L3', RS: 'R3', DUp: 'D-pad ↑',
+  A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'LB', RB: 'RB', LT: 'LT', RT: 'RT', View: 'View', RDown: 'R stick ↓', RSide: 'R stick ↔', Start: 'Menu', LS: 'L3', RS: 'R3', DUp: 'D-pad ↑',
   DDown: 'D-pad ↓', DLeft: 'D-pad ←', DRight: 'D-pad →',
 } // prettier-ignore
 /** Readable name of a physical control. */

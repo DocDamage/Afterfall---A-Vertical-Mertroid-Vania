@@ -1,3 +1,4 @@
+import { tough } from '../content/feel.ts'
 import { hiddenId } from '../afterfall/bosses.ts'
 import { spawnFoe } from '../sim/foes.ts'
 import { addSoul, clamp, sign, type S } from '../sim/kit.ts'
@@ -82,7 +83,7 @@ function extra(S: S, a: Post, b: Boss, i: number, last: boolean) {
   const call = (id: number) => {
     if (R.foes.filter((q) => q.summon).length >= 2) return
     const q = spawnFoe(S, { kind: kindOf(id), x: clamp(b.x - f * 3, -b.half + 1, b.half - 1), sy: b.by, ord: b.ord, tag: 'half', seq: 95, summon: true })
-    q.max = q.hp = 18
+    q.max = q.hp = tough(S.C, 18)
     q.x0 = -b.half
     q.x1 = b.half
   }

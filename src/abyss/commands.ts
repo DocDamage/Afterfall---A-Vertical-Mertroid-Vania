@@ -9,7 +9,12 @@ import { startCourse } from './course.ts'
 import { idle } from '../input/frame.ts'
 import { context, geoFor } from '../sim/kit.ts'
 import { deed, DEEDS, type Deed } from './road/ways.ts'
-export type Plunge = 'on' | 'seen' | 'vow' | 'pact' | 'camp' | 'project' | 'retry' | 'train' | Deed
+import { halls } from './road/passages.ts'
+import { resultOf, receiver, dispatches } from './road/mail.ts'
+import { equipment, ledger } from './road/ledger.ts'
+import { derive } from '../sim/stats.ts'
+export type Plunge =
+  'mail' | 'adorn' | 'pin' | 'hero' | 'on' | 'seen' | 'vow' | 'pact' | 'camp' | 'project' | 'retry' | 'train' | Deed
 type Next = (G: GameState, cmd: AfCommand, C: Content) => Result
 
 export const command =
@@ -37,6 +42,11 @@ export function apply(G: GameState, cmd: Extract<AfCommand, { do: 'abyss' }>, C:
       m = k.memory
     const no = { ok: false as const, why: 'This choice is unavailable here.' }
     if (!r || !g || !m || r.over || (g.course && cmd.act !== 'retry')) return no
+    if (
+      g.road?.spine &&
+      !['mail', 'pin', 'hero', 'adorn', 'travel', 'tale', 'leave', 'watch', 'learn', 'skip'].includes(cmd.act)
+    )
+      return no
     if ((DEEDS as readonly string[]).includes(cmd.act)) {
       const out = deed(C, G, cmd.act as Deed, String(cmd.id ?? ''), cmd.n ?? 0)
       if ('why' in out) return { ok: false, why: out.why }
@@ -46,6 +56,68 @@ export function apply(G: GameState, cmd: Extract<AfCommand, { do: 'abyss' }>, C:
     const c = g.met,
       n = cmd.n ?? -1
     switch (cmd.act) {
+      case 'mail': {
+        if (!k.atlas || !g.road?.live || !Number.isInteger(n) || !dispatches[n]) return no
+        const b = ledger(k.atlas),
+          choice = cmd.id
+        if (!b.feats.includes('mail.' + n) || resultOf(b, n)) return no
+        if (choice === 'open') {
+          if (!put(b.feats, 'open.' + n, 120)) return no
+        } else {
+          if (choice !== 'delivered' && choice !== 'diverted' && choice !== 'burned') return no
+          if (
+            choice === 'delivered' &&
+            (g.road.live.id !== receiver(n) || Math.hypot(r.p.x - 12, r.p.y - halls[n * 6 + 2]!.by! - 10.9) > 4)
+          )
+            return no
+          if (choice === 'diverted' && g.road.live.id !== 'walk.' + n + '.5') return no
+          if (!put(b.feats, choice + '.' + n, 120)) return no
+          b.xp += b.feats.includes('open.' + n) ? 65 : 120
+          if (choice === 'burned') {
+            r.hp = derive(C, G).maxHp
+            r.soul = 100
+          }
+          if (choice === 'delivered') put(b.feats, 'portal.' + n, 120)
+        }
+        r.check = 'due'
+        break
+      }
+      case 'adorn':
+      case 'pin':
+      case 'hero': {
+        if (!k.atlas || g.road?.bounty === undefined) return no
+        const b = ledger(k.atlas),
+          id = String(cmd.id ?? '')
+        if (cmd.act === 'adorn') {
+          if (
+            !Number.isInteger(n) ||
+            n < 0 ||
+            n > 5 ||
+            (id && (!b.bag.includes(id) || equipment[id]?.[0] !== Math.min(4, n)))
+          )
+            return no
+          if (id && n >= 4 && b.worn[9 - n] === id) b.worn[9 - n] = ''
+          b.worn[n] = id
+          r.hp = Math.min(r.hp, derive(C, G).maxHp)
+        } else if (cmd.act === 'pin') {
+          if (id.length > 40 || !/^[-.a-z0-9_]+$/i.test(id)) return no
+          if (b.pins.includes(id)) {
+            b.pins.splice(b.pins.indexOf(id), 1)
+            delete b.signs?.[id]
+          } else {
+            if (b.pins.length >= 40) {
+              const old = b.pins.shift()!
+              delete b.signs?.[old]
+            }
+            b.pins.push(id)
+            if (Number.isInteger(n) && n > 0 && n < 4) (b.signs ??= {})[id] = n
+          }
+        } else {
+          if (id !== 'ember' && id !== 'courier') return no
+          b.hero = id
+        }
+        break
+      }
       case 'vow':
         if (
           !(rest || r.ord === 0 || (isShaft(r.ord) && !g.combat && r.p.sup && !r.boss)) ||

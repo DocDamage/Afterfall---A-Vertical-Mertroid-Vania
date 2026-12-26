@@ -45,6 +45,7 @@ export class Hud {
     deep: h('div', { class: 'deep num' }),
     pouch: h('span', { class: 'num' }),
     bank: h('span', { class: 'num' }),
+    bounty: h('div', { class: 'num brass', hidden: true }),
     reso: h('span', { class: 'num brass' }),
     sweep: h('span', { class: 'sweep' }),
     boss: h('div', { class: 'bossbar', hidden: true }),
@@ -91,7 +92,7 @@ export class Hud {
       h('div', { class: 'where' }, e.place, e.deep,
         h('div', { class: 'purse' }, h('i', { class: 'sig shard' }), name('Carried'), e.pouch),
         h('div', { class: 'purse bank' }, h('i', { class: 'sig bell' }), name('Secured'), e.bank),
-        h('div', { class: 'reso' }, e.sweep, name('Resonance'), e.reso)),
+        h('div', { class: 'reso' }, e.sweep, name('Resonance'), e.reso), e.bounty),
       e.boss, e.arrive, e.line, e.caption, e.diag,
     ) // prettier-ignore
     this.more = new Extra(
@@ -304,6 +305,10 @@ export class Hud {
         ...(extra ? [h('br'), h('span', { class: 'region' }, extra)] : []),
       )
     })
+    const campaign = !!R.af?.ab?.sin?.road?.spine
+    this.set('campaign', String(campaign), () => {
+      for (const item of [e.pouch, e.bank, e.reso]) item.parentElement!.style.display = campaign ? 'none' : ''
+    })
     this.set('pouch', R.pouch, () => {
       e.pouch.textContent = NUM(R.pouch)
       if (this.last.run === R.id && R.pouch >= this.last.pouch + 5) this.spark('purse', e.pouch, 2)
@@ -311,12 +316,21 @@ export class Hud {
     this.last = { run: R.id, hp: R.hp, soul, pouch: R.pouch }
     this.set('bank', G.profile.secured, () => (e.bank.textContent = NUM(G.profile.secured)))
     this.set('reso', R.reso.toFixed(2), () => (e.reso.textContent = `×${R.reso.toFixed(2)}`))
+    const n = R.af?.ab?.sin?.road?.bounty
+    this.set('bounty', String(n), () => {
+      e.bounty.hidden = !n
+      if (n) {
+        const bonus = 4 * Math.min(6, Math.floor(n / 5))
+        e.bounty.textContent = (bonus ? 'ATK +' + bonus + '%  ·  ' : '') + (n % 5) + '/5 kills'
+      }
+    })
     const sweep = R.reso > st.resoMin + 0.001 ? Math.round((100 * R.grace) / 540) : 0
     this.set('sweep', sweep, () => e.sweep.style.setProperty('--p', String(sweep)))
     this.boss(G, C, S)
     if (this.arriveLeft > 0) {
       this.arriveLeft -= dt
       if (
+        R.p.atk ||
         (R.boss && R.boss.mode !== 'intro') ||
         R.foes.some((f) => f.ord === R.ord && (f.mode === 'tell' || f.mode === 'act'))
       )
@@ -350,7 +364,9 @@ export class Hud {
       : q.kind.startsWith('ub.')
         ? this.placeText(S, q.kind, String(q.p ?? ''))
         : q.kind.startsWith('ab.')
-          ? (ASKS[q.kind] ?? '')
+          ? q.kind === 'ab.road.cross' || q.kind === 'ab.road.duel'
+            ? String(q.p)
+            : (ASKS[q.kind] ?? '')
           : q.kind.startsWith('living.')
             ? this.quietText(q.kind, String(q.p ?? ''), S.geo.room.id)
             : this.promptText(G, C, q.kind, q.i)

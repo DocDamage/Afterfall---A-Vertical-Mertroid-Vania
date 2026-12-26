@@ -4,6 +4,8 @@ import type { Room } from '../../content/load.ts'
 import { CIRCLES } from '../../meta/profile.ts'
 import { hidden } from './hidden.ts'
 import { nadir } from './nadir.ts'
+import { school } from './school.ts'
+import { rooms as passages, refuges } from './passages.ts'
 import { stages } from './stages.ts'
 import type { Stage } from './types.ts'
 
@@ -30,6 +32,8 @@ export const annexes: Stage[] = [
   ...nadir,
   ...hidden,
   ...TRIALS.map((id) => trial(stages.find((s) => s.id === id)!)),
+  // Their places in this list are written into saves, so new rooms always come last.
+  ...school,
 ].map((s) => ({ ...s, by: SIDE_TOP - PAD - s.top }))
 
 const shell = (id: string, world: string, top: number): Room =>
@@ -46,8 +50,10 @@ const lair = {
 } as unknown as Room // prettier-ignore
 /** Their shells. They stay out of the digest of the older layout, so earlier saves and recordings keep their revision. */
 export const shells: Room[] = [
-  ...annexes.map((s) => shell(ROOM + s.id, s.c > 8 ? 'nadir' : CIRCLES[s.c]!, s.top)),
+  ...[...annexes, ...passages, ...refuges].map((s) => shell(ROOM + s.id, s.c > 8 ? 'nadir' : CIRCLES[s.c]!, s.top)),
   lair,
 ]
 annexes.forEach((s, i) => register(ROOM + s.id, SIDE + 8200 + i))
 register(LAIR, SIDE + 8400)
+refuges.forEach((s, i) => register(ROOM + s.id, SIDE + 8800 + i))
+passages.forEach((s, i) => register(ROOM + s.id, SIDE + 8500 + i))

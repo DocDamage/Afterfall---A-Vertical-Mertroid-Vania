@@ -1,3 +1,4 @@
+import type { Card } from '../abyss/road/pupil.ts'
 import { D, grade, techniques } from '../afterfall/kit/rules.ts'
 import { placeOf } from '../afterfall/looks.ts'
 import { ARENA_TICKS, STYLE_GOAL } from '../afterfall/modes.ts'
@@ -13,7 +14,7 @@ import { h } from './dom.ts'
 import { tr } from './locale.ts'
 
 export interface Show { timer: boolean; ghost: boolean } // prettier-ignore
-export interface Beside { wall: { ms: number; marks: number } | null; forecast: { name: string; warning: string } | null; ghost: GameState | null; guide?: { name: string; steps: readonly string[]; at: number; done: number } | null } // prettier-ignore
+export interface Beside { wall: { ms: number; marks: number } | null; forecast: { name: string; warning: string } | null; ghost: GameState | null; card?: Card | null; guide?: { name: string; steps: readonly string[]; at: number; done: number } | null } // prettier-ignore
 const NAMES: Record<string, string> = Object.fromEntries(techniques.map((t) => [t.key, t.name]))
 /** Actions that count for Style without being an attack of their own. */
 const MOVES: Record<string, string> = { counter: 'Counter', pogo: 'Plunge', skill: 'Skill', super: 'Super', parry: 'Parry', bounce: 'Bounce', kill: 'Finish' } // prettier-ignore
@@ -56,6 +57,7 @@ export class Extra {
     style: h('div', { class: 'style' }, h('b'), h('span', { class: 'meter' }, h('i')), h('small')),
     clock: h('div', { class: 'timer num' }),
     trick: h('div', { class: 'trick' }),
+    lesson: h('div', { class: 'lesson', hidden: true }),
   } // prettier-ignore
   relabel() {
     this.was = {}
@@ -64,14 +66,14 @@ export class Extra {
     this.glyph = glyph
     this.say = say
     const e = this.e
-    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.free, e.form, e.law, e.task), e.style, e.trick, e.clock) // prettier-ignore
+    this.el = h('div', { class: 'extra', hidden: true }, h('div', { class: 'left' }, e.arms, e.free, e.form, e.law, e.task), e.style, e.trick, e.clock, e.lesson) // prettier-ignore
   }
   /** The practice route that is being learned: its steps, the next one, and how to ask for it. */
   private route(C: Content, g: NonNullable<Beside['guide']>): Node[] {
     const next = g.steps[g.at]
     const from = g.steps[g.at - 1]?.split('.')[0]
     const [w, id = ''] = next?.split('.') ?? []
-    const how = `${from && w !== from ? '{swap}, then ' : ''}${HOW[id] ?? ''}`
+    const how = `${from && w !== from ? '{swap}, then ' : ''}${w === 'whip' && C.feel?.impact && id === 'charge' ? 'Hold {heavy}, then let go' : HOW[id] ?? ''}`
     return [
       h('b', { class: 'brass' }, g.name),
       h('span', null, ...g.steps.flatMap((k, i) => [i ? ' → ' : '', h('span', { class: i < g.at ? 'soul' : i === g.at ? '' : 'dim' }, moveName(C, k))])),
@@ -224,6 +226,19 @@ export class Extra {
       } else if (soon) e.task.replaceChildren(h('b', { class: 'brass' }, `Ahead: ${soon.name}`), h('span', null, soon.warning)) // prettier-ignore
       },
     )
+
+    // The school says what to try, with the controls that are in the hands of the player.
+    const c = by.card
+    this.set('lesson', c ? `${c.hall}${c.title}${c.text}${c.n}${c.done}${device}` : '', () => {
+      e.lesson.hidden = !c
+      if (!c) return
+      e.lesson.replaceChildren(
+        h('div', { class: 'top' }, h('b', { class: 'brass' }, tr(c.title)), h('small', { class: 'num' }, `${tr(c.name)} · ${c.done} of ${c.all}`)),
+        h('p', null, ...c.text.split(/(\{\w+\})/).map((p) => (p.startsWith('{') ? this.glyph(p.slice(1, -1) as Action) : tr(p))), c.of ? h('span', { class: 'num soul' }, `  ${c.n} of ${c.of}`) : null),
+        h('span', { class: 'bar' }, h('i', { style: { width: `${(100 * c.done) / Math.max(1, c.all)}%` } })),
+      )
+      this.say(`${c.title}. ${c.text.replace(/[{}]/g, '')}`)
+    }) // prettier-ignore
 
     // Style
     const live = R.act - q.last < 360 && q.style > 0

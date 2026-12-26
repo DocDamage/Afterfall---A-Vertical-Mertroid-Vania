@@ -9,7 +9,7 @@ export const WEAPON: Record<string, string> = {
   scythe: 'The harvest gives back a little health and cuts again where the enemy stood.',
   fangs: 'Four quick cuts land around the enemy after the blow.',
   cleaver: 'The floor breaks open ahead, step by step.',
-  whip: 'Chains drag everything light into reach and hold it.',
+  whip: 'Aim in eight directions. Hold the strike to swing the chain or catch an overhead ring.',
   greatsword: 'The weight runs on through the floor.',
   spear: 'Pins one enemy and sends a lance after it.',
   bells: 'Three rings of sound, each a little later.',

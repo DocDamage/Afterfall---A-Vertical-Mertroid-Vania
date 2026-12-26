@@ -4,7 +4,7 @@ import { D, techniques, weapons } from './kit/rules.ts'
 import type { Keep } from './types.ts'
 import { checkLive, lifeSchema, mergeLife } from '../living/save.ts'
 import { checkPost, mergeVault, vaultSchema } from '../unbound/save.ts'
-import { isRelic } from '../unbound/state.ts'
+import { formReady, isRelic } from '../unbound/state.ts'
 import { chartSchema, checkDive, mergeChart } from '../abyss/save.ts'
 
 const count = z.number().int().min(0).max(1e12)
@@ -58,7 +58,7 @@ const slot = z.union([z.literal(''), weapon])
 export const keepSchema = z.strictObject({
   v: z.literal(1), p: progress, letter: z.union([z.literal(0), z.literal(1)]), open: list(branch, 9),
   found: list(known('circle', D.branches.map((b) => b.from)), 9), hidden: list(boss, 8), tech: z.union([z.literal(''), boss]),
-  form: z.union([z.literal(''), form]), primary: slot, reserve: slot, garden: list(branch, 9), pend: list(branch, 9),
+  form: z.union([z.literal(''), z.literal('unbound'), form]), primary: slot, reserve: slot, garden: list(branch, 9), pend: list(branch, 9),
   shown: list(name, 16), loadouts: z.array(z.strictObject({ name: z.string().max(24), equip: z.array(relic).max(12) }).nullable()).length(3),
   lever: z.boolean(), leg: z.number().int().min(-1).max(1e6), legs: list(name, 9), cycle: count, skip: z.number().int().min(-1).max(1e6),
   stamps: z.record(name, count), notes: list(name, 400), sight: list(name, 64),
@@ -86,11 +86,13 @@ export function readKeep(raw: unknown): { keep?: Keep; why: string } {
   }) // prettier-ignore
   if (!r.success) return { why: `Afterfall progress is damaged at ${r.error.issues[0]?.path.join('.') || 'its start'}` }
   const k = r.data as unknown as Keep
+  // Recover older saves whose relic primary hid a duplicate base weapon.
+  if (k.ub?.first && k.reserve && k.primary === k.reserve) k.primary = ''
   const bad =
     k.p.letters.some((id) => !(id in k.p.choices) || !k.p.doors.includes(id)) ||
     (k.p.seals.includes('god') && k.p.seals.length < 8) ||
     (!!k.reserve && k.reserve === k.primary) ||
-    (!!k.form && !k.p.forms.includes(k.form)) ||
+    (k.form === 'unbound' ? !k.ub || !formReady(k.ub) : !!k.form && !k.p.forms.includes(k.form)) ||
     (!!k.tech && !k.p.seals.includes(k.tech))
   return bad ? { why: 'Afterfall progress contradicts itself' } : { keep: k, why: '' }
 }

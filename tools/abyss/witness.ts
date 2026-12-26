@@ -261,7 +261,10 @@ function check(k: number): string {
   const t = load(k)
   if (!t) return 'is missing'
   if (t.rev !== C.revision) return 'belongs to other rules'
-  const own = k ? load(k - 1)?.digest : stateDigest(first())
+  const start = first()
+  // The recorded descent began before the first four weapons had their extra strokes, and goes on without them.
+  if (!t.state!.run!.af!.ub!.kit) delete start.run!.af!.ub!.kit
+  const own = k ? load(k - 1)?.digest : stateDigest(start)
   if (stateDigest(t.state!) !== own) return 'does not begin where the one before it ended'
   let low = 99
   let live = 0,

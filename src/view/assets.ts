@@ -2,7 +2,7 @@
 import type { Content } from '../content/load.ts'
 import { freeTex, makeTex, type Tex } from './batch.ts'
 import { fetchTwice } from './fetch.ts'
-import { makeKit } from './kit.ts'
+
 import { BORROW } from './looks.ts'
 import { painted } from './painted.ts'
 
@@ -23,13 +23,14 @@ export interface SceneDef {
 interface Entry { tex: Tex | null; bytes: number; used: number; job: Promise<void> | null; error: string } // prettier-ignore
 
 export type Quality = 'low' | 'medium' | 'high'
-const SHARED = ['objects', 'materials', 'particles'] as const
+const SHARED = ['objects', 'materials', 'particles', 'hud'] as const
 export type SharedName = (typeof SHARED)[number]
 /**
  * Upload scale. Large cells that are always shown small are halved everywhere. Medium matches one texel to one pixel at
  * 1080p, which keeps two whole circles and their guardians inside 256 MiB.
  */
 function scaleOf(path: string, q: Quality, crisp: boolean): number {
+  if (path.startsWith('road/returns-') || path === 'road/ember.webp') return 1
   if (crisp && path.startsWith('actors/')) return 1
   // The drawn effects are small already. Soft edges let them sit in the painted world.
   if (path.startsWith('pack/')) return 1
@@ -55,9 +56,12 @@ export class Assets {
   quality: Quality
   /** Every figure keeps all of its painted pixels. */
   crisp = true
-  kit: Tex
+  get kit() {
+    return this.get('road/works.webp')
+  }
   json = new Map<string, unknown>()
   private tex = new Map<string, Entry>()
+  private dimensions = new Map<string, [number, number]>()
   missing = new Set<string>()
   /** Decoded pictures that have not reached the graphics card yet. */
   fresh: Tex[] = []
@@ -70,7 +74,6 @@ export class Assets {
   constructor(base: string, quality: Quality) {
     this.base = base
     this.quality = quality
-    this.kit = makeKit()
   }
   async data<T>(path: string): Promise<T> {
     if (!this.json.has(path)) {
@@ -142,9 +145,11 @@ export class Assets {
           full = used
           bmp = await createImageBitmap(blob, 0, 0, used[0], used[1], small(...used))
         } else {
-          bmp = await createImageBitmap(blob, opt)
-          full = [bmp.width, bmp.height]
-          if (k !== 1) {
+          const prior = this.dimensions.get(path)
+          bmp = await createImageBitmap(blob, prior ? small(...prior) : opt)
+          full = prior ?? [bmp.width, bmp.height]
+          this.dimensions.set(path, full)
+          if (!prior && k !== 1) {
             bmp.close()
             bmp = await createImageBitmap(blob, small(...full))
           }
@@ -153,7 +158,7 @@ export class Assets {
         // Figures keep smaller copies at every quality, so fine lines stay calm in motion.
         const mips =
           path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky') && !path.startsWith('pack/'))
-        me.tex = makeTex(bmp, mips, full)
+        me.tex = makeTex(bmp, mips, full, path.startsWith('road/returns-') || path === 'road/ember.webp')
         me.bytes = bmp.width * bmp.height * 4 * (mips ? 1.333 : 1)
         this.fresh.push(me.tex)
         this.missing.delete(path)
@@ -174,7 +179,7 @@ export class Assets {
     const s = path.startsWith('actors/')
       ? this.sheet(`${path.slice(0, cut)}/rig.json`)
       : path.startsWith('art/shared/')
-        ? this.sheet(path.replace(/-\d+\.webp$/, '.json'))
+        ? this.sheet(path.replace(/-\d+\.(?:webp|png)$/, '.json'))
         : undefined
     const i = s?.pages.indexOf(path.slice(cut + 1)) ?? -1
     if (!s || i < 0 || !s.frames) return null
@@ -202,6 +207,7 @@ export class Assets {
     return s.pages.filter((_, i) => id !== 'courier' || i !== 1).map((f) => `actors/${id}/${f}`)
   }
   async shared() {
+    await this.load('road/works.webp')
     await Promise.all(
       SHARED.map(async (n) => {
         const s = await this.data<Sheet>(`art/shared/${n}.json`)
@@ -246,6 +252,7 @@ export class Assets {
       return !!e && ((!!e.tex && !this.fresh.includes(e.tex)) || !!e.error)
     }
     return (
+      have('road/works.webp') &&
       worlds.every((w) => this.scene(w) && this.worldFiles(w).every(have)) &&
       actors.every((a) => this.sheet(`actors/${a}/rig.json`) && this.actorFiles(a).every(have))
     )
@@ -262,13 +269,23 @@ export class Assets {
         this.tex.delete(k)
       }
   }
+  /** Large world sheets have no consumer on the title screen. Release the native
+   * bitmaps as well as the GL objects even when the play clock has stopped. */
+  leaveWorld() {
+    for (const [path, entry] of this.tex) {
+      if (!/^(art\/(?!shared)|art\/shared\/opening-|actors\/(?!courier)|road\/(?!works))/.test(path)) continue
+      if (entry.tex) {
+        this.fresh = this.fresh.filter((t) => t !== entry.tex)
+        freeTex(entry.tex)
+      }
+      this.tex.delete(path)
+    }
+  }
   /** Forgets every upload, for a lost graphics context or a quality change. */
   reset() {
     for (const e of this.tex.values()) if (e.tex) freeTex(e.tex)
     this.tex.clear()
     this.fresh = []
-    freeTex(this.kit)
-    this.kit = makeKit()
   }
   private turn = 0
   retry() {

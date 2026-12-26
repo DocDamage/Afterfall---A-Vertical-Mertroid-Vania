@@ -39,6 +39,8 @@ export interface Hooks {
   /** Returns true when the expansion moved the courier itself. */
   control(S: S, I: Intent): boolean
   strike(S: S, I: Intent): boolean
+  /** The jump in the air. Returns true when this press has been used. */
+  leap?(S: S): boolean
   swing(S: S, a: Atk, m: Move): boolean
   /** Adjusts a strike volume in place of the base shape. */
   reach(S: S, m: Move): number

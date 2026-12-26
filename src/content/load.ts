@@ -5,6 +5,7 @@ import {
 import { digest } from './hash.ts'
 // eslint-disable-next-line no-restricted-imports -- a type only, so no rule can be called from here
 import type { Hooks } from '../sim/hooks.ts'
+import type { Feel } from './feel.ts'
 
 export type Material = 'stone' | 'gate' | 'rest' | 'iceGate' | 'crumble' | 'ice'
 export interface Platform { x: number; y: number; w: number; mat: Material } // prettier-ignore
@@ -50,6 +51,8 @@ export interface Content {
   reports: Report[]
   /** Expansion rules, present only on content that was built with one. */
   x?: Hooks
+  /** Weight, reach and strength of the present game. Older recordings are played without it. */
+  feel?: Feel
 }
 
 const supported = new Set(['bell', 'broker', 'forge', 'exit', 'memory', 'cache', 'entry', 'start', 'altar', 'shrine', 'reaperGate', 'seal', 'phase', 'crack']) // prettier-ignore

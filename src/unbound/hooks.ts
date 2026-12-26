@@ -1,3 +1,4 @@
+import { scriptedDuel } from '../sim/foes.ts'
 import { hostile } from '../afterfall/arms.ts'
 import { bits } from '../afterfall/kit/rules.ts'
 import { BIT } from '../input/frame.ts'
@@ -82,8 +83,8 @@ export const unbound: Hooks = {
           return
         }
         const all = R.foes
-        const own = all.filter((f) => isOwn(f.kind))
-        R.foes = all.filter((f) => !isOwn(f.kind))
+        const own = all.filter((f) => isOwn(f.kind) && !scriptedDuel(S, f))
+        R.foes = all.filter((f) => !own.includes(f))
         step()
         const fresh = R.foes.filter((f) => !all.includes(f))
         const live = new Set([...R.foes, ...own])
@@ -119,9 +120,20 @@ export const unbound: Hooks = {
     if (!w) return inner.control(S, I)
     const { a } = w
     const { P, R } = S
+    if (a.leapt && (P.sup !== null || P.hook || P.ledge)) delete a.leapt
     if (stepJudge(S)) return true
+    // Keep a tap made during hit stop until the first frame that can cancel into guard.
+    const hit = P.atk?.impact
+    if (I.pressed & BIT.parry && hit && P.atk!.t < hit.at + 5) P.pend |= BIT.parry
     // The guard has a button of its own. It plays the chord that older descents need.
-    if (I.pressed & BIT.parry && !R.af!.guard && R.af!.whiff <= 0 && !P.atk) {
+    if (
+      I.pressed & BIT.parry &&
+      !R.af!.guard &&
+      R.af!.whiff <= 0 &&
+      (!P.atk || (P.atk.impact && P.atk.t >= P.atk.impact.at + 5))
+    ) {
+      P.atk = null
+      a.q = null
       if (a.mt > 0) stopTravel(S)
       I.pressed |= BIT.strike | BIT.dash
     }
@@ -157,6 +169,12 @@ export const unbound: Hooks = {
     if (!q || !q.kind.startsWith('ub.')) return inner.prompt(S, base)
     return touch(S, q) ? null : q
   },
+  leap(S) {
+    const a = on(S)?.a
+    if (!a || a.leapt || a.mt > 0) return false
+    a.leapt = true
+    return true
+  },
   strike: (S, I) => (on(S) ? true : inner.strike(S, I)),
   swing(S, at, m) {
     if (on(S)) {
@@ -165,13 +183,14 @@ export const unbound: Hooks = {
     }
     return inner.swing(S, at, m)
   },
-  blocks: (S, f, m) => (on(S) ? wards(S, f, m) || !!inner.blocks?.(S, f, m) : !!inner.blocks?.(S, f, m)),
+  blocks: (S, f, m) =>
+    on(S) && !scriptedDuel(S, f) ? wards(S, f, m) || !!inner.blocks?.(S, f, m) : !!inner.blocks?.(S, f, m),
   struck(S, f, m, first) {
     inner.struck(S, f, m, first)
     if (!on(S)) return
     if (f === 'boss') {
       if (first) wearPart(S, m, unit(S) * m.damageFactor)
-    } else if (first) stung(S, f)
+    } else if (first && !scriptedDuel(S, f)) stung(S, f)
     landed(S, f, m, first)
   },
   mid(S, list) {
@@ -247,6 +266,9 @@ export const unbound: Hooks = {
   },
   late(S) {
     inner.late(S)
+    // A wall or a bounce gives the second jump back.
+    if (S.R.af?.ub?.leapt && S.ev.some((e) => e.kind === 'bounce' || (e.kind === 'jump' && e.id === 'wall')))
+      delete S.R.af.ub.leapt
     const w = on(S)
     if (!w) return
     if (w.a.at !== `${S.R.ord}`) clearRoom(S)

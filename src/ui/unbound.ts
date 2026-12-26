@@ -24,7 +24,7 @@ import {
   SIGNS,
   TEACHES,
 } from '../unbound/state.ts'
-import { SLOTS, techName } from '../unbound/tech.ts'
+import { CLASSIC, SLOTS, techName } from '../unbound/tech.ts'
 import { MOVE_HELP } from '../unbound/travel.ts'
 import type { Vault } from '../unbound/types.ts'
 import {
@@ -90,8 +90,8 @@ export class UnboundScreens {
       'aria-hidden': 'true',
     })
   }
-  private rows(first: string, id: string, close: () => void, title: string, names: string[], pages: (() => Kid[])[], foot: () => Kid[] = () => []): Screen {
-    let at = 0
+  private rows(first: string, id: string, close: () => void, title: string, names: string[], pages: (() => Kid[])[], foot: () => Kid[] = () => [], start=0): Screen {
+    let at = start
     const go = (i: number) => {
       at = (i + names.length) % names.length
       this.nav.refresh()
@@ -117,7 +117,7 @@ export class UnboundScreens {
     const [a, b, c] = d.windActiveRecovery
     return `Damage ${d.damage} · Reach ${d.reach} m · Strikes after ${sec(a)}, rests ${sec(b + c)} · ${d.super}`
   }
-  arsenal(close: () => void): Screen {
+  arsenal(close: () => void, start = 0): Screen {
     const { app } = this
     const names = ['Weapons', 'Strings', 'Pairs', 'Traversal', 'Forms', 'Powers', 'Seals']
     const s = () => app.G.run?.af?.s
@@ -128,8 +128,9 @@ export class UnboundScreens {
     const put = (p: string, r: string) =>
       void app.free.send({ act: 'arms', id: `${p}+${r}` }).then((x) => x.ok && this.nav.refresh())
     const column = (key: 'p' | 'r') =>
-      FAMILY.map((w, i) => {
+      FAMILY.flatMap((w, i) => {
         const has = mine().includes(w)
+        if(!has && app.G.run?.af?.ab?.sin?.road?.spine)return []
         const [f, z] = [first(), second()]
         const on = (key === 'p' ? f : z) === w
         const b = this.btn({ key: `${key}-${w}`, label: has ? weaponName(w) : '???', on, note: on ? 'Equipped' : has ? `Rank ${rankOf(this.k, w)}` : '', why: has ? undefined : isRelic(w) ? RELIC_CLUE(i) : i > 3 ? 'Its keeper brings it to the Station.' : 'Forge it at a Sanctuary.' }, () => {
@@ -152,7 +153,7 @@ export class UnboundScreens {
         return this.btn({ key: `t-${b.id}`, label: has ? b.technique : '???', note: has ? b.name : '', on: this.K.tech === b.id, why: has ? undefined : 'A hidden guardian keeps it.' }, () => void this.old({ do: 'tech', id: b.id }, `${b.technique} is ready`))
       }))],
     ] // prettier-ignore
-    return this.rows(`p-${first()}`, 'arsenal', close, 'Arsenal', names, pages)
+    return this.rows(`p-${first()}`, 'arsenal', close, 'Arsenal', names, pages, undefined, start)
   }
   private async old(cmd: { do: 'tech' | 'form'; id: string }, say = '') {
     const r = await this.app.act({ type: 'af', ...cmd }, say)
@@ -173,11 +174,15 @@ export class UnboundScreens {
     return [
       h('div', { class: 'two' }, this.choose(mine, now, set),
         h('div', { class: 'card arms', tabindex: '0', 'data-key': 'pane', 'data-pane': '', 'data-column': '' }, h('div', { class: 'row' }, this.arm(FAMILY.indexOf(w), 'icon', 192, 192), h('div', null, h('h3', null, weaponName(w)), h('p', { class: 'quiet' }, WEAPON[w] ?? ''), h('p', { class: 'brass' }, `Rank ${r}${next && !this.free ? ` · ${NUM(next.left)} hits to rank ${next.rank}` : ''}`))),
+          w === 'whip' && this.app.C.feel?.impact ? h('p', { class:'quiet' }, ...this.app.hud.rich('Hold {strike} and steer to swat shots. On a ring, use {up} or {down} to climb or descend. Release to swing free. Hold {heavy} to charge.')) : null,
           ...SLOTS.map((t, i) => {
             const open = r >= t.rank
             const done = Math.floor(used / 2 ** i) % 2 === 1
             return h('div', { class: `tech ${open ? '' : 'quiet'}` }, h('b', null, done ? '✓ ' : '', techName(w, i)), h('span', null, ...(open ? this.app.hud.rich(t.how) : [`Opens at rank ${t.rank}`])), h('small', { class: 'num quiet' }, `×${t.dmg.toFixed(2)}`))
-          }))),
+          }), ...(FAMILY.indexOf(w) > 3 ? [] : CLASSIC.map((t) => {
+            const m = this.app.C.moves[`${w}.${t.verb}`]!
+            return h('div', { class: 'tech' }, h('b', null, m.label), h('span', null, ...this.app.hud.rich(t.how)), h('small', { class: 'num quiet' }, `×${m.damageFactor.toFixed(2)}`))
+          })))),
       h('p', { class: 'quiet' }, 'A string goes on while blows keep landing. Every technique can lead into every other one.'),
     ]
   } // prettier-ignore
@@ -216,7 +221,7 @@ export class UnboundScreens {
         const base = D.forms.find((x) => x.id === id)
         const has = i === 7 ? formReady(k) || this.free : this.K.p.forms.includes(id as never)
         const j = D.forms.findIndex((x) => x.id === id)
-        const b = this.btn({ key: `f-${id}`, label: has ? f.name : '???', on: this.K.form === id, note: has && i < 7 ? `Mastery ${Math.min(3, k.master[i] ?? 0)} of 3` : '', why: has ? undefined : i === 7 ? 'Asks for three marks in each of the seven forms.' : `Wakes with the letter of ${D.branches[j]?.name}.` }, () => void this.old({ do: 'form', id }, `${f.name} is ready`))
+        const b = this.btn({ key: `f-${id}`, label: has ? f.name : '???', on: this.K.form === id, note: has && i < 7 ? `Mastery ${Math.min(3, k.master[i] ?? 0)} of 3` : '', why: has ? undefined : i === 7 ? 'Asks for three marks in each of the seven forms.' : this.app.G.run?.af?.ab?.sin?.road?.spine?'Defeat the eastern cloister warden in circle '+(i+1):`Wakes with the letter of ${D.branches[j]?.name}.` }, () => void this.old({ do: 'form', id }, `${f.name} is ready`))
         return has ? this.line(b, `${base ? `${plain(`${base.advantage}. ${base.price}`)}. ` : ''}${FORM_LINES[i]} Step: ${travel[f.travel]}. Finisher: ${f.finish}.`) : b
       })),
     ]

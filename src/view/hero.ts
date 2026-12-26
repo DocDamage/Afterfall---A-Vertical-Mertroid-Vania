@@ -2,6 +2,7 @@
  * The painted courier. Every pose of every action is chosen here, from full-size drawings that were all fitted to the
  * same head. Base weapons, the weapons of the expansion and the relics share one set of rules.
  */
+import { extended, handFrame, hanging } from './whip.ts'
 import { HY, type S } from '../sim/kit.ts'
 import type { Run } from '../sim/types.ts'
 import { FAMILY } from '../unbound/state.ts'
@@ -15,7 +16,7 @@ const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x))
 export const ALL = Array.from({ length: 12 }, (_, i) => String(i))
 
 /** One drawing with the way it is held. Hanging figures turn around the middle of the body, the others stand. */
-export interface Figure { set: string; frame: string; hang: boolean; rot: number; dx: number; dy: number; face: number; size?: number } // prettier-ignore
+export interface Figure { set: string; frame: string; hang: boolean; rot: number; dx: number; dy: number; face: number; size?: number; grip?: boolean } // prettier-ignore
 
 /** Names for the twelve drawings of a weapon page. The older and the relic pages are ordered differently. */
 export type P = 'stance' | 'wind' | 'cut' | 'low' | 'crouch' | 'rise' | 'over' | 'slam' | 'air' | 'plunge' | 'glow' | 'blast' | 'rest' // prettier-ignore
@@ -131,11 +132,36 @@ export function held(S: S, p: P, o: Partial<Figure> = {}): Figure | null {
 } // prettier-ignore
 const pick = <T>(l: readonly T[], u: number): T => l[Math.min(l.length - 1, Math.floor(clamp(u, 0, 0.999) * l.length))]!
 
+/** Normalised travel of the weapon back towards the shoulder, measured in active ticks.
+ * The contact pose holds through hit stop, then springs back and settles into the follow-through. */
+export function recoil(S: S, calm: boolean) {
+  const a = S.P.atk
+  if (!a?.impact || calm) return 0
+  const age = a.t - a.impact.at - 1
+  const peak = a.impact.guard ? 4 : 5
+  const span = a.impact.guard ? 17 : 13
+  if (age <= 0 || age >= span) return 0
+  const k = age <= peak ? Math.sin(((age / peak) * Math.PI) / 2) : (span - age) / (span - peak)
+  return a.impact.weight * k * k
+}
+
 function blow(S: S, calm: boolean): Figure | null {
   const { P: p } = S
   const { atk } = p
   const m = atk && S.C.moves[atk.key]
   if (!atk || !m) return null
+  if (atk.lash) {
+    const t = atk.t - m.windup
+    if (extended(S,atk)) {
+      const y = atk.lash.links ? 0 : atk.ay*p.g
+      const low = !atk.lash.links && m.id==='sweep'
+      const pose = low?'slam':y>0?'rise': y<0?'plunge':'cut'
+      return held(S,pose,{grip:true,hang:false})
+    }
+    if(t<0) return held(S,t < -6 ? 'wind' : 'over',{rot:calm?0:0.12*(t+6)/4})
+    const back=(t-m.active-12)/Math.max(1,m.recovery-12)
+    return held(S,back<0.52 ? 'low' : 'stance',{rot:calm?0:-0.09*(1-back)})
+  }
   const verb = atk.key.split('.')[1] ?? ''
   const slot = slotOfKey(atk.key)
   const q = verb === 'super' ? SUPER : (CLASSIC[verb] ?? SCRIPT[slot] ?? SCRIPT[0]!)
@@ -144,12 +170,14 @@ function blow(S: S, calm: boolean): Figure | null {
   const after = (t - m.windup - m.active) / Math.max(1, m.recovery)
   const name = u < 0 ? pick(q.w, t / m.windup) : u < 1 ? pick(q.a, u) : pick(q.r, after)
   // The body leans into the blow: it gathers, moves with the active time and comes back.
-  const swing = u < 0 ? -0.35 * (t / m.windup) : u < 1 ? lerp(-0.35, 1, u) : Math.max(0, 1 - after)
+  const kick = recoil(S, calm)
+  const swing = u < 0 ? -0.35 * (t / m.windup) : u < 1 ? lerp(atk.impact ? 0.95 : -0.35, 1, u) : Math.max(0, 1 - after)
   const lean = calm ? 0.35 : 1
   const full = m.windup + m.active + m.recovery
   return held(S, name, {
-    rot: (-(q.roll ?? 5) * swing * lean * Math.PI) / 180, dx: (q.step ?? 0) * swing * lean,
-    dy: p.sup !== null && q.hop ? q.hop * Math.sin(Math.min(1, t / (full * 0.55)) * Math.PI) : 0,
+    rot: (-(q.roll ?? 5) * swing * lean * Math.PI) / 180 + kick * (atk.ay ? 0.11 : 0.28),
+    dx: (q.step ?? 0) * swing * lean - (atk.ay ? 0 : kick * 0.23),
+    dy: (p.sup !== null && q.hop ? q.hop * Math.sin(Math.min(1, t / (full * 0.55)) * Math.PI) : 0) - kick * atk.ay * p.g * 0.16,
     face: q.spin && u > 0.3 && u < 0.7 ? -atk.face : atk.face,
   })
 } // prettier-ignore
@@ -169,9 +197,11 @@ export function figure(S: S, pose: Pose, special: string, k: number, calm: boole
   const { P: p, R } = S
   const face = p.atk?.face ?? p.face
   const alive = R.over !== 'dead' && p.stun <= 0
+  if (alive && p.hook?.whip) return held(S, 'rise', hanging(p).pose)
   if (alive && p.sup2) return great(S, pose.k ?? 0)
   if (alive && special && SPECIAL[special]) return held(S, pick(SPECIAL[special], k))
   if (alive && p.atk && !special) return blow(S, calm)
+  if (alive && !special && p.small && !p.slide && p.sup !== null) return held(S, 'crouch')
   if (alive && !special && ((pose.clip === 'idle' && near(S)) || pose.clip === 'parry')) {
     const breath = calm ? 1 : 1 + 0.006 * Math.sin(R.act / 26)
     return held(S, pose.clip === 'parry' && (pose.k ?? 0) < 0.6 ? 'wind' : 'stance', { size: breath })
@@ -194,7 +224,7 @@ export function put(b: Batch, packs: Atlases, f: Figure, x: number, feet: number
   const Y = feet + g * (f.hang ? HY + 0.12 + f.dy : f.dy)
   const size = f.size ?? 1
   const rot = f.rot * face * g
-  const d = sprite(b, p, f.frame, { k: 0 }, X, Y, size, face, g, { ...o, rot }, f.hang ? 'body' : '')
+  const d = sprite(b, p, f.frame, { k: 0 }, X, Y, size, face, g, { ...o, rot }, f.hang ? 'body' : '', f.grip ? handFrame(p, f.frame) : undefined)
   if (!d) return null
   const at = d.sockets.body && f.hang ? d.sockets.body : d.pivot
   const wide = size * (d.size ?? 1)

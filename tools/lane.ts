@@ -147,8 +147,10 @@ export class Lane {
       }
     })
   }
+  /** Set by lanes that replay recordings from before the blows had weight. A restart of the page keeps it. */
+  before = false
   async open(query = '') {
-    await this.page.goto(`${this.url}?test${query}`, { timeout: 60000 })
+    await this.page.goto(`${this.url}?test${this.before ? '&feel=before' : ''}${query}`, { timeout: 60000 })
     await this.until(`window.app && app.phase === 'title' && app.nav.open`, 'the title', 45000)
     await this.watch()
   }

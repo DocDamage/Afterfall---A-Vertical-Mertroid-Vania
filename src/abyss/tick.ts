@@ -384,7 +384,7 @@ export function after(S: S, list: Contact[]) {
       standOn(S, s.gate, P.x)
       P.vx = keep
     }
-    trial(S, a, k, now, list)
+    if (s.gate < 6000) trial(S, a, k, now, list)
   }
   if (P.sup === null) a.fall = Math.max(0, -P.vy)
   // The picture moves from where the last tick left the courier, belts and lifts included.

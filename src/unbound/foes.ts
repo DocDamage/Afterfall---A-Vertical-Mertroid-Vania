@@ -1,3 +1,4 @@
+import { tough } from '../content/feel.ts'
 import { hostile } from '../afterfall/arms.ts'
 import { owned } from '../afterfall/events.ts'
 import { D, hash } from '../afterfall/kit/rules.ts'
@@ -193,7 +194,7 @@ function release(S: S, a: Post, f: Foe, s: Species, b: Brain, way: Way) {
         const list = SPECIES.filter((q) => q.rank === 0 && q.world === (s.world > 10 ? 10 : s.world) && q.id !== s.id && !q.ways.includes('summon'))
         const q = list[(b.step + hash(f.id)) % list.length]!
         const h = spawnFoe(S, { kind: kindOf(q.id), x: clamp(f.x - f.face * 1.6, f.x0 + 0.8, f.x1 - 0.8), sy: f.sy, ord: f.ord, tag: 'half', seq: 80 + (b.step % 10), summon: true })
-        h.max = h.hp = 15
+        h.max = h.hp = tough(S.C, 15)
       } else fan(S, f, 3, 0.25, 9)
       break
     }
@@ -617,7 +618,8 @@ function leaping(S: S, f: Foe, s: Species, b: Brain, g: 1 | -1) {
 
 function settle(S: S, f: Foe, g: 1 | -1, h: number, s: Species, hold: (x: number) => number, way: Way) {
   if (Math.abs(f.vx) > 0.01) {
-    f.x = s.fly ? clamp(f.x + f.vx * DT, -13.4, 13.4) : hold(f.x + f.vx * DT)
+    const span = S.C.feel?.impact ? S.half - 0.6 : 13.4
+    f.x = s.fly ? clamp(f.x + f.vx * DT, -span, span) : hold(f.x + f.vx * DT)
     f.vx = toward(f.vx, 0, 26 * DT)
   }
   if (s.fly) {
@@ -707,7 +709,7 @@ export function mourn(S: S) {
         const p = S.near.flatMap((n) => n.g.plats).find((q) => q.y === b.sy && e.x >= q.x0 && e.x <= q.x1)
         if (!p) continue
         const f = spawnFoe(S, { kind: e.id, x: clamp(e.x + d * 0.9, p.x0 + 0.9, p.x1 - 0.9), sy: b.sy, ord: R.ord, tag: 'half', seq: 90 + (d + 1) / 2, summon: true })
-        f.max = f.hp = Math.max(6, Math.round(healthOf(s.id) * 0.3))
+        f.max = f.hp = Math.max(6, Math.round(S.C.enemies[kindOf(s.id)]!.hp * 0.3))
         f.mode = 'stagger'
         f.t = 40
       }
@@ -765,7 +767,7 @@ const room3 = (f: Foe, s: Species) => f.x1 - f.x0 >= s.body[0] + 1.2
 export function become(S: S, f: Foe, s: Species) {
   const g = S.near.find((n) => n.s.ord === f.ord)?.g.g ?? 1
   f.kind = kindOf(s.id)
-  f.max = f.hp = Math.max(1, round(healthOf(s.id) * S.st.q.hp))
+  f.max = f.hp = Math.max(1, round(S.C.enemies[f.kind]!.hp * S.st.q.hp))
   f.y = f.py = f.hy = f.sy + g * (s.fly ? 2.7 : s.body[1] / 2)
   f.x = f.px = f.hx = clamp(f.x, f.x0 + s.body[0] / 2, f.x1 - s.body[0] / 2)
 }

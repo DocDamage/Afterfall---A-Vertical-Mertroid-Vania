@@ -133,7 +133,8 @@ function arms(G: GameState, first: string, second: string, C: Content): Result {
   const at = R && C.rooms[R.rooms[R.ord]!.tid]!
   // A relic may be taken from its parcel at once.
   const gift = R?.ask === 'ub.parcel' && isRelic(second) && first === R.af!.s.primary
-  if (at && !free && !gift && at.role !== 'sanctuary') return no('Weapons change at a Sanctuary.')
+  if (at && !free && !gift && !R?.af?.ab?.sin?.road?.spine && at.role !== 'sanctuary')
+    return no('Weapons change at a Sanctuary.')
   if (R?.af?.ch?.mode === 'forge' || R?.af?.ch?.mode === 'post') return no('This challenge chooses the weapon.')
   if ((!own.includes(first) && !free) || !C.weapons[first as never]) return no('That weapon is not yours yet.')
   if (second && ((!own.includes(second) && !free) || !C.weapons[second as never]))

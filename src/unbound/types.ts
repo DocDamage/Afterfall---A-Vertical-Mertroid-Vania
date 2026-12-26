@@ -165,6 +165,10 @@ export interface Post {
   /** Until-ticks per creature. */
   /** Techniques used since the last ground contact. A repeated one costs more each time. */
   worn: number[]
+  /** Revision of the weapon rules. A recording without it keeps the shorter list of moves that it was made with. */
+  kit?: number
+  /** The second jump was used since the last footing. */
+  leapt?: boolean
   marks: Record<string, number>
   binds: Record<string, number>
   stuns: Record<string, number>

@@ -369,7 +369,9 @@ export class PackAudio {
         this.play(['chains.small', e.id === 'release' ? -14 : -8], e.x)
         break
       case 'hit':
-        if (e.id === 'guard' || e.n <= 0) this.play(['metal.hit-hard|weapon.parry', -12], e.x)
+        if (e.id === 'guard' || e.n <= 0) this.play(['metal.hit-hard|weapon.parry', -8], e.x)
+        else if (R.p.atk?.impact && R.p.atk.impact.weight > 1 && R.p.atk.impact.x === e.x)
+          this.play(['fight.hit-hard-enemy|fight.hit-crunch-enemy', -6], e.x)
         else this.play(ARMS[FAMILY.indexOf(R.weapon as string)]?.[1] ?? ['fight.hit-enemy', -9], e.x)
         break
       case 'bounce':

@@ -142,6 +142,16 @@ try {
   t.ok(media.ok > 5, `${media.ok} packaged files arrived`)
   t.same(await t.focus(), 'begin', 'a new slot starts on Begin descent')
   await t.key('Enter')
+  await t.until(`app.nav.top?.id === 'welcome'`, 'the question about the school')
+  await t.press('school')
+  await t.until(`app.where === 'drill' && app.phase === 'playing' && app.view.ready(app.G) && app.after.card`, "the couriers' school", 30000) // prettier-ignore
+  await t.hold(['KeyD'], `app.G.run.tick > 60`, 'the first steps in the yard')
+  await t.shot('school')
+  await t.ev(`app.after.leaveDrill()`)
+  await t.until(`app.phase === 'title' && !app.busy && app.nav.top?.id === 'title'`, 'the title after the school', 20000) // prettier-ignore
+  t.ok(await t.ev(`!app.main.run`), 'the school leaves no descent behind')
+  // The question is asked only once.
+  await t.press('begin')
   await t.until(`app.phase === 'opening' && app.canSkip()`, 'the opening letter')
   await t.key('Enter')
   await t.until(`app.phase === 'playing' && !app.waited && app.G.run.tick > 20`, 'play on the bridge', 30000)
@@ -157,6 +167,8 @@ try {
   await t.until(`app.nav.top?.id === 'pause'`, 'pause')
   await t.press('suspend')
   await t.until(`app.phase === 'title' && !app.busy`, 'the title')
+  t.ok(await t.ev(`!!app.audio.ost?.found`), 'the soundtrack is packed')
+  await t.until(`app.audio.ost.now && app.audio.ost.sounding.some((s) => s.level > 0.05)`, 'a piece of it at the title', 30000) // prettier-ignore
   const kept = await t.ev<GameState['run']>(run)
   const file = await unseal(disk(), LIB, 1)
   t.ok(file.ok, 'the save file passes its own checks')

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { COMBO_LIMIT } from './kit/world.ts'
 import { D as AF } from '../afterfall/kit/rules.ts'
 import { D, newLife, newLive } from './state.ts'
 import type { Live } from './types.ts'
@@ -52,6 +53,7 @@ export function mergeLife(raw: unknown): unknown {
   return out
 } // prettier-ignore
 
+const chains = table(COMBO_LIMIT)
 /** Structural check of the live part. A nullable object is proven by running a copy, like everything else in a descent. */
 export function checkLive(raw: unknown): string[] {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return ['run.af.lw is not readable']
@@ -65,6 +67,10 @@ export function checkLive(raw: unknown): string[] {
       if (!Array.isArray(b) || b.length > 600) out.push(`${at} is not a readable list`)
     } else if (a && typeof a === 'object') {
       if (!b || typeof b !== 'object' || Array.isArray(b)) return void out.push(`${at} is not readable`)
+      if (at === 'run.af.lw.run.combos') {
+        if (!chains.safeParse(b).success) out.push(`${at} has invalid counts or too many entries`)
+        return
+      }
       if (Object.keys(b).length > 600) return void out.push(`${at} is too long`)
       const keys = Object.keys(a)
       if (!keys.length) return

@@ -27,7 +27,22 @@ The same 19 minutes at medium quality, with `--slow 2` and `--slow 4`. The brows
 | Half the processor | 16.7 ms | 16.8 ms | 16.9 ms | 133.3 ms |
 | A quarter of the processor | 16.7 ms | 33.5 ms | 66.5 ms | 233.4 ms |
 
-At half speed the road keeps 60 pictures a second. At a quarter it mostly does, and one picture in twenty takes longer than 33 ms. The project names no lowest supported computer yet.
+At half speed the road keeps 60 pictures a second. At a quarter it mostly does, and one picture in twenty takes longer than 33 ms.
+
+### A stand-in for a weak computer
+
+No weak computer was at hand. The project owner agreed on 24 December 2026 that a slowed processor stands in for it. The whole computer was held at 1.2 GHz by a temporary Windows power plan (maximum processor state 40%), and `--threads 2` kept the browser with its drawing and sound on two threads of one core. The same 19 minutes, medium quality, 1920×1080:
+
+| 1.2 GHz, two threads | Median | 95 % | 99 % | Longest |
+| --- | --- | --- | --- | --- |
+| Time between two pictures | 16.7 ms | 16.9 ms | 33.3 ms | 185.3 ms |
+| Processor time | 7.3 ms | 12.0 ms | 17.2 ms | 163.4 ms |
+
+The road keeps 60 pictures a second in more than 95 of 100. Play stopped twice for a gap over 250 ms, 283 ms in The First Bell and 417 ms in The First Frost. The clock was measured during the run, 1,195 MHz on average.
+
+What this does not show: weaker graphics than Iris Xe, less than 16 GiB of memory, a slow disk, and the packaged Windows program at this speed. The project still names no lowest supported computer.
+
+Do not combine `--slow` with `--threads 2`. The page then freezes for about 2.5 seconds at a time, 71 pauses in 19 minutes. With only one of the two limits, and at a real 1.2 GHz, these freezes do not appear, so they come from the way the browser slows a page.
 
 ## Version 1.4.0, the shaft
 

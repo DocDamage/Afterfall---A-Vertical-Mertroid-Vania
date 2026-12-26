@@ -1,9 +1,17 @@
+import { returnOf, wardenTick, wardens, heightOf } from '../abyss/road/returns.ts'
+import { keeperTick, keeper } from '../abyss/road/keepers.ts'
 import type { Foe } from './types.ts'
 import { box, clamp, DT, emit, hitBox, sees, sign, toward, uid, type Box, type S } from './kit.ts'
 import { round } from './stats.ts'
 import { threaten, type Contact } from './combat.ts'
 import { addShot } from './shots.ts'
 
+/** Some road guardians inherit a creature's rewards but have their own fight. */
+export function scriptedDuel(S: S, f: Foe) {
+  if (f.tag !== 'road') return false
+  const id = returnOf(S, f)
+  return (id !== undefined && !!wardens[id]) || keeper(S, f) !== undefined
+}
 export const FLYING = new Set(['wisp', 'acolyte', 'valkyrie', 'fly'])
 /** Bodies of creatures that a later layer adds. Their kinds never occur in older content. */
 export const BODIES = new Map<string, readonly [number, number]>()
@@ -15,6 +23,29 @@ export function foeBox(S: S, f: Foe): Box {
   const [w, h] = SIZE(f.kind)
   void S
   return box(f.x, f.y, w, h)
+}
+
+/** The larger painted target accepts hits above the old head and on the shoulders.
+ * Keep the smaller touch box for damage to the player. */
+export function targetBox(S: S, f: Foe): Box {
+  const who = returnOf(S, f)
+  if (who !== undefined) {
+    const h = heightOf(who),
+      boss = wardens[who]
+    const width = boss?.[4] ?? (who === 20 || who === 24 ? 2.8 : 1.95)
+    return box(f.x, boss ? f.sy + h / 2 : FLYING.has(f.kind) ? f.y : f.y + (h - SIZE(f.kind)[1]) / 2, width, h)
+  }
+  if (keeper(S, f) !== undefined) return box(f.x, f.sy + 1.9, 2.55, 3.8)
+  const b = foeBox(S, f)
+  if (!S.C.feel?.impact || f.tag === 'titan' || f.kind === 'fly' || f.tag === 'perch') return b
+  const extra = Math.max(0, Math.min(0.95, 2.65 - (b.y1 - b.y0)))
+  const fly = FLYING.has(f.kind)
+  return {
+    x0: b.x0 - 0.22,
+    x1: b.x1 + 0.22,
+    y0: b.y0 - (fly ? extra / 2 : S.geo.g < 0 ? extra : 0),
+    y1: b.y1 + (fly ? extra / 2 : S.geo.g > 0 ? extra : 0),
+  }
 }
 
 export interface SpawnAt { kind: string; x: number; sy: number; ord: number; tag: string; seq: number; lift?: number; summon?: boolean } // prettier-ignore
@@ -53,6 +84,7 @@ export function stepFoes(S: S, list: Contact[]) {
     f.py = f.y
     if (f.hurtT > 0) f.hurtT--
     f.calm++
+    if (wardenTick(S, f, list) || keeperTick(S, f, list)) continue
     // Decoys divert ordinary aim only.
     let tx = P.x
     let ty = P.y
@@ -191,7 +223,8 @@ export function stepFoes(S: S, list: Contact[]) {
 /** Knockback, launch and return to the authored shelf or perch. */
 function settle(S: S, f: Foe, g: 1 | -1, h: number, fly: boolean, hold: (x: number) => number) {
   if (Math.abs(f.vx) > 0.01) {
-    f.x = fly ? clamp(f.x + f.vx * DT, -13.4, 13.4) : hold(f.x + f.vx * DT)
+    const span = S.C.feel?.impact ? S.half - 0.6 : 13.4
+    f.x = fly ? clamp(f.x + f.vx * DT, -span, span) : hold(f.x + f.vx * DT)
     f.vx = toward(f.vx, 0, 26 * DT)
   }
   if (fly) {

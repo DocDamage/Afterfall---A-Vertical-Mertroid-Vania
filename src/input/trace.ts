@@ -1,4 +1,5 @@
 import type { Content } from '../content/load.ts'
+import { heavier, tempered } from '../content/feel.ts'
 import { digest } from '../content/hash.ts'
 import { applyCommand, type Command } from '../meta/commands.ts'
 import { newProfile, startRun } from '../meta/profile.ts'
@@ -14,6 +15,8 @@ export interface Trace {
   /** Rule set of the expansion, for version 2. */
   rules?: number
   rev: string
+  /** Present since blows have weight and there is a second jump. Recordings without it keep the older feel. */
+  feel?: 1 | 2
   seed: number
   mode: 'campaign' | 'quantum'
   start: number
@@ -35,14 +38,14 @@ export function contentOf(
     unbound?: Content | null
     abyss?: Content | null
   },
-  t: Pick<Trace, 'v' | 'rev' | 'state'>,
+  t: Pick<Trace, 'v' | 'rev' | 'state' | 'feel'>,
 ): Content {
   const C =
     t.v === 1 ? lib.plain : ([lib.living, lib.unbound, lib.abyss].find((c) => c?.revision === t.rev) ?? lib.full)
   if (!C) throw new Error('This recording needs the expansion.')
   if (t.v === 2 && !t.state) throw new Error('This recording has no starting state.')
   if (C.revision !== t.rev) throw new Error('This recording belongs to another game version.')
-  return C
+  return t.feel === 2 ? tempered(C) : t.feel ? heavier(C) : C
 }
 
 /** Stable identity of everything that must survive a replay. */

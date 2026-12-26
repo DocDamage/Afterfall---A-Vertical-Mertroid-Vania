@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { abyssContent } from '../../src/abyss/registry.ts'
+import { heavier, tempered } from '../../src/content/feel.ts'
 import { baseOf, HELD, met, pieceKey, pieceOf, poseAt, switchAt } from '../../src/abyss/road/engine.ts'
 import { enterStage, stageOf } from '../../src/abyss/road/road.ts'
 import { annexes } from '../../src/abyss/road/annex.ts'
@@ -22,24 +23,41 @@ import { newLife } from '../../src/living/state.ts'
 import { newProfile, startRun } from '../../src/meta/profile.ts'
 import { context } from '../../src/sim/kit.ts'
 import { enterRoom } from '../../src/sim/rooms.ts'
-import { step } from '../../src/sim/step.ts'
+import { step as tick } from '../../src/sim/step.ts'
+import { applyCommand } from '../../src/meta/commands.ts'
 import type { GameState } from '../../src/sim/types.ts'
 import { newVault } from '../../src/unbound/state.ts'
 import { clone } from '../../src/world/prover.ts'
+import { DEMOS, FIGHTS } from './demos.ts'
 
-export const C = abyssContent()
+/** The game as it is played now, and as it was when the first ways were recorded. */
+export let C = heavier(abyssContent())
+export function useCampaignHandling() {
+  C = tempered(abyssContent())
+}
+export const EARLIER = abyssContent()
+/** One tick. The page of quiet actions is closed again at once, as a player would, so that presses alone tell a way. */
+export const step: typeof tick = (G, frame, rules) => {
+  if (G.run?.af?.ab?.sin?.road?.spine && (frame.held | frame.released) & BIT.interact) {
+    const dpad = (m: number) => (m & BIT.interact ? m | BIT.up | BIT.execute : m)
+    frame = frameFrom(frame.tick, dpad(frame.held), dpad((frame.held & ~frame.pressed) | frame.released))
+  }
+  const ev = tick(G, frame, rules)
+  if (G.run?.ask === 'living.leisure') applyCommand(G, { type: 'close' }, rules)
+  return ev
+}
 const { left: L, right: R, up: U, down: D, jump: J, strike: X, dash: H, hook: K, interact: E } = BIT
 type Seg = [number, number]
 export interface Knot { G: GameState; prior: number; from: Knot | null; segs: Seg[]; score: number } // prettier-ignore
 
 /** A new save on the road, placed on a quiet shelf above a stage. */
-export function above(st: Stage, seed = 7, edit?: (G: GameState) => void): GameState {
+export function above(st: Stage, seed = 7, edit?: (G: GameState) => void, rules = C): GameState {
   const G: GameState = { profile: newProfile(), run: null, af: newKeep() }
   G.af!.lw = newLife()
   G.af!.ub = newVault(true)
   G.af!.ab = newChart(true)
   edit?.(G)
-  startRun(C, G, {
+  startRun(rules, G, {
     id: 'pilot',
     seed,
     mode: 'campaign',
@@ -47,7 +65,7 @@ export function above(st: Stage, seed = 7, edit?: (G: GameState) => void): GameS
     af: { gravity: true, tuning: 3, giants: true, road: true },
   })
   if (st.by !== undefined) {
-    enterStage(context(C, G, idle()), st.id)
+    enterStage(context(rules, G, idle()), st.id)
     G.run!.hold = 0
     return G
   }
@@ -55,9 +73,9 @@ export function above(st: Stage, seed = 7, edit?: (G: GameState) => void): GameS
   const n = st.first - 1
   a.from = n
   a.s.gate = gateFrom(n)
-  enterRoom(context(C, G, idle()), ordAt(n), true)
+  enterRoom(context(rules, G, idle()), ordAt(n), true)
   a.s.gate = gateFrom(n)
-  standOn(context(C, G, idle()), n)
+  standOn(context(rules, G, idle()), n)
   G.run!.foes = []
   G.run!.hold = 0
   return G
@@ -67,7 +85,7 @@ export const live = (G: GameState): Live | undefined => {
   return g.titan?.live ?? g.road!.live
 }
 
-interface Target { done: (G: GameState) => boolean; at: (G: GameState) => [number, number]; act: string } // prettier-ignore
+interface Target { done: (G: GameState) => boolean; at: (G: GameState) => [number, number]; act: string; id?: string } // prettier-ignore
 export function target(st: Stage, stepName: string): Target {
   const by = baseOf(st)
   const mine = (G: GameState) => (live(G)?.id === st.id ? live(G)! : null)
@@ -96,6 +114,12 @@ export function target(st: Stage, stepName: string): Target {
     const [x, y] = stepName.slice(1).split(',').map(Number) as [number, number]
     return { act: 'go', done: (G) => Math.hypot(G.run!.p.x - x, G.run!.p.y - by - y) < 1.2, at: () => [x, by + y] }
   }
+  if (stepName[0] === '!') {
+    // An exercise of the school is shown the way a teacher would show it.
+    const q = st.lessons!.find((l) => l.id === stepName.slice(1))!
+    const x = (q.zone.x0 + q.zone.x1) / 2
+    return { act: 'lesson', id: q.id, done: (G) => (mine(G)?.v[q.ch] ?? 0) >= 0.99, at: (G) => [Math.max(q.zone.x0, Math.min(q.zone.x1, G.run!.p.x)) || x, G.run!.p.y] }
+  } // prettier-ignore
   if (stepName === 'win') return { act: 'win', done: (G) => G.run!.af!.ab!.sin!.road!.solved.includes(st.id), at: (G) => { const z = st.win.in; return z ? [(z.x0 + z.x1) / 2, by + (z.y0 + z.y1) / 2] : [G.run!.p.x, G.run!.p.y] } } // prettier-ignore
   throw new Error(`Unknown step ${stepName}`)
 }
@@ -187,8 +211,99 @@ export function reach(root: Knot, t: Target, o: { width: number; limit: number; 
   }
   return null
 }
+/** Shows one exercise: the moves of its demonstration again and again, sooner or later, until the school is content. */
+function show(k: Knot, t: Target): Knot | null {
+  const fight = FIGHTS[t.id!]
+  for (let late = 0; fight && late < 40; late++) {
+    const G = clone(k.G)
+    let prior = k.prior
+    const segs: Seg[] = []
+    for (let i = 0; i < 4800; i++) {
+      const m = i < late * 5 ? 0 : fight(G, i)
+      step(G, frameFrom(G.run!.tick + 1, m, prior), C)
+      prior = m
+      const last = segs.at(-1)
+      if (last?.[0] === m) last[1]++
+      else segs.push([m, 1])
+      // The bells are only behind you once there is a floor again.
+      if (t.done(G) && (t.id !== 'bounce' || (G.run!.p.sup !== null && G.run!.p.x < -8)))
+        return settle({ G, prior, from: k, segs, score: 0 })
+    }
+  }
+  if (fight) return null
+  const list = DEMOS[t.id!]
+  if (!list) throw new Error(`Nobody can show ${t.id}`)
+  for (const demo of list(k.G))
+    for (let wait = 0; wait < 180; wait += 4) {
+      const G = clone(k.G)
+      let prior = k.prior
+      const used: Seg[] = []
+      const segs: Seg[] = [[0, 30 + wait], ...Array.from({ length: 10 }, () => demo).flat()]
+      for (const [m, n] of segs) {
+        for (let i = 0; i < n; i++) {
+          step(G, frameFrom(G.run!.tick + 1, m, prior), C)
+          prior = m
+          if (t.done(G)) {
+            used.push([m, i + 1])
+            // Whatever is still swinging comes to rest first.
+            const end: Knot = { G, prior, from: k, segs: used, score: 0 }
+            // Whoever hangs on a rope or rides the wind goes on from there.
+            return ['hook', 'swing', 'wind', 'bounce', 'fall'].includes(t.id!) ? end : settle(end)
+          }
+        }
+        used.push([m, n])
+      }
+    }
+  return null
+}
+function settle(k: Knot): Knot {
+  let n = 0
+  while (n < 240 && (k.G.run!.p.sup === null || k.G.run!.p.atk || k.G.run!.af!.ub!.judge || n < 6)) {
+    step(k.G, frameFrom(k.G.run!.tick + 1, 0, k.prior), C)
+    k.prior = 0
+    n++
+  }
+  k.segs.push([0, n])
+  return k
+}
 /** Widens the search until something arrives. The effort is fixed, so a busy machine finds the same as an idle one. */
 export function seek(k: Knot, t: Target, brief = false): Knot | null {
+  if (t.id) return show(k, t)
+  if (k.G.run!.af?.ab?.sin?.road?.spine) {
+    if (t.act === 'wait' || t.act === 'win') {
+      const G = clone(k.G)
+      for (let i = 1; i <= 1800; i++) {
+        step(G, frameFrom(G.run!.tick + 1, 0, i === 1 ? k.prior : 0), C)
+        if (G.run!.over || G.run!.ask || (live(G)?.tries ?? 0) > (live(k.G)?.tries ?? 0)) break
+        if (t.done(G)) return { G, prior: 0, segs: [[0, i]], from: k, score: 0 }
+      }
+    }
+    // The middle of a hidden room is open. Step off a solid landing
+    // before steering back to a lower mark.
+    if (t.act === 'stand' && live(k.G)?.id.startsWith('hidden.') && k.G.run!.p.y - t.at(k.G)[1] > 4) {
+      for (const lead of [5, 7, 3, 9]) {
+        const G = clone(k.G),
+          segs: Seg[] = []
+        let prior = k.prior
+        for (let j = 0; j < 420; j++) {
+          const P = G.run!.p,
+            [x, y] = t.at(G)
+          const dx = (P.y - y > lead ? 0 : x) - P.x
+          let m = Math.abs(dx) < 0.3 ? 0 : dx < 0 ? L : R
+          if (P.ledge) m = BIT.down
+          step(G, frameFrom(G.run!.tick + 1, m, prior), C)
+          prior = m
+          const last = segs.at(-1)
+          if (last && last[0] === m) last[1]++
+          else segs.push([m, 1])
+          if (t.done(G)) return { G, prior, segs, from: k, score: 0 }
+          if (G.run!.over || G.run!.ask || P.y < y - 1) break
+        }
+      }
+    }
+    const fast = reach(k, t, { width: 1, N: 13, limit: 22 })
+    if (fast) return fast
+  }
   const plans = t.act === 'wait'
     ? ([[10, 10, 160], [30, 8, 200]] as const)
     : ([[5, 10, 36], [14, 10, 60], [36, 8, 70], [80, 7, 70], [110, 9, 60]] as const) // prettier-ignore
@@ -235,7 +350,7 @@ const stepsOf = (st: Stage, way: string[]) => [`p${st.pieces.findIndex((p) => p.
 const known = new Map<string, Hint[]>()
 const flat = (items: Item[]) => items.flatMap((it) => (Array.isArray(it) ? Array<number>(it[1]).fill(it[0]) : []))
 /** Cuts recorded presses into the steps of a way. Whether they lead through all of it is the second result. */
-function cut(st: Stage, way: string[], G: GameState, prior: number, items: Item[]): [Hint[], boolean] {
+function cut(st: Stage, way: string[], G: GameState, prior: number, items: Item[], rules = C): [Hint[], boolean] {
   const out: Hint[] = []
   const keys = flat(items)
   let n = 0
@@ -245,7 +360,7 @@ function cut(st: Stage, way: string[], G: GameState, prior: number, items: Item[
       const t = target(st, name)
       const hint: Hint = { keys: [], sup: G.run!.p.sup, x: footing(st, G) }
       while (n < keys.length && !t.done(G)) {
-        step(G, frameFrom(G.run!.tick + 1, keys[n]!, prior), C)
+        step(G, frameFrom(G.run!.tick + 1, keys[n]!, prior), rules)
         prior = keys[n]!
         hint.keys.push(prior)
         n++
@@ -259,7 +374,12 @@ const idOf = (st: Stage, way: string[]) => `${st.id} ${way.join(' ')}`
 /** The recorded way through a stage, cut into its steps. */
 function hintsOf(st: Stage, way: string[]): Hint[] {
   const id = idOf(st, way)
-  if (!known.has(id)) known.set(id, cut(st, way, above(st), 0, kept(`${st.id}-${st.way.indexOf(way)}`) ?? [])[0])
+  if (!known.has(id)) {
+    const items = kept(`${st.id}-${st.way.indexOf(way)}`) ?? []
+    const [now, whole] = cut(st, way, above(st), 0, items)
+    // Ways from before the blows had weight are read with the rules they were made with.
+    known.set(id, whole ? now : cut(st, way, above(st), 0, items, EARLIER)[0])
+  }
   return known.get(id)!
 }
 /** Known ways can be written down for other descents. */
@@ -348,7 +468,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const st = stageOf(names[0]!)!
     let bad = 0
     for (const [i, way] of st.way.entries()) {
-      const r = prove(st, way, talk)
+      const r = prove(st, way, talk, undefined, undefined, process.argv.includes('--again'))
       if (!r.ok) bad++
       if (r.ok && process.argv.includes('--save')) keep(`${st.id}-${i}`, r.items)
       console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${st.id}#${i}  ${(r.ticks / 120).toFixed(1)} s played, ${r.lost} lost, ${(r.ms / 1000).toFixed(0)} s searched  ${r.why}`)

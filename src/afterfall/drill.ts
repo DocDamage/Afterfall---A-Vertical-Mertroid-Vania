@@ -23,7 +23,7 @@ export function stepDummy(S: S, f: Foe, list: Contact[]) {
   f.calm = 60
   if (f.mode === 'stagger' && --f.t <= 0) f.mode = 'idle'
   const rest = f.sy + (DUMMIES[i]!.lift || 0.7)
-  f.x = clamp(f.x + f.vx * DT, -13, 13)
+  f.x = clamp(f.x + f.vx * DT, 1 - S.half, S.half - 1)
   f.vx *= 0.94
   if (f.mode !== 'stagger') f.x += (f.hx - f.x) * 1.5 * DT
   if (DUMMIES[i]!.lift) f.y += (rest - f.y) * 4 * DT

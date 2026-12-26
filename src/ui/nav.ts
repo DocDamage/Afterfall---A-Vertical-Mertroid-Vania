@@ -10,6 +10,7 @@ export interface Screen {
   tab?: (d: 1 | -1) => void
   /** Receives raw controls first. Returns true when it used one. */
   raw?: (code: string, pad: boolean) => boolean
+  pan?: (d: Dir) => void
   /** Receives held up and down, for scrolling text. */
   scrub?: (d: number) => boolean
   first?: string
@@ -144,6 +145,10 @@ export class Nav {
   move(dir: Dir): boolean {
     const top = this.top
     if (!top) return false
+    if (top.pan) {
+      top.pan(dir)
+      return true
+    }
     if (dir === 'up' || dir === 'down') {
       if (top.scrub?.(dir === 'up' ? -1 : 1)) return true
     }

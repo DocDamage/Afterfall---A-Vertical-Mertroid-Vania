@@ -1,0 +1,1498 @@
+{
+ "arm": [
+  "arm",
+  "tools/road/paint/station.png",
+  40,
+  251,
+  204,
+  500
+ ],
+ "ball": [
+  "ball",
+  "tools/road/paint/cathedral.png",
+  514,
+  269,
+  744,
+  512
+ ],
+ "beam": [
+  "beam",
+  "tools/road/paint/cathedral.png",
+  4,
+  328,
+  274,
+  459
+ ],
+ "boss0": [
+  "bell",
+  "tools/road/paint/abyss.png",
+  990,
+  902,
+  1250,
+  1215
+ ],
+ "boss1": [
+  "heart",
+  "tools/road/paint/abyss.png",
+  344,
+  901,
+  600,
+  1208
+ ],
+ "boss2": [
+  "jaw",
+  "tools/road/paint/cathedral.png",
+  254,
+  791,
+  505,
+  972
+ ],
+ "boss3": [
+  "wheel",
+  "tools/road/paint/cathedral.png",
+  516,
+  9,
+  768,
+  267
+ ],
+ "boss4": [
+  "ball",
+  "tools/road/paint/cathedral.png",
+  514,
+  269,
+  744,
+  512
+ ],
+ "boss5": [
+  "eye",
+  "tools/road/paint/abyss.png",
+  0,
+  56,
+  314,
+  314
+ ],
+ "boss6": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "boss7": [
+  "mirror",
+  "tools/road/paint/cathedral.png",
+  44,
+  753,
+  218,
+  987
+ ],
+ "boss8": [
+  "diamond",
+  "tools/road/paint/station.png",
+  1032,
+  763,
+  1214,
+  993
+ ],
+ "boss9": [
+  "portal",
+  "tools/road/paint/abyss.png",
+  961,
+  603,
+  1266,
+  900
+ ],
+ "bracket": [
+  "bracket",
+  "tools/road/paint/cathedral.png",
+  771,
+  3,
+  998,
+  262
+ ],
+ "bubble": [
+  "bubble",
+  "tools/road/paint/station.png",
+  15,
+  1004,
+  236,
+  1231
+ ],
+ "caustic": [
+  "caustic",
+  "tools/road/paint/silver.png",
+  323,
+  630,
+  639,
+  895
+ ],
+ "chain": [
+  "chain",
+  "tools/road/paint/cathedral.png",
+  1080,
+  0,
+  1184,
+  276
+ ],
+ "cloth0": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth1": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth2": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth3": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth4": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth5": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth6": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth7": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth8": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "cloth9": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "door": [
+  "door",
+  "tools/road/paint/cathedral.png",
+  7,
+  0,
+  277,
+  279
+ ],
+ "doorH0": [
+  "doorH0",
+  "public/art/limbo/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH1": [
+  "doorH1",
+  "public/art/lust/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH2": [
+  "doorH2",
+  "public/art/gluttony/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH3": [
+  "doorH3",
+  "public/art/greed/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH4": [
+  "doorH4",
+  "public/art/wrath/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH5": [
+  "doorH5",
+  "public/art/heresy/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH6": [
+  "doorH6",
+  "public/art/violence/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH7": [
+  "doorH7",
+  "public/art/fraud/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH8": [
+  "doorH8",
+  "public/art/treachery/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorH9": [
+  "doorH9",
+  "public/art/nadir/trim.webp",
+  0,
+  65,
+  504,
+  212
+ ],
+ "doorV0": [
+  "doorV0",
+  "public/art/limbo/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV1": [
+  "doorV1",
+  "public/art/lust/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV2": [
+  "doorV2",
+  "public/art/gluttony/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV3": [
+  "doorV3",
+  "public/art/greed/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV4": [
+  "doorV4",
+  "public/art/wrath/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV5": [
+  "doorV5",
+  "public/art/heresy/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV6": [
+  "doorV6",
+  "public/art/violence/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV7": [
+  "doorV7",
+  "public/art/fraud/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV8": [
+  "doorV8",
+  "public/art/treachery/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "doorV9": [
+  "doorV9",
+  "public/art/nadir/trim.webp",
+  74,
+  67,
+  190,
+  426
+ ],
+ "fade": [
+  "shade",
+  "tools/road/paint/silver.png",
+  957,
+  0,
+  1272,
+  342
+ ],
+ "fall": [
+  "fall",
+  "tools/road/paint/station.png",
+  762,
+  997,
+  1004,
+  1246
+ ],
+ "flames": [
+  "flames",
+  "tools/road/paint/silver.png",
+  949,
+  942,
+  1272,
+  1151
+ ],
+ "foot": [
+  "fulcrum",
+  "tools/road/paint/station.png",
+  254,
+  791,
+  494,
+  975
+ ],
+ "grate": [
+  "grate",
+  "tools/road/paint/cathedral.png",
+  281,
+  276,
+  496,
+  506
+ ],
+ "hand": [
+  "hand",
+  "tools/road/paint/cathedral.png",
+  966,
+  753,
+  1244,
+  986
+ ],
+ "jaw": [
+  "jaw",
+  "tools/road/paint/cathedral.png",
+  254,
+  791,
+  505,
+  972
+ ],
+ "local0": [
+  "local0",
+  "public/art/limbo/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local1": [
+  "local1",
+  "public/art/lust/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local2": [
+  "local2",
+  "public/art/gluttony/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local3": [
+  "local3",
+  "public/art/greed/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local4": [
+  "local4",
+  "public/art/wrath/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local5": [
+  "local5",
+  "public/art/heresy/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local6": [
+  "local6",
+  "public/art/violence/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local7": [
+  "local7",
+  "public/art/fraud/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local8": [
+  "local8",
+  "public/art/treachery/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "local9": [
+  "local9",
+  "public/art/nadir/props.webp",
+  0,
+  0,
+  512,
+  512
+ ],
+ "mirror": [
+  "mirror",
+  "tools/road/paint/cathedral.png",
+  44,
+  753,
+  218,
+  987
+ ],
+ "mist": [
+  "mist",
+  "tools/road/paint/station.png",
+  251,
+  1000,
+  494,
+  1254
+ ],
+ "net": [
+  "net",
+  "tools/road/paint/cathedral.png",
+  506,
+  756,
+  749,
+  985
+ ],
+ "pendant": [
+  "pendant",
+  "tools/road/paint/cathedral.png",
+  792,
+  265,
+  947,
+  521
+ ],
+ "rail": [
+  "trim",
+  "tools/road/paint/silver.png",
+  958,
+  421,
+  1272,
+  514
+ ],
+ "ray": [
+  "ray",
+  "tools/road/paint/silver.png",
+  0,
+  337,
+  313,
+  620
+ ],
+ "sack": [
+  "sack",
+  "tools/road/paint/cathedral.png",
+  752,
+  523,
+  974,
+  744
+ ],
+ "shade": [
+  "shade",
+  "tools/road/paint/silver.png",
+  957,
+  0,
+  1272,
+  342
+ ],
+ "side": [
+  "wisp",
+  "tools/road/paint/silver.png",
+  321,
+  398,
+  634,
+  558
+ ],
+ "sign-risk": [
+  "sign-risk",
+  "tools/road/paint/cathedral.png",
+  279,
+  508,
+  499,
+  756
+ ],
+ "sign-safe": [
+  "sign-safe",
+  "tools/road/paint/cathedral.png",
+  505,
+  509,
+  735,
+  754
+ ],
+ "sign-way": [
+  "sign-way",
+  "tools/road/paint/cathedral.png",
+  11,
+  509,
+  267,
+  750
+ ],
+ "spike0": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "spike1": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "spike2": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "spike3": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "spike4": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "spike5": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "spike6": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "spike7": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "spike8": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "spike9": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "surface": [
+  "surface",
+  "tools/road/paint/silver.png",
+  0,
+  678,
+  320,
+  851
+ ],
+ "tassel": [
+  "tassel",
+  "tools/road/paint/cathedral.png",
+  781,
+  745,
+  938,
+  982
+ ],
+ "valve": [
+  "valve",
+  "tools/road/paint/cathedral.png",
+  283,
+  5,
+  513,
+  276
+ ],
+ "wheel": [
+  "wheel",
+  "tools/road/paint/cathedral.png",
+  516,
+  9,
+  768,
+  267
+ ],
+ "wisp": [
+  "wisp",
+  "tools/road/paint/silver.png",
+  321,
+  398,
+  634,
+  558
+ ],
+ "spikes": [
+  "spikes",
+  "tools/road/paint/cathedral.png",
+  989,
+  277,
+  1250,
+  508
+ ],
+ "banner": [
+  "banner",
+  "tools/road/paint/cathedral.png",
+  991,
+  511,
+  1243,
+  755
+ ],
+ "picture": [
+  "picture",
+  "tools/road/paint/cathedral.png",
+  5,
+  989,
+  268,
+  1246
+ ],
+ "scope": [
+  "scope",
+  "tools/road/paint/cathedral.png",
+  269,
+  983,
+  489,
+  1249
+ ],
+ "piano": [
+  "piano",
+  "tools/road/paint/cathedral.png",
+  490,
+  987,
+  756,
+  1254
+ ],
+ "chair": [
+  "chair",
+  "tools/road/paint/cathedral.png",
+  773,
+  985,
+  965,
+  1249
+ ],
+ "shelf": [
+  "shelf",
+  "tools/road/paint/cathedral.png",
+  975,
+  985,
+  1254,
+  1246
+ ],
+ "table": [
+  "table",
+  "tools/road/paint/station.png",
+  0,
+  55,
+  251,
+  219
+ ],
+ "market": [
+  "market",
+  "tools/road/paint/station.png",
+  253,
+  12,
+  499,
+  234
+ ],
+ "desk": [
+  "desk",
+  "tools/road/paint/station.png",
+  512,
+  7,
+  751,
+  239
+ ],
+ "target": [
+  "target",
+  "tools/road/paint/station.png",
+  783,
+  0,
+  974,
+  241
+ ],
+ "quadrant": [
+  "quadrant",
+  "tools/road/paint/station.png",
+  1044,
+  0,
+  1236,
+  240
+ ],
+ "board": [
+  "board",
+  "tools/road/paint/station.png",
+  267,
+  250,
+  489,
+  500
+ ],
+ "bed": [
+  "bed",
+  "tools/road/paint/station.png",
+  500,
+  270,
+  756,
+  493
+ ],
+ "plinth": [
+  "plinth",
+  "tools/road/paint/station.png",
+  790,
+  265,
+  968,
+  499
+ ],
+ "organ": [
+  "organ",
+  "tools/road/paint/station.png",
+  1026,
+  246,
+  1231,
+  500
+ ],
+ "post": [
+  "post",
+  "tools/road/paint/station.png",
+  76,
+  502,
+  175,
+  752
+ ],
+ "lift": [
+  "lift",
+  "tools/road/paint/station.png",
+  266,
+  501,
+  486,
+  751
+ ],
+ "plaque": [
+  "plaque",
+  "tools/road/paint/station.png",
+  495,
+  550,
+  754,
+  700
+ ],
+ "pot": [
+  "pot",
+  "tools/road/paint/station.png",
+  766,
+  510,
+  990,
+  749
+ ],
+ "weight": [
+  "weight",
+  "tools/road/paint/station.png",
+  1065,
+  506,
+  1195,
+  754
+ ],
+ "page": [
+  "page",
+  "tools/road/paint/station.png",
+  18,
+  755,
+  228,
+  996
+ ],
+ "fulcrum": [
+  "fulcrum",
+  "tools/road/paint/station.png",
+  254,
+  791,
+  494,
+  975
+ ],
+ "wreath": [
+  "wreath",
+  "tools/road/paint/station.png",
+  498,
+  749,
+  754,
+  999
+ ],
+ "arrow": [
+  "arrow",
+  "tools/road/paint/station.png",
+  810,
+  753,
+  944,
+  992
+ ],
+ "diamond": [
+  "diamond",
+  "tools/road/paint/station.png",
+  1032,
+  763,
+  1214,
+  993
+ ],
+ "wave": [
+  "wave",
+  "tools/road/paint/station.png",
+  496,
+  1018,
+  757,
+  1222
+ ],
+ "fire": [
+  "fire",
+  "tools/road/paint/station.png",
+  1007,
+  998,
+  1254,
+  1254
+ ],
+ "glow": [
+  "glow",
+  "tools/road/paint/silver.png",
+  0,
+  0,
+  327,
+  330
+ ],
+ "spark": [
+  "spark",
+  "tools/road/paint/silver.png",
+  338,
+  9,
+  618,
+  317
+ ],
+ "runes": [
+  "runes",
+  "tools/road/paint/silver.png",
+  630,
+  0,
+  950,
+  331
+ ],
+ "slash": [
+  "slash",
+  "tools/road/paint/silver.png",
+  639,
+  391,
+  951,
+  548
+ ],
+ "trim": [
+  "trim",
+  "tools/road/paint/silver.png",
+  958,
+  421,
+  1272,
+  514
+ ],
+ "rain": [
+  "rain",
+  "tools/road/paint/silver.png",
+  646,
+  611,
+  943,
+  902
+ ],
+ "drop": [
+  "drop",
+  "tools/road/paint/silver.png",
+  1031,
+  635,
+  1198,
+  856
+ ],
+ "shock": [
+  "shock",
+  "tools/road/paint/silver.png",
+  0,
+  965,
+  320,
+  1168
+ ],
+ "blade": [
+  "blade",
+  "tools/road/paint/silver.png",
+  326,
+  1005,
+  640,
+  1120
+ ],
+ "spray": [
+  "spray",
+  "tools/road/paint/silver.png",
+  649,
+  904,
+  943,
+  1222
+ ],
+ "eye": [
+  "eye",
+  "tools/road/paint/abyss.png",
+  0,
+  56,
+  314,
+  314
+ ],
+ "chandelier": [
+  "chandelier",
+  "tools/road/paint/abyss.png",
+  323,
+  0,
+  621,
+  345
+ ],
+ "butterfly": [
+  "butterfly",
+  "tools/road/paint/abyss.png",
+  623,
+  70,
+  969,
+  305
+ ],
+ "raven": [
+  "raven",
+  "tools/road/paint/abyss.png",
+  975,
+  40,
+  1246,
+  315
+ ],
+ "blood": [
+  "blood",
+  "tools/road/paint/abyss.png",
+  3,
+  371,
+  312,
+  577
+ ],
+ "slime": [
+  "slime",
+  "tools/road/paint/abyss.png",
+  320,
+  369,
+  628,
+  580
+ ],
+ "mud": [
+  "mud",
+  "tools/road/paint/abyss.png",
+  633,
+  369,
+  948,
+  578
+ ],
+ "ice": [
+  "ice",
+  "tools/road/paint/abyss.png",
+  953,
+  361,
+  1266,
+  582
+ ],
+ "hook": [
+  "hook",
+  "tools/road/paint/abyss.png",
+  13,
+  601,
+  283,
+  899
+ ],
+ "links": [
+  "links",
+  "tools/road/paint/abyss.png",
+  318,
+  686,
+  631,
+  805
+ ],
+ "briar": [
+  "briar",
+  "tools/road/paint/abyss.png",
+  634,
+  665,
+  948,
+  819
+ ],
+ "portal": [
+  "portal",
+  "tools/road/paint/abyss.png",
+  961,
+  603,
+  1266,
+  900
+ ],
+ "spirit": [
+  "spirit",
+  "tools/road/paint/abyss.png",
+  0,
+  903,
+  316,
+  1243
+ ],
+ "heart": [
+  "heart",
+  "tools/road/paint/abyss.png",
+  344,
+  901,
+  600,
+  1208
+ ],
+ "book": [
+  "book",
+  "tools/road/paint/abyss.png",
+  629,
+  942,
+  963,
+  1170
+ ],
+ "bell": [
+  "bell",
+  "tools/road/paint/abyss.png",
+  990,
+  902,
+  1250,
+  1215
+ ],
+ "scales": [
+  "scales",
+  "tools/road/paint/haven.png",
+  12,
+  0,
+  304,
+  308
+ ],
+ "stone": [
+  "stone",
+  "tools/road/paint/haven.png",
+  340,
+  0,
+  609,
+  308
+ ],
+ "hourglass": [
+  "hourglass",
+  "tools/road/paint/haven.png",
+  695,
+  0,
+  883,
+  311
+ ],
+ "dummy": [
+  "dummy",
+  "tools/road/paint/haven.png",
+  986,
+  0,
+  1230,
+  312
+ ],
+ "dock": [
+  "dock",
+  "tools/road/paint/haven.png",
+  4,
+  390,
+  318,
+  599
+ ],
+ "house": [
+  "house",
+  "tools/road/paint/haven.png",
+  338,
+  311,
+  614,
+  622
+ ],
+ "rod": [
+  "rod",
+  "tools/road/paint/haven.png",
+  670,
+  312,
+  956,
+  622
+ ],
+ "lever": [
+  "lever",
+  "tools/road/paint/haven.png",
+  966,
+  320,
+  1239,
+  625
+ ],
+ "books": [
+  "books",
+  "tools/road/paint/haven.png",
+  1,
+  670,
+  318,
+  896
+ ],
+ "stall": [
+  "stall",
+  "tools/road/paint/haven.png",
+  319,
+  624,
+  632,
+  906
+ ],
+ "arch": [
+  "arch",
+  "tools/road/paint/haven.png",
+  637,
+  624,
+  947,
+  912
+ ],
+ "crate": [
+  "crate",
+  "tools/road/paint/haven.png",
+  971,
+  640,
+  1240,
+  912
+ ],
+ "candles": [
+  "candles",
+  "tools/road/paint/haven.png",
+  32,
+  906,
+  299,
+  1244
+ ],
+ "linen": [
+  "linen",
+  "tools/road/paint/haven.png",
+  320,
+  941,
+  620,
+  1220
+ ],
+ "flag": [
+  "flag",
+  "tools/road/paint/haven.png",
+  704,
+  913,
+  903,
+  1233
+ ],
+ "plant": [
+  "plant",
+  "tools/road/paint/haven.png",
+  966,
+  930,
+  1226,
+  1222
+ ],
+ "window": [
+  "window",
+  "tools/road/paint/brass.png",
+  35,
+  0,
+  243,
+  253
+ ],
+ "clock": [
+  "clock",
+  "tools/road/paint/brass.png",
+  264,
+  0,
+  501,
+  254
+ ],
+ "letter": [
+  "letter",
+  "tools/road/paint/brass.png",
+  506,
+  19,
+  742,
+  233
+ ],
+ "key": [
+  "key",
+  "tools/road/paint/brass.png",
+  749,
+  18,
+  973,
+  248
+ ],
+ "blueGate": [
+  "blueGate",
+  "tools/road/paint/brass.png",
+  994,
+  0,
+  1254,
+  254
+ ],
+ "rose": [
+  "rose",
+  "tools/road/paint/brass.png",
+  6,
+  258,
+  259,
+  504
+ ],
+ "lily": [
+  "lily",
+  "tools/road/paint/brass.png",
+  263,
+  256,
+  489,
+  506
+ ],
+ "oak": [
+  "oak",
+  "tools/road/paint/brass.png",
+  491,
+  255,
+  755,
+  505
+ ],
+ "deadTree": [
+  "deadTree",
+  "tools/road/paint/brass.png",
+  756,
+  256,
+  994,
+  505
+ ],
+ "lamp": [
+  "lamp",
+  "tools/road/paint/brass.png",
+  1042,
+  256,
+  1209,
+  506
+ ],
+ "train": [
+  "train",
+  "tools/road/paint/brass.png",
+  0,
+  535,
+  264,
+  720
+ ],
+ "village": [
+  "village",
+  "tools/road/paint/brass.png",
+  265,
+  510,
+  495,
+  718
+ ],
+ "leviathan": [
+  "leviathan",
+  "tools/road/paint/brass.png",
+  497,
+  518,
+  756,
+  733
+ ],
+ "koi": [
+  "koi",
+  "tools/road/paint/brass.png",
+  757,
+  521,
+  1007,
+  712
+ ],
+ "firefly": [
+  "firefly",
+  "tools/road/paint/brass.png",
+  1025,
+  534,
+  1248,
+  718
+ ],
+ "meal": [
+  "meal",
+  "tools/road/paint/brass.png",
+  0,
+  761,
+  267,
+  960
+ ],
+ "note": [
+  "note",
+  "tools/road/paint/brass.png",
+  297,
+  749,
+  468,
+  971
+ ],
+ "whiteFlag": [
+  "whiteFlag",
+  "tools/road/paint/brass.png",
+  515,
+  741,
+  739,
+  979
+ ],
+ "armor": [
+  "armor",
+  "tools/road/paint/brass.png",
+  766,
+  737,
+  985,
+  977
+ ],
+ "quill": [
+  "quill",
+  "tools/road/paint/brass.png",
+  1032,
+  740,
+  1250,
+  979
+ ],
+ "ruby": [
+  "ruby",
+  "tools/road/paint/brass.png",
+  10,
+  980,
+  244,
+  1246
+ ],
+ "amethyst": [
+  "amethyst",
+  "tools/road/paint/brass.png",
+  267,
+  980,
+  490,
+  1246
+ ],
+ "sapphire": [
+  "sapphire",
+  "tools/road/paint/brass.png",
+  505,
+  980,
+  747,
+  1246
+ ],
+ "emerald": [
+  "emerald",
+  "tools/road/paint/brass.png",
+  763,
+  980,
+  977,
+  1246
+ ],
+ "sun": [
+  "sun",
+  "tools/road/paint/brass.png",
+  997,
+  980,
+  1251,
+  1246
+ ]
+}

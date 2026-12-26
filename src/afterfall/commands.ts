@@ -117,12 +117,12 @@ export function applyAf(G: GameState, cmd: AfCommand, C: Content): Result {
       return ok(`slots/${cmd.primary}/${cmd.reserve}`)
     }
     case 'form':
-      if (!safe) return no('Forms change at a bell.')
+      if (!safe && !R?.af?.ab?.sin?.road?.spine) return no('Forms change at a bell.')
       if (cmd.id && !(FORMS.includes(cmd.id) && p.forms.includes(cmd.id))) return no('That form is still sealed.')
       k.form = cmd.id
       return ok(`form/${cmd.id}`)
     case 'tech':
-      if (!safe) return no('Techniques change at a bell.')
+      if (!safe && !R?.af?.ab?.sin?.road?.spine) return no('Techniques change at a bell.')
       if (cmd.id && !p.seals.includes(cmd.id)) return no('Win its seal first.')
       k.tech = cmd.id
       return ok(`tech/${cmd.id}`)

@@ -320,6 +320,7 @@ export class LivingApp {
       case 'living.scene':
         return app.nav.push(ui.door(p))
       case 'living.leisure':
+        app.after.opened('sit')
         return app.nav.push(ui.leisure())
       case 'living.talk':
         return app.nav.push(ui.talk(p))

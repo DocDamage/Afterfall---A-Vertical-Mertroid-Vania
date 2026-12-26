@@ -1,11 +1,11 @@
-/** The painters of the Abyss kit, unchanged. They publish one name each and read the simulation half by its names. */
+/** The painted adapters and the supplied spirit sheets. They publish one name each and read the simulation half by its names. */
 import type { Row, World } from '../../abyss/kit.ts'
 import '../../abyss/kit.ts'
 import './kit/spirits.js'
-import './kit/viscera.js'
-import './kit/pools.js'
-import './kit/theatre.js'
-import './kit/spectacle.js'
+import './paint/viscera.js'
+import './paint/pools.js'
+import './paint/theatre.js'
+import './paint/spectacle.js'
 import type { Pen, Pic } from './pen.ts'
 
 export type Images = Record<string, Pic>

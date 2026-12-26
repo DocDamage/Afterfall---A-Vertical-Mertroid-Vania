@@ -1,8 +1,8 @@
 /**
  * The original transport is kept byte for byte and hands out nothing but its context. While it builds its graph, this
- * notes the two nodes that the living world needs: the sum of all music, and the final limiter. Nothing is replaced.
+ * notes the nodes that later layers need: the sum of all music, that of the ambience, and the final limiter.
  */
-export interface Tap { music: GainNode; master: GainNode } // prettier-ignore
+export interface Tap { music: GainNode; master: GainNode; air: GainNode } // prettier-ignore
 export async function tapped<T>(build: () => Promise<T>): Promise<[T, Tap | null]> {
   const p = globalThis.BaseAudioContext?.prototype
   if (!p) return [await build(), null]
@@ -22,11 +22,19 @@ export async function tapped<T>(build: () => Promise<T>): Promise<[T, Tap | null
   }
   try {
     const x = await build()
-    return [x, made.length === 4 ? { master: made[0]!, music: made[1]! } : null]
+    return [x, made.length === 4 ? { master: made[0]!, music: made[1]!, air: made[3]! } : null]
   } finally {
     p.createGain = gain
     p.createWaveShaper = shaper
   }
+}
+/** One more level behind a node, which the transport itself knows nothing about. */
+export function veil(ctx: BaseAudioContext, from: AudioNode, to: AudioNode): GainNode {
+  const g = ctx.createGain()
+  from.disconnect()
+  from.connect(g)
+  g.connect(to)
+  return g
 }
 /** A low-pass and one soft reflection between two nodes that were connected directly. */
 export function room(ctx: BaseAudioContext, from: AudioNode, to: AudioNode) {

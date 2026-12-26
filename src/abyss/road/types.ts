@@ -109,14 +109,26 @@ export interface Harm {
   parry?: boolean
 }
 /** `lift` opens the lift of the circle's chapel for good. */
-export type Prize = 'shard' | 'heart' | 'plate' | 'sack' | 'relic' | 'page' | 'lift'
+export type Prize = 'gem' | 'crest' | 'shard' | 'heart' | 'plate' | 'sack' | 'relic' | 'page' | 'lift'
 export interface Loot { x: number; y: number; k: Prize; n: number; on?: number; when?: Cond[] } // prettier-ignore
 export interface Hook { x: number; y: number; on?: number; when?: Cond[] } // prettier-ignore
-export interface Guest { kind: string; x: number; on: number; when?: Cond[] } // prettier-ignore
+export interface Guest { opens?: number; kind: string; x: number; on: number; when?: Cond[] } // prettier-ignore
 /** Somebody or something that answers {interact}. */
 export interface Folk { x: number; y: number; id: string; look: string; when?: Cond[] } // prettier-ignore
 /** A painted sign before a fork. */
 export interface Sign { x: number; y: number; text: string; look: 'safe' | 'risk' | 'way' } // prettier-ignore
+
+/** One exercise of the couriers' school. It is over once its channel stands at 1. */
+export interface Lesson {
+  id: string
+  ch: number
+  /** Where it is asked. */
+  zone: Zone
+  /** Some exercises are proved by the machines of the room instead of by a move. */
+  when?: Cond[]
+}
+/** Somebody to practise with: a post, a striking blade, one in the air, one that reels, or a real opponent. */
+export interface Partner { k: 'post' | 'blade' | 'air' | 'weak' | 'rival'; x: number; y: number; when?: Cond[] } // prettier-ignore
 
 export interface Stage {
   id: string
@@ -155,11 +167,13 @@ export interface Stage {
   /** Room that follows once it is solved. Without one the way leads back to where the courier came from. */
   next?: string
   /** Its lamp stays lit in the book of the road: hidden room, hunt or trial. */
-  kind?: 'way' | 'hidden' | 'trial' | 'home'
+  kind?: 'passage' | 'vault' | 'way' | 'hidden' | 'trial' | 'home' | 'school'
   /** Landmark painted behind it. */
   mark: string
   /** Places that a player passes in order, for the tool that proves every stage. */
   way: string[][]
+  lessons?: Lesson[]
+  partners?: Partner[]
 }
 
 /** Everything that changes. */

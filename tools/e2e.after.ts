@@ -53,6 +53,7 @@ async function practice(t: Lane, id: string, o: object) {
 
 /** Every hidden guardian is fought to its end by recorded presses in the live game. Two lanes share the eight. */
 const arenas = (list: typeof D.bosses) => async (t: Lane) => {
+  t.before = true
   await t.open()
   await t.page.evaluate((G) => {
     const app = (window as any).app
@@ -109,6 +110,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
 
   /** A letter: puzzle, conversation, answer, picture, new help, and all of it after a restart. */
   async letter(t) {
+    t.before = true
     await t.open()
     const tr = read('annex-bellspring')
     await t.load(tr.state!, false)
@@ -167,6 +169,7 @@ export const AFTER: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Expanded Quantum from the title, then recorded discoveries on ten floors. */
   async floors(t) {
+    t.before = true
     await t.open()
     const G = rich()
     await t.page.evaluate((G) => {

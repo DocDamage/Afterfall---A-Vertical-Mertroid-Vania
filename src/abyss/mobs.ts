@@ -1,3 +1,4 @@
+import { tough } from '../content/feel.ts'
 import { stun } from '../unbound/arts.ts'
 import { on as unbound } from '../unbound/state.ts'
 import { SPECIES } from '../unbound/species.ts'
@@ -86,7 +87,7 @@ function arrive(S: S, a: Dive, m: Mob): boolean {
   const w = foeSize(kind)[0] / 2
   const x = clamp(m.x, Math.max(-13.9, r.x - r.w / 2) + w, Math.min(13.9, r.x + r.w / 2) - w)
   const f = spawnFoe(S, { kind, x, sy: 0 - r.y, ord: ordAt(n), tag: 'abyss', seq: 0, summon: true })
-  if (m.small) f.max = f.hp = 15
+  if (m.small) f.max = f.hp = tough(S.C, 15)
   else {
     f.summon = false
     // Plates and masks of the kit become a little more health.

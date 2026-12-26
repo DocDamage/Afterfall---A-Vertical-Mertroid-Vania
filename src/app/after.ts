@@ -15,6 +15,7 @@ import { forecast } from '../afterfall/events.ts'
 import { floorDoor } from '../afterfall/floors.ts'
 import { cast } from '../afterfall/release.ts'
 import { isMode } from '../unbound/list.ts'
+import { type Card, cardOf, HALLS, newPupil } from '../abyss/road/pupil.ts'
 import { type Lesson, letterOfTheDay, newUnbound, practiceDrill, reportUnbound } from '../unbound/modes.ts'
 import { claimDaily, modeLock, newAttempt, reportBack, STYLE_GOAL } from '../afterfall/modes.ts'
 import { annexOf } from '../afterfall/pocket.ts'
@@ -277,6 +278,7 @@ export class After {
     app.where = ''
     if (!(await app.commit())) return
     app.showResult(this.ui.result(this.outcome))
+    app.audio.result(this.outcome.over === 'lost' ? 'dead' : this.outcome.over)
   }
 
   // Practice and visits
@@ -306,6 +308,50 @@ export class After {
     app.nav.reset()
     app.redraw()
     app.play()
+  }
+  /** The couriers' school: a copy of its own, like practice. The save only remembers which halls were finished. */
+  get canSchool() {
+    return this.app.deep.on
+  }
+  /** What the school asks for now, or null everywhere else. */
+  card: Card | null = null
+  async startSchool(hall = HALLS.find((h) => !this.app.main.profile.hints.includes(h.id))?.id ?? HALLS[0]!.id) {
+    const { app } = this
+    if (!this.canSchool) return
+    if (app.G.run && app.phase === 'playing' && app.where !== 'drill') {
+      if (app.G.run.ask) app.quick({ type: 'close' })
+      await app.commit()
+      this.home = { where: app.where, apart: app.apart }
+    } else if (app.where !== 'drill') this.home = null
+    this.tape = null
+    this.guide = null
+    this.lastDrill = null
+    this.blows = []
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0]!
+    const g = newPupil(app.abyss!, hall, `school-${Date.now().toString(36)}`, seed, app.settings.rate)
+    app.where = 'drill'
+    app.apart = g
+    applyCommand(g, this.rules(app.settings), app.abyss!)
+    this.card = cardOf(app.abyss!, g)
+    app.record()
+    app.hints.reset()
+    app.nav.reset()
+    app.redraw()
+    app.play()
+    void app.remember('school')
+  }
+  /** Some exercises ask for a page. Opening it is all that they want. */
+  opened(id: string) {
+    if (id && this.card?.id === id) void this.app.deep.set({ act: 'learn', id })
+  }
+  /** The last bell has rung. */
+  graduate() {
+    this.card = null
+    this.app.nav.push(this.ui.graduate())
+  }
+  /** Whether the school was entered from a descent that waits behind it. */
+  get waiting() {
+    return !!this.home
   }
   private lastDrill: Omit<Lesson, 'run'> | null = null
   againDrill(arms = this.lastDrill?.arms) {
@@ -362,6 +408,7 @@ export class After {
   leaveDrill() {
     const { app } = this
     this.guide = null
+    this.card = null
     this.tape = null
     const h = this.home
     this.home = null
@@ -667,6 +714,7 @@ export class After {
       forecast: R.af.ev ? null : forecast(context(app.C, app.G, idle())),
       ghost: this.racer?.G ?? null,
       guide: app.where === 'drill' ? this.guide : null,
+      card: this.card,
     })
     app.view.after?.ghost(this.racer?.G ?? null)
     void dt
@@ -679,6 +727,7 @@ export class After {
       for (const e of ev) if (e.kind === 'hit' && e.n > 0) this.blows.push({ act: R.act, move: R.p.atk?.key ?? '', n: e.n })
       if (this.blows.length > BLOWS) this.blows.splice(0, this.blows.length - BLOWS)
       if (R.over) this.tape = null
+      if (this.card) this.card = cardOf(this.app.C, this.app.G) ?? this.card
     }
     if (this.guide && this.app.where === 'drill' && this.guide.see(this.app.G.run!.p.atk)) this.app.audio.ui('Confirm')
     const r = this.racer
@@ -695,7 +744,7 @@ export class After {
     const { C } = this.app
     try {
       const t = raw ? (JSON.parse(raw) as Trace) : null
-      if (!t || t.rev !== C.revision) return false
+      if (t?.feel !== 2 || t.rev !== C.revision) return false
       this.racer = { C, G: openTrace(C, t), tape: new Player(t.items) }
       return true
     } catch {
@@ -720,7 +769,7 @@ export class After {
     try {
       const t = JSON.parse(raw) as Trace
       const { C } = app
-      if (t.rev !== C.revision) return
+      if (t.feel !== 2 || t.rev !== C.revision) return
       this.racer = { C, G: openTrace(C, t), tape: new Player(t.items) }
     } catch {
       this.racer = null

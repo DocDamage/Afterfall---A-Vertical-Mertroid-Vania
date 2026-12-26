@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { BIT } from '../src/input/frame.ts'
 import { shiftOrigin } from '../src/sim/rooms.ts'
-import { Rig } from './util.ts'
+import { C, Rig } from './util.ts'
+import { tempered } from '../src/content/feel.ts'
 
 const at = () => new Rig().clearFoes().settle()
 
@@ -125,6 +126,19 @@ test('M grapple pulls, releases with a pop and swings when held', () => {
   expect(Math.hypot(s.P.x - h.x, s.P.y - h.y)).toBeCloseTo(h.r, 5)
   s.run(1, {})
   expect(s.P.hook).toBeNull()
+})
+test('any weapon can reel, jump out of the swing and catch again a quarter-second later', () => {
+  const s = new Rig({ content: tempered(C) }).clearFoes().settle().put(-9, -21)
+  s.run(14, { hook: true, right: true })
+  expect(s.P.hook?.swing).toBe(true)
+  const radius = s.P.hook!.r
+  s.run(8, { hook: true, up: true })
+  expect(s.P.hook!.r).toBeCloseTo(radius - 0.4)
+  s.run(1, { jump: true })
+  expect(s.P.vy).toBeGreaterThan(9)
+  expect(s.P.hookCd).toBe(29) // The release frame counts as the first tick.
+  s.run(30)
+  expect(s.P.hookCd).toBe(0)
 })
 test('M drop-through ignores only the current shelf', () => {
   const r = at()

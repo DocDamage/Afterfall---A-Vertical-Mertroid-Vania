@@ -70,5 +70,18 @@ export function art(name: string, size: number, cls = '') {
     },
   }) // prettier-ignore
 }
+export function treasureArt(n: number, size = 52) {
+  return h('span', {
+    class: 'art',
+    'aria-hidden': 'true',
+    style: {
+      width: size + 'px',
+      height: size + 'px',
+      backgroundImage: 'url("' + picture('road/treasures.png') + '")',
+      backgroundSize: size * 6 + 'px ' + size * 4 + 'px',
+      backgroundPosition: -size * (n % 6) + 'px ' + -size * Math.floor(n / 6) + 'px',
+    },
+  })
+}
 export const RELIC_ART = ['', 'bell', 'reflection', 'feather', 'flame', 'plume', 'rest', 'bellShell', 'crescent', 'coin', 'cache', 'swarm', 'letter'] // prettier-ignore
 export const EFFECT_ART = ['shard', 'feather', 'coin', 'memory', 'ribbon']

@@ -71,6 +71,7 @@ export const sinSchema = z.strictObject({
       ay: z.number(),
       breakAt: int,
       ascent: int,
+      cycle: z.number().int().min(120).max(400).optional(),
     })
     .optional(),
   distance: z.number().nonnegative(),

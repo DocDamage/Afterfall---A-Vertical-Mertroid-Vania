@@ -12,3 +12,5 @@ reports
 /public/
 *.vvmedia
 *.vvmedia.partial
+# A descent that is still being searched
+*.part.gz

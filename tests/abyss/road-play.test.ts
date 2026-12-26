@@ -3,7 +3,8 @@ import { annexes } from '../../src/abyss/road/annex.ts'
 import { giants } from '../../src/abyss/road/giants.ts'
 import { stages } from '../../src/abyss/road/stages.ts'
 import { drop } from '../../tools/road/campaign.ts'
-import { above, C, kept } from '../../tools/road/pilot.ts'
+import { exitOf, halls, press } from '../../tools/road/exits.ts'
+import { above, C, kept, step } from '../../tools/road/pilot.ts'
 import { formed, forms } from '../../tools/road/forms.ts'
 import { beside } from '../../tools/road/hunt.ts'
 import { ASKED, purse } from '../../tools/road/purse.ts'
@@ -11,7 +12,6 @@ import { diariesOf, report, summary, totalOf } from '../../tools/road/times.ts'
 import { CRAFT_COST } from '../../src/abyss/road/tales.ts'
 import { BIT, frameFrom } from '../../src/input/frame.ts'
 import { stateDigest, type Item } from '../../src/input/trace.ts'
-import { step } from '../../src/sim/step.ts'
 import type { GameState } from '../../src/sim/types.ts'
 
 /** Presses the recorded keys on a new save, without any help. */
@@ -63,6 +63,15 @@ test('a finished stretch is safe, and its open floor leads out from where it end
       else if (out.G.run!.hp < G.run!.hp - 1) wrong.push(`${st.id}#${i} costs ${G.run!.hp - out.G.run!.hp} hearts`)
     })
   expect(wrong).toEqual([])
+}, 120_000)
+
+test('every hall of the school leads on to the next one', () => {
+  expect(halls.length).toBe(9)
+  halls.forEach((st, i) => {
+    const G = above(st)
+    press(G, exitOf(st))
+    expect(G.run!.af!.side, st.id).toBe(halls[i + 1] ? `rd.${halls[i + 1]!.id}` : '')
+  })
 }, 120_000)
 
 test('all twenty-seven giants fall to the scythe', () => {

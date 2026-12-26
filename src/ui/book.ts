@@ -220,7 +220,7 @@ export class BookScreens {
     let w = weapon
     const own = armory(app.G)
     const every = () => [
-      ...own.flatMap((id) => Object.values(this.C.moves).filter((m) => m.weapon === id).map((m) => ({ weapon: id as string, name: moveName(this.C, m.key), how: HOW[m.id] ?? '', text: `${m.windup}/${m.active}/${m.recovery} ticks` }))),
+      ...own.flatMap((id) => Object.values(this.C.moves).filter((m) => m.weapon === id).map((m) => ({ weapon: id as string, name: moveName(this.C, m.key), how: id === 'whip' && this.C.feel?.impact && m.id === 'charge' ? 'Hold {heavy}, then let go' : HOW[m.id] ?? '', text: `${m.windup}/${m.active}/${m.recovery} ticks` }))),
       ...(this.k.on && this.k.moves ? Object.values(MOVES).map((m) => ({ weapon: '', ...m })) : []),
     ] // prettier-ignore
     const plain = (t: string) => t.replace(/[{}]/g, '').toLowerCase()

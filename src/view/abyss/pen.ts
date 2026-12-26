@@ -1,4 +1,6 @@
-import { makeTex, type Batch, type Tex } from '../batch.ts'
+import { bounds, illustrations, type Illustration } from '../illustrations.ts'
+import { PARTS, type PartName } from '../road-parts.ts'
+import { type Batch, type Tex } from '../batch.ts'
 
 /** A drawing inside a loaded page. Coordinates count in the pixels of the original sheet. */
 export interface Pic { tex: () => Tex | null; x: number; y: number; w: number; h: number; swap?: Map<string, number[]> } // prettier-ignore
@@ -17,72 +19,8 @@ export function colour(s: string): number {
   return v
 }
 
-const SIZE = 512
-const GLOW = [0, 128, 128, 128] as const
-const DISC = [128, 128, 128, 128] as const
-const COL = 4
-/** One small page for everything without a painting: flat colour, soft light, a disc and the colour ramps of the liquids. */
-class Ink {
-  private readonly canvas = document.createElement('canvas')
-  private readonly g: CanvasRenderingContext2D
-  private tex: Tex | null = null
-  private dirty = true
-  private readonly columns = new Map<string, number>()
-  constructor() {
-    this.canvas.width = this.canvas.height = SIZE
-    const g = (this.g = this.canvas.getContext('2d', { willReadFrequently: true })!)
-    g.fillStyle = '#fff'
-    g.fillRect(0, 0, 32, 32)
-    const soft = g.createRadialGradient(64, 192, 0, 64, 192, 63)
-    soft.addColorStop(0, '#fff')
-    soft.addColorStop(1, '#fff0')
-    g.fillStyle = soft
-    g.fillRect(0, 128, 128, 128)
-    g.fillStyle = '#fff'
-    g.beginPath()
-    g.arc(192, 192, 62, 0, 7)
-    g.fill()
-  }
-  /** Column of a ramp, painted once. */
-  column(r: Ramp): number {
-    const key = r.stops.map(([p, c]) => `${p}${c}`).join()
-    let i = this.columns.get(key)
-    if (i === undefined) {
-      i = this.columns.size % ((SIZE - 256) / COL)
-      this.columns.set(key, i)
-      const fill = this.g.createLinearGradient(0, 1, 0, SIZE - 1)
-      for (const [p, c] of r.stops) fill.addColorStop(p, c)
-      this.g.clearRect(256 + i * COL, 0, COL, SIZE)
-      this.g.fillStyle = fill
-      this.g.fillRect(256 + i * COL, 0, COL, SIZE)
-      this.dirty = true
-    }
-    return 256 + (i + 0.5) * COL
-  }
-  get(): Tex {
-    if (this.tex && !this.dirty) return this.tex
-    const im = this.g.getImageData(0, 0, SIZE, SIZE)
-    const d = im.data
-    for (let i = 0; i < d.length; i += 4) {
-      const a = d[i + 3]! / 255
-      d[i] = d[i]! * a
-      d[i + 1] = d[i + 1]! * a
-      d[i + 2] = d[i + 2]! * a
-    }
-    if (this.tex) {
-      this.tex.map.image = im
-      this.tex.map.needsUpdate = true
-    } else this.tex = makeTex(im, false)
-    this.dirty = false
-    return this.tex
-  }
-  drop() {
-    this.tex?.map.dispose()
-    this.tex?.mat.dispose()
-    this.tex = null
-  }
-}
-
+const GLOW = PARTS.glow,
+  DISC = PARTS.drop
 interface State { m: Float64Array; alpha: number; add: number; fill: string | Ramp; stroke: string | Ramp; width: number } // prettier-ignore
 type Point = [number, number]
 
@@ -92,7 +30,25 @@ type Point = [number, number]
  */
 export class Pen {
   b!: Batch
-  private readonly ink = new Ink()
+  sheet: () => Tex | null = () => null
+  illustration: (path: string) => Tex | null = () => null
+  art(key: Illustration, x: number, y: number, w: number, h: number) {
+    const [i, sx, sy, sw, sh] = bounds[key]
+    this.image(this.illustration(illustrations[i]), sx, sy, sw, sh, x - w / 2, y - h / 2, w, h)
+  }
+  /** Suspend a painted strand between two moving points in theatre coordinates. */
+  hang(key: Illustration, x: number, y: number, u: number, v: number, width: number) {
+    const h = Math.hypot(u - x, v - y)
+    if (h < 0.1) return
+    this.save()
+    this.translate((u + x) * 0.5, (v + y) * 0.5)
+    this.rotate(Math.atan2(y - v, x - u) + Math.PI * 0.5)
+    this.art(key, 0, 0, width, h)
+    this.restore()
+  }
+  prop(name: PartName, x: number, y: number, w: number, h: number, tint = '#fff') {
+    this.stamp(PARTS[name], x, y, w * 0.5, h * 0.5, this.tone(colour(tint)))
+  }
   private m: Float64Array = new Float64Array([1, 0, 0, 1, 0, 0])
   private alpha = 1
   /** Strength of a whole layer. The kit sets its own transparency freely below it. */
@@ -123,7 +79,7 @@ export class Pen {
     this.add = 0
   }
   drop() {
-    this.ink.drop()
+    this.stack.length = 0
   }
   /** World position of a pixel, then the size of a pixel. The picture counts downward, the world upward. */
   aim(px: number, py: number, wx: number, wy: number, k: number) {
@@ -220,11 +176,12 @@ export class Pen {
     this.b.free(t, q, c, this.add)
   } // prettier-ignore
   private flat(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, c: number) {
-    this.put(this.ink.get(), x0, y0, x1, y1, x2, y2, x3, y3, 8, 8, 24, 8, 8, 24, 24, 24, c)
+    const u=GLOW[0]+64,v=GLOW[1]+64
+    this.put(this.sheet(), x0, y0, x1, y1, x2, y2, x3, y3, u,v,u+1,v,u,v+1,u+1,v+1,c)
   } // prettier-ignore
   private stamp(r: readonly [number, number, number, number], x: number, y: number, rx: number, ry: number, c: number) {
     const [u, v, w, h] = r
-    this.put(this.ink.get(), x - rx, y - ry, x + rx, y - ry, x - rx, y + ry, x + rx, y + ry, u + 1, v + 1, u + w - 1, v + 1, u + 1, v + h - 1, u + w - 1, v + h - 1, c)
+    this.put(this.sheet(), x - rx, y - ry, x + rx, y - ry, x - rx, y + ry, x + rx, y + ry, u + 1, v + 1, u + w - 1, v + 1, u + 1, v + h - 1, u + w - 1, v + h - 1, c)
   } // prettier-ignore
 
   drawImage(p: Pic | undefined, ...n: number[]) {
@@ -259,7 +216,27 @@ export class Pen {
     if (l < 1e-6 || !(width > 0)) return
     const nx = (-(v - y) / l) * (width / 2)
     const ny = ((u - x) / l) * (width / 2)
-    this.flat(x + nx, y + ny, u + nx, v + ny, x - nx, y - ny, u - nx, v - ny, c)
+    const [a, b, w, h] = width > 5 ? PARTS.trim : PARTS.slash
+    this.put(
+      this.sheet(),
+      x + nx,
+      y + ny,
+      u + nx,
+      v + ny,
+      x - nx,
+      y - ny,
+      u - nx,
+      v - ny,
+      a,
+      b,
+      a + w,
+      b,
+      a,
+      b + h,
+      a + w,
+      b + h,
+      c,
+    )
   }
   fillRect(x: number, y: number, w: number, h: number) {
     const f = this.fillStyle
@@ -275,12 +252,8 @@ export class Pen {
   }
   /** One quad under a linear ramp. The place in the ramp is found per corner and the card fills in the rest. */
   private shade(f: Ramp, x0: number, y0: number, x1: number, y1: number, x2: number, y2: number, x3: number, y3: number) {
-    const dx = f.x1 - f.x0
-    const dy = f.y1 - f.y0
-    const l = dx * dx + dy * dy || 1
-    const at = (x: number, y: number) => 1 + (SIZE - 2) * Math.max(0, Math.min(1, ((x - f.x0) * dx + (y - f.y0) * dy) / l))
-    const u = this.ink.column(f)
-    this.put(this.ink.get(), x0, y0, x1, y1, x2, y2, x3, y3, u, at(x0, y0), u, at(x1, y1), u, at(x2, y2), u, at(x3, y3), this.tone(0xffffffff))
+    const [u,v,w,h]=PARTS.shade
+    this.put(this.sheet(),x0,y0,x1,y1,x2,y2,x3,y3,u,v,u+w,v,u,v+h,u+w,v+h,this.tone(colour(f.stops[0]?.[1]??'#fff')))
   } // prettier-ignore
 
   // Paths

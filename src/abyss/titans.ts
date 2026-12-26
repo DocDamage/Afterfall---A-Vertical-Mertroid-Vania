@@ -1,3 +1,4 @@
+import { tough } from '../content/feel.ts'
 import { box, clamp, credit, emit, hitBox, HY, type S } from '../sim/kit.ts'
 import { threaten, type Contact } from '../sim/combat.ts'
 import { spawnFoe } from '../sim/foes.ts'
@@ -149,7 +150,9 @@ export function titanTick(S: S, list: Contact[], b: Titan) {
       R.foes.push(...a.away)
       a.away = []
       credit(S, 45 + 5 * b.c)
-      R.hp = Math.min(S.st.maxHp, R.hp + 1)
+      // Give a hurt traveller room to explore the stretch beyond the arena.
+      const recover = g.road?.spine ? Math.max(2, Math.ceil(S.st.maxHp / 2) - R.hp) : 1
+      R.hp = Math.min(S.st.maxHp, R.hp + recover)
       P.inv = Math.max(120, P.inv)
       standOn(S, b.row, P.x)
       tell(S, 'sin:' + titanName(b) + ' fell · ' + g.giants!.length + '/27 giants')
@@ -167,7 +170,7 @@ export function titanTick(S: S, list: Contact[], b: Titan) {
   if (!bare(b)) return
   if (!b.tick) {
     const f = spawnFoe(S, { kind: 'sentinel', tag: 'titan', ord: R.ord, seq: 0, x: coreX(b), sy: y, summon: true })
-    f.max = f.hp = coreHP(b)
+    f.max = f.hp = tough(S.C, coreHP(b))
     R.check = 'due'
   }
   const f = R.foes.find((q) => q.tag === 'titan')

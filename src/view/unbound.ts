@@ -1,3 +1,5 @@
+import { art } from './illustrations.ts'
+import { part as paintPart } from './road-works.ts'
 /* Painted cast */
 import type { Content } from '../content/load.ts'
 import { hiddenId } from '../afterfall/bosses.ts'
@@ -97,6 +99,14 @@ export function skyOf(tid: string): string {
   return c === 9 ? `ub.s${{ a: 9, b: 10, run: 11 }[part as 'a'] ?? 9}` : `ub.s${part === 'b' ? 13 : 12}`
 }
 
+/** Common creatures keep their size beside the larger courier. Great ones are large enough. */
+// The body height is measured from the idle painting. Lift the smallest silhouettes
+// into their class without inflating the taller ones or changing their touch damage.
+export function grown(id: number) {
+  const { body, rank, fly } = SPECIES[id]!
+  if (rank) return Math.max(1.12, 3.55 / body[1])
+  return body[1] < 1.65 ? Math.min(2.58, (fly ? 2.95 : 3.15) / body[1]) : 1.72
+}
 /** Pictures of the Unbound layer. Like the other renderers it only reads the simulation. */
 export class FreeView {
   readonly v: View
@@ -138,7 +148,9 @@ export class FreeView {
     if (id === 'ub.home') {
       set('home', ALL)
       set('visitors', ALL.slice(0, 9))
-      set('t5', ALL)
+      // Shared with the courier's final traversal skill. Conflicting scales
+      // would replace the same loading job twice on every frame in Home.
+      out.push({key:'ub.t5',rig:'ub:t5',clips:ALL,scale:this.hero})
     } else {
       const at = partOf(id)
       if (at?.part === 'under') {
@@ -376,7 +388,7 @@ export class FreeView {
     const at = S.P.atk?.ay ?? 0
     const tilt = at ? 0 : ((q.rot * Math.PI) / 180) * face
     // Quick strokes stay small. Finishers and charges may fill the strike area.
-    const big = clamp(size * q.k, 2, [0, 1, 13, 14, 15, 16].includes(slot) ? 3.4 : 5.2)
+    const big = clamp(size * q.k, 2, [0, 1, 13, 14, 15, 16].includes(slot) ? 4.9 : 7)
     const n = this.v.o.calm ? 1 : (q.n ?? 1)
     let ok = false
     for (let i = 0; i < n; i++) {
@@ -396,8 +408,7 @@ export class FreeView {
     const { P, R } = S
     const t = v.time
     if (a.rope) {
-      v.line(x + P.face * 0.25, y + P.g * 0.75, a.rope.x, a.rope.y, 0.1, RED, 0.95)
-      v.line(x + P.face * 0.25, y + P.g * 0.75, a.rope.x, a.rope.y, 0.035, 0xff9a90, 0.9)
+v.cable(x+P.face*.25,y+P.g*.75,a.rope.x,a.rope.y)
       v.kit('ring', a.rope.x, a.rope.y, 0.7, 0.7, { tint: AMBER, a: 0.9 })
     }
     if (a.anchor && a.anchor.ord === R.ord) {
@@ -460,8 +471,7 @@ export class FreeView {
         break
       case 'floor': {
         const a = Math.min(1, q.t / 60)
-        v.fill(q.x - q.r, q.y - 0.24, q.x + q.r, q.y, INK, 0.8 * a)
-        v.fill(q.x - q.r, q.y - 0.09, q.x + q.r, q.y, 0x9feaff, 0.95 * a)
+paintPart(v,'ice',q.x,q.y-.14,q.r*2,.31,{a})
         break
       }
       case 'thread':
@@ -554,7 +564,7 @@ export class FreeView {
   } // prettier-ignore
   private tall(id: number): number {
     const f = this.host.packs.get(`ub.c${id}`)?.clips.idle?.frames[0]
-    return f ? f.off[3] * (f.size ?? 1) : SPECIES[id]!.body[1]
+    return (f ? f.off[3] * (f.size ?? 1) : SPECIES[id]!.body[1]) * grown(id)
   }
   foe(S: S, f: Foe, x: number, y: number): boolean {
     const w = this.w
@@ -618,11 +628,17 @@ export class FreeView {
     const jit = f.hurtT > 7 && !calm ? Math.sin(f.hurtT * 3) * 0.06 : f.mode === 'tell' && k > 0.7 && !calm ? Math.sin(v.time * 60) * 0.03 : 0
     const rage = s.trait === 'enrage' && f.hp < f.max * 0.45
     const o: Look = {
-      rot, flash: f.hurtT > 6 ? 0.5 : 0, a: away ? 0.28 : 1, gray: f.mode === 'stagger' ? 0.45 : 0,
+      rot, flash: f.hurtT > 6 ? (calm ? 0.27 : 0.4 + v.o.flash * 0.006) : 0, a: away ? 0.28 : 1, gray: f.mode === 'stagger' ? 0.45 : 0,
       ...((a.slow > 0 || (a.stuns[f.id] ?? 0) - 200 > S.R.act) && f.mode === 'stagger' ? { tint: 0xc9dcff } : rage ? { tint: 0xffb8a4 } : {}),
     }
     if ((rage || b?.two) && !calm) v.kit('glow', x, y, high * 1.2, high * 1.2, { tint: CORAL, a: 0.25, add: 1 })
-    this.beastAt(p, clip, { t }, x + jit, s.fly ? y + (calm ? 0 : Math.sin(v.time * 3 + id) * 0.06) : feet, s.fly, f.face, g, o, 1 + breath)
+    const bodyY = s.fly ? y + (calm ? 0 : Math.sin(v.time * 3 + id) * 0.06) : feet
+    const scale = (1 + breath) * grown(id)
+    if (!away && !s.rank && S.R.af?.charm?.id !== f.id)
+      this.beastAt(p, clip, { t }, x + jit, bodyY + g * 0.035, s.fly, f.face, g, {
+        rot, flash: 1, tint: f.mode === 'tell' ? 0xffcd8a : 0xff6647, a: v.o.contrast ? 1 : 0.86,
+      }, scale * 1.04)
+    this.beastAt(p, clip, { t }, x + jit, bodyY, s.fly, f.face, g, o, scale)
     // A raised shield, a stance that answers and a shell are always marked in the same way.
     if (s.trait === 'brace' && b && b.guard > 0) v.line(x + f.face * (s.body[0] / 2 + 0.25), y - h * 0.45, x + f.face * (s.body[0] / 2 + 0.25), y + h * 0.45, 0.13, IVORY, 0.95)
     if (way === 'parry' && f.mode === 'act' && b?.got === 0) v.kit('ring', x + f.face * 0.4, y, high * 1.1, high * 1.1, { tint: IVORY, a: 0.95 })
@@ -642,14 +658,14 @@ export class FreeView {
   bar(S: S, f: Foe, x: number, y: number): boolean {
     if (!this.w || !isOwn(f.kind) || f.tag === 'perch') return false
     const s = SPECIES[speciesOf(f.kind)]!
-    if (f.hp >= f.max && !s.rank) return true
+    if (hidden(S, f) || S.R.af?.charm?.id === f.id || (!s.rank && !this.v.after.quiet.bar(S, f))) return true
     const { v } = this
     const g = S.geo.g
     const top = s.fly
       ? y + (g * this.tall(s.id)) / 2
       : y - (g * s.body[1]) / 2 + g * Math.max(s.body[1], this.tall(s.id))
-    const wide = s.rank ? 1.6 : 0.7
-    v.fill(x - wide, top + g * 0.12, x + wide, top + g * 0.26, INK, 0.85)
+    const wide = s.rank ? 1.6 : 0.95
+    v.fill(x - wide - 0.05, top + g * 0.07, x + wide + 0.05, top + g * 0.31, INK, 0.98)
     v.fill(
       x - wide,
       top + g * 0.12,
@@ -740,8 +756,7 @@ export class FreeView {
     const glow = (c: number, r = 1.8) => v.kit('glow', x, y, r, r, { tint: c, a: 0.65, add: 1 })
     switch (q.art.slice(3)) {
       case 'web':
-        for (let i = 0; i < 3; i++) v.kit('hex', x, y, q.w * (0.5 + i * 0.35), q.w * (0.5 + i * 0.35), { tint: 0xe9f2ff, a: 0.9 - i * 0.2, rot: t * 2 })
-        for (let i = 0; i < 3; i++) v.line(x + Math.cos(i * 1.05 + t * 2) * q.w * 0.6, y + Math.sin(i * 1.05 + t * 2) * q.w * 0.6, x - Math.cos(i * 1.05 + t * 2) * q.w * 0.6, y - Math.sin(i * 1.05 + t * 2) * q.w * 0.6, 0.04, 0xffffff, 0.8)
+        paintPart(v,'net',x,y,q.w*1.24,q.w*1.16,{tint:0xe9f2ff,rot:v.o.calm?0:t*2})
         return true
       case 'lob':
         glow(0xffb060)
@@ -757,9 +772,7 @@ export class FreeView {
         v.kit('fade', x, y, q.w, q.h, { tint: 0xffa860, a: 0.7, flipY: true, add: 0.6 })
         return true
       case 'beam':
-        v.line(q.x, q.y, q.x2, q.y2, q.w * 2.2, 0xffb060, 0.35, 0, 1)
-        v.line(q.x, q.y, q.x2, q.y2, q.w, 0xff9a50, 0.95)
-        v.line(q.x, q.y, q.x2, q.y2, q.w * 0.35, 0xffffff, 0.95)
+        art(v,'bolt',(q.x+q.x2)/2,(q.y+q.y2)/2,q.w*2,Math.hypot(q.x2-q.x,q.y2-q.y),{rot:Math.atan2(q.y2-q.y,q.x2-q.x)-Math.PI/2,tint:0xff9945,add:.65})
         return true
       case 'heart':
         glow(0xff7fa8)
@@ -845,16 +858,8 @@ export class FreeView {
   private frame2(x: number, fy: number, open: boolean, tint: number, tall = 2.9) {
     const { v } = this
     const w = tall * 0.62
-    v.fill(x - w / 2 - 0.16, fy, x + w / 2 + 0.16, fy + tall + 0.16, 0x4a3417, 1)
-    v.fill(x - w / 2 - 0.08, fy, x + w / 2 + 0.08, fy + tall + 0.08, 0xd6a95a, 1)
-    v.fill(x - w / 2, fy, x + w / 2, fy + tall, open ? 0x0b0f19 : 0x7a5526, 1)
-    if (open) {
-      for (let i = 0; i < 5; i++) v.fill(x - w / 2 + i * w * 0.1, fy + tall * (0.42 - i * 0.09), x + w / 2 - i * w * 0.1, fy + tall * (0.48 - i * 0.09), 0x3b4a63, 0.9 - i * 0.14)
-      v.kit('glow', x, fy + tall * 0.4, w * 1.6, tall, { tint, a: 0.4, add: 1 })
-      return
-    }
-    v.kit('hex', x, fy + tall / 2, w * 0.95, w * 0.95, { tint: 0xf2cf86, a: 0.95 })
-    v.kit('ring', x, fy + tall / 2, w * 0.7, w * 0.7, { tint: 0x3a2812, a: 0.9 })
+paintPart(v,open?'portal':'door',x,fy+tall/2,w+.4,tall+.2)
+if(open)v.kit('glow',x,fy+tall*.4,w*1.6,tall,{tint,a:.4,add:1})
     for (const [i, j] of [[-1, 0.12], [1, 0.12], [-1, 0.88], [1, 0.88]] as const) v.kit('dot', x + i * w * 0.4, fy + tall * j, 0.16, 0.16, { tint: 0xf7dfa6, a: 1 })
   } // prettier-ignore
   private spot(S: S, q: Spot, k: Vault, a: Post, c: number) {
@@ -868,10 +873,7 @@ export class FreeView {
     switch (q.kind) {
       case 'ub.mural': {
         const read = k.decoded.includes(n)
-        v.fill(x - 0.95, fy, x + 0.95, fy + 2.5, 0x2a3040, 1)
-        v.fill(x - 0.85, fy + 0.1, x + 0.85, fy + 2.4, read ? 0x54607a : 0x434b60, 1)
-        v.fill(x - 1.1, fy + 2.4, x + 1.1, fy + 2.62, 0x6d7993, 1)
-        for (let i = 0; i < 5; i++) v.fill(x - 0.6 + (i % 2) * 0.1, fy + 0.35 + i * 0.16, x + 0.55 - (i % 3) * 0.12, fy + 0.4 + i * 0.16, 0x9aa8c2, 0.55)
+paintPart(v,'stone',x,fy+1.4,2.2,2.8,{gray:read?.6:0})
         if (!read) v.kit('glow', x, fy + 1.6, 3.4, 3.4, { tint: AMBER, a: pulse, add: 1 })
         this.word(SIGNS[n] ?? '', x, fy + 1.72, 0.95, read ? AMBER : IVORY)
         break
@@ -884,9 +886,8 @@ export class FreeView {
       }
       case 'ub.den': {
         this.frame2(x, fy, true, CORAL, 3.1)
-        const blink = t % 5 > 0.15 ? 1 : 0
-        for (const s of [-0.24, 0.24]) v.kit('dot', x + s, fy + 1.95, 0.17, 0.12 * blink + 0.02, { tint: 0xffb35a, a: 0.95 })
-        for (let i = 0; i < 3; i++) v.line(x + 1.15 + i * 0.16, fy + 2.3, x + 0.95 + i * 0.16, fy + 1.4, 0.05, 0xe9d3ac, 0.85)
+paintPart(v,'eye',x,fy+1.95,1,.52*(t%5>.15?1:.03))
+        art(v,'claws',x+1.15,fy+1.9,.97,1.16)
         break
       }
       case 'ub.pass':
@@ -897,11 +898,11 @@ export class FreeView {
         v.kit('arrow', x, fy + 3.5, 0.55, 0.5, { tint: IVORY, a: 0.85, rot: x < 0 ? Math.PI / 2 : -Math.PI / 2 })
         break
       case 'ub.home':
-        this.frame2(x, fy, true, 0xffb35a)
+this.frame2(x,fy,true,0xffb35a)
         if (home) this.stand(home, '6', x + 1.35, fy, 0.9)
         break
       case 'ub.run':
-        v.line(x, fy, x, fy + 2.3, 0.12, 0x8a6a3a, 1)
+        paintPart(v,'flag',x,fy+1.2,1.5,2.4)
         v.object('ribbon', x + 0.45, fy + 1.9, 1.5)
         v.kit('arrow', x, fy + 2.75, 0.7, 0.62, { rot: Math.PI, tint: k.routes.includes(n) ? 0x7fe0a0 : AMBER, a: 0.95 })
         break
@@ -914,8 +915,8 @@ export class FreeView {
       }
       case 'ub.parcel': {
         const open = k.solved.includes(n)
-        if (home) this.stand(home, '9', x, fy, 1.35, open ? {} : { tint: 0x9aa6bd })
-        if (!open) for (const s of [-1, 1]) v.line(x - 0.75, fy + (s > 0 ? 0.1 : 1.35), x + 0.75, fy + (s > 0 ? 1.35 : 0.1), 0.09, 0xb9c4d6, 0.95, 0.24)
+        if (!open)art(v,'parcel',x,fy+.7,1.59,1.44)
+        else if(home)this.stand(home,'9',x,fy,1.35,{})
         if (open && !k.keys.includes(12 + n)) {
           v.kit('glow', x, fy + 2.5, 3.6, 3.6, { tint: AMBER, a: 0.6, add: 1 })
           this.stand(this.host.packs.get('ub.relic'), String(n), x, fy + 1.8 + Math.sin(t * 2) * 0.08, 1.5, {}, 1, 1.8)
@@ -938,7 +939,7 @@ export class FreeView {
         v.kit('glow', x, fy + 1.4, 5, 5, { tint: 0xc9b3ff, a: pulse, add: 1 })
         break
       case 'ub.scarf': {
-        v.line(x - 0.3, fy + 2.3, x + 0.3, fy + 2.3, 0.14, 0x8a6a3a, 1)
+        art(v,'rail',x,fy+2.3,1.35,.52)
         if (!k.keys.includes(23)) this.stand(this.host.packs.get('ub.relic'), '11', x, fy + 1.2, 1.1, {}, 1, 1.5)
         break
       }
@@ -947,16 +948,11 @@ export class FreeView {
         for (const s of [0, 1, 2]) v.kit('dot', x + (s - 1) * 0.32, fy + 0.3, 0.24, 0.34, { tint: [CORAL, 0x8fd0ff, 0xffe08a][s]!, a: 0.95 })
         break
       case 'ub.mirror':
-        v.fill(x - 0.75, fy + 0.1, x + 0.75, fy + 2.9, 0xb98a45, 1)
-        v.fill(x - 0.6, fy + 0.25, x + 0.6, fy + 2.75, 0x9fc4d8, 1)
-        v.line(x - 0.45, fy + 0.7, x + 0.35, fy + 2.5, 0.12, 0xffffff, 0.35)
+paintPart(v,'mirror',x,fy+1.5,1.76,3.1)
         if (Math.abs(S.P.x - x) < 3) v.rig('courier', { clip: 'idle', t: v.time * 120 }, x + (x - S.P.x) * 0.12, fy + 0.27, -S.P.face, 1, { a: 0.55, tint: 0xcfe8ff, dye: this.dye(S.G) }, 0.92)
         break
       case 'ub.train':
-        v.line(x, fy, x, fy + 1.7, 0.2, 0x7a5a30, 1)
-        v.line(x - 0.6, fy + 1.25, x + 0.6, fy + 1.25, 0.16, 0x7a5a30, 1)
-        v.kit('dot', x, fy + 1.85, 0.7, 0.7, { tint: 0xc9a36a, a: 1 })
-        v.kit('ring', x, fy + 1.1, 0.8, 0.8, { tint: RED, a: 0.9 })
+paintPart(v,'dummy',x,fy+1.25,2.2,2.5)
         break
       case 'ub.guest':
         this.stand(this.host.packs.get('ub.visitors'), String(n), x, fy, 1.8 + (v.o.calm ? 0 : 0.012 * Math.sin(v.time * 2)), {}, S.P.x < x ? -1 : 1)

@@ -22,32 +22,32 @@ export const GAME_BINDS: Record<Control, Bind> = {
   up: ['KeyW', 'ArrowUp', 'DUp', ''],
   down: ['KeyS', 'ArrowDown', 'DDown', ''],
   jump: ['Space', '', 'A', ''],
-  strike: ['KeyJ', 'KeyZ', 'X', ''],
+  strike: ['KeyJ', 'KeyZ', 'X', 'LB+RB+X'],
   dash: ['ShiftLeft', 'KeyK', 'RT', ''],
   hook: ['KeyL', 'KeyC', 'RB', ''],
-  super: ['KeyQ', '', 'LT', ''],
-  interact: ['KeyE', '', 'Y', ''],
-  loadout: ['Tab', '', 'View', ''],
-  map: ['KeyM', '', 'LB', ''],
+  super: ['KeyQ', '', 'LB+Y', ''],
+  interact: ['KeyE', '', 'DUp', ''],
+  loadout: ['Tab', '', 'RDown', ''],
+  map: ['KeyM', '', 'View', ''],
   pause: ['Escape', 'F1', 'Start', ''],
   swap: ['KeyR', '', 'RS', ''],
   transform: ['KeyT', '', 'LS', ''],
-  ability: ['KeyG', '', 'B', ''],
-  execute: ['KeyF', '', 'Y', ''],
-  photo: ['F8', '', '', ''],
+  ability: ['KeyG', '', 'LB+RB', ''],
+  execute: ['KeyF', '', 'DUp', ''],
+  photo: ['F8', '', 'LB+Start', ''],
   skill: ['KeyV', '', '', ''],
   // V already belongs to the weapon skill, so the quiet actions start one key further.
-  leisure: ['KeyB', '', '', ''],
-  // The Unbound techniques. On a controller the map button is the second hand: held it opens this layer, tapped the map.
-  heavy: ['KeyU', '', 'LB+X', ''],
-  art: ['KeyX', '', 'LB+RS', ''],
+  leisure: ['KeyB', '', 'LB+DRight', ''],
+  // LB is the technique modifier. View opens the map without waiting for a release.
+  heavy: ['KeyU', '', 'Y', ''],
+  art: ['KeyX', '', 'LB+X', ''],
   travel: ['KeyI', '', 'LB+A', ''],
-  cycle: ['KeyO', '', 'LB+RB', ''],
+  cycle: ['KeyO', '', 'LB+B', ''],
   overdrive: ['KeyN', '', 'LB+LT', ''],
-  finish: ['KeyY', '', 'LB+Y', ''],
+  finish: ['KeyY', '', 'LB+RS', ''],
   power: ['KeyP', '', 'LB+RT', ''],
-  stride: ['Comma', '', 'LB+LS', ''],
-  parry: ['KeyH', '', 'LB+B', ''],
+  stride: ['Comma', 'ControlLeft', 'B', 'RSide'],
+  parry: ['KeyH', '', 'LT', ''],
   // The open shaft. The digits are free, and the directions of the second hand are too.
   near: ['Digit1', '', 'LB+DUp', ''],
   far: ['Digit2', '', 'LB+DDown', ''],
@@ -62,8 +62,8 @@ export const WANTED: Partial<Record<Control, [slot: number, code: string][]>> = 
   ],
   execute: [[2, 'DDown']],
 }
-/** Interact answers only beside an object and Execute only beside a staggered enemy, so they may share a control. */
-export const SHARED: readonly string[] = ['interact', 'execute']
+/** D-pad up can aim and use a nearby object or staggered foe. Stick up stays pure aim. */
+export const SHARED: readonly string[] = ['interact', 'execute', 'up']
 export const MENU_BINDS: Record<MenuAction, Bind> = {
   confirm: ['Enter', 'Space', 'A', ''],
   back: ['Escape', 'Backspace', 'B', ''],
@@ -72,7 +72,8 @@ export const MENU_BINDS: Record<MenuAction, Bind> = {
 }
 const copy = <K extends string>(d: Record<K, Bind>) =>
   Object.fromEntries(Object.entries<Bind>(d).map(([k, v]) => [k, [...v]])) as Record<K, Bind>
-const together = (a: string, b: string) => a !== b && SHARED.includes(a) && SHARED.includes(b)
+const together = (a: string, b: string, key: string) =>
+  a !== b && SHARED.includes(a) && SHARED.includes(b) && (key === 'DUp' || (a !== 'up' && b !== 'up'))
 
 /** Fills actions that an older file does not know, and never takes a control away from one that it does. */
 function table<K extends string>(base: Record<K, Bind>, raw: unknown): Record<K, Bind> {
@@ -91,7 +92,7 @@ function table<K extends string>(base: Record<K, Bind>, raw: unknown): Record<K,
     if (known.has(k)) continue
     out[k] = base[k].map((c) => {
       const by = c && used.get(c)
-      if (by && !together(by, k)) return ''
+      if (by && !together(by, k, c)) return ''
       if (c) used.set(c, by || k)
       return c
     }) as Bind
@@ -156,7 +157,7 @@ const LIVING = {
 export type LivingSettings = { [K in keyof typeof LIVING]: z.infer<(typeof LIVING)[K]> }
 export const livingDefaults = (): LivingSettings => ({
   v: 1, parts: { hp: true, soul: true, style: true, clock: true, quest: true, map: true, prompts: true },
-  sizes: { hp: 100, soul: 100, style: 100, clock: 100, quest: 100, map: 100, prompts: 100 }, numbers: 'crit', bars: 'hurt', bossBar: true, look: 'painted', front: 'gate',
+  sizes: { hp: 100, soul: 100, style: 100, clock: 100, quest: 100, map: 100, prompts: 100 }, numbers: 'all', bars: 'all', bossBar: true, look: 'painted', front: 'gate',
   guard: 'ivory', avoid: 'coral', special: 'violet', capture: false, hints: 'gentle', shade: true, best: false, battery: true, seen: true, heart: 70,
   moth: true, idle: true, dream: true, blood: false, scars: true, odd: [],
 }) // prettier-ignore
@@ -179,6 +180,8 @@ export const settingsSchema = z.strictObject({
   mute: z.boolean(),
   captions: z.boolean(),
   musicCues: z.boolean(),
+  /** The forty pieces of the soundtrack lead. Without them every place keeps its older score. */
+  ost: z.boolean(),
   quality: z.enum(['low', 'medium', 'high']),
   fps: z.union([z.literal(0), z.literal(30), z.literal(60)]),
   fullscreen: z.boolean(),
@@ -224,12 +227,47 @@ export const settingsSchema = z.strictObject({
 export type Settings = z.infer<typeof settingsSchema>
 
 export const defaults = (calm = false): Settings => ({
-  master: 80, music: 70, effects: 85, ambience: 70, mute: false, captions: true, musicCues: false, quality: 'high', fps: 0, fullscreen: false,
+  master: 80, music: 70, effects: 85, ambience: 70, mute: false, captions: true, musicCues: false, ost: true, quality: 'high', fps: 0, fullscreen: false,
   text: 100, contrast: false, calm, shake: 40, flash: 30, glideToggle: false, autoAim: true, rate: 100, half: false, packs: [],
   game: copy(GAME_BINDS), menu: copy(MENU_BINDS), dmg: 100, guard: 1, ledge: 0, repeat: false, flipX: false, flipY: false, dead: 18, hud: 100,
   capSize: 100, capBox: false, speaker: true, parallax: 100, particles: 100, rumble: 40, timer: false, ghost: false, scale: 0, locale: 'en',
   living: livingDefaults(), crisp: true, coach: true,
 }) // prettier-ignore
+
+// Upgrade factory controller layouts only. Even one custom pad binding keeps the entire layout intact.
+const previousPad: Partial<Record<Control, string>> = {
+  map: 'LB',
+  stride: 'LB+LS',
+  strike: 'X',
+  heavy: 'LB+X',
+  interact: 'Y',
+  execute: 'Y',
+  ability: 'B',
+  super: 'LT',
+  cycle: 'LB+RB',
+  loadout: 'View',
+  parry: 'LB+B',
+  art: 'LB+RS',
+  finish: 'LB+Y',
+  leisure: 'LB+View',
+}
+function upgradePad(game: Settings['game']) {
+  const actions = Object.keys(game) as Control[]
+  if (
+    !actions.every((a) => {
+      const [, , primary, secondary] = game[a]
+      return (
+        (!secondary || (a === 'stride' && secondary === 'RSide')) &&
+        (primary === (previousPad[a] ?? GAME_BINDS[a][2]) || (!primary && (a === 'photo' || a === 'leisure')))
+      )
+    })
+  )
+    return
+  for (const a of actions) {
+    game[a][2] = GAME_BINDS[a][2]
+    game[a][3] = GAME_BINDS[a][3]
+  }
+}
 
 /** Keeps every recognizable value and replaces the rest with defaults. */
 export function mendSettings(raw: unknown, calm = false): Settings {
@@ -241,6 +279,12 @@ export function mendSettings(raw: unknown, calm = false): Settings {
     }
     // Older files only know one kind of damage assist.
     if (!('dmg' in raw) && out.half) out.dmg = 50
+  }
+  const game = (out as Settings).game
+  upgradePad(game)
+  if (game.stride[0] === 'Comma' && game.stride[2] === 'LB+LS') {
+    if (!game.stride[1] && !Object.values(game).some((b) => b.includes('ControlLeft'))) game.stride[1] = 'ControlLeft'
+    if (!game.stride[3]) game.stride[3] = 'RSide'
   }
   return out as Settings
 }
@@ -255,7 +299,7 @@ export function clash(s: Settings, ctx: Context, action: string, slot: number, c
   const all = s[ctx] as Record<string, Bind>
   for (const [a, b] of Object.entries(all))
     for (let i = 0; i < 4; i++)
-      if (b[i] === code && !(a === action && i === slot) && !together(a, action)) return { action: a, slot: i }
+      if (b[i] === code && !(a === action && i === slot) && !together(a, action, code)) return { action: a, slot: i }
   return null
 }
 const vital = (a: string) => ['confirm', 'back', 'pause'].includes(a)

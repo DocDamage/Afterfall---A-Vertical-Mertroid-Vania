@@ -1,3 +1,10 @@
+import { dispatches, resultOf, epilogue, closed } from '../abyss/road/mail.ts'
+import { stageHere } from '../abyss/road/road.ts'
+import { CIRCLE } from '../abyss/words.ts'
+import { halls, westDone, eastDone, cloisters, westTask } from '../abyss/road/passages.ts'
+import { techniques } from '../abyss/road/techniques.ts'
+import { oddities, elements, emptyLedger, equipment, level, monster, slots } from '../abyss/road/ledger.ts'
+import { castleMap } from './atlas.ts'
 import { ending as courierEnding } from '../abyss/letters.ts'
 import type { App } from '../app/app.ts'
 import { assign, clash, defaults, type Bind, type Context, type Settings } from '../app/settings.ts'
@@ -20,11 +27,36 @@ import { floorLabel, REAPER_ORD, refAt } from '../world/route.ts'
 import { proveInWorker } from '../app/prove.ts'
 import notices from '../content/notices.json' with { type: 'json' }
 import { circleOrd, isShaft } from '../abyss/state.ts'
-import { art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
+import { picture, treasureArt, art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
 import { STORY } from './hud.ts'
 import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
 import { ACTION, DURATION, ENEMY, keyName, LESSONS, MENUS, METRES, NUM, T } from './text.ts'
 
+function gearArt(id: string, size: number) {
+  const index = oddities.indexOf(id)
+  if (index >= 0) return treasureArt(index, size)
+  const images: Record<string, number> = {
+    widow: 4,
+    bell: 2,
+    fang: 17,
+    thorn: 11,
+    star: 18,
+    glass: 21,
+    ash: 1,
+    crown: 11,
+    mask: 1,
+    shell: 19,
+    veil: 3,
+    silk: 3,
+    wind: 20,
+    luck: 14,
+    magnet: 15,
+    parry: 19,
+    tithe: 13,
+    seal: 23,
+  }
+  return treasureArt(images[id] ?? 21, size)
+}
 type Kid = Node | string | null | false | undefined | Kid[]
 const WEAPONS: BaseWeapon[] = ['scythe', 'fangs', 'cleaver', 'whip']
 const RUNG = ['surface', ...CIRCLES, 'nadir'] as const
@@ -174,14 +206,23 @@ export class Screens {
         const p = this.P
         const R = app.G.run
         const go = () => {
-          if (R || app.stranded)
+          if (R || app.stranded || (app.deep.on && app.G.af?.ab?.atlas))
             app.nav.push(
               this.confirm(
-                T.abandon,
+                app.deep.on ? 'Replace this campaign?' : T.abandon,
                 R
-                  ? [`${placeName(this.C, R)}`, `${NUM(R.pouch)} shards are carried.`]
-                  : ['It belongs to a different content pack.'],
-                'Abandon',
+                  ? [
+                      placeName(this.C, R),
+                      app.deep.on
+                        ? 'This replaces the current campaign in this slot.'
+                        : `${NUM(R.pouch)} shards are carried.`,
+                    ]
+                  : [
+                      app.stranded
+                        ? 'It belongs to a different content pack.'
+                        : 'This replaces the finished campaign in this slot.',
+                    ],
+                app.deep.on ? 'New campaign' : 'Abandon',
                 start,
               ),
             )
@@ -189,7 +230,9 @@ export class Screens {
         }
         const start = () => {
           const first = !p.tethers.length && !p.bestDepth && !p.echo
-          if (first) void app.begin({ mode: 'campaign', start: 0 })
+          const go = () => void app.begin({ mode: 'campaign', start: 0 })
+          if (first && app.after.canSchool && !p.hints.includes('school')) app.nav.push(app.after.ui.welcome(go))
+          else if (first || app.deep.on) go()
           else app.nav.push(this.prepare('campaign'))
         }
         const rows: Kid[] = [
@@ -197,15 +240,25 @@ export class Screens {
             this.btn({ key: 'resume', label: T.proceed, note: placeName(this.C, R).split(' · ')[0] }, () =>
               app.resume(),
             ),
-          this.btn({ key: 'begin', label: T.begin }, go),
-          p.quantum &&
+          this.btn({ key: 'begin', label: app.deep.on ? 'New campaign' : T.begin }, go),
+          !app.deep.on &&
+            p.quantum &&
             this.btn({ key: 'quantum', label: T.quantum, note: p.bestFloor ? `Best floor ${p.bestFloor}` : '' }, () => {
               const open = () => app.nav.push(this.prepare('quantum'))
               if (R) app.nav.push(this.confirm(T.abandon, [placeName(this.C, R)], 'Abandon', open))
               else open()
             }),
+          app.after.canSchool &&
+            this.btn(
+              {
+                key: 'school',
+                label: 'The couriers’ school',
+                note: p.hints.includes('school.tower') ? '' : 'Learn every move',
+              },
+              () => app.nav.push(app.after.ui.halls(() => app.nav.pop('halls'))),
+            ),
           this.btn({ key: 'slots', label: T.slots }, () => app.nav.push(this.slots())),
-          ...this.beyond(),
+          ...(app.deep.on ? [] : this.beyond()),
           this.btn({ key: 'settings', label: T.settings }, () => app.nav.push(this.settings())),
           this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => app.world.hymn())),
           app.platform.desktop && this.btn({ key: 'quit', label: T.quit }, () => void app.quit()),
@@ -614,9 +667,415 @@ export class Screens {
 
   // Pause and its pages
 
+  letters(): Screen {
+    const app = this.app,
+      nav = app.nav,
+      back = () => nav.pop('deadletters')
+    const ledger = () => app.G.af!.ab!.atlas!.ledger ?? emptyLedger()
+    let n = dispatches.findIndex((_, i) => ledger().feats.includes('mail.' + i) && !resultOf(ledger(), i))
+    if (n < 0)
+      n = Math.max(
+        0,
+        dispatches.findIndex((_, i) => ledger().feats.includes('mail.' + i)),
+      )
+    return {
+      id: 'deadletters',
+      back,
+      first: 'letter' + n,
+      build: () => {
+        const b = ledger(),
+          stage = app.G.run!.af!.ab!.sin!.road!.live?.id
+        const opened = b.feats.includes('open.' + n),
+          result = resultOf(b, n),
+          known = b.feats.includes('mail.' + n)
+        const [who, title, words, ending] = dispatches[n]!
+        const to = halls[n * 6 + 2]!,
+          other = halls[n * 6 + 5]!
+        const commit = async (id: string) => {
+          await app.act({ type: 'af', do: 'abyss', act: 'mail', n, id })
+          nav.refresh()
+        }
+        const decision = (id: string, label: string, note: string, why?: string) =>
+          this.btn({ key: id, label, note, why }, () =>
+            nav.push(
+              this.confirm(
+                label + '?',
+                [
+                  note,
+                  id === 'open'
+                    ? 'You can still deliver it. An unbroken seal earns 55 more experience.'
+                    : 'This decision stays in this save.',
+                ],
+                label,
+                () => void commit(id),
+                id === 'burned',
+              ),
+            ),
+          )
+        const cards = dispatches.map((row, i) =>
+          this.btn(
+            {
+              key: 'letter' + i,
+              label: b.feats.includes('mail.' + i) ? row[1] : 'Undiscovered',
+              note: CIRCLES[i]![0]!.toUpperCase() + CIRCLES[i]!.slice(1),
+              on: n === i,
+            },
+            () => {
+              n = i
+              nav.refresh()
+            },
+          ),
+        )
+        const pane = h(
+          'div',
+          { class: 'card dispatch' },
+          treasureArt(23, 70),
+          h('h3', null, known ? title : 'A missing letter'),
+          !known
+            ? h('p', null, 'Search ' + halls[n * 6]!.name + ' or ' + halls[n * 6 + 3]!.name + '.')
+            : h(
+                'div',
+                null,
+                h('p', { class: 'brass' }, 'For ' + who.toLowerCase() + ' · ' + to.name),
+                opened || result === 'delivered' ? h('p', null, '“' + words + '”') : null,
+                result
+                  ? h(
+                      'p',
+                      { class: 'soul' },
+                      result === 'delivered'
+                        ? ending
+                        : result === 'burned'
+                          ? 'Burned. The ashes restored your life and Soul.'
+                          : 'Misdelivered. A passage opens from the eastern road to the west.',
+                    )
+                  : h(
+                      'div',
+                      null,
+                      !opened ? decision('open', 'Read', 'Break the wax seal.') : null,
+                      decision(
+                        'delivered',
+                        'Deliver',
+                        'Open the cloister and the high balcony.',
+                        stage !== to.id
+                          ? 'Find the recipient in ' + to.name
+                          : Math.hypot(app.G.run!.p.x - 12, app.G.run!.p.y - to.by! - 10.9) > 4
+                            ? 'Approach the figure on the east balcony.'
+                            : undefined,
+                      ),
+                      decision(
+                        'diverted',
+                        'Divert',
+                        'Open a hidden crossing.',
+                        stage === other.id ? undefined : 'Use the false address in ' + other.name,
+                      ),
+                      decision('burned', 'Burn', 'Recover all hearts and Soul.'),
+                    ),
+              ),
+        )
+        return this.panel(
+          'Dead letters',
+          'wide',
+          null,
+          [
+            h(
+              'p',
+              { class: 'quiet' },
+              b.feats.includes('verse.8')
+                ? 'The white margin is open. Deliver the last letter in Nadir.'
+                : b.feats.includes('redpost') && closed(b) >= 3
+                  ? 'Return to the highest balcony in the House of Dead Letters. The paper has split.'
+                  : 'A note in Ember’s hand · Settle three letters and defeat the Postmaster. Look above his desk.',
+            ),
+            h('div', { class: 'two' }, this.list(...cards), pane),
+          ],
+          [this.back('Back', back)],
+        )
+      },
+    }
+  }
+  wardrobe(slot: number): Screen {
+    const app = this.app,
+      nav = app.nav,
+      back = () => nav.pop('wardrobe')
+    return {
+      id: 'wardrobe',
+      back,
+      first: 'none',
+      build: () => {
+        const b = app.G.af!.ab!.atlas!.ledger ?? emptyLedger()
+        const selected = b.worn[slot]!,
+          current = equipment[selected]
+        const choices = b.bag
+          .filter((id) => equipment[id]?.[0] === Math.min(slot, 4))
+          .sort((a, b) => equipment[a]![1].localeCompare(equipment[b]![1]))
+        const use = async (id: string) => {
+          await app.act({ type: 'af', do: 'abyss', act: 'adorn', id, n: slot })
+          back()
+          nav.refresh()
+        }
+        const cards = choices.map((id) => {
+          const [, name, desc] = equipment[id]!
+          return this.btn(
+            { key: id, label: name, note: desc, on: selected === id, icon: gearArt(id, 58) },
+            () => void use(id),
+          )
+        })
+        return this.panel(
+          slots[slot]!,
+          'wide',
+          null,
+          [
+            h('p', { class: 'brass' }, current ? current[1] + '   ·   ' + current[2] : 'Nothing equipped'),
+            h('div', { class: 'wardrobe-grid' }, ...cards),
+          ],
+          [this.btn({ key: 'none', label: 'Unequip' }, () => void use('')), this.back('Back', back)],
+        )
+      },
+    }
+  }
+
+  gear(page = 0): Screen {
+    const app = this.app,
+      { nav } = app
+    const names = ['Equipment', 'Bestiary', 'Mastery', 'Traveller']
+    const go = (n: number) => {
+      page = (n + names.length) % names.length
+      nav.refresh()
+    }
+    const back = () => nav.pop('gear')
+    return {
+      id: 'gear',
+      first: 'g0',
+      back,
+      tab: (d) => go(page + d),
+      scrub: (d) => this.scroll(d),
+      build: () => {
+        const b = app.G.af!.ab!.atlas!.ledger ?? emptyLedger(),
+          R = app.G.run!,
+          lv = level(b.xp)
+        const info = h(
+          'div',
+          { class: 'card' },
+          h('h3', null, 'Level ' + lv),
+          this.facts([
+            ['Experience', b.xp + (lv < 60 ? ' / ' + 24 * lv * lv : ' · Max')],
+            ['Hearts', R.hp + ' / ' + derive(this.C, app.G).maxHp],
+            ['Attack', '×' + derive(this.C, app.G).dmg.toFixed(2)],
+            ['Discoveries', b.bag.length + ' / ' + Object.keys(equipment).length],
+          ]),
+          h(
+            'p',
+            null,
+            [
+              'Choose a slot to compare finds. Both signets can infuse a blow. Your first item for an empty slot equips automatically. Armaments add a special effect to your current weapon.',
+              'Each entry lists the weakness, common treasure and rare armament. The third and twelfth victories guarantee their respective finds.',
+              'At six victories, press down, then forward and attack to perform your weapon’s technique. Further victories add damage up to 15%.',
+              'Choose who carries the letter. Both travellers keep your exploration, experience and equipment.',
+            ][page],
+          ),
+          page === 3
+            ? h(
+                'p',
+                { class: 'soul' },
+                'Ember · “The Postmaster trapped me in a stamp. The bell copied me back into the world, one square of ink at a time. The edges never dried.”',
+              )
+            : null,
+        )
+        const entries =
+          page === 0
+            ? slots.map((label, i) => {
+                const choices = ['', ...b.bag.filter((id) => equipment[id]?.[0] === Math.min(i, 4))]
+                const entry = equipment[b.worn[i]!]
+
+                return this.btn(
+                  {
+                    key: 'g' + i,
+                    icon: entry ? gearArt(b.worn[i]!, 39) : art('lock', 34),
+                    label: label + '   ·   ' + (entry?.[1] ?? 'Empty'),
+                    note: entry?.[2] ?? (choices.length > 1 ? 'Choose a treasure' : 'Still undiscovered'),
+                  },
+                  () => {
+                    if (choices.length > 1) nav.push(this.wardrobe(i))
+                  },
+                )
+              })
+            : page === 1
+              ? Object.entries(b.kills).map(([id, n]) => {
+                  const m = monster(id)
+                  return h(
+                    'div',
+                    { class: 'card' },
+                    h('h3', null, m.name + '   ×' + n),
+                    h(
+                      'p',
+                      null,
+                      'Weak to ' +
+                        elements[m.weak] +
+                        '   ·   ' +
+                        [m.drop, m.rare].map((k) => (b.bag.includes(k) ? '✓ ' : '') + equipment[k]![1]).join(' / '),
+                    ),
+                  )
+                })
+              : page === 2
+                ? Object.entries(b.mastery).map(([id, n]) =>
+                    h(
+                      'div',
+                      { class: 'card' },
+                      h('h3', null, id.toUpperCase() + '   ×' + n),
+                      h('p', null, n >= 6 ? techniques[id as keyof typeof techniques] : 6 - n + ' more victories'),
+                    ),
+                  )
+                : ['courier', 'ember'].map((id, i) =>
+                    this.btn(
+                      {
+                        key: 'g' + i,
+                        label: i ? 'Ember' : 'The Courier',
+                        on: b.hero === id,
+                        note: i
+                          ? 'Cinder Step · Dash through silver screens and scorch nearby foes.'
+                          : 'Keeper of the letter · A longer parry window.',
+                      },
+                      async () => {
+                        await app.act({ type: 'af', do: 'abyss', act: 'hero', id })
+                        nav.refresh()
+                      },
+                    ),
+                  )
+        return this.panel(
+          'Equipment & bestiary',
+          'wide',
+          null,
+          [
+            this.tabs(names, page, go),
+            h(
+              'div',
+              { class: 'two' },
+              entries.length
+                ? this.list(...entries)
+                : h(
+                    'p',
+                    null,
+                    page === 2
+                      ? 'Defeat enemies with a weapon to record its mastery.'
+                      : 'Defeat a creature on the road to start this record.',
+                  ),
+              info,
+            ),
+          ],
+          [
+            ...(R.af?.ab?.sin?.road?.spine
+              ? [
+                  this.btn({ key: 'arms', label: 'Weapons' }, () =>
+                    nav.push(app.free.ui.arsenal(() => nav.pop('arsenal'))),
+                  ),
+                  this.btn({ key: 'relics', label: 'Relics' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
+                ]
+              : []),
+            this.back(T.back, back),
+          ],
+        )
+      },
+    }
+  }
+  private campaignPause(): Screen {
+    const { app } = this
+    const { nav } = app
+    const sub = (id: string, title: string, rows: () => Kid[]): Screen => ({
+      id,
+      back: () => nav.pop(id),
+      build: () => this.panel(title, 'slim', null, [this.list(...rows())], [this.back()]),
+    })
+    return {
+      id: 'pause',
+      first: 'resume',
+      back: () => app.unpause(),
+      scene: '',
+      build: () => {
+        const R = app.G.run!,
+          r = R.af!.ab!.sin!.road!,
+          k = app.G.af!.ab!.atlas!,
+          b = k.ledger ?? emptyLedger()
+        const here = stageHere({ R, P: R.p })
+        const c =
+          here?.c ??
+          (isShaft(R.ord)
+            ? circleOrd(R.ord)
+            : R.ord === 46
+              ? 9
+              : R.ord === 0
+                ? 0
+                : Math.min(8, Math.floor((R.ord - 1) / 5)))
+        const flag = (done: boolean) => (done ? '✓  ' : '◇  ')
+        const name = R.ord === 0 ? 'Village Bridge' : (here?.name ?? CIRCLE[c] ?? 'Nadir')
+        const journal = () =>
+          sub('journal', 'Journal', () => [
+            this.btn({ key: 'mail', label: 'Dead letters', note: closed(b) + ' / 9' }, () => nav.push(this.letters())),
+            this.btn({ key: 'gear', label: 'Bestiary' }, () => nav.push(this.gear(1))),
+            this.btn({ key: 'mastery', label: 'Weapon mastery' }, () => nav.push(this.gear(2))),
+            this.btn({ key: 'stories', label: 'Stories' }, () =>
+              nav.push(app.deep.road.book(() => nav.pop('road'), 2)),
+            ),
+          ])
+        const system = () =>
+          sub('system', 'System', () => [
+            this.btn({ key: 'settings', label: 'Settings' }, () => nav.push(this.settings())),
+            this.btn({ key: 'controls', label: 'Controls' }, () => nav.push(this.settings(4))),
+            this.btn({ key: 'photo', label: 'Photo mode', why: app.after.noPhoto() }, () => {
+              app.unpause()
+              app.after.photo()
+            }),
+            this.btn({ key: 'suspend', label: 'Return to title', note: 'Resume here later' }, () => void app.suspend()),
+          ])
+        return this.panel(name, 'wide', h('span', { class: 'quiet' }, DURATION(R.act)), [
+          h(
+            'div',
+            { class: 'two' },
+            this.list(
+              this.btn({ key: 'resume', label: 'Resume' }, () => app.unpause()),
+              this.btn({ key: 'gear', label: 'Equipment', note: this.C.weapons[R.weapon].name }, () =>
+                nav.push(this.gear()),
+              ),
+              this.btn({ key: 'abilities', label: 'Abilities', note: 'Forms & powers' }, () =>
+                nav.push(app.free.ui.arsenal(() => nav.pop('arsenal'), 3)),
+              ),
+              this.btn({ key: 'map', label: 'Map', note: 'Explore & travel' }, () =>
+                nav.push(this.map(() => nav.pop('map'))),
+              ),
+              this.btn({ key: 'journal', label: 'Journal', note: 'Letters & bestiary' }, () => nav.push(journal())),
+              this.btn({ key: 'system', label: 'System' }, () => nav.push(system())),
+              ...app.deep.road.aside(),
+            ),
+            h(
+              'div',
+              { class: 'card scroll' },
+              h('h3', null, (b.hero === 'ember' ? 'Ember' : 'The Courier') + '  ·  Level ' + level(b.xp)),
+              this.facts([
+                ['Hearts', R.hp + ' / ' + derive(this.C, app.G).maxHp],
+                ['Soul', NUM(Math.floor(R.soul))],
+                ['Experience', NUM(b.xp)],
+                ['Shards', NUM(R.pouch)],
+              ]),
+              h('h3', null, c === 9 ? 'Nadir' : CIRCLE[c]),
+              ...(c < 9 && !r.beaten.includes(c)
+                ? [
+                    h('p', null, flag(westDone(k, c)) + 'West · ' + halls[c * 6 + 2]!.name),
+                    !westDone(k, c) && h('p', { class: 'quiet' }, westTask[c]),
+                    h('p', null, flag(eastDone(k, c)) + 'East · ' + cloisters[c]!.name),
+                    !eastDone(k, c) && h('p', { class: 'quiet' }, 'Defeat the warden to inherit its art.'),
+                  ]
+                : [h('p', null, c === 9 ? 'Deliver the last letter.' : 'Guardian defeated')]),
+              h('p', { class: 'soul' }, 'Last save · ' + r.saveRoom),
+              h('p', { class: 'quiet' }, 'Red arches lead to save rooms. Death restores your last save.'),
+            ),
+          ),
+        ])
+      },
+    }
+  }
   pause(): Screen {
     const { app } = this
     if (app.where === 'drill') return app.after.ui.practice()
+    if (app.G.run?.af?.ab?.sin?.road?.spine) return this.campaignPause()
     const nav = app.nav
     const inFight = !!app.G.run?.boss && app.G.run.boss.mode !== 'dead'
     return {
@@ -629,6 +1088,9 @@ export class Screens {
           h('div', { class: 'two' },
             h('div', { class: 'scroll col', 'data-column': '' },
               this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
+              R.af?.ab?.sin?.road?.bounty !== undefined && app.G.af?.ab?.atlas ? this.btn({key:'traveller',label:'Change traveller',note:app.G.af.ab.atlas.ledger?.hero==='ember'?'Ember':'The Courier'},()=>nav.push(this.gear(3))):null,
+              R.af?.ab?.sin?.road?.bounty !== undefined && app.G.af?.ab?.atlas ? this.btn({key:'gear',label:'Equipment & bestiary',note:'Level '+level(app.G.af.ab.atlas.ledger?.xp??0)},()=>nav.push(this.gear())):null,
+              R.af?.ab?.sin?.road?.bounty!==undefined&&app.G.af?.ab?.atlas?this.btn({key:'mail',label:'Dead letters',note:closed(app.G.af.ab.atlas.ledger??emptyLedger())+' / 9'},()=>nav.push(this.letters())):null,
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
               R.af?.ab?.sin ? this.btn({key:'sin',label:'Gravity of Sin',note:'Blessings and pacts'},()=>nav.push(app.deep.ui.gravity(()=>nav.pop('sin')))):null,
               app.deep.road.live ? this.btn({ key: 'road', label: 'The long road', note: 'Travel, workshop and stories' }, () => nav.push(app.deep.road.book(() => nav.pop('road')))) : null,
@@ -697,7 +1159,7 @@ export class Screens {
               ['Damage', `${Math.max(1, Math.round(weaponPower(this.C,R) * st.dmg))} per strike`], ['Bounce damage', `×${(w.pogoDamage * st.pogo * st.moth).toFixed(2)}`],
               ['Reach', `${w.reach.toFixed(2)} m`], ['Start-up', ms(a)], ['Active', ms(b)], ['Recovery', ms(c)], ['Super', w.super],
               ['Health', `${R.hp} of ${st.maxHp}`], ['Shard bonus', `×${st.shards.toFixed(2)}`], ['Dash cooldown', ms(st.dashCd)], ['Protection when hit', ms(st.inv)],
-              ['Bell secures', `${Math.round(st.bank * 100)}%`],
+              ...(R.af?.ab?.sin?.road?.spine ? [] : [['Bell secures', `${Math.round(st.bank * 100)}%`] as [string,string]]),
             ]), ...this.active()),
           ),
         ], [
@@ -713,8 +1175,14 @@ export class Screens {
   }
   map(back: () => void): Screen {
     const { app } = this
+    if (app.G.run?.af?.ab?.sin?.road && app.G.af?.ab?.atlas)
+      return castleMap(app, back, () => app.nav.push(this.tethers(() => app.nav.pop('tethers'))))
+    return this.tethers(back, 'map')
+  }
+  private tethers(back: () => void, id = 'tethers'): Screen {
+    const { app } = this
     return {
-      id: 'map', first: 'back', back, scrub: (d) => this.scroll(d),
+      id, first: 'back', back, scrub: (d) => this.scroll(d),
       build: () => {
         const p = this.P
         const R = app.G.run
@@ -948,6 +1416,17 @@ export class Screens {
         slider('effects', 'Effects'),
         slider('ambience', 'Ambience'),
         pick('mute', 'Mute', onOff),
+        app.audio.ost?.found
+          ? pick(
+              'ost',
+              'Soundtrack',
+              [
+                [true, 'New and original'],
+                [false, 'Original only'],
+              ],
+              'New pieces fade into each other with the danger around you',
+            )
+          : null,
         pick('captions', 'Captions', onOff),
         pick('musicCues', 'Caption music changes', onOff),
         slider('capSize', 'Caption size', 100, 200),
@@ -1406,7 +1885,7 @@ export class Screens {
     return {
       id: 'summary', clear: true, first: 'retry', back: () => app.toTitle(),
       build: () => this.panel(s.how === 'dead' ? T.breaks : T.retired, '', null, [this.facts(this.ledgerRows(s))], [
-        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : deep ? deep.label : this.C.worlds[s.retry.start === 0 ? 'surface' : CIRCLES[Math.floor((s.retry.start - 1) / 5)]!]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start, ...more })),
+        this.btn({ key: 'retry', label: T.retry, note: s.mode === 'quantum' ? floorLabel(0) : deep ? deep.label : this.C.worlds[s.retry.start === 0 ? 'surface' : (CIRCLES[Math.floor((s.retry.start - 1) / 5)] ?? 'nadir')]!.name }, () => void app.begin({ mode: s.mode, start: s.retry.start, ...more })),
         s.mode === 'quantum' && e?.mode === 'quantum' ? this.btn({ key: 'recover', label: 'Recover floor' }, () => void app.begin({ mode: 'quantum', start: e.ord, seed: e.seed, ...(this.wideEcho() ? { af: { expanded: true } } : {}) })) : null,
         this.btn({ key: 'prepare', label: 'Tether map' }, () => nav.push(this.prepare(s.mode))),
         this.btn({ key: 'title', label: 'Title' }, () => app.toTitle()),
@@ -1421,7 +1900,7 @@ export class Screens {
       build: () => this.panel(T.delivered, '', h('span', { class: 'brass' }, `Campaign complete${this.P.clears > 1 ? ` ×${this.P.clears}` : ''}`), [this.facts([
         ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Best Resonance', `×${R.stats.peak.toFixed(2)}`],
         ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(R.stats.banked)}`)], ['Carried', NUM(R.pouch)],
-      ]), R.af?.ab?.sin&&app.G.af?.ab?.memory?h('p',{class:'soul'},courierEnding(app.G.af.ab.memory)):null,...(app.deep.road.live ? app.deep.road.farewell() as Node[] : []),h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
+      ]), app.G.af?.ab?.atlas?.ledger?.feats.includes('verse.8')?h('img',{class:'reunion',src:picture('road/reunion.png'),alt:'Ember and the Courier opening the last letter together.'}):null,R.af?.ab?.sin&&app.G.af?.ab?.memory?h('p',{class:'soul'},((app.G.af.ab.atlas?.ledger?.hero==='ember'||app.G.af.ab.atlas?.ledger?.feats.includes('verse.8'))?'':courierEnding(app.G.af.ab.memory))+epilogue(app.G.af.ab.atlas?.ledger??emptyLedger())):null,...(app.deep.road.live ? app.deep.road.farewell() as Node[] : []),h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
         app.deep.road.live ? this.btn({ key: 'world', label: 'Back into the open world', note: 'Seals stay open' }, () => void app.deep.road.again()) : null,
         this.btn({ key: 'seed', label: 'Enter the seed' }, () => {
           if (!app.full || !R.af) return void app.enterSeed()

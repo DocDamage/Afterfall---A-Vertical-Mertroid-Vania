@@ -1,3 +1,6 @@
+import { art } from './illustrations.ts'
+import { livingProp } from './world-props.ts'
+import { part as paintPart } from './road-works.ts'
 import { hiddenId } from '../afterfall/bosses.ts'
 import { live } from '../afterfall/events.ts'
 import { D as AF } from '../afterfall/kit/rules.ts'
@@ -207,7 +210,7 @@ export class LivingView {
   cast(G: GameState, tid: string): string[] {
     const k = G.af?.lw
     if (!k || !G.run?.af?.lw) return []
-    if (tid === 'violence.lesson' || tid === 'living.truce') return ['sentinel']
+    if (tid === 'violence.lesson') return ['sentinel']
     if (tid === 'approach.archivist.0' || tid === 'approach.archivist.1')
       return ['imp', ...k.felled.filter((f) => f !== 'fly')]
     if (tid.startsWith('approach.')) return ['imp']
@@ -223,6 +226,7 @@ export class LivingView {
   won(clip: string, x: number, y: number, tall: number, q: Time = { t: this.v.time * 120 }, o: Look = {}, face = 1) {
     const m = MOTH[clip]
     if (m) return this.flutter(m, x, y, tall, q, o, face)
+    if(livingProp(this.v,clip,x,y,tall,o,face))return
     const p = this.pack(clip)
     const f = p?.clips[clip]?.frames[0]
     if (!p || !f || !this.v.onView(y, tall + 2)) return
@@ -253,12 +257,9 @@ export class LivingView {
   iced(n: number, x: number, fy: number, h: number, awake: boolean, a = 1, tint = 0x9fd2ee, face = 1) {
     const { v } = this
     const w = h * 0.36
-    v.fill(x - w, fy, x + w, fy + h * 0.78, 0x7fc4e8, 0.24 * a)
+paintPart(v,'ice',x,fy+h*.5,w*2,h,{a:a*.82})
     this.neighbour(n, x, fy + 0.08, awake, awake ? { a } : { a: 0.85 * a, tint, gray: 0.85 }, face, h / 2.2)
-    v.fill(x - w, fy, x + w, fy + h * 0.78, 0xcfefff, (awake ? 0.08 : 0.2) * a)
-    const top = [[-w, 0.78], [-w * 0.45, 1], [w * 0.5, 0.96], [w, 0.78]] as const
-    for (let i = 1; i < top.length; i++) v.line(x + top[i - 1]![0], fy + h * top[i - 1]![1], x + top[i]![0], fy + h * top[i]![1], 0.06, 0xeafaff, 0.85 * a)
-    for (const s of [-1, 1]) v.line(x + s * w, fy, x + s * w, fy + h * 0.78, 0.06, 0xeafaff, 0.85 * a)
+paintPart(v,'ice',x,fy+h*.5,w*2,h,{a:a*.28})
   } // prettier-ignore
   /** The same, standing on the ground. */
   foot(clip: string, x: number, fy: number, tall: number, q?: Time, o: Look = {}, face = 1) {
@@ -274,7 +275,7 @@ export class LivingView {
     if (!t) return
     const w = (h * t.w) / t.h
     const { v } = this
-    for (const [m, c, k] of [[0.34, 0x1a1411, 0.95], [0.24, 0x7c5524, 1], [0.08, 0xf1cf7f, 0.9]] as const) v.fill(x - w / 2 - m, y - h / 2 - m, x + w / 2 + m, y + h / 2 + m, c, k * a)
+paintPart(v,'picture',x,y,w+.61,h+.61,{a})
     v.b.quad(t, 0, 0, t.w, t.h, x, y, w, h, { a, ...o })
   } // prettier-ignore
   glint(s: Spot, a = 1) {
@@ -631,11 +632,11 @@ export class LivingView {
       }
       case 'hesitate':
       case 'flee':
-        for (const i of [-1, 0, 1]) v.line(x + i * 0.3, top + 0.15, x + i * 0.4, top + 0.5, 0.06, 0xbfeaff, 0.9)
+        art(v,'alarm',x,top+.48,1,.82,{rot:.73})
         break
       case 'counter':
         v.kit('ring', x + f.face * 0.5, y, 2, 2, { tint: IVORY, a: 0.95 })
-        v.line(x + f.face * 0.9, y - 0.8, x + f.face * 0.9, y + 0.8, 0.12, IVORY, 0.95)
+        art(v,'shield',x+f.face*.9,y,1.03,1.65)
         break
       case 'sleep':
         for (const i of [0, 1, 2]) this.host.text('z', x + 0.3 + i * 0.3, top + 0.1 + i * 0.3 + (v.o.calm ? 0 : Math.sin(v.time * 2 + i) * 0.06), 0.34 + i * 0.1, IVORY, 0.85)
@@ -709,7 +710,7 @@ export class LivingView {
     const { v } = this
     const s = slopeOf(g)
     if (s && v.onView((s.y0 + s.y1) / 2, 8)) {
-      v.line(s.x0, s.y0 - 0.16, s.x1, s.y1 - 0.16, 0.34, INK, 0.72)
+      paintPart(v,'beam',(s.x0+s.x1)/2,(s.y0+s.y1)/2-.17,Math.hypot(s.x1-s.x0,s.y1-s.y0),.38,{rot:Math.atan2(s.y1-s.y0,s.x1-s.x0)})
       v.line(s.x0, s.y0, s.x1, s.y1, 0.1, AMBER, 0.95, 0.5)
       const rot = Math.atan2(s.y1 - s.y0, s.x1 - s.x0) + Math.PI / 2
       for (let i = 1; i < 5; i++) v.kit('arrow', lerp(s.x0, s.x1, i / 5), lerp(s.y0, s.y1, i / 5) + 0.42, 0.42, 0.42, { tint: AMBER, a: 0.75, rot })
@@ -717,12 +718,8 @@ export class LivingView {
     const w = waterOf(g)
     if (w && v.onView(w.y, 3)) {
       const t = v.o.calm ? 0 : v.time
-      v.fill(w.x0, w.y - 0.55, w.x1, w.y, 0x2f7f9c, 0.42)
-      for (let x = w.x0; x < w.x1 - 0.01; x += 0.7) {
-        const x1 = Math.min(w.x1, x + 0.7)
-        v.line(x, w.y + Math.sin(x * 2 + t * 2) * 0.05, x1, w.y + Math.sin(x1 * 2 + t * 2) * 0.05, 0.08, 0xd7f6ff, 0.9)
-      }
-      for (const x of [w.x0, w.x1]) if (Math.abs(x) < 13.5) v.line(x, w.y - 0.6, x, w.y + 0.25, 0.1, 0x7fb4c2, 0.8)
+paintPart(v,'ice',(w.x0+w.x1)/2,w.y-.3,w.x1-w.x0,.62,{a:.6})
+paintPart(v,'surface',(w.x0+w.x1)/2,w.y+.04*Math.sin(t*2),w.x1-w.x0,.28)
     }
   } // prettier-ignore
   /** Notes that the player pinned to this place. The words appear beside the courier. */
@@ -733,8 +730,7 @@ export class LivingView {
       const x = m.x * (S.room.mir ? -1 : 1)
       const y = m.y + g.top
       if (!v.onView(y, 3)) continue
-      v.line(x, y - 0.7, x, y + 0.5, 0.06, 0xa97a4a, 1)
-      this.host.wood.put(v.b, 'page', x + 0.28, y + 0.2, {}, 0.36)
+      art(v,'post',x,y,.84,1.5)
       if (m.note && Math.hypot(S.P.x - x, S.P.y - y) < 3) this.host.text(m.note.length > 44 ? m.note.slice(0, 43) + '…' : m.note, x, y + 1.5, 0.62, IVORY, 0.95)
     }
   } // prettier-ignore
@@ -759,18 +755,9 @@ export class LivingView {
     const sky = weather(this.w.a.hub)
     if (!sky) return
     const [tint, a] = sky === 1 ? [0x35607f, 0.42] : [0xdfe8ea, 0.5]
-    v.fill(x - 0.47, loft + 4.3, x + 0.47, loft + 5.2, tint, a)
-    // The pointed upper part of the pane, in thin strips.
-    for (let n = 0; n < 8; n++) {
-      const w = 0.47 * Math.sqrt(1 - ((n + 0.5) / 8) ** 1.6)
-      v.fill(x - w, loft + 5.2 + n * 0.08, x + w, loft + 5.28 + n * 0.08, tint, a)
-    }
+    paintPart(v, 'window', x, loft + 5, 2.184, 3.416, { a, tint })
     if (sky === 1)
-      for (let n = 0; n < 7; n++) {
-        const q = (n * 0.37 + i * 0.21 + (v.o.calm ? 0 : v.time * 1.6)) % 1
-        const rx = x - 0.4 + ((n * 0.29) % 0.82)
-        v.fill(rx, loft + 5.2 - q * 0.7, rx + 0.025, loft + 5.4 - q * 0.7, 0xe4f2fa, 0.85)
-      }
+      paintPart(v, 'rain', x, loft + 5 + 0.12 * Math.sin(i + (v.o.calm ? 0 : v.time * 3)), 0.88, 1.35, { a: 0.85 })
   }
   /** The latest death in this very room: the outline of its last seconds, the weapon beside it and the cause. */
   private before(S: S, g: Geo, k: Life) {
@@ -820,8 +807,7 @@ export class LivingView {
       for (let i = 0; i < n; i++) {
         const px = x - 3 + i * 0.75
         this.dot(px, floor + 3.4, 0.2, 0x0b1420, 0.95)
-        v.fill(px - 0.2, floor + 2.7, px + 0.2, floor + 3.2, 0x0b1420, 0.95)
-        if (i === 5) v.line(px - 0.25, floor + 3.15, px + 0.45, floor + 3, 0.12, 0xd9484f, 1)
+paintPart(v,i===5?'flag':'books',px,floor+2.97,.53,.65)
       }
       if (n >= 9) this.neighbour(1, x + 3.6, floor + 2.4, true)
     }
@@ -831,10 +817,7 @@ export class LivingView {
       const x = -18 + i * 4.5
       const px = x + 2.25
       const sway = v.o.calm ? 0 : Math.sin(v.time * 1.4 + i) * 0.12
-      for (let n = 0; n < 16; n++) {
-        const [c, w] = [px + (sway * n) / 16, 0.24 * (1 - n / 16)]
-        v.fill(c - w, loft - 0.35 - 0.04 * (n + 1), c + w, loft - 0.35 - 0.04 * n, [0xd9a441, 0x5f86a8, 0x9fb09a][sky]!, 0.95)
-      }
+paintPart(v,'banner',px,loft-.7,.54,.8,{rot:sway,tint:[0xd9a441,0x5f86a8,0x9fb09a][sky],a:.95})
     })
     if (sky === 1)
       for (const x of [-22.6, -21.4, 21.8]) v.kit('glow', x, floor + 0.04, 1.8, 0.22, { tint: 0xa9d4ea, a: 0.8 })
@@ -854,9 +837,9 @@ export class LivingView {
     TARGETS.forEach((q, i) => {
       const y = floor + q.y
       const hit = (a.targets[i] ?? 0) > 0
-      v.line(q.x, y + 0.3, q.x, y + 1.7, 0.04, 0x8a7a58, 0.9)
-      for (const [r, c] of [[0.95, 0xe9d9ae], [0.6, 0xb8443f], [0.26, 0xe9d9ae]] as const) v.kit('dot', q.x, y, r, r, { tint: hit ? 0x6f6a60 : c })
-      if (hit) v.kit('ring', q.x, y, 1.3, 1.3, { tint: AMBER, a: 0.9 })
+      paintPart(v,'chain',q.x,y+1.12,.13,1.5)
+      paintPart(v,'target',q.x,y-.15,1.05,1.33,{gray:hit?1:0})
+      if(hit)paintPart(v,'spark',q.x,y,1.7,1.7,{add:1})
     })
     host.wood.put(v.b, 'table', -4, floor)
     this.won('meal', -4, floor + 1.35, 0.5)
@@ -867,11 +850,11 @@ export class LivingView {
       k.h.lamps.forEach((on, i) => {
         const x = home.x - 1.9 + i * 0.47
         if (on) this.won('candles', x, y + 2.85, 0.62)
-        else v.fill(x - 0.05, y + 2.55, x + 0.05, y + 2.85, 0xe9dfc4, 0.9)
+else paintPart(v,'candles',x,y+2.7,.5,.55,{gray:1})
       })
       k.h.furniture.forEach((f, i) => {
         const x = home.x - 1.8 + i * 1.2
-        if (f === 'linen') v.fill(x - 0.4, y, x + 0.4, y + 0.24, 0xe8dcc2, 0.95)
+if(f==='linen')paintPart(v,'linen',x,y+.36,.83,.72)
         else if (f === 'stool') this.foot('seat', x, y, 0.7, { t: 0 })
         else if (f === 'planter') this.foot('flower', x, y, 0.6, { t: 0 })
         else this.foot('lamp', x, y, 0.8)
@@ -908,7 +891,7 @@ export class LivingView {
     }
     if (this.storm > 0) {
       const r = ((3 * Math.PI) / 180) * Math.sin(this.storm * 1.1) * (this.storm / 18)
-      v.line(x + S.P.face * 0.8 - Math.sin(r) * 0.8, y - 0.2, x + S.P.face * 0.8 + Math.sin(r) * 0.8, y + 1.2, 0.07, IVORY, this.storm / 18)
+      paintPart(v,'blade',x+S.P.face*.8,y+.5,1.64,.53,{rot:Math.PI*.5-r,a:this.storm/18})
     }
     if (w.a.pose === 'inspect') this.flourish(S, w.a, x, y)
     this.scenes.over(S, w.k, w.a)
@@ -1048,7 +1031,7 @@ export class LivingView {
       case 'scythe':
         return glow(x + f * (0.45 + 0.3 * Math.sin(t * 3)), y + 0.5 + 0.35 * Math.cos(t * 3), 0.7, IVORY, 0.8 * wave)
       case 'fangs':
-        for (const s of [-1, 1]) v.line(x + f * 0.9 - s * 0.35, y - 0.1, x + f * 0.9 + s * 0.35, y + 0.7, 0.05, IVORY, 0.6 * wave)
+        for(const s of [-1,1])paintPart(v,'blade',x+f*.9,y+.3,1.2,.39,{rot:s*.83,a:.85*wave})
         return
       case 'cleaver':
         if (a.quiet % 160 === 80) for (const s of [-1, 1]) this.mote(x - f * 0.3, y - HY, s * 1.4, 1, 0.4, 0.12, 0xcfc4ac, y - HY)
@@ -1076,7 +1059,7 @@ export class LivingView {
         const [sx = x, sy = y] = R.af!.safe.slice(-3)
         const d = Math.hypot(sx - x, sy - y)
         const [ex, ey] = d > 1 ? [x + ((sx - x) / d) * Math.min(3.2, d), y + ((sy - y) / d) * Math.min(3.2, d)] : [x + f * 1.6, y + 0.4]
-        return v.line(x + f * 0.4, y + 0.1, ex, ey, 0.05, 0xd9484f, 0.9 * wave)
+        return art(v,'silk',(x+f*.4+ex)/2,(y+.1+ey)/2,.18,Math.hypot(ex-x-f*.4,ey-y-.1),{rot:Math.atan2(ey-y-.1,ex-x-f*.4)-Math.PI/2,tint:0xe65a62,a:.93*wave})
       }
       case 'hourglass':
         if (a.quiet % 8 === 0 && t > 0.3 && t < 0.7) this.mote(x + f * 0.6 + (rnd(a.quiet) - 0.5) * 0.3, y, 0, 4.6, 0.5, 0.07, 0xe9c06a, -1e9)

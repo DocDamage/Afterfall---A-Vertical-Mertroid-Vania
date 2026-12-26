@@ -1,8 +1,16 @@
 /* Painted cast */
+import { art, illustrations as paintings } from './illustrations.ts'
+import { part as paintedPart, strip as paintedStrip } from './road-works.ts'
+import { warden, wardens, sentry, returnFilesFor } from './returns.ts'
+import { returnOf } from '../abyss/road/returns.ts'
+import { travel, depthOf } from './depth.ts'
 import * as THREE from 'three'
 import type { Content } from '../content/load.ts'
 import { idle } from '../input/frame.ts'
 import { bodyMarks, plan } from '../sim/boss.ts'
+import { drawWhip } from './whip.ts'
+import { ember, EMBER } from './ember.ts'
+import { recoil } from './hero.ts'
 import { strikeBox } from '../sim/combat.ts'
 import { archPhase, context, WALL, type Box, type S } from '../sim/kit.ts'
 import { bilePhase, flamePhase, GUST, replayAt, replayPhase, unlocked, windPhase } from '../sim/rooms.ts'
@@ -10,6 +18,8 @@ import { shadePos } from '../sim/shade.ts'
 import { shotAt } from '../sim/shots.ts'
 import type { Boss, Foe, GameEvent, GameState, Shot } from '../sim/types.ts'
 import { placeOf } from '../afterfall/looks.ts'
+import { stageOf } from '../abyss/road/road.ts'
+import { keeper, dangerOf } from '../abyss/road/keepers.ts'
 import { warnOf } from '../unbound/foes.ts'
 import { isOwn } from '../unbound/state.ts'
 import { inSide, SIDE } from '../afterfall/state.ts'
@@ -17,7 +27,7 @@ import { HALF } from '../afterfall/station.ts'
 import { REAPER_ORD, refAt } from '../world/route.ts'
 import { isShaft } from '../abyss/state.ts'
 import { imitation } from '../abyss/sin.ts'
-import { breaker } from './breaker.ts'
+import { Flood } from './flood.ts'
 import { arenaView, fallen } from './arena.ts'
 import { accents, passage } from './gravity.ts'
 import { AbyssView } from './abyss/view.ts'
@@ -25,7 +35,7 @@ import { cavern } from './road.ts'
 import { PackView } from './pack.ts'
 import { AfterView } from './after.ts'
 import { geoOf, type Geo, type GeoPlat, type GeoProp } from '../world/geo.ts'
-import { bossPose, courierPose, foePose, type Pose } from './anim.ts'
+import { COURIER_SCALE, bossPose, courierPose, foePose, type Pose } from './anim.ts'
 import { Assets, needs, type Quality, type Rect, type SceneDef, type Sheet } from './assets.ts'
 import { Batch, type Look, type Tex, texOf } from './batch.ts'
 import { Debris } from './debris.ts'
@@ -36,7 +46,12 @@ import { QUIET, type QuietOptions } from './living.ts'
 import { skyOf } from './unbound.ts'
 
 // Visual scale only. Feet, physics and the attack arc stay in world coordinates.
-const COURIER_SCALE = 1.25
+/** The courier is drawn larger than the body that touches things. Common enemies follow, so nobody looks like a toy. */
+export { COURIER_SCALE }
+export const FOE_SCALE = 1.78
+// Only the short silhouettes need help. The same scale locates their tells and health bars.
+const stature: Record<string, number> = { imp: 1.23, leech: 1.44, wisp: 1.36, acolyte: 1.25 }
+const foeScale = (kind: string) => (kind === 'fly' ? 1 : FOE_SCALE * (stature[kind] ?? 1))
 
 export interface ViewOptions {
   quality: Quality
@@ -57,6 +72,9 @@ const CELL: Record<string, number> = {
   courier: 2.06, broker: 2.4, forge: 2.5, gargoyle: 2.45, wisp: 1.7, sentinel: 2.95, leech: 1.7, imp: 1.95, acolyte: 1.85, duelist: 2.25,
   valkyrie: 2.2, fly: 1.5, nadir: 10.1, limbo: 7.6, lust: 7.8, gluttony: 8.2, greed: 7.9, wrath: 8.1, heresy: 8.3, violence: 8.6, fraud: 8.5, treachery: 9.7, refraction: 8.2, tidal: 8.7, echo: 7.9, reaper: 8.5,
 } // prettier-ignore
+const expeditionArt = ['road/mural.png', 'road/keepers.png', 'road/unwritten.png', 'road/readers.png']
+const expeditionFiles = (g: GameState) => [...expeditionArt, ...returnFilesFor(g.run?.af?.side ?? '')]
+
 const FLOAT = new Set(['wisp', 'acolyte', 'valkyrie', 'fly', 'nadir', 'echo', 'refraction', 'tidal'])
 const AMBER = 0xffcf7d
 const CORAL = 0xff7866
@@ -156,6 +174,7 @@ export class View {
     canvas.addEventListener('webglcontextrestored', this.restore)
     void this.debris.load()
     this.resize()
+    this.flood.warm(this.gl, this.scene, this.cam, this.b.geometry)
   }
   private lose = (e: Event) => {
     e.preventDefault()
@@ -172,6 +191,7 @@ export class View {
     this.after.reset()
     this.assets.reset()
     this.fx.clear()
+    this.flood.warm(this.gl, this.scene, this.cam, this.b.geometry)
     this.onLost(false)
   }
   setContent(C: Content) {
@@ -297,6 +317,7 @@ export class View {
     this.abyss.reset()
     this.assets.reset()
     this.debris.dispose()
+    this.flood.dispose()
     this.b.dispose()
     this.gl.dispose()
   }
@@ -347,7 +368,7 @@ export class View {
         worlds.add(this.look(G, o))
         for (const a of needs(this.C, id, this.swap(G, id, o))) actors.add(a)
         for (const a of this.after.quiet.cast(G, id)) actors.add(a)
-        for (const a of this.abyss.cast(o)) actors.add(a)
+        for (const a of this.abyss.cast(o, id)) actors.add(a)
       }
       return { worlds: [...worlds], actors: [...actors].filter((k) => !isOwn(k)), own: [...actors].filter(isOwn) }
     }
@@ -362,17 +383,31 @@ export class View {
   }
   ready(G: GameState): boolean {
     const w = this.wants(G)
+    if (G.run && paintings.some((p) => !this.assets.get(p) && !this.assets.missing.has(p))) return false
+    if (
+      G.run?.af?.ab?.sin?.road?.bounty !== undefined &&
+      expeditionFiles(G).some((p) => !this.assets.get(p) && !this.assets.missing.has(p))
+    )
+      return false
+    const actor =
+      (G.af?.ab?.atlas?.ledger?.hero !== 'ember' && G.run?.af?.side !== 'rd.verse.7') ||
+      !!this.assets.get(EMBER) ||
+      this.assets.missing.has(EMBER)
     const whip =
       !w.whip ||
       !!this.assets.get('actors/courier/page-1.webp') ||
       this.assets.missing.has('actors/courier/page-1.webp')
     // Both lists are asked for every time, so neither waits for the other.
     const packs = this.after.packs.ready(w.now.packs)
-    return this.assets.ready(w.now.worlds, w.now.actors) && whip && packs
+    return this.assets.ready(w.now.worlds, w.now.actors) && actor && whip && packs
   }
   async prepare(G: GameState): Promise<boolean> {
     const w = this.wants(G)
     for (const a of w.now.packs) this.after.packs.want(a)
+    if (G.run) await Promise.all(paintings.map((p) => this.assets.load(p)))
+    if (G.run?.af?.ab?.sin?.road?.bounty !== undefined)
+      await Promise.all(expeditionFiles(G).map((path) => this.assets.load(path)))
+    if (G.af?.ab?.atlas?.ledger?.hero === 'ember' || G.run?.af?.side === 'rd.verse.7') await this.assets.load(EMBER)
     if (w.whip) await this.assets.load('actors/courier/page-1.webp')
     const ok = await this.assets.bundle(w.now.worlds, w.now.actors)
     if (ok)
@@ -384,6 +419,8 @@ export class View {
   tidy(G: GameState | null) {
     const w = G?.run ? this.wants(G) : null
     const keep = new Set<string>()
+    if (G?.run) paintings.forEach((p) => keep.add(p))
+    if (G?.run?.af?.ab?.sin?.road?.bounty !== undefined) expeditionFiles(G).forEach((p) => keep.add(p))
     if (w) {
       for (const k of [...w.now.worlds, ...w.next.worlds]) this.assets.worldFiles(k).forEach((f) => keep.add(f))
       for (const k of [...w.now.actors, ...w.next.actors]) this.assets.actorFiles(k).forEach((f) => keep.add(f))
@@ -411,14 +448,20 @@ export class View {
       const g = R?.p.g ?? 1
       switch (e.kind) {
         case 'hit':
-          if (e.id === 'guard') fx.spawn('shatter', e.x, e.y, { size: 1.6, minor: true })
-          else {
+          if (e.id === 'guard') {
+            fx.spawn('shatter', e.x, e.y, { size: 2.4, tint: 0xa5e6ff, life: 0.18 })
+            this.shake(0.55, 5)
+          } else {
             fx.spawn('hit', e.x, e.y, { size: e.id === 'boss' ? 3.2 : 2.5, rot: hash(e.seq) * 6 })
-            this.shake(e.id === 'boss' ? 0.5 : 0.35, 4)
+            this.shake(R?.p.atk?.impact ? R.p.atk.impact.weight * 0.68 : 0.35, 6)
           }
           break
         case 'kill':
-          fx.spawn('dissolve', e.x, e.y, { size: 3, life: 0.6 })
+          if (['sentinel', 'gargoyle', 'duelist'].includes(e.id))
+            fx.spawn('shatter', e.x, e.y, { size: 4.6, life: 0.55, tint: 0xffdea8 })
+          else if (['wisp', 'acolyte'].includes(e.id))
+            fx.spawn('phaseBurst', e.x, e.y, { size: 4.5, life: 0.82, tint: 0xb5ccff, vy: 2 })
+          else fx.spawn('dissolve', e.x, e.y, { size: 3, life: 0.6 })
           if (e.n) fx.spawn('soul', e.x, e.y, { size: 1.6, life: 0.5, add: 1, a: 0.7, vy: 2 })
           break
         case 'bounce':
@@ -550,7 +593,7 @@ export class View {
 
   kit(n: KitName, x: number, y: number, w: number, h: number, o: Look) {
     const r = KIT[n]
-    this.b.quad(this.assets.kit, r[0], r[1], r[2], r[3], x, y, w, h, o)
+    this.b.quad(this.assets.kit, r[0], r[1], r[2], r[3], x, y, w, h, n === 'glow' ? { ...o, a: (o.a ?? 1) * 0.68 } : o)
   }
   fill(x0: number, y0: number, x1: number, y1: number, tint: number, a: number, add = 0) {
     this.kit('white', (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, { tint, a, add })
@@ -559,11 +602,12 @@ export class View {
     const l = Math.hypot(bx - ax, by - ay)
     if (l < 0.01) return
     const rot = Math.atan2(by - ay, bx - ax)
-    if (!dash) return this.kit('white', (ax + bx) / 2, (ay + by) / 2, l, w, { rot, tint, a, add })
+    if (!dash)
+      return this.kit(w > 0.25 ? 'shock' : 'trim', (ax + bx) / 2, (ay + by) / 2, l, w * 1.55, { rot, tint, a, add })
     const n = Math.max(1, Math.round(l / dash))
     for (let i = 0; i < n; i++) {
       const k = (i + 0.5) / n
-      this.kit('white', ax + (bx - ax) * k, ay + (by - ay) * k, (l / n) * 0.58, w, { rot, tint, a, add })
+      this.kit('trim', ax + (bx - ax) * k, ay + (by - ay) * k, (l / n) * 0.58, w, { rot, tint, a, add })
     }
   }
   private cell(path: string, name: string, x: number, y: number, size: number, o: Look = {}, sizeY = size) {
@@ -606,11 +650,40 @@ export class View {
   /** Exact danger area with hatching and a boundary that closes as time runs out. */
   warn(q: Box, k: number, tone: number, live = false) {
     const tint = this.swatch(tone)
-    const x0 = Math.max(q.x0, -16)
-    const x1 = Math.min(q.x1, 16)
+    const x0 = Math.max(q.x0, this.x - this.vw / 2 - 1)
+    const x1 = Math.min(q.x1, this.x + this.vw / 2 + 1)
     const { y0, y1 } = q
     if (x1 <= x0 || y1 <= y0) return
     this.alarm = this.clock
+    // Keep the high contrast and custom cue modes geometrically exact.
+    // Painted fire traces the two actual limits in ordinary play.
+    if (!this.o.contrast && tint === tone) {
+      const x = (x0 + x1) / 2,
+        y = (y0 + y1) / 2,
+        w = x1 - x0,
+        h = y1 - y0
+      const a = live ? 0.94 : 0.6 + 0.35 * k
+      const height = Math.min(h, Math.min(2, w * 0.6))
+      this.kit('glow', x, y, w * 1.35, h * 1.45, { a: live ? 0.57 : 0.25 + 0.22 * k, tint, add: 0.45 })
+      art(this, 'edge', x, y0 + height * 0.19, w, height, { a, tint, add: 0.55 })
+      art(this, 'edge', x, y1 - height * 0.19, w, height, { a: a * 0.82, tint, flipY: true, add: 0.55 })
+      if (h > 1.2) {
+        const size = Math.min(w, 0.4 + h * 0.15)
+        for (const side of [-1, 1])
+          art(this, 'edge', x + side * (w / 2 - size * 0.19), y, h, size, {
+            rot: (side * Math.PI) / 2,
+            a: a * 0.75,
+            tint,
+            add: 0.55,
+          })
+      }
+      if (!live) {
+        const m = this.o.calm ? 1 : 1.72 - 0.72 * Math.min(1, k)
+        const size = Math.min(2.5, w, h) * m
+        art(this, 'seal', x, y, size, size, { tint, a, add: 0.48 })
+      }
+      return
+    }
     this.fill(x0, y0, x1, y1, tint, live ? 0.34 : 0.1 + 0.1 * k)
     const r = KIT.hatch
     const px = r[2]
@@ -618,7 +691,7 @@ export class View {
       for (let x = x0; x < x1 - 1e-4; x += 1) {
         const w = Math.min(1, x1 - x)
         const h = Math.min(1, y1 - y)
-        this.b.quad(this.assets.kit, r[0], r[1] + (1 - h) * px, w * px, h * px, x + w / 2, y + h / 2, w, h, {
+        this.b.quad(this.assets.kit, r[0], r[1] + (1 - h) * r[3], w * px, h * r[3], x + w / 2, y + h / 2, w, h, {
           tint,
           a: 0.2 + 0.18 * k,
         })
@@ -704,22 +777,29 @@ export class View {
     this.trauma = Math.max(0, this.trauma - dt * 10)
     this.white = Math.max(0, this.white - dt * 5)
     const sin = R.af?.ab?.sin
+    const chamber = sin?.road?.live?.id ?? ''
+    const vista = /^(walk\.\d\.2|cloister\.\d|verse\.\d|redpost)$/.test(chamber)
+    const wideRoom = sin?.road?.bounty !== undefined && cavern(S) > 38
     const zoom =
       !sin || this.o.calm
         ? 1
         : sin.course
           ? 1
-          : R.boss?.mode && R.boss.mode !== 'dead'
-            ? 0.91
-            : Math.max(
-                0.79,
-                1 -
-                  Math.max(
-                    sin.peek / 420,
-                    (sin.distance - 6) / 100,
-                    R.foes.filter((f) => Math.abs(f.y - R.p.y) < 9).length >= 4 ? 0.09 : 0,
-                  ),
-              )
+          : wideRoom
+            ? vista
+              ? 0.72
+              : 0.82
+            : R.boss?.mode && R.boss.mode !== 'dead'
+              ? 0.91
+              : Math.max(
+                  0.79,
+                  1 -
+                    Math.max(
+                      sin.peek / 420,
+                      (sin.distance - 6) / 100,
+                      R.foes.filter((f) => Math.abs(f.y - R.p.y) < 9).length >= 4 ? 0.09 : 0,
+                    ),
+                )
     this.pullback = sin ? this.pullback + (zoom - this.pullback) * (1 - Math.exp(-dt * 6)) : 1
     this.frame(this.lens?.zoom ?? this.pullback)
     const hall = S.geo.room.id === 'station' || S.geo.room.id === 'living.mothcity'
@@ -728,9 +808,10 @@ export class View {
     const broad = hall ? HALF : cave
     // A cavern beside the shaft is followed sideways. The picture slides over instead of jumping.
     const reach = broad ? Math.max(0, broad + 1.4 - this.vw / 2) : 0
-    const want = Math.max(-reach, Math.min(reach, broad ? lerp(R.p.px, R.p.x, alpha) : 0))
+    const lead = cave && !this.o.calm ? Math.max(-2.8, Math.min(2.8, R.p.vx * 0.28)) : 0
+    const want = Math.max(-reach, Math.min(reach, broad ? lerp(R.p.px, R.p.x, alpha) + lead : 0))
     this.across =
-      hall || Math.abs(want - this.across) > 30
+      hall || (!!sin?.road?.threshold && !!R.hold) || Math.abs(want - this.across) > 30
         ? want
         : this.across + (want - this.across) * (1 - Math.exp(-dt * (cave ? 9 : 5)))
     const cx = this.across + (this.lens?.x ?? 0)
@@ -748,14 +829,29 @@ export class View {
       if (this.blend < 1) this.backdrop(this.prev, 1, cy, along, WALL)
       this.backdrop(w, this.blend, cy, along, broad || WALL, () => this.abyss.far(S, this.blend))
     })
+    if (vista) {
+      const index = chamber === 'redpost' ? 7 : Number(chamber.split('.')[1])
+      const restored =
+        chamber.startsWith('verse.') ||
+        (chamber === 'walk.' + index + '.2' && G.af?.ab?.atlas?.ledger?.feats.includes('delivered.' + index))
+      const plate = this.assets.get(restored ? 'road/unwritten.png' : 'road/mural.png')
+      const left = (restored ? [0, 511, 1024] : [0, 513, 1026])[index % 3]! + 3,
+        top = [0, 342, 683][Math.floor(index / 3)]! + 3
+      const width = Math.max(this.vw + 6, (this.vh + 3) * 1.51)
+      const drift = travel(cx, 0.08, (width - this.vw) / 2, depthOf(this.o))
+      this.b.quad(plate, left, top, 503, 333, cx - drift, cy, width, width / 1.51, {
+        a: 0.97,
+        tint: chamber.startsWith('verse.') ? 0xb4a2ed : 0xe0dbe3,
+      })
+    }
     // Keep the backdrop behind the action without darkening ledges or telegraphs.
     const danger =
       R.boss || this.warning || R.foes.some((f) => f.ord === R.ord && (f.mode === 'tell' || f.mode === 'act'))
-    const target = danger ? (this.o.contrast ? 0.29 : 0.19) : 0
+    const target = danger ? 0.18 : 0
+    const shade = this.o.contrast ? 0.46 : hall ? 0.12 : 0.29
     if (playing) this.combatShade += (target - this.combatShade) * (1 - Math.exp(-dt * (danger ? 9 : 3)))
-    if (this.combatShade > 0.002)
-      this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0x070e18, this.combatShade)
     this.abyss.edges(S, broad || WALL)
+    this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0x070c1c, shade + this.combatShade)
     this.abyss.lens(true)
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
     if (sin?.arena && R.boss) arenaView(this, S, sin.arena, w)
@@ -788,6 +884,7 @@ export class View {
     this.pack.draw()
     this.pack.courier(S, lerp(R.p.px, R.p.x, alpha), lerp(R.p.py, R.p.y, alpha))
     this.courier(S, alpha)
+    if (R.boss && this.wading) this.flood.draw(this, this.wading[0], 2, this.wading[1], lerp(S.P.px, S.P.x, alpha))
     this.abyss.over(S)
     for (const q of R.shots) {
       const y = lerp(q.py, q.y, alpha)
@@ -885,7 +982,7 @@ export class View {
     }
     const calm = this.o.calm
     const world = s.world
-    const par = this.o.parallax / 100
+    const par = depthOf(this.o)
     const { vw, vh } = this
     const pal = s.palette.map(hex)
     const file = (n: string) => this.assets.get(`art/${world}/${n}`)
@@ -896,21 +993,23 @@ export class View {
     if (sky) {
       const h = Math.max(vh * 1.24, (vw * 1.05 * sky.h) / sky.w)
       const slack = (h - vh) / 2 - 0.4
-      const off = calm ? 0 : lerp(-slack, slack, along)
-      this.b.quad(sky, 0, 0, sky.w, sky.h, ox, cy + off, (h * sky.w) / sky.h, h, { a })
+      const off = par * lerp(-slack, slack, along)
+      const dx = travel(ox, 0.03, ((h * sky.w) / sky.h - vw) / 2, par)
+      this.b.quad(sky, 0, 0, sky.w, sky.h, ox - dx, cy + off, (h * sky.w) / sky.h, h, { a })
     }
     const tile = (n: string, rate: number, width: number, al: number, tint = 0xffffff) => {
       const t = file(n)
       if (!t) return
       const h = (width * t.h) / t.w
+      const dx = travel(ox, rate === 0.18 ? 0.08 : 0.14, (width - vw) / 2, par)
       const at = calm ? cy : cy * (1 - rate * par)
       const k0 = Math.floor((cy - vh / 2 - at) / h - 0.5)
       for (let k = k0; k <= k0 + Math.ceil(vh / h) + 2; k++) {
         const y = at + k * h
-        if (Math.abs(y - cy) < (h + vh) / 2) this.b.quad(t, 0, 0, t.w, t.h, ox, y, width, h, { a: a * al, tint })
+        if (Math.abs(y - cy) < (h + vh) / 2) this.b.quad(t, 0, 0, t.w, t.h, ox - dx, y, width, h, { a: a * al, tint })
       }
     }
-    const wide = Math.max(34, vw * 1.02)
+    const wide = Math.max(34, vw * 1.02, half > 15 ? vw + 6 : 0)
     // Each layer is solid, with thin air between them for distance.
     const haze = (k: number) =>
       this.fill(ox - vw / 2 - 1, cy - vh / 2 - 1, ox + vw / 2 + 1, cy + vh / 2 + 1, mix(pal[2]!, pal[1]!, 0.35), a * k)
@@ -1006,7 +1105,7 @@ export class View {
     }
     for (const p of S.sups)
       if (p.ord === ord && p.i < 200 && this.onView(p.y)) this.after.settle(S, p, g.top, this.look(S.G, ord))
-    if (S.R.net === ord) this.line(-14, g.bottom + 1.5, 14, g.bottom + 1.5, 0.12, IVORY, 0.8)
+    if (S.R.net === ord) paintedStrip(this, 'net', -14, g.bottom + 1.4, 14, g.bottom + 1.4, 0.016, { a: 0.92 })
     if (g.g < 0) this.shelf(scene, { key: '', i: 0, x0: -14, x1: 14, y: g.top, mat: 'stone' }, 1, 0.9, 0)
   }
   outline(p: GeoPlat, a: number) {
@@ -1161,7 +1260,7 @@ export class View {
           const ok = unlocked(S.geo.key === g.key ? S : { ...S, geo: g, room: s }, q, crack)
           if (!st && ok) this.kit('glow', q.x, q.fy + 0.7, 3.2, 3.2, { tint: AMBER, a: 0.3, add: 1 })
           this.object('cache', q.x, q.fy, 1.8, { gray: spent, a: st ? 0.7 : 1 })
-          if (!st && !ok) this.icon('lock', q.x, q.fy + 1.9, 0.9)
+          if (!st && !ok) this.cell('hud', 'lock', q.x, q.fy + 1.9, 1.3)
           break
         }
         case 'memory':
@@ -1244,13 +1343,6 @@ export class View {
     if (!spent) this.kit('glow', q.x, q.fy + 1.6, 5, 5, { tint: 0xc5a5ff, a: 0.4, add: 1 })
     this.object('reflection', q.x, q.fy + 1.6, 3.1, { gray: spent ? 0.9 : 0, a: spent ? 0.5 : 1 })
   }
-  private icon(name: string, x: number, y: number, size: number) {
-    // Lock art lives in the HUD sheet, which the menus also use, so a simple padlock is drawn here.
-    void name
-    this.kit('ring', x, y + size * 0.22, size * 0.55, size * 0.55, { tint: AMBER, a: 0.95 })
-    this.kit('white', x, y - size * 0.1, size * 0.72, size * 0.52, { tint: AMBER, a: 0.95 })
-    this.kit('dot', x, y - size * 0.08, size * 0.24, size * 0.24, { tint: 0x0e1b29 })
-  }
   /** Opaque door over the outer five units of the vault shelf. */
   private vault(q: GeoProp, st: number, scene: SceneDef | undefined) {
     if (!scene) return
@@ -1265,17 +1357,7 @@ export class View {
     this.b.quad(t, r[0], r[1] + 40, (w / 5) * 512, 307, cx, q.fy + 1.5, w, 3, { tint: 0xb9c0c8 })
     this.fill(Math.min(inner, inner - side * 0.09), q.fy, Math.max(inner, inner - side * 0.09), q.fy + 3, IVORY, 0.7)
     this.object('crack', inner + side * 1.1, q.fy + 0.1, 2.5, { a: 0.95 })
-    if (st)
-      for (let i = 0; i < 4; i++)
-        this.line(
-          inner + side * 0.2,
-          q.fy + 0.6 + i * 0.6,
-          inner + side * (1.4 + i * 0.3),
-          q.fy + 0.3 + i * 0.7,
-          0.07,
-          IVORY,
-          0.8,
-        )
+    if (st) art(this, 'claws', inner + side * 1.3, q.fy + 1.4, 2.25, 2.5, { flipX: side < 0, a: 0.96 })
   }
   private arch(S: S, q: GeoProp, s: S['room'], st: number, scene: ReturnType<Assets['scene']>) {
     const w = Number(q.p ?? 5)
@@ -1465,6 +1547,68 @@ export class View {
   private foe(S: S, f: Foe, al: number) {
     const x = lerp(f.px, f.x, al) + this.after.quiet.offset(S, f)
     const y = lerp(f.py, f.y, al)
+    const who = returnOf(S, f)
+    if (who !== undefined && wardens[who] && warden(this, S.R.act, f, who, x))
+      return this.bar(S, f, x, f.sy + wardens[who]![3] + 0.38, true)
+    const foe = keeper(S, f)
+    if (foe !== undefined) {
+      const duel = S.R.af!.ab!.sin!.road!.duel
+      if (duel && (f.mode === 'tell' || f.mode === 'act')) {
+        const rage = f.hp <= f.max / 2,
+          { w, h, y: dy } = dangerOf(foe, duel.high > duel.low, rage)
+        for (const aim of foe === 5 && rage ? [duel.aim, -duel.aim] : [duel.aim]) {
+          this.kit('ring', aim, f.sy + dy, w, h, {
+            a: f.mode === 'act' ? 1 : 0.7,
+            tint: f.mode === 'act' ? IVORY : CORAL,
+          })
+          if (f.mode === 'act') this.kit('shock', aim, f.sy + dy, w, h, { a: 0.84, tint: CORAL })
+        }
+      }
+      const frame = f.hurtT || f.mode === 'stagger' ? 3 : f.mode === 'tell' ? 1 : f.mode === 'act' ? 2 : 0
+      if (foe === 4)
+        this.rig(
+          'courier',
+          courierPose(S.R, this.C, this.clock),
+          x,
+          f.sy + 1,
+          f.face,
+          1,
+          { tint: 0x9880e6, flash: 0.17 },
+          COURIER_SCALE * 1.16,
+        )
+      else {
+        const row = foe === 5 ? 3 : foe
+        const left = [
+          [12, 322, 599, 950],
+          [35, 330, 607, 968],
+          [42, 320, 600, 972],
+          [8, 311, 550, 959],
+        ][row]![frame]!
+        const right = [
+          [294, 599, 938, 1230],
+          [297, 603, 944, 1235],
+          [280, 585, 943, 1217],
+          [295, 550, 937, 1218],
+        ][row]![frame]!
+        const top = [2, 317, 633, 941][row]!,
+          height = [304, 296, 294, 303][row]!
+        const tall = foe === 5 ? 5.1 : 4.35
+        this.b.quad(
+          this.assets.get('road/keepers.png'),
+          left,
+          top,
+          right - left,
+          height,
+          x,
+          f.sy + tall / 2,
+          (tall * (right - left)) / height,
+          tall,
+          { flipX: f.face === 1, flash: f.hurtT > 6 ? 0.32 : 0, tint: foe === 5 ? 0xbf93ff : 0xffffff },
+        )
+      }
+      this.bar(S, f, x, f.sy + (foe === 5 ? 5.5 : foe === 4 ? 4.15 : 4.7), true)
+      return
+    }
     if (f.tag === 'fallen') {
       const move = imitation(S.G.af!.ab!.memory!)
       const left = move.period - (S.R.act % move.period)
@@ -1521,16 +1665,18 @@ export class View {
       else if (d.attack === 'rush') {
         const reach = (15 * S.st.q.lunge * d.active) / 120
         const to = Math.max(f.x0, Math.min(f.x1, f.x + f.face * (reach + 0.7)))
-        this.warn(
-          {
-            x0: Math.min(f.x, to),
-            x1: Math.max(f.x, to),
-            y0: Math.min(f.sy, f.sy + g * 1.3),
-            y1: Math.max(f.sy, f.sy + g * 1.3),
-          },
-          k,
-          IVORY,
-        )
+        const x0 = Math.min(f.x, to),
+          x1 = Math.max(f.x, to)
+        if (this.o.contrast) {
+          this.warn({ x0, x1, y0: Math.min(f.sy, f.sy + g * 1.3), y1: Math.max(f.sy, f.sy + g * 1.3) }, k, IVORY)
+        } else {
+          // A charge runs along the ground. Leave both silhouettes clear above it.
+          const tint = this.swatch(IVORY)
+          const foot = f.sy + g * 0.12
+          this.kit('glow', (x0 + x1) / 2, foot, (x1 - x0) * 1.35, 0.85, { tint, add: 1, a: 0.45 + 0.5 * k })
+          this.line(x0, foot, x1, foot, 0.08, tint, 0.95, 0.45)
+          this.clip('wind', k * 7, lerp(f.x, to, k), foot + 0.3 * g, 2.2, { flipX: f.face < 0, tint, add: 0.55 }, 0.7)
+        }
       } else if (d.attack === 'leap') {
         const tx = Math.max(f.x0 + 0.7, Math.min(f.x1 - 0.7, f.lx))
         this.warn(
@@ -1545,24 +1691,64 @@ export class View {
           this.line(f.x, f.y, f.x + Math.cos(a + o) * 14, f.y + Math.sin(a + o) * 14, 0.08, IVORY, 0.35 + 0.5 * k, 0.8)
       }
     }
+    if (who !== undefined && sentry(this, S, f, who, x, y, wait)) return this.bar(S, f, x, y + 2.56, true)
     const lift = float ? 0 : -g * ((f.kind === 'sentinel' ? 2.2 : 1.4) / 2)
     if (this.after.foe(S, f, x, y)) return this.bar(S, f, x, y)
-    const jit = f.hurtT > 7 ? Math.sin(f.hurtT * 3) * 0.05 : 0
+    const recoil = this.o.calm || f.tag !== 'road' ? 0 : Math.max(0, f.hurtT / 10)
+    const jit = recoil * Math.sign(f.vx) * 0.16
+    const lean = recoil * Math.sign(f.vx) * (f.lofted ? 0.39 : 0.16)
     if (f.kind === 'fly') this.kit('hex', x, y, 1.9, 1.9, { tint: IVORY, a: 0.95 })
-    this.rig(f.kind, foePose(f, this.C, this.clock), x + jit, y + lift, f.face, g, {
-      ...this.after.tone(S, f),
-      flash: f.hurtT > 6 ? 0.55 : 0,
-    })
-    if (f.mode === 'tell') this.glyph(d.attack !== 'slam', x, y + g * (f.kind === 'sentinel' ? 2.1 : 1.65), k)
+    const pose = foePose(f, this.C, this.clock)
+    const scale = foeScale(f.kind)
+    if (f.kind !== 'fly' && f.tag !== 'dummy' && S.R.af?.charm?.id !== f.id) {
+      this.rig(
+        f.kind,
+        pose,
+        x + jit,
+        y + lift + 0.035 * g,
+        f.face,
+        g,
+        {
+          flash: 1,
+          rot: lean,
+          tint: f.mode === 'tell' ? 0xffcd8a : 0xff6647,
+          a: this.o.contrast ? 1 : 0.86,
+        },
+        scale * 1.04,
+      )
+    }
+    this.rig(
+      f.kind,
+      pose,
+      x + jit,
+      y + lift,
+      f.face,
+      g,
+      {
+        ...this.after.tone(S, f),
+        rot: lean,
+        flash: f.hurtT > 6 ? (this.o.calm ? 0.27 : 0.4 + this.o.flash * 0.006) : 0,
+      },
+      scale,
+    )
+    if (f.mode === 'tell') this.glyph(d.attack !== 'slam', x, this.foeTop(f, y, g) + g * 0.75, k)
     this.after.quiet.foe(S, f, x, y)
     this.bar(S, f, x, y)
   }
-  private bar(S: S, f: Foe, x: number, y: number) {
-    if (this.after.quiet.bar(S, f)) {
-      this.fill(x - 0.7, y + 1.32, x + 0.7, y + 1.44, 0x0e1b29, 0.8)
-      this.fill(x - 0.7, y + 1.32, x - 0.7 + (1.4 * Math.max(0, f.hp)) / f.max, y + 1.44, CORAL, 1)
-    }
+  private foeTop(f: Foe, y: number, g: number) {
+    const h = (CELL[f.kind] ?? 2.3) * foeScale(f.kind)
+    const room = f.kind === 'leech' ? 0.54 : 0
+    return y + g * (FLOAT.has(f.kind) ? h * 0.46 : h * 0.82 - (f.kind === 'sentinel' ? 1.1 : 0.7) + room)
   }
+  private bar(S: S, f: Foe, x: number, y: number, anchored = false) {
+    if (f.kind === 'fly' || S.R.af?.charm?.id === f.id || !this.after.quiet.bar(S, f)) return
+    const top = anchored ? y : this.foeTop(f, y, S.geo.g)
+    this.fill(x - 0.97, top - 0.05, x + 0.97, top + 0.18, 0x100a15, 0.98)
+    this.fill(x - 0.92, top, x - 0.92 + (1.84 * Math.max(0, f.hp)) / f.max, top + 0.13, CORAL, 1)
+  }
+  readonly flood = new Flood()
+  /** Floor and strength of the river the courier stands in. */
+  private wading: [number, number] | null = null
   private guardian(S: S, b: Boss, al: number) {
     const x = lerp(b.px, b.x, al)
     const y = lerp(b.py, b.y, al)
@@ -1573,14 +1759,25 @@ export class View {
     const a = b.mode === 'dead' ? Math.max(0, 1 - Math.max(0, b.t - 110) / 40) : 1
     const boat = b.id === 'limbo' || b.id === 'wrath'
     const feet = y - b.size / 2
-    const bob = boat && !this.o.calm ? 0.105 * Math.sin(this.clock * 5.09) : 0
-    if (boat) breaker(this, x, feet, b.face, this.clock, false, a)
+    // The ferryman brings the river with him. It fills the arena, carries the boat and runs off when he falls.
+    const lies = boat ? this.flood.steer(this, b.id, x, b.face, a) : null
+    const bob = lies?.lift ?? 0
+    const wet = !!lies && S.P.g > 0 && Math.abs(S.P.y - 0.8 - b.by) < 1.2
+    if (lies) {
+      this.flood.wade(lerp(S.P.px, S.P.x, al), wet)
+      this.flood.draw(this, b.by, 0, a)
+    }
+    this.wading = wet ? [b.by, a] : null
     if (!this.after.free.boss(S, b, x, y + bob))
       this.rig(b.id, bossPose(b, this.clock), x, float ? y : feet + bob - (b.id === 'gluttony' ? 0.13 : 0), b.face, 1, {
         a,
         flash: b.hurtT > 4 ? 0.4 : 0,
+        rot: lies?.tilt ?? 0,
       })
-    if (boat) breaker(this, x, feet, b.face, this.clock, true, a)
+    if (lies) {
+      this.flood.spray(this, x, b.by, b.face, a)
+      this.flood.draw(this, b.by, 1, a)
+    }
     if (b.mode === 'stagger') {
       this.kit('ring', x, y, 6, 6, { tint: CYAN, a: 0.5 + 0.3 * Math.sin(this.clock * 6) })
       if (b.id === 'nadir' && !b.shell) this.object('bellShell', x, y + b.size / 2 + 1, 1.7)
@@ -1764,7 +1961,7 @@ export class View {
       this.rig('courier', pose, x + d, y - h.g * 0.8, S.P.x < x ? -1 : 1, h.g, { tint: CYAN, a: 0.5, gray: 1, add: 1 })
     this.rig('courier', pose, x, y - h.g * 0.8, S.P.x < x ? -1 : 1, h.g, { tint: 0x9ff5f0, a: 0.65, gray: 0.8 })
     // A broken thread replaces the scarf.
-    this.line(x, y + h.g * 0.6, x - 1.2, y + h.g * 1, 0.06, CYAN, 0.9, 0.25)
+    paintedPart(this, 'cloth0', x - 0.6, y + h.g * 0.8, 0.24, 1.38, { rot: 1.22 * h.g, tint: CYAN, a: 0.86 })
   }
 
   private courier(S: S, al: number) {
@@ -1774,21 +1971,39 @@ export class View {
     const calm = this.o.calm
     const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
     const feet = y - P.g * 0.8
+    if (R.af?.side === 'rd.verse.7') {
+      const by = R.af.ab?.sin?.road?.live
+      if (by && by.id === 'verse.7') {
+        const floor = stageOf('verse.7')!.by! + 12
+        this.b.scaled(0, floor, COURIER_SCALE, () => {
+          const idle = { clip: 'idle', t: this.clock * 120 }
+          if (S.G.af?.ab?.atlas?.ledger?.hero === 'ember') this.rig('courier', idle, 0, floor, x < 0 ? -1 : 1, 1, {})
+          else ember(this.b, this.assets.get(EMBER), S, idle, 0, floor, x < 0 ? -1 : 1, 1, {}, calm, true)
+        })
+      }
+    }
     const own = this.after
     const dye = own.free.dye(S.G)
     if (!own.ground(S, x, feet) && P.sup !== null)
       this.kit('glow', x, feet - P.g * 0.02, 1.5, 0.3, { tint: 0, a: 0.55 })
     // The expansion draws the body when the present weapon, form or action has its own artwork.
-    const body = (p: Pose, bx: number, dir: number, q: Look, main = false, g = P.g) =>
-      this.b.scaled(bx, feet, COURIER_SCALE, () => {
+    let emberHand: ReturnType<typeof ember>
+    const body = (p: Pose, bx: number, dir: number, q: Look, main = false, g = P.g, base = feet) =>
+      this.b.scaled(bx, base, COURIER_SCALE, () => {
         const o = dye ? { ...q, dye } : q
-        if (own.body(S, p, bx, feet, dir, g, o, main)) return
+        if (S.G.af?.ab?.atlas?.ledger?.hero === 'ember' && R.af?.ab?.sin?.road) {
+          if (main) own.free.last = null
+          const hand = ember(this.b, this.assets.get(EMBER), S, p, bx, base, dir, g, o, calm, main)
+          if (main) emberHand = hand
+          return
+        }
+        if (own.body(S, p, bx, base, dir, g, o, main)) return
         const scarf = main ? this.scarf(p, bx, feet, dir, g) : null
         if (main) own.over(S, false, bx, feet, dir, g, scarf)
         this.rig('courier', p, bx, feet, dir, g, o)
         if (main) own.over(S, true, bx, feet, dir, g, scarf)
       })
-    if (P.hook) {
+    if (P.hook && !P.hook.whip) {
       // Slack hangs in a bow. A rope that has just gone taut swings once and is still after a fifth of a second.
       const slack = own.quiet.w ? Math.max(0, P.hook.r - Math.hypot(P.hook.x - x, P.hook.y - y)) : 0
       const hum =
@@ -1812,11 +2027,19 @@ export class View {
       )
     if (P.dash && !calm)
       for (let i = 1; i <= 3; i++)
-        body(pose, x - P.dash.dir * i * 0.55, P.face, {
-          tint: 0xffb8a0,
-          a: 0.3 - i * 0.07,
-          add: 0.5,
-        })
+        body(
+          pose,
+          x - P.dash.dir * i * 0.55,
+          P.face,
+          {
+            tint: 0xffb8a0,
+            a: 0.35 - i * 0.07,
+            add: 0.5,
+          },
+          false,
+          P.g,
+          feet - (P.dash.dy ?? 0) * i * 0.55,
+        )
     const safe = P.inv > 0 && !P.dash && !P.sup2 && R.over !== 'dead'
     const a = safe ? (calm ? 0.85 : 0.78 + 0.22 * Math.abs(Math.sin(this.clock * 16))) : 1
     const face = pose.clip === 'wallSlide' ? (x < 0 ? -1 : 1) : (P.atk?.face ?? P.sup2?.face ?? P.face)
@@ -1825,16 +2048,17 @@ export class View {
     if (R.aegis > 0) this.kit('ring', x, y, 2.5, 2.5, { tint: CYAN, a: 0.6 })
     own.mirror(S, () => body(pose, x, face, { a: 0.3 }, false, P.g < 0 ? 1 : -1))
     // Light of a blow lies behind the figure, so the painted pose always stays readable.
-    if (P.atk) {
+    if (P.atk && !P.atk.lash) {
       const m = this.C.moves[P.atk.key]!
       const t = P.atk.t - m.windup
       const len = m.active + 6
       if (t >= 0 && t < len) {
         const q = strikeBox(S, m)
-        const cx = (q.x0 + q.x1) / 2 + (x - P.x)
-        const cy = (q.y0 + q.y1) / 2 + (y - P.y)
-        const size = Math.max(q.x1 - q.x0, q.y1 - q.y0) * 1.15
-        const rot = P.atk.ay ? (P.atk.ay * Math.PI) / 2 : 0
+        const kick = recoil(S, calm)
+        const cx = (q.x0 + q.x1) / 2 + (x - P.x) - P.atk.ax * kick * 0.48
+        const cy = (q.y0 + q.y1) / 2 + (y - P.y) + (P.atk.ay ? -P.atk.ay * kick * 0.44 : P.g * (0.5 + kick * 0.35))
+        const size = Math.max(q.x1 - q.x0, q.y1 - q.y0) * (1.07 - kick * 0.1)
+        const rot = P.atk.ay ? (P.atk.ay * Math.PI) / 2 : P.atk.ax * P.g * kick * 0.36
         const back = !P.atk.ay && P.atk.ax < 0
         if (!own.arc(S, P.atk.key, t / len, cx, cy, size, rot, back ? -1 : 1))
           this.clip(R.weapon, (t / len) * 7.9, cx, cy, size, { rot, flipX: back, a: 0.95, add: 0.25 })
@@ -1844,7 +2068,24 @@ export class View {
     const edge = this.o.contrast ? 0.055 : 0.035
     body(pose, x + face * edge, face, { a: a * (this.o.contrast ? 0.9 : 0.52), flash: 1 })
     body(pose, x, face, { a, tint: this.abyss.stain(S) }, true)
-    if (P.parryT > 0 && P.atk) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
+    if (P.atk?.lash || P.hook?.whip)
+      drawWhip(this.b, own.packs.get('ub.old3'), S, x, y, recoil(S, calm), calm, emberHand)
+    // A brief painted impact frame on top of both silhouettes, even when optional particles are off.
+    const hit = P.atk?.impact
+    if (hit && P.atk) {
+      const age = P.atk.t - hit.at - 1
+      if (age < 8) {
+        const strength = (1 - age / 8) * (calm ? 0.65 : 1)
+        this.clip(hit.guard ? 'parry' : 'hit', 2 + age / 2, hit.x, hit.y, 1.95 + 0.9 * hit.weight, {
+          a: strength,
+          flipX: face < 0,
+          rot: P.atk.ay * 1.57,
+          add: 0.45,
+          tint: hit.guard ? 0xbceaff : 0xffe1b3,
+        })
+      }
+    }
+    if (P.parryT > 0 && P.atk && !hit) this.kit('ring', x, y, 2.2, 2.2, { tint: IVORY, a: 0.9 })
     if (P.glide > 0 && !calm && R.act % 3 === 0 && Math.random() < 0.4)
       this.fx.spawn('wind', x + (Math.random() - 0.5) * 2, y + 1, {
         size: 1.6,
@@ -1856,12 +2097,12 @@ export class View {
     own.extras(S, x, y)
   }
   /** Neck of the original drawing, where scarf and form overlays are fastened. */
-  private scarf(pose: Pose, x: number, feet: number, face: number, g: number): [number, number] | null {
+  scarf(pose: Pose, x: number, feet: number, face: number, g: number, scale = 1): [number, number] | null {
     const s = this.assets.sheet('actors/courier/rig.json')
     const c = s?.clips[pose.clip] ?? s?.clips.idle
     const f = c && s!.frames[c.frames[frameOf(c, pose)]!]
     const at = f?.sockets?.scarf
-    const size = CELL.courier!
+    const size = CELL.courier! * scale
     return at ? [x + (at[0] - f.pivot[0]) * size * face, feet - (at[1] - f.pivot[1]) * size * g] : null
   }
   cable(ax: number, ay: number, bx: number, by: number, sag = 0, hum = 0) {
@@ -1880,7 +2121,7 @@ export class View {
     const f = this.assets.sheet('art/shared/materials.json')?.frames.rope
     const tex = this.assets.get('art/shared/materials-0.webp')
     const l = Math.hypot(bx - ax, by - ay)
-    if (!f || !tex || l < 0.05) return this.line(ax, ay, bx, by, 0.08, AMBER, 1)
+    if (!f || !tex || l < 0.05) return
     const rot = Math.atan2(by - ay, bx - ax) - Math.PI / 2
     const n = Math.ceil(l / 3)
     for (let i = 0; i < n; i++) {
@@ -1993,7 +2234,10 @@ export class View {
             a,
           })
         } else {
-          const t = this.assets.get(`art/shared/${s.pages[0]}`)
+          // Story layers can cut to a second full painting. Keep the first underneath until the next is ready.
+          const page = s.pages[s.frames[l.frame]?.page ?? 0]
+          if (!page) continue
+          const t = this.assets.get(`art/shared/${page}`)
           if (!t) continue
           const zoom = this.o.calm ? 1.02 : 1.02 + 0.03 * Math.sin(this.clock * 0.08)
           const w = Math.max(this.vw, (this.vh * 16) / 9) * zoom

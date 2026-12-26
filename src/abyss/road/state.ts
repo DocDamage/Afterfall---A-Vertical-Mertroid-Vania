@@ -19,8 +19,35 @@ export const liveSchema = z.strictObject({
 /** Live part: how far this one descent has come. */
 export const roadSchema = z.strictObject({
   v: z.literal(ROAD),
+  /** Victories in this descent. Its presence also identifies the route with the cross galleries. */
+  bounty: int.optional(),
+  spine: z.literal(true).optional(),
+  saveRoom: id.optional(),
+  savePending: z.literal(true).optional(),
+  landing: id.optional(),
+  threshold: id.optional(),
+  motion: int.optional(),
+  artUntil: int.optional(),
+  proc: int.optional(),
+  infuse: int.optional(),
+  drain: int.optional(),
+  hunger: int.max(8).optional(),
+  revenant: z.boolean().optional(),
+  duel: z.strictObject({ tick: int, aim: real, phase: z.boolean(), repeat: int, high: int, low: int }).optional(),
+  shields: z.record(z.string().max(128), int.max(3)).optional(),
+  counter: int.optional(),
+  captured: int.optional(),
+  rewind: z.strictObject({ x: real, y: real, ord: int, at: int }).optional(),
+  echoes: z
+    .array(z.strictObject({ who: z.string().max(128), at: int, damage: int, ord: int }))
+    .max(24)
+    .optional(),
+  lamp: z.strictObject({ id, x: real, at: int }).optional(),
+  dropped: ids(9).optional(),
+  rest: int.optional(),
+  unlatched: ids(224).optional(),
   live: liveSchema.optional(),
-  solved: ids(160),
+  solved: ids(320),
   /** Guardians that fell in this descent. */
   beaten: z.array(int.max(9)).max(10),
   /** Deepest row and place, while the courier may be somewhere else. */
@@ -60,9 +87,22 @@ export const CRAFTS = ['rend', 'recoil', 'tether'] as const
 export const atlasSchema = z.strictObject({
   v: z.literal(1),
   /** Lifts and sanctuaries that were reached. 0–8 are sanctuaries, 10–18 the chapel lifts. */
+  journey: z.strictObject({ west:z.array(int.max(8)).max(9), entry:id, shrines:ids(9) }).optional(),
+  ledger: z.strictObject({
+    xp:int, kills:z.record(id,int), mastery:z.record(id,int),
+    bag:ids(90), worn:z.array(id).length(6), feats:ids(120),
+    visitors:ids(36).optional(), pins:ids(40), signs:z.record(id,int.max(3)).optional(), hero:z.enum(['courier','ember'])
+  }).optional(),
   stops: z.array(int.max(40)).max(40),
   /** Loot, pages and rooms that pay only once. */
-  loot: ids(400),
+  loot: ids(1536),
+  crossed: ids(768).optional(),
+  routes: z.record(id,int.max(2147483647)).optional(),
+  fissures: z.array(int.max(26)).max(27).refine(a=>new Set(a).size===a.length).optional(),
+  gems: z.array(int.max(26)).max(27).refine(a=>new Set(a).size===a.length).optional(),
+  survey: z.record(z.string().regex(/^[0-9]{1,4}$/),int.max(2147483647)).optional(),
+  marks: z.array(int.max(109)).max(110).refine(a=>new Set(a).size===a.length).optional(),
+  shortcuts: z.array(int.max(109)).max(110).refine(a=>new Set(a).size===a.length).optional(),
   /** Stories that were read, so they can be read again. */
   tales: ids(200),
   /** Decisions in the stories of the pilgrims. */
@@ -78,7 +118,7 @@ export const atlasSchema = z.strictObject({
   endings: ids(12),
   diaries: z.array(diarySchema).max(12),
   /** The world as the last finished descent left it. */
-  world: z.strictObject({ seed: int, cleared: z.array(int.max(5999)).max(90), solved: ids(160), giants: z.array(int.max(5999)).max(27) }).optional(),
+  world: z.strictObject({ seed: int, cleared: z.array(int.max(5999)).max(90), solved: ids(320), giants: z.array(int.max(5999)).max(27) }).optional(),
 }) // prettier-ignore
 export type Atlas = z.infer<typeof atlasSchema>
 

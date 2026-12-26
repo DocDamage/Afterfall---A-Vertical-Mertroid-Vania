@@ -1,3 +1,6 @@
+import { isPassage, gifts, giftOf, nextTask, ready } from '../abyss/road/passages.ts'
+import { crests, paths } from '../abyss/road/wings.ts'
+import type { Stage, Live } from '../abyss/road/types.ts'
 import type { Plunge } from '../abyss/commands.ts'
 import { PAR, TRIALS } from '../abyss/road/annex.ts'
 import { attempt, busy, stageHere, stageOf } from '../abyss/road/road.ts'
@@ -45,6 +48,44 @@ export class RoadScreens {
   private get k(): Atlas {
     return this.app.G.af!.ab!.atlas!
   }
+  direction(st: Stage, live: Live, x: number, y: number) {
+    const wings = paths.get(st.id)!
+    const w = wings[Number(x >= 0)]!
+    const u = Math.abs(x)
+    const out = w.d < 0 ? 'west' : 'east'
+    const back = w.d < 0 ? 'east' : 'west'
+    if (w.id < 2) {
+      if (u < 36)
+        return live.done
+          ? 'Descend at the centre or explore beyond either bell'
+          : 'Defeat a guard and ring either bell  ·  {map} Map'
+      if (live.v[w.seal]) return 'Continue ' + out + ' for the outer road or ' + back + ' to the bells'
+      if (y < 8 && u > 76) return 'Outer road ' + out + ' · Rampart above'
+      if (y < 8) return (w.d < 0 ? 'Ride the western lift' : 'Climb the eastern steps') + '  ·  ' + crests[w.reward]![1]
+      return live.v[w.lock] ? 'Follow the upper passage ' + back : 'Defeat the rampart keeper'
+    }
+    if (y > 19 && u < 10)
+      return (
+        'West  ·  ' +
+        crests[wings[0]!.reward]![0] +
+        '      East  ·  ' +
+        crests[wings[1]!.reward]![0] +
+        '      {map} Map'
+      )
+    if (u < 10 && live.done) return 'Descend at the centre or ride the lift to the other wing'
+    if (y > 19)
+      return u < w.drop + 2
+        ? 'Take the stair down or leap across to the wheel'
+        : 'Strike the wheel, then cross the lift to the skybridge'
+    if (y > 9) {
+      const wheel = st.switches.find((q) => Math.sign(q.x) === w.d && q.y < 18)
+      if (wheel && !live.u[wheel.ch] && !live.u[w.cut]) return 'Turn the ' + out + ' wheel to raise the portcullis'
+      return 'Lower stair  ·  ' + (u < w.turn - 3 ? out : u > w.turn + 3 ? back : 'directly below')
+    }
+    if (live.v[w.seal]) return 'Outer road ' + out + ' · Central stair ' + back
+    if (!live.v[w.lock]) return 'Defeat the keeper for the ' + crests[w.reward]![0] + ' crest'
+    return 'Collect the crest  ·  ' + (u < w.altar ? out : back)
+  }
   private get past(): Past {
     const { memory } = this.app.G.af!.ab!
     return { m: memory!, picks: this.k.picks, quests: this.k.quests }
@@ -66,6 +107,7 @@ export class RoadScreens {
     if (!t) return null
     const { app } = this
     let said = 0
+    app.audio.ost?.talk(id)
     const from = performance.now()
     const close = () => {
       this.watched((performance.now() - from) * 0.12)
@@ -133,8 +175,8 @@ export class RoadScreens {
     const out: Kid[] = []
     const side = app.G.run!.af!.side
     if (st?.kind === 'hidden' || st?.kind === 'trial' || (!st && app.G.run!.af!.ab!.sin!.road!.side))
-      out.push(this.s.btn({ key: 'leave', label: side.startsWith('rd.trial') ? 'Leave the trial' : st ? 'Leave this room' : 'Leave the hunt' }, () => void this.go('leave')()))
-    if (st && L && !L.done && st.kind !== 'trial' && (attempt(S, st)?.back ?? 0) >= 3)
+      out.push(this.s.btn({ key: 'leave', label: side.startsWith('rd.trial') ? 'Leave the trial' : st ? 'Leave this room' : this.k.journey?'Leave the duel':'Leave the hunt' }, () => void this.go('leave')()))
+    if (st && (!st.id.startsWith('threshold.') || ready(this.k,st.c)) && L && !L.done && !isPassage(st) && st.kind !== 'trial' && (attempt(S, st)?.back ?? 0) >= 3)
       out.push(this.s.btn({ key: 'pass', label: 'Pass this stretch', note: 'Opens its floor' }, () => void this.go('skip')()))
     return out
   } // prettier-ignore
@@ -143,14 +185,35 @@ export class RoadScreens {
   goal(): { name: string; goal: string; tip: string } | null {
     if (!this.live) return null
     const st = stageHere(context(this.app.C, this.app.G, idle(this.app.G.run!.tick)))
-    return st && !this.app.G.run!.af!.ab!.sin!.road!.solved.includes(st.id) ? st : null
+    const road = this.app.G.run!.af!.ab!.sin!.road!
+    if (!st || road.solved.includes(st.id)) return null
+    if (road.spine && (st.id.startsWith('walk.') || st.id.startsWith('threshold.')))
+      return { ...st, goal: nextTask(this.k, st.c) }
+    const live = road.live
+    if (!live || live.id !== st.id) return st
+    if (st.kind === 'vault' && live.v[st.foes[0]!.opens!])
+      return { ...st, goal: 'Follow either arch through the outer road' }
+    if (st.id === 'limbo.transept') {
+      const west = live.v[0]
+      const east = live.v[1]
+      if (west || east)
+        return { ...st, goal: west && east ? 'Ring either bell' : west ? 'Ring the west bell' : 'Ring the east bell' }
+    }
+    if (st.id.endsWith('.gallery') && this.app.G.run!.p.y + st.last * 5 < 19) {
+      const side = st.switches[0]!.x < 0 ? 'west' : 'east'
+      return { ...st, goal: live.v[0] ? 'Ring the ' + side + ' bell' : 'Defeat the gatekeeper to the ' + side }
+    }
+    return st
   }
 
   // The book of the road
 
   book(close: () => void, tab = 0): Screen {
     const { app } = this
-    const names = ['Travel', 'Workshop', 'Open paths', 'Challenges', 'Stories']
+    const campaign = !!this.k.journey
+    const names = campaign
+      ? ['Travel', 'Relics', 'Stories']
+      : ['Travel', 'Workshop', 'Open paths', 'Challenges', 'Stories']
     let at = tab
     let tale = this.k.tales.at(-1) ?? ''
     const go = (i: number) => {
@@ -163,28 +226,72 @@ export class RoadScreens {
       await this.act(act, n)
       app.nav.refresh()
     }
+    let district = -1
     const travel = (): Kid[] => {
       const why = noTravel(app.C, app.G)
       const list = stops(app.G)
       return [
-        h('p', { class: 'quiet' }, 'Seals stay open and guardians stay down when you return.'),
+        h(
+          'p',
+          { class: 'quiet' },
+          campaign
+            ? 'Travel from a save room, sanctuary or open junction.'
+            : 'Seals stay open and guardians stay down when you return.',
+        ),
         this.s.list(
-          ...list.map((q) =>
-            this.s.btn(
-              {
-                key: `t${q.n}`,
-                label:
-                  q.n === FAR
-                    ? 'Deepest place'
-                    : q.kind === 'lift'
-                      ? `Chapel lift of ${CIRCLE[q.c]!}`
-                      : `Sanctuary below ${CIRCLE[q.c]!}`,
-                note: q.n === FAR ? `${CIRCLE[q.c]!} · ${METRE(R().af!.ab!.sin!.road!.far.row * 5)}` : '',
-                why: why || undefined,
-              },
-              () => void this.go('travel', q.n)(),
+          campaign && list.length > 12
+            ? this.s.btn(
+                {
+                  key: 'district',
+                  label: district < 0 ? 'All circles' : CIRCLE[district]!,
+                  note: 'Filter destinations',
+                },
+                () => {
+                  const circles = [-1, ...new Set(list.map((q) => q.c).sort((a, b) => a - b))]
+                  district = circles[(circles.indexOf(district) + 1) % circles.length]!
+                  app.nav.refresh()
+                },
+              )
+            : null,
+          ...list
+            .filter((q) => district < 0 || q.c === district)
+            .map((q) =>
+              this.s.btn(
+                {
+                  key: `t${q.n}`,
+                  label:
+                    q.name ??
+                    (q.n === FAR
+                      ? 'Deepest place'
+                      : q.kind === 'lift'
+                        ? campaign
+                          ? `Old halls · ${CIRCLE[q.c]!}`
+                          : `Chapel lift of ${CIRCLE[q.c]!}`
+                        : `Sanctuary below ${CIRCLE[q.c]!}`),
+                  note:
+                    q.kind === 'story'
+                      ? CIRCLE[q.c] + ' · Pilgrim'
+                      : q.kind === 'page'
+                        ? CIRCLE[q.c] + (q.c === 0 ? ' · Chapel lift' : ' · Journal')
+                        : q.kind === 'relic'
+                          ? CIRCLE[q.c] + ' · Relic'
+                          : q.kind === 'chapel'
+                            ? CIRCLE[q.c] + ' · Save room'
+                            : q.kind === 'passage'
+                              ? CIRCLE[q.c] + ' · Side passage'
+                              : q.kind === 'court'
+                                ? CIRCLE[q.c] +
+                                  ' · ' +
+                                  (paths.get(q.id!) ?? []).filter((w) => this.k.marks?.includes(w.id)).length +
+                                  ' / 2 crests'
+                                : q.n === FAR
+                                  ? `${CIRCLE[q.c]!} · ${METRE(R().af!.ab!.sin!.road!.far.row * 5)}`
+                                  : '',
+                  why: why || undefined,
+                },
+                () => void this.go('travel', q.n)(),
+              ),
             ),
-          ),
           list.length ? null : h('p', { class: 'quiet' }, 'Sanctuaries appear here once you have rested in them.'),
         ),
       ]
@@ -203,8 +310,11 @@ export class RoadScreens {
       ]
     } // prettier-ignore
     const open = (): Kid[] => [
-      h('p', { class: 'quiet' }, 'Raise a camp bell to hear where hidden doors are.'),
-      this.s.list(...CIRCLE.map((name, c) => {
+      h('p', { class: 'quiet' }, campaign?'Break cracked stone to find relic chambers.':'Raise a camp bell to hear where hidden doors are.'),
+      this.s.list(...(this.k.gems?.length?[h('h3',null,'Hidden relics'),...gifts.flatMap(([name,bonus],id)=>{
+        const n=this.k.gems!.filter(index=>giftOf(index)===id).length
+        return n?[h('div',{class:'entry'},h('b',null,name+'   '+n+' / 3'),h('p',{class:'quiet'},bonus+' per rank'))]:[]
+      })]:[]), ...CIRCLE.map((name, c) => {
         const list = loose(app.G, c)
         const seen = R().af!.ab!.sin!.road!.far.row >= DENS[c]!.first
         return h('div', { class: 'entry' }, h('b', null, name), h('p', { class: 'quiet' }, !seen ? 'Not explored yet.' : list.length ? this.lines(list) : 'Nothing left open.'))
@@ -238,10 +348,10 @@ export class RoadScreens {
         h('div', { class: 'card' }, ...(t && known.includes(t) ? [h('h3', null, t.who), h('p', { class: 'soul' }, t.open(this.past)), ...t.lines.map((x) => h('p', null, x)), t.ask && n ? h('p', { class: 'quiet' }, `${n === 1 ? t.ask.a : t.ask.b}. “${t.then![n - 1]!}”`) : null] : [h('p', { class: 'quiet' }, 'Speak to somebody on the road, and the story is kept here.')]))),
       ]
     } // prettier-ignore
-    const pages = [travel, workshop, open, challenges, stories]
+    const pages = campaign ? [travel, open, stories] : [travel, workshop, open, challenges, stories]
     return {
-      id: 'road', first: 'back', back: close, tab: (d) => go(at + d), scrub: (d) => (at === 0 || at === 2) && this.s.scroll(d),
-      build: () => this.s.panel('The long road', 'wide', this.s.tabs(names, at, go), pages[at]!(), [this.s.back(T.back, close)]),
+      id: 'road', first: campaign && at === 0 && stops(app.G).length > 12 ? 'district' : 'back', back: close, tab: (d) => go(at + d), scrub: (d) => (campaign ? at === 1 : at === 0 || at === 2) && this.s.scroll(d),
+      build: () => this.s.panel(campaign?'Journal':'The long road', 'wide', this.s.tabs(names, at, go), pages[at]!(), [this.s.back(T.back, close)]),
     } // prettier-ignore
   }
   private lines(list: ReturnType<typeof loose>): string {

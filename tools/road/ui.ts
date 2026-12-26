@@ -44,6 +44,7 @@ try {
   await l.open()
   // A new campaign takes the long road by itself.
   await click('begin')
+  await click('bridge')
   await l.until(`app.phase === 'opening' || app.phase === 'playing'`, 'the opening', 30000)
   for (let i = 0; i < 20 && (await l.ev(`app.phase === 'opening'`)); i++) {
     await l.page.waitForTimeout(400)

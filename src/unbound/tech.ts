@@ -62,6 +62,13 @@ const back = new Map<string, number>()
 for (const w of FAMILY) for (let k = 0; k < 25; k++) back.set(keyOf(w, k), k)
 /** The rest of the original four strings, so their classic moves still count as a slot. */
 const LOOSE: Record<string, number> = { end: 4, turn: 14, drop: 23, wall: 14 }
+/** How the first four weapons reach them. */
+export const CLASSIC: readonly { verb: string; how: string }[] = [
+  { verb: 'turn', how: '{strike} again in the air' },
+  { verb: 'drop', how: 'third {strike} in the air' },
+  { verb: 'end', how: '{down} + {strike} after two hits on the ground' },
+  { verb: 'wall', how: '{strike} right after a wall kick' },
+]
 /** Slot behind a move key, or −1 for Supers and foreign moves. */
 export const slotOfKey = (key: string) => back.get(key) ?? LOOSE[key.split('.')[1] ?? ''] ?? -1
 export const techName = (w: string, k: number) => weapons[FAMILY.indexOf(w)]?.moves[k]?.name ?? ''

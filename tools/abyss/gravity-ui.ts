@@ -14,6 +14,7 @@ try {
       .last()
       .click()
   await click('begin')
+  await click('bridge')
   await p.waitForFunction("app.phase==='opening'||app.phase==='playing'")
   assert.equal(await p.evaluate('app.G.run.af?.ab?.sin?.tuning'), 3)
   for (let i = 0; i < 8 && (await p.evaluate("app.phase==='opening'")); i++) {

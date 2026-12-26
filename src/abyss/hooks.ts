@@ -1,11 +1,12 @@
 import { awaken, contain, floorY, lairOf, titanTick } from './titans.ts'
 import { supportsOf } from './road/engine.ts'
 import { enterSide, leaveSide, sideId } from '../afterfall/pocket.ts'
-import { SIDE } from '../afterfall/state.ts'
+import { SIDE, FORMS } from '../afterfall/state.ts'
+import { TEACHES } from '../unbound/state.ts'
 import { BIT } from '../input/frame.ts'
 import { CIRCLES } from '../meta/profile.ts'
 import type { Ask, Hooks } from '../sim/hooks.ts'
-import { credit, ensureRoom, HY, type S } from '../sim/kit.ts'
+import { emit, credit, ensureRoom, HY, type S } from '../sim/kit.ts'
 import { enterRoom } from '../sim/rooms.ts'
 import { geoOf } from '../world/geo.ts'
 import type { GameState } from '../sim/types.ts'
@@ -27,8 +28,11 @@ import { freshSin, memory } from './sin.ts'
 import { beforeGravity, gravity, aftermath } from './gravity.ts'
 import { drift, fight, flying, ledges } from './arena.ts'
 import {
+  cross,
+  exitAt,
   enterStage,
   gateOn,
+  grantWeapon,
   leaveStage,
   lifeOf,
   onRoad,
@@ -41,9 +45,14 @@ import {
   roadTransit,
   stageHere,
 } from './road/road.ts'
+import { exitLabel, giftOf, isPassage, relics } from './road/passages.ts'
+import { empower, paths } from './road/wings.ts'
 import { newAtlas, newRoad } from './road/state.ts'
-import { all, baseOf } from './road/engine.ts'
-import { comforts, crafted, errand, hunting } from './road/ways.ts'
+import { all, baseOf, swims } from './road/engine.ts'
+import { isSchool, spared } from './road/lessons.ts'
+import { comforts, crafted, errand, hunting, guardianDuel } from './road/ways.ts'
+import { arts } from './road/passages.ts'
+import { attributes, earn, enchant, ledgerTick, ledger, findItem, treasures } from './road/ledger.ts'
 const inner = unbound
 /** Controls of this layer. The base keeps their presses through hit stop. */
 export const KEYS = BIT.near | BIT.far | BIT.flood
@@ -51,6 +60,15 @@ export const KEYS = BIT.near | BIT.far | BIT.flood
 export const abyss: Hooks = {
   ...inner,
   edge: inner.edge | KEYS,
+  stats(st, G) {
+    inner.stats(st, G)
+    const k = G.af?.ab?.atlas
+    if (k && G.run?.af?.ab?.sin?.road?.bounty !== undefined) {
+      empower(st, k)
+      relics(st, k)
+      attributes(st, k.ledger)
+    }
+  },
   harm(S, dmg, x, y) {
     const a = S.R.af?.ab?.sin?.arena,
       b = S.R.boss
@@ -63,21 +81,30 @@ export const abyss: Hooks = {
   weaponDamage(R, weapon, base) {
     const revision = R.af?.ab?.sin?.tuning
     if (!revision) return base
-    const power = campaignDamage(weapon, base)
+    const road = R.af?.ab?.sin?.road
+    const victories = road?.spine ? 0 : (road?.bounty ?? 0)
+    const power = campaignDamage(weapon, base) * (1 + 0.04 * Math.min(6, Math.floor(victories / 5)))
     // Apply the shared boost before rounding individual moves, including arts and supers.
     return revision >= 2 ? power * 1.05 : power
   },
   directDamage(S, f, dmg) {
     const q = signature(S, f, dmg)
     const more = onRoad(S.R) ? crafted(S, f?.x ?? S.R.boss?.x ?? S.P.x, q?.damage ?? dmg) : null
-    if (!more) return q
+    const magic = enchant(S, f, more?.damage ?? q?.damage ?? dmg)
+    if (!more && !magic) return q
     return {
-      damage: more.damage,
+      damage: magic?.damage ?? more!.damage,
       landed() {
         q?.landed?.()
-        more.landed?.()
+        more?.landed?.()
+        magic?.landed()
       },
     }
+  },
+  leap(S) {
+    const st = stageHere(S)
+    if (st && swims(S, st, lifeOf(S, st))) return false
+    return inner.leap?.(S) ?? false
   },
   arena(S) {
     // The last guardian waits until the way through the Nadir is done.
@@ -110,6 +137,75 @@ export const abyss: Hooks = {
   slain(S, f) {
     const m = S.G.af?.ab?.memory
     if (!m || !S.R.af?.ab?.sin) return
+    const road = S.R.af.ab.sin.road
+    if (road && road.bounty !== undefined && !f.summon && (f.tag === 'abyss' || f.tag === 'road')) {
+      earn(S, f)
+      const live = road.live
+      const stage = stageHere(S)
+      if (f.tag === 'road' && live && stage?.id === live.id) {
+        const key = stage.foes[f.seq]?.opens
+        if (key !== undefined) {
+          live.v[key] = 1
+          if (stage.id.startsWith('verse.')) {
+            const b = ledger(S.G.af!.ab!.atlas!)
+            if (put(b.feats, stage.id, 120)) {
+              b.xp += 180 + stage.c * 20
+              findItem(
+                S,
+                b,
+                ['chime', 'portrait', 'timeglass', 'moth', 'lace', 'book', 'shadow', 'quill', 'rose'][stage.c]!,
+              )
+              if (!road.spine) S.R.check = 'due'
+              emit(S, 'shatter', 'keeper', f.x, f.y)
+              tell(
+                S,
+                stage.c === 8
+                  ? 'sin:The Redactor falls. Deliver the last letter in Nadir.'
+                  : 'sin:Page restored · The next arch opens.',
+              )
+            }
+          }
+          if (stage.id === 'redpost') {
+            const b = ledger(S.G.af!.ab!.atlas!)
+            if (put(b.feats, stage.id, 120)) findItem(S, b, 'seal')
+          }
+          if (stage.id.startsWith('cloister.')) {
+            const b = ledger(S.G.af!.ab!.atlas!)
+            if (put(b.feats, stage.id, 120)) {
+              findItem(S, b, treasures[stage.c % 7]!)
+              if (road.spine) {
+                const a = S.G.af!
+                grantWeapon(S, 5 + 2 * stage.c)
+                const form = FORMS[stage.c]
+                if (form) put(a.p.forms, form, 7)
+                for (const move of TEACHES[stage.c]!) put(a.ub!.moves, move, 16)
+              }
+              tell(S, 'sin:' + arts[stage.c])
+              if (!road.spine) S.R.check = 'due'
+            }
+          }
+          if (paths.has(stage.id) || isPassage(stage) || stage.id.endsWith('.gallery'))
+            put((road.unlatched ??= []), stage.id + '.' + key, 224)
+          const wing = paths.get(stage.id)?.find((q) => q.lock === key)
+          if (!road.spine || !stage.id.startsWith('cloister.'))
+            tell(S, stage.kind === 'vault' ? 'road.relicFree' : wing ? 'road.unguarded' : 'road.unbarred', f.x, f.y)
+        }
+      }
+      if (isShaft(S.R.ord) || isPassage(stage)) {
+        for (const n of S.G.af!.ab!.atlas?.gems ?? []) if (giftOf(n) === 1) S.R.soul = Math.min(100, S.R.soul + 4)
+        if (S.G.af!.ab!.atlas?.marks?.includes(0)) {
+          S.P.dashCd = 0
+          S.P.air = Math.max(S.P.air, S.st.dashes)
+        }
+        const count = road.spine ? -1 : ++road.bounty
+        if (count % 5 === 0) {
+          const heal = S.R.hp < S.st.maxHp
+          if (heal) S.R.hp++
+          else S.R.soul = Math.min(100, S.R.soul + 25)
+          tell(S, heal ? 'road.mend' : 'road.surge', f.x, f.y, count)
+        }
+      }
+    }
     if (f.tag === 'titan' && S.R.af.ab.sin.titan) S.R.af.ab.sin.titan.rest = 55
     if (f.tag === 'fallen') {
       m.duel = true
@@ -143,6 +239,16 @@ export const abyss: Hooks = {
       if (x.road) {
         k.atlas ??= newAtlas()
         R.af!.ab.sin.road = newRoad()
+        if (x.spine) {
+          k.atlas = { ...newAtlas(), journey: { west: [], entry: '', shrines: [] } }
+          k.memory = memory()
+          R.af!.ab.s.gate = LAST
+          Object.assign(R.af!.ab.sin.road, { spine: true, bounty: 0, saveRoom: 'Village Bridge', savePending: true })
+          G.profile.weapons = ['scythe', 'fangs', 'cleaver', 'whip']
+          if (R.af!.s.primary !== 'whip') R.af!.s.reserve = 'whip'
+          R.shade = null
+          G.profile.echo = null
+        }
         if (x.again && k.atlas.world) {
           // The finished world opens again. Its seals and guardians stay as they were left.
           const w = k.atlas.world
@@ -265,7 +371,8 @@ export const abyss: Hooks = {
     if (chapel(S)) strike(S)
   },
   wound(S, c, dmg) {
-    const n = inner.wound(S, c, dmg)
+    const st = stageHere(S)
+    const n = isSchool(st) ? spared(S, S.R.af?.ab?.sin?.road?.live, inner.wound(S, c, dmg)) : inner.wound(S, c, dmg)
     const s = on(S)?.a.s
     if (!s?.armor || n <= 0) return n
     s.armor--
@@ -311,10 +418,16 @@ export const abyss: Hooks = {
   },
   entered(S, first) {
     inner.entered(S, first)
+    const road = S.R.af?.ab?.sin?.road
+    if (road && S.C.feel?.impact) road.bounty ??= 0
     const w = on(S)
     if (!w) return
     const { R, C } = S
     if (R.ord === 0) ensureRoom(C, R, SHAFT)
+    if (road?.spine && R.ord > 0 && R.ord <= 45 && R.ord % 5 === 0) {
+      road.saveRoom = 'Sanctuary ' + R.ord / 5
+      road.savePending = true
+    }
     if (R.ord === 46 && onRoad(R) && !R.af!.ab!.sin!.road!.solved.includes('nadir.memory3'))
       return void enterStage(S, 'nadir.camps')
     if (!isShaft(R.ord)) return
@@ -337,8 +450,9 @@ export const abyss: Hooks = {
     inner.late(S)
     if (S.R.af?.ab?.sin) aftermath(S)
     if (onRoad(S.R)) {
+      ledgerTick(S)
       hunting(S)
-      comforts(S)
+      if (!S.R.af?.ab?.sin?.road?.spine) comforts(S)
       roadLate(S)
     }
     if (w?.a.door === -2) {
@@ -388,6 +502,26 @@ export function mine(S: S): Ask | null {
     Math.hypot(P.x - x, P.y - fy - HY) < REACH ? { i, kind, x, y: fy + 0.9, ...(p === undefined ? {} : { p }) } : null
   const st = stageHere(S)
   if (st) {
+    if (a.sin?.road?.spine && st.id === 'walk.' + st.c + '.5' && !S.G.af!.ab!.atlas!.hunts.includes(st.c)) {
+      const locked = st.c === 7 && S.G.af!.p.seals.length < 7
+      const duel = ask(
+        998,
+        'ab.road.duel',
+        -32,
+        baseOf(st),
+        locked ? 'Collect seven guardian seals' : 'Challenge the hidden guardian',
+      )
+      if (duel) return duel
+    }
+    const exit = exitAt(st, S)
+    if (exit)
+      return {
+        i: 999,
+        kind: 'ab.road.cross',
+        x: exit.x,
+        y: baseOf(st) + exit.y + 0.9,
+        p: exitLabel(exit, S.G.af!.ab!.atlas!, a.sin!.road!),
+      }
     const L = lifeOf(S, st)
     for (const [i, f] of st.folk.entries()) {
       if (!all(L, f.when)) continue
@@ -420,7 +554,13 @@ function touch(S: S, q: Ask) {
   const { a } = w
   if (q.kind.startsWith('ab.road.')) {
     const id = String(q.p)
-    if (q.kind === 'ab.road.door') enterStage(S, id.slice(5))
+    if (q.kind === 'ab.road.duel') {
+      const c = stageHere(S)!.c
+      if (c !== 7 || S.G.af!.p.seals.length >= 7) guardianDuel(S, a.sin!.road!, c)
+    } else if (q.kind === 'ab.road.cross') {
+      const exit = exitAt(stageHere(S)!, S)
+      if (exit) cross(S, exit)
+    } else if (q.kind === 'ab.road.door') enterStage(S, id.slice(5))
     else if (q.kind === 'ab.road.leave') leaveStage(S, stageHere(S)!)
     else if (q.kind === 'ab.road.quest') errand(S, Number(id.slice(6)))
     else tell(S, `road.talk:${id}`)

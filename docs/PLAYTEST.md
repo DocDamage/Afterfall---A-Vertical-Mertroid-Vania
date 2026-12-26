@@ -58,3 +58,15 @@ Say nothing until the player asks. Write down the time of each request for help 
 | | | | | | | |
 
 If a stretch is short, add a decision or a new use of a learned move there. If it is long, take repeated travel out first. Never raise the health of an enemy to reach a time.
+
+## Setup on a clean computer
+
+Use a Windows 10 or 11 computer that never had the game, and copy `src-tauri/target/release/bundle/nsis/Vertical Vania_1.4.0_x64-setup.exe` to it. It needs about 3 GB of free space for the installer and the game, and an internet connection if the Microsoft Edge WebView2 Runtime is missing. Write down the Windows version, the processor, the graphics and the answer to every line.
+
+1. **Setup.** Windows may warn that the publisher is unknown, because the installer is not signed. Does setup end without an error, and is the game in the start menu?
+2. **First start.** Does the window open with its pictures and music? Begin a descent, go through the first hall of the school and to the bridge, and play for ten minutes.
+3. **Save.** Suspend from the pause page, quit and start again. Does Resume lead back to the same place?
+4. **Update.** Run the same installer once more over the installed game. Is the descent still there?
+5. **Uninstall.** Remove the game under Settings → Apps and leave the box for deleting the application data empty. Is the folder `%LOCALAPPDATA%\Vertical Vania` gone and the save folder `%APPDATA%\com.verticalvania.game` still there?
+
+The line in [the list of open checks](THE_LONG_ROAD.md#what-is-still-open) stays until all five are answered with yes. `node tools/clean.mjs` asks the same questions by itself where Windows Sandbox is switched on.

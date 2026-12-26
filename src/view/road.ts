@@ -1,3 +1,9 @@
+import { art } from './illustrations.ts'
+import { visitor } from '../abyss/road/visitors.ts'
+import { witness } from './returns.ts'
+import { keepsakes } from '../abyss/road/cloister.ts'
+import { barred, exits, gifts, giftOf, visible, westDone, eastDone, westSwitch } from '../abyss/road/passages.ts'
+import { crests, paths } from '../abyss/road/wings.ts'
 import { circleNow, lifeOf, near, stageHere } from '../abyss/road/road.ts'
 import {
   all,
@@ -38,7 +44,70 @@ const eyes = (v: View, S: S): Eye[] =>
 export function paintStages(v: View, S: S) {
   for (const e of eyes(v, S)) {
     dressRoom(v, e.st, e.c, e.by, e.t)
+    if (S.R.af?.ab?.sin?.road?.spine && e.c < 9) districtLight(e)
     paint(e)
+  }
+}
+// Repeated motifs identify each district even when the camera is close to a ledge.
+// The same shapes appear over its chapel and its half of the guardian gate.
+const motifs = ['organ', 'piano', 'pot', 'scales', 'flag', 'shelf', 'deadTree', 'mirror', 'scope'] as const
+const drift = ['drop', 'rose', 'bubble', 'diamond', 'spark', 'page', 'briar', 'butterfly', 'ice'] as const
+function districtLight({ v, st, by, t, c, tint, S }: Eye) {
+  const k = S.G.af!.ab!.atlas!
+  const west = westDone(k, c),
+    east = eastDone(k, c)
+  const chapel = st.id.startsWith('rest.')
+  const threshold = st.id.startsWith('threshold.')
+  const walk = st.id.startsWith('walk.')
+  if (!(walk || chapel || threshold || st.id.startsWith('cloister.'))) return
+  const quiet = v.o.contrast ? 0.32 : 1
+  const time = v.o.calm ? 0 : S.R.act / 120
+  if (chapel) {
+    // A bell framed by two pointed windows, with the room entrance on the left.
+    part(v, 'arch', 0, by + 5.8, 11, 12, { tint: 0x949bbb, a: 0.92 })
+    for (const d of [-1, 1]) {
+      part(v, 'window', d * 6, by + 5, 3, 8, { tint, a: 0.78 })
+      part(v, 'ray', d * 4, by + 4, 4, 10, { tint, a: 0.24 * quiet, rot: d * 0.38, add: 1 })
+      stand(v, 'candles', d * 3, by, 1.6)
+      v.kit('glow', d * 3, by + 1.5, 4, 4, { tint: GOLD, a: 0.37 + 0.04 * Math.sin(t * 3 + d), add: 1 })
+    }
+    stand(v, motifs[c]!, 9, by, 4.7, { tint, a: 0.82 })
+    chain(v, 0, by + 7, 0, by + 15)
+    part(v, 'bell', 0, by + 5.7, 3.3, 3.4, { rot: v.o.calm ? 0 : Math.sin(time * 4) * 0.06 })
+    v.kit('glow', 0, by + 4.4, 9, 8, { tint: 0xff556b, a: 0.38, add: 1 })
+  } else if (threshold) {
+    for (const d of [-1, 1]) {
+      const lit = d < 0 ? west : east
+      part(v, 'banner', d * 4, by + 6, 3.2, 9, { tint: lit ? GOLD : 0x6e5977, a: 0.78 })
+      part(v, d < 0 ? motifs[c]! : 'runes', d * 4, by + 6.5, 2.2, 2.2, { tint: lit ? IVORY : 0xa47c83 })
+      if (lit) v.kit('glow', d * 4, by + 6.5, 6, 6, { tint: GOLD, a: 0.44, add: 1 })
+    }
+  } else if (walk) {
+    const major = st.id.endsWith('.2')
+    const x = major ? 0 : st.id.endsWith('.4') ? -22 : 22
+    part(v, motifs[c]!, x, by + 5.1, major ? 12 : 7, major ? 10 : 7, { tint, a: (major ? 0.51 : 0.32) * quiet })
+    if (major && !west)
+      st.switches.forEach((q, i) => {
+        if (westSwitch(st, i))
+          v.kit('glow', q.x, by + q.y, 4.3, 4.3, { tint: GOLD, a: 0.44 + 0.09 * Math.sin(time * 3), add: 1 })
+      })
+  }
+  // Seed each particle in world space so panning never drags the curtain with the camera.
+  if (v.o.contrast || v.o.calm) return
+  const rising = chapel || [2, 4, 7].includes(c) || (c === 0 && west)
+  for (let i = 0; i < 52; i++) {
+    const u = (hash(i + 32) + time * (0.025 + hash(i + 1) * 0.045)) % 1
+    const x = (hash(i + 54) * 2 - 1) * st.half + Math.sin(i * 7 + time * 0.65) * 1.3
+    if (Math.abs(x - v.x) > v.vw / 2 + 1) continue
+    const y = by + 19 * (rising ? u : 1 - u)
+    if (!v.onView(y, 1)) continue
+    const size = 0.17 + hash(i + 123) * 0.27
+    const ink = chapel ? 'firefly' : drift[c]!
+    part(v, ink, x, y, size, size * (c === 0 ? 1.6 : 1), {
+      a: 0.52 * Math.sin(u * Math.PI),
+      tint: chapel ? GOLD : tint,
+      rot: c === 0 ? 0 : time * 0.6 + i,
+    })
   }
 }
 /** Columns and light at the back of a giant's hall. */
@@ -51,6 +120,32 @@ export function paintLair(v: View, S: S, st: Stage, L: Live) {
   paint(e, 1)
 }
 function paint(e: Eye, from = 0) {
+  if (e.st.id === 'redpost') {
+    for (const x of [-21, -15, -9, 9, 15, 21]) {
+      part(e.v, 'shelf', x, e.by + 3.95, 5.95, 8, { tint: 0x90829a })
+      part(e.v, 'candles', x, e.by + 8.8, 1.5, 1.8)
+    }
+    part(e.v, 'picture', 0, e.by + 9, 8, 8)
+    part(e.v, 'desk', 0, e.by + 1.2, 5, 2.4)
+  }
+  if (e.st.id.startsWith('cloister.')) {
+    const { v, by, t, st, S } = e
+    part(v, 'chair', -23, by + 11.9, 2.6, 3.8)
+    const art = keepsakes[st.c % 3]!
+    part(v, art, 23, by + 11.9, art === 'piano' ? 4.8 : 3.6, 3.8)
+    const startled = Math.abs(S.P.x + 20) < 5
+    part(v, 'raven', -20, by + 10.6 + (startled ? 1.3 : 0), 1.2, 1.2, { flipX: startled })
+    for (let n = 0; n < 3; n++)
+      part(v, 'butterfly', 20 + Math.cos(t + n * 3) * 2, by + 13 + Math.sin(t + n) * 0.9, 0.82, 0.51, { a: 0.75 })
+    const road = S.R.af!.ab!.sin!.road!,
+      lamp = road.lamp
+    if (!road.dropped?.includes(st.id) || lamp?.id === st.id) {
+      const x = lamp?.x ?? 0,
+        y = by + 8 - (lamp ? 7 * ((S.R.act - lamp.at) / 47) ** 2 : 0)
+      if (!lamp) chain(v, x, y + 2, x, by + 20)
+      part(v, 'chandelier', x, y, 5, 4.6, { rot: Math.sin(t) * 0.05 })
+    }
+  }
   for (const f of e.st.fields) if (all(e.L, f.when)) f.k === 'wind' ? gust(e, f) : f.k === 'flip' ? turned(e, f) : water(e, f, false) // prettier-ignore
   for (const [i, b] of e.st.blocks.entries()) rock(e, b, i)
   links(e)
@@ -64,6 +159,63 @@ function paint(e: Eye, from = 0) {
       e.v.b.upended(e.by + p.y, () => piece(e, q, i))
     } else piece(e, q, i)
   })
+  const atlas = e.S.G.af?.ab?.atlas,
+    road = e.S.R.af?.ab?.sin?.road
+  if (atlas && road && road.bounty !== undefined) {
+    if (road.spine && e.st.id === 'walk.' + e.c + '.5' && !atlas.hunts.includes(e.c)) {
+      part(e.v, 'portal', -32, e.by + 2.6, 4.2, 5.4, { tint: 0xbb96ff })
+      e.v.kit('glow', -32, e.by + 2.8, 5, 6, { tint: 0x9462ff, a: 0.46, add: 1 })
+      part(e.v, 'eye', -32, e.by + 3, 1.7, 1.6)
+    }
+    const guest = visitor(e.st)
+    if (guest)
+      witness(
+        e.v,
+        e.S.R.act,
+        30 + guest.i,
+        guest.x,
+        e.by + guest.y,
+        e.S.P.x > guest.x ? 1 : -1,
+        !!atlas.ledger?.visitors?.includes(guest.key),
+      )
+    if (
+      e.st.id === 'walk.' + e.st.c + '.2' &&
+      !atlas.ledger?.feats.some(
+        (key) => key === 'delivered.' + e.st.c || key === 'burned.' + e.st.c || key === 'diverted.' + e.st.c,
+      )
+    ) {
+      const c = e.st.c,
+        y = [2, 416, 834][Math.floor(c / 3)]!,
+        height = [406, 407, 414][Math.floor(c / 3)]!
+      e.v.b.quad(e.v.assets.get('road/readers.png'), 418 * (c % 3) + 4, y, 410, height, 12, e.by + 11.94, 3.87, 3.88, {
+        a: 0.94,
+        flipX: e.S.P.x > 12,
+      })
+      e.v.object('memory', 12, e.by + 14.55, 1.1)
+    }
+    for (const port of exits.get(e.st.id) ?? []) {
+      if (!visible(port, atlas) || Math.abs(port.x - e.v.x) > e.v.vw / 2 + 5) continue
+      const { x } = port,
+        y = e.by + port.y
+      const close = Math.hypot(x - e.S.P.x, y + 1 - e.S.P.y) < 3
+      e.v.b.scaled(x, y, 1.42, () => door(e, x, y, close))
+      const locked = !!barred(port, atlas, road)
+      const colour = port.kind === 'save' ? 0xff265b : locked ? CORAL : port.kind === 'breach' ? GOLD : CYAN
+      if (port.kind === 'save') {
+        part(e.v, 'arch', x, y + 3.2, 4.8, 6.6, { tint: 0xff3858, a: 0.9 })
+        e.v.kit('glow', x, y + 2.6, 6, 7, { tint: 0xff1646, add: 1, a: 0.6 })
+        for (const d of [-1, 1]) stand(e.v, 'candles', x + d * 1.95, y, 0.83)
+      }
+      e.v.kit('glow', x, y + 5.3, 3, 3, { tint: colour, add: 1, a: 0.62 })
+      if (locked) chain(e.v, x - 1.3, y + 1.1, x + 1.3, y + 2.2)
+      e.v.object(
+        locked ? 'bellShell' : port.kind === 'bridge' ? 'feather' : port.kind === 'breach' ? 'memory' : 'lantern',
+        x,
+        y + 5.1,
+        1.65,
+      )
+    }
+  }
   e.st.hooks.forEach((q) => hook(e, q))
   e.st.switches.forEach((_, i) => {
     if (up) e.v.b.upended(switchAt(e.st, e.L, i, e.by).y, () => lever(e, i))
@@ -114,6 +266,10 @@ function rock(e: Eye, b: Stage['blocks'][number], i: number) {
   }
   for (const [x0, x1] of halves(L, b.x0, b.x1)) {
     if (x0 > v.x + v.vw / 2 + 2 || x1 < v.x - v.vw / 2 - 2) continue
+    if (b.look === 'screen') {
+      part(v, 'mirror', (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0, { a: 0.89 })
+      continue
+    }
     if (b.look !== 'rock') {
       gate(v, e.c, x0, y0, x1, y1)
       continue
@@ -241,7 +397,7 @@ function piece(e: Eye, q: Piece, i: number) {
     } else if (sc) {
       v.shelf(sc, g, 1, q.sham ? 0.85 : 1, jig, q.mat === 'gate')
       if (q.look === 'hatch') strip(v, 'grate', x0, y - 0.42, x1, y - 0.42, 0.0105)
-    } else v.fill(x0, y - 0.6, x1, y, 0x3a3045, 1)
+    } else strip(v, 'beam', x0, y - 0.24, x1, y - 0.24, 0.016)
     // One pale line marks what carries. A sham loses it as soon as the light falls right.
     const seen = q.sham ? !(q.tell && within(L, q)) : true
     if (seen)
@@ -342,6 +498,20 @@ function lever(e: Eye, i: number) {
   const { x, y } = switchAt(st, L, i, by)
   if (!v.onView(y, 3)) return
   const on = all(L, q.when)
+  if(q.look==='picture'||q.look==='cascade'){
+   if(on)part(v,q.look==='picture'?'picture':'fall',x,y+.65,3.7,4.5)
+   return
+  }
+  if(q.look==='crack'){
+    if(on){
+      const pulse=v.o.calm?.4:.44+.22*Math.sin(t*3)
+      v.kit('glow',x,y,4.4,4.5,{tint:GOLD,a:pulse,add:1})
+      part(v,'ray',x,y+.8,.62,3.7,{tint:GOLD,a:pulse+.2,add:1})
+      v.object('crack',x,y-1.15,2.85,{tint:GOLD})
+    }
+    return
+  }
+  if(!on&&e.st.id.startsWith('walk.'))return
   const near0 = Math.hypot(S.P.x - x, S.P.y - y) < 3.4
   const hit = Math.min(1, L.sw[i]! / 26)
   const val = L.v[q.ch]!
@@ -367,6 +537,7 @@ function lever(e: Eye, i: number) {
       cell(v, 'viscera', 7, x, y - 0.35, 4.4, 2.95, o)
       part(v, 'valve', x + shake, y + 0.72, 1.7, 1.7, { ...o, rot: -val * 2.4 })
       break
+    case 'wheel':
     case 'sluice':
       for (const d of [-0.62, 0.62]) strip(v, 'beam', x + d, floor, x + d * 0.5, y + 0.2, 0.0105, { ...o, tint: 0xb98a70 })
       strip(v, 'beam', x - 1, floor + 0.14, x + 1, floor + 0.14, 0.012, { ...o, tint: 0xb98a70 })
@@ -415,10 +586,7 @@ function lever(e: Eye, i: number) {
       break
     case 'string': {
       const wave = hit && !v.o.calm ? 0.16 * hit * Math.sin(v.time * 46) : 0
-      v.line(x, y + 0.9, x + wave, y + 5, 0.13, INK, 0.7 * o.a!)
-      v.line(x, y + 0.9, x + wave, y + 5, 0.06, 0xe8fff6, 0.95 * o.a!)
-      v.line(x + wave, y + 5, x, y + 10, 0.13, INK, 0.5 * o.a!)
-      v.line(x + wave, y + 5, x, y + 10, 0.06, 0xe8fff6, 0.7 * o.a!)
+      art(v,'silk',x+wave*.5,y+5.45,.32,9.14,{a:o.a!,rot:wave*.1})
       part(v, 'pendant', x + shake, y - 0.12 - 0.25 * hit, 1.05, 2.18, { ...o, rot: 0.05 * Math.sin(t * 1.6 + i) })
       break
     }
@@ -478,7 +646,13 @@ function loot(e: Eye, i: number) {
   const y = by + p.y + Math.sin(t * 2 + i) * 0.1
   if (!v.onView(y, 2)) return
   v.kit('glow', p.x, y, 2.6, 2.6, { tint: q.k === 'heart' ? CORAL : GOLD, a: 0.5, add: 1 })
-  if (q.k === 'shard') v.object('shard', p.x, y, 1)
+  if (q.k === 'crest' || q.k === 'gem') {
+    const index = paths.get(st.id)?.find((w) => w.prize === i)?.reward ?? 0
+    const icon = q.k === 'gem' ? gifts[giftOf(q.n)]![2] : crests[index]![2]
+    v.object('altar', p.x, by + p.y - 1.2, 2.6)
+    v.object(icon, p.x, y + (icon === 'memory' ? 0.4 : 1.35), 2.25)
+    v.kit('glow', p.x, y + 1.3, 4.8, 4.8, { tint: CYAN, add: 1, a: 0.4 })
+  } else if (q.k === 'shard') v.object('shard', p.x, y, 1)
   else if (q.k === 'heart') cell(v, 'viscera', 3, p.x, y, 2.1, 1.4)
   else if (q.k === 'plate') cell(v, 'angel', 2, p.x, y, 2.3, 1.54)
   else if (q.k === 'sack') part(v, 'sack', p.x, y + 0.05, 1.6, 1.6)
@@ -518,7 +692,7 @@ function folk(e: Eye, q: Stage['folk'][number]) {
 function door({ v, sc, tint, t }: Eye, x: number, y: number, close: boolean) {
   if (sc) prop(v, sc.world, 'arch', x, y - 0.25, 4.7, { tint: 0xd0ccd8 })
   v.kit('glow', x, y + 1.4, 5.4, 5.6, { tint, a: 0.45 + (v.o.calm ? 0 : 0.08 * Math.sin(t * 2)), add: 1 })
-  stand(v, 'door', x, y - 0.03, 2.1)
+  stand(v, 'door', x, y - 0.03, 2.85)
   part(v, 'ray', x, y + 1.2, 1.6, 2.6, { tint: GOLD, a: close ? 0.55 : 0.28, add: 1 })
   if (close) v.kit('ring', x, y + 1.4, 3.6, 3.6, { tint: CYAN, a: 0.6 })
 }

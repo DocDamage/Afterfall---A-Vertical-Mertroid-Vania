@@ -110,6 +110,11 @@ export const tales: Tale[] = [
     id: `home.${c}`, who: PEOPLE[i]!, c: 9,
     open: since(`${c}.pilgrim`, HOME(i)[0], HOME(i)[1], '…'), lines: [],
   })),
+  {
+    id: 'school.master', who: 'Maren, who teaches', c: 5,
+    open: say('You are early. Most of them come to me with the bell already ringing.'),
+    lines: ['I carried letters for forty years. I fell every day, and I was never once lost.', 'Three things. Look before you drop. Rest where it is lit. And speak to people, for nobody else down there will.'],
+  },
 ] // prettier-ignore
 function HOME(i: number): [string, string] {
   return ([

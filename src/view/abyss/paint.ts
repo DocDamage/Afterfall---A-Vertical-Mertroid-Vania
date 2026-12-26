@@ -29,15 +29,11 @@ export class Painter {
     c.save()
     c.translate(0, 8 * sin(a))
     for (let j = -3; j <= 3; j++) {
-      let x = j * 22
-      let y = 28
-      for (let k = 1; k <= 12; k++) {
-        const u = j * 22 + k * (j + 3 * sin(a * 2 - k * 0.35 + j))
-        const v = 28 + k * 10
-        c.line(x, y, u, v, k === 12 ? color : '#231720', 13 - k)
-        x = u
-        y = v
-      }
+      c.save()
+      c.translate(22 * j, 27)
+      c.rotate(PI / 2 - j * 0.095 + 0.22 * sin(2 * a + j))
+      c.prop('briar', 61, 0, 133, 31)
+      c.restore()
     }
     const hinge = HINGE[i]!
     const part = (l: number, r: number) => this.s.cut(c, 'beasts', i, l, 2, r - l, 336, l - 256, -168, r - l, 336)
@@ -71,22 +67,6 @@ export class Painter {
     this.s.cut(c, 'ledges', i, 4, split, 504, 338 - split, -252, 47, 504, 338 - split)
     c.restore()
     const color = colorOf(i)
-    if (i === 0 || i === 3 || i === 4 || i === 7)
-      for (const sign of [-1, 1]) {
-        c.save()
-        c.translate(sign * 143, 18)
-        c.rotate(0.25 * sin(a + sign))
-        c.line(0, 0, 0, 87, '#b48b57', 3)
-        c.fillStyle = '#f1c27b'
-        c.beginPath()
-        c.moveTo(-11, 88)
-        c.lineTo(0, 78)
-        c.lineTo(11, 88)
-        c.lineTo(0, 111)
-        c.fill()
-        c.glow(0, 96, 17, color)
-        c.restore()
-      }
     if (i === 5 || i === 6)
       for (const sign of [-1, 1])
         for (let j = 0; j < 7; j++)
@@ -98,7 +78,7 @@ export class Painter {
       c.save()
       c.globalAlpha *= 1 - f
       c.glow(x + 14 * sin(a + j), up ? -f * 80 : 50 + f * 130, 9, color)
-      if (i === 8 || i === 7) c.line(x, 3, x + f * 42, 60 * f, color, 2)
+      if (i === 8 || i === 7) c.prop('drop', x + f * 42, 4 + 60 * f, 6, 11, color)
       c.restore()
     }
     c.restore()
@@ -118,13 +98,10 @@ export class Painter {
     const color = colorOf(i)
     c.save()
     c.scale(0.76, 0.76)
-    for (let j = 0; j < 12; j++) {
-      const angle = (j * PI) / 6 + a
-      const x = cos(angle) * 210
-      const y = sin(angle) * 184
-      c.line(x, y, x * 0.78, y * 0.78, color, 4)
-      c.glow(x, y, 23, color)
-    }
+    c.save()
+    c.rotate(a)
+    c.prop('runes', 0, 0, 414, 414, color)
+    c.restore()
     this.beast(c, i, a)
     c.glow(0, 45, 55 + 46 * sin(2 * a), color)
     c.restore()
@@ -138,10 +115,7 @@ export class Painter {
       c.save()
       c.translate(0, 55)
       c.rotate(a)
-      for (let k = 0; k < 8; k++) {
-        c.rotate(PI / 4)
-        c.line(0, 0, 0, 63, '#ce8a39', 8)
-      }
+      c.prop('wheel', 0, 0, 126, 126)
       c.restore()
     }
     if (i === 6 || i === 5) c.glow(0, 74, 47 + 33 * sin(2 * a), color)
@@ -150,7 +124,7 @@ export class Painter {
       const x = (j % 2 ? 1 : -1) * (124 + j * 8) + sin(j + a) * 9
       c.save()
       c.globalAlpha *= 1 - f
-      if (i === 0 || i === 2 || i === 8) c.line(x, 60 + 130 * f, x, 96 + 130 * f, color, 4)
+      if (i === 0 || i === 2 || i === 8) c.prop('drop', x, 78 + 130 * f, 10, 24, color)
       else c.glow(x, 120 - 170 * f, 13, color)
       c.restore()
     }
@@ -168,7 +142,7 @@ export class Painter {
     const trim = this.s.images[`${worlds[i]![0]}-trim`]
     for (let j = -4; j <= 4; j++) {
       c.drawImage(trim, 512, 74, 180, 220, j * 24 - 13, 0, 26, 40)
-      c.line(j * 24, 25, j * 24 + 7 * sin(a + j), 65 + 32 * cos(j * 0.42 + a), colorOf(i), 2)
+      c.prop('tassel', j * 24 + 3 * sin(a + j), 48, 13, 46 + 20 * cos(j * 0.42 + a))
     }
     c.restore()
   }
@@ -184,10 +158,7 @@ export class Painter {
     c.restore()
   }
   /** One shelf. The plain ones use the stone of the circle, which the game joins without a seam. */
-  row(c: Pen, r: Row, base: number, t: number, w: number, open: number | undefined, plain: (x0: number, x1: number) => void) {
-    const rope = r.kind === 'pendulum' || r.kind === 'lift' || r.kind === 'shuttle'
-    if (rope)
-      for (const d of [-1, 1]) c.line(d * w * 0.4, 8, d * w * 0.4 + (base - r.x) * 42, -196, '#b29768', 5)
+  row(c: Pen, r: Row, t: number, w: number, open: number | undefined, plain: (x0: number, x1: number) => void) {
     const count = max(1, Math.ceil(w / 435))
     const stone = r.kind === 'shelf' || r.kind === 'wind' || r.kind === 'ruin'
     const own = !stone && r.kind !== 'bridge' && r.kind !== 'echo' && r.kind !== 'nest' && !['lift', 'relic', 'pendulum'].includes(r.kind)
@@ -207,50 +178,7 @@ export class Painter {
 
   /** What a seal asks for, drawn where it is asked. Shapes differ for every circle, so colour never decides alone. */
   mark(c: Pen, i: number, x: number, y: number, size: number, color: string) {
-    c.save()
-    c.translate(x, y)
-    c.scale(size / 24, size / 24)
-    const w = 4
-    const poly = (p: number[][], shut = true) => {
-      for (let k = shut ? 0 : 1; k < p.length; k++) {
-        const [a, b] = p[(k + p.length - 1) % p.length]!
-        const [u, v] = p[k]!
-        c.line(a!, b!, u!, v!, '#0b0f1a', w + 4)
-        c.line(a!, b!, u!, v!, color, w)
-      }
-    }
-    const solid = (p: number[][]) => {
-      c.fillStyle = color
-      c.beginPath()
-      p.forEach(([a, b], k) => (k ? c.lineTo(a!, b!) : c.moveTo(a!, b!)))
-      c.closePath()
-      c.fill()
-    }
-    const rhomb = [[0, -22], [17, 0], [0, 22], [-17, 0]] // prettier-ignore
-    if (i === 0) poly(rhomb)
-    else if (i === 1) solid(rhomb)
-    else if (i === 2) {
-      solid([[-20, -14], [20, -14], [0, 20]]) // prettier-ignore
-    } else if (i === 3) {
-      poly([[-22, -12], [22, -12]], false) // prettier-ignore
-      poly([[0, -22], [0, 20]], false) // prettier-ignore
-      for (const d of [-22, 22]) poly([[d, -12], [d - 9, 6], [d + 9, 6]]) // prettier-ignore
-    } else if (i === 5)
-      for (let k = 0; k < 4; k++) {
-        const a = (k * PI) / 4
-        poly([[cos(a) * 22, sin(a) * 22], [-cos(a) * 22, -sin(a) * 22]], false) // prettier-ignore
-      }
-    else if (i === 6) {
-      poly([[0, -24], [0, 24]], false) // prettier-ignore
-      poly([[-14, -10], [14, -10]], false) // prettier-ignore
-    } else if (i === 7) {
-      poly(rhomb)
-      poly([[-6, 0], [6, 0]], false) // prettier-ignore
-    } else if (i === 8)
-      for (let k = 0; k < 3; k++) {
-        const a = (k * PI) / 3 + PI / 6
-        poly([[cos(a) * 23, sin(a) * 23], [-cos(a) * 23, -sin(a) * 23]], false) // prettier-ignore
-      }
-    c.restore()
+    const glyphs = ['wreath', 'heart', 'arrow', 'scales', 'hourglass', 'spark', 'blade', 'eye', 'diamond'] as const
+    c.prop(glyphs[i] ?? 'bell', x, y, size * 2, size * 2, color)
   }
 }

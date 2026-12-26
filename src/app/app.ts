@@ -1,9 +1,10 @@
 import { baseContent } from '../content/base.ts'
+import { tempered } from '../content/feel.ts'
 import type { Content } from '../content/load.ts'
 import type { Pack } from '../content/schema.ts'
 import { Director } from '../audio/director.ts'
 import { Sampler, stick, type PadLike } from '../input/devices.ts'
-import { ACTIONS, BIT, type Control } from '../input/frame.ts'
+import { BIT, type Control } from '../input/frame.ts'
 import { Recorder, stateDigest, type Trace } from '../input/trace.ts'
 import { applyCommand, type Command, type Result, type Summary } from '../meta/commands.ts'
 import { newProfile } from '../meta/profile.ts'
@@ -63,6 +64,10 @@ const TALES: [number, string][] = [
   [330, 'For one beat the whole world is allowed to be quiet.'],
   [560, 'In the reflection, every dark window of the village lights up.'],
 ]
+
+/** The browser tests replay recordings from before the blows had weight. `?feel=before` gives them the rules of their time. */
+const BEFORE = new URLSearchParams(globalThis.location?.search ?? '').get('feel') === 'before'
+const weighed = (C: Content) => (BEFORE ? C : tempered(C))
 
 export class App {
   readonly platform: Platform
@@ -146,11 +151,11 @@ export class App {
   ) {
     this.platform = platform
     this.version = version
-    this.plain = baseContent()
-    this.full = EXPANSION ? fullContent() : null
-    this.living = this.full && livingContent()
-    this.unbound = this.full && unboundContent()
-    this.abyss = this.full && abyssContent()
+    this.plain = weighed(baseContent())
+    this.full = EXPANSION ? weighed(fullContent()) : null
+    this.living = this.full && weighed(livingContent())
+    this.unbound = this.full && weighed(unboundContent())
+    this.abyss = this.full && weighed(abyssContent())
     this.settings = defaults(matchMedia('(prefers-reduced-motion: reduce)').matches)
     this.sampler = new Sampler(this.settings.game)
     setMedia(platform.media)
@@ -192,7 +197,7 @@ export class App {
     this.audio = new Director(platform.media + 'audio/', this.settings)
     this.audio.onCaption = ({ text, x, key }) => {
       if (!this.settings.captions || (key === 'music' && !this.settings.musicCues)) return
-      this.hud.caption(text, x)
+      this.hud.caption(this.G.run?.af?.ab?.sin?.road?.spine && key === 'fx/bell0' ? 'Bell' : text, x)
     }
     this.audio.onError = (why) => this.hud.toast(why.startsWith('The expansion') ? why : 'Sound is unavailable')
     this.audio.onRumble = (s, ms) => this.shakePad(s, ms)
@@ -347,11 +352,11 @@ export class App {
       : this.plain
   }
   useLibrary(packs: Pack[]) {
-    this.plain = baseContent(packs)
-    this.full = EXPANSION ? fullContent(packs) : null
-    this.living = this.full && livingContent(packs)
-    this.unbound = this.full && unboundContent(packs)
-    this.abyss = this.full && abyssContent(packs)
+    this.plain = weighed(baseContent(packs))
+    this.full = EXPANSION ? weighed(fullContent(packs)) : null
+    this.living = this.full && weighed(livingContent(packs))
+    this.unbound = this.full && weighed(unboundContent(packs))
+    this.abyss = this.full && weighed(abyssContent(packs))
     this.view.setContent(this.C)
     this.store.setContent(this.lib)
     this.readyKey = ''
@@ -361,7 +366,7 @@ export class App {
     const on = this.packs.filter((p) => ids.includes(p.id))
     if (Object.values(this.sides).some((g) => g.run)) return 'Finish or abandon the open challenge first.'
     if (this.G.run) {
-      const C = (
+      const make =
         this.C === this.abyss
           ? abyssContent
           : this.C === this.unbound
@@ -371,7 +376,7 @@ export class App {
               : this.C === this.full
                 ? fullContent
                 : baseContent
-      )(on)
+      const C = weighed(make(on))
       const r = applyCommand(this.G, { type: 'rescan' }, C)
       if (!r.ok) return r.why
     }
@@ -443,6 +448,12 @@ export class App {
       },
     } // prettier-ignore
     this.fresh = false
+  }
+  /** Notes something about the player themself, also while practice is running. */
+  async remember(id: string) {
+    if (this.main.profile.hints.includes(id)) return
+    applyCommand(this.main, { type: 'hint', id }, this.C)
+    await this.store.autosave(this.slot, this.payload()).then(() => this.touch(this.slot), (e: unknown) => this.saveFailed(e)) // prettier-ignore
   }
   private autosave() {
     this.sinceSave = 0
@@ -521,6 +532,7 @@ export class App {
     this.main = { ...this.main }
     if (this.main.af) syncKeep(this.main)
     this.view?.setContent(this.C)
+    this.view?.assets?.leaveWorld()
     this.after.quiet()
     this.ghost = null
     this.seq = 0
@@ -546,6 +558,19 @@ export class App {
     const s = this.settings
     const x = this.slots[this.slot]
     if (x?.status === 'ok') x.stranded = false
+    // New campaign is a clean save in the selected slot. Continue never passes here.
+    // Preserve preferences, accessibility and tutorial acknowledgments.
+    if (o.mode === 'campaign' && !o.start && !o.af && this.deep.on && this.G.af?.ab?.atlas) {
+      const profile = { ...newProfile(), hints: this.G.profile.hints }
+      this.G.profile = profile
+      this.G.af = {
+        ...newKeep(profile),
+        letter: this.G.af.letter,
+        lw: newLife(true),
+        ub: newVault(true),
+        ab: newChart(true),
+      }
+    }
     const r = applyCommand(
       this.G,
       {
@@ -559,7 +584,16 @@ export class App {
         assist: !this.full && s.dmg <= 50,
         noAim: !s.autoAim,
         ...(this.full && (o.af || this.deep.on)
-          ? { af: { ...o.af, gravity: true, tuning: 3, giants: true, road: true } }
+          ? {
+              af: {
+                ...o.af,
+                gravity: true,
+                tuning: 3,
+                giants: true,
+                road: true,
+                spine: o.mode === 'campaign' && !o.af?.again && !o.start,
+              },
+            }
           : {}),
       },
       this.rules(),
@@ -583,7 +617,10 @@ export class App {
     this.seqLen = 300
     this.hud.root.hidden = true
     this.cover(0, 0.3)
-    void this.view.assets.data('art/shared/opening.json').then(() => this.view.assets.load('art/shared/opening-0.webp'))
+    const assets = this.view.assets
+    void assets.data<{ pages: string[] }>('art/shared/opening.json').then(({ pages }) => {
+      for (const page of pages) void assets.load('art/shared/' + page)
+    })
     void this.view.prepare(this.G)
     void this.audio.story('seal')
     this.setTale('To the keeper below')
@@ -668,6 +705,8 @@ export class App {
     this.sampler.flush(true)
     this.rec = new Recorder()
     const { profile, run } = this.G
+    // A descent from before the last moves learns them here, ahead of its recording.
+    if (run?.af?.ub && !BEFORE) run.af.ub.kit = 2
     // A recording of the original game stays in its original format.
     this.recStart = { state: JSON.stringify(run?.af ? this.G : { profile, run }), rev: this.C.revision }
   }
@@ -678,7 +717,7 @@ export class App {
     const af = !!g.run!.af
     const now = af ? this.G : { profile: this.G.profile, run: this.G.run }
     return {
-      v: af ? 2 : 1, ...(af ? { rules: RULES } : {}), rev: this.recStart.rev, seed: g.run!.seed, mode: g.run!.mode, start: g.run!.startOrd, items: this.rec.items, ticks: this.rec.ticks,
+      v: af ? 2 : 1, ...(af ? { rules: RULES } : {}), rev: this.recStart.rev, ...(this.C.feel ? { feel: 2 as const } : {}), seed: g.run!.seed, mode: g.run!.mode, start: g.run!.startOrd, items: this.rec.items, ticks: this.rec.ticks,
       digest: stateDigest(now), state: g,
     } // prettier-ignore
   }
@@ -775,6 +814,7 @@ export class App {
     this.hud.root.hidden = true
     this.cover(0.55, 0.3)
     this.audio.leave(1.2)
+    this.audio.result(s.how)
     this.nav.reset(this.screens.summary(s))
   }
   finale() {
@@ -886,8 +926,13 @@ export class App {
     this.deep.react(events)
     for (const e of events) {
       switch (e.kind) {
+        case 'bell':
+          if (e.id === 'saveRoom') {
+            this.hud.trick('Saved · ' + this.G.run?.af?.ab?.sin?.road?.saveRoom)
+          }
+          break
         case 'shard':
-          this.hud.shards(e.n)
+          if (!this.G.run?.af?.ab?.sin?.road?.spine) this.hud.shards(e.n)
           break
         case 'room': {
           this.readyKey = ''
@@ -924,7 +969,7 @@ export class App {
           if (e.id === 'crack') this.hud.toast('The door gives way')
           break
         case 'notice':
-          if (e.id === 'sanctuary') this.hud.toast('Health restored')
+          if (e.id === 'sanctuary' && !this.G.run?.af?.ab?.sin?.road?.spine) this.hud.toast('Health restored')
           break
         default:
       }
@@ -1043,7 +1088,8 @@ export class App {
           this.world.wake()
           this.hud.root.hidden = true
           if (this.G.run?.check && !this.C.x?.refuse(this.G, 'phase')) {
-            if (this.G.run.af?.ab?.sin && this.G.af?.ab?.memory?.auto) void this.retryPhase()
+            if (this.G.run.af?.ab?.sin?.road?.spine || (this.G.run.af?.ab?.sin && this.G.af?.ab?.memory?.auto))
+              void this.retryPhase()
             else this.nav.reset(this.screens.phaseChoice())
           } else void this.endRun()
         }
@@ -1168,7 +1214,7 @@ export class App {
       ? ''
       : this.after.replaying
         ? 'Playback. Pause to stop it.'
-        : this.hints.text || this.free.note || this.deep.note || this.deep.hint
+        : this.hints.text || this.free.note || this.deep.note || (this.after.card ? '' : this.deep.hint)
     this.hud.root.hidden = false
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
@@ -1199,7 +1245,7 @@ export class App {
     this.deep.tick()
     this.audio.tick(G, this.C)
     if (ev.length) this.react(ev)
-    this.hints.update(G, this.C, ev)
+    if (!this.after.card) this.hints.update(G, this.C, ev)
     if (++this.sinceSave >= AUTOSAVE) this.autosave()
     if (R.over === 'dead') {
       this.phase = 'dying'
@@ -1397,10 +1443,14 @@ export class App {
       this.owed |= mask & (BIT.pause | BIT.map | BIT.loadout | BIT.photo)
       return
     }
+    this.after.opened(mask & BIT.map ? 'map' : mask & BIT.loadout ? 'loadout' : '')
     if (mask & BIT.photo) this.after.photo()
     else if (mask & BIT.pause) this.pause()
     else if (mask & BIT.map) this.nav.push(this.screens.map(() => this.unpause()))
-    else if (mask & BIT.loadout) this.nav.push(this.screens.loadout(() => this.unpause()))
+    else if (mask & BIT.loadout)
+      this.nav.push(
+        this.G.run?.af?.ab?.sin?.road?.spine ? this.screens.gear() : this.screens.loadout(() => this.unpause()),
+      )
     else return
     this.sampler.flush()
   }
@@ -1456,7 +1506,12 @@ export class App {
     let p: Gamepad | null = this.padIndex >= 0 ? (pads[this.padIndex] ?? null) : null
     if (!p)
       for (const q of pads)
-        if (q?.connected && (q.buttons.some((b) => b.pressed) || Math.hypot(q.axes[0] ?? 0, q.axes[1] ?? 0) > 0.5)) {
+        if (
+          q?.connected &&
+          (q.buttons.some((b) => b.pressed) ||
+            Math.hypot(q.axes[0] ?? 0, q.axes[1] ?? 0) > 0.5 ||
+            Math.abs(q.axes[3] ?? 0) > 0.76)
+        ) {
           p = q
           this.padIndex = q.index
           break
@@ -1494,9 +1549,9 @@ export class App {
       return
     }
     if (this.phase === 'dying' && down.some((c) => this.menuAction(c, [2, 3]))) this.hurry()
-    let mask = 0
-    for (const a of ACTIONS) if (this.settings.game[a].slice(2).some((c) => down.includes(c))) mask |= BIT[a]
-    this.system(mask)
+    // A button that opens chords and went down together with another one begins a chord. Its own page stays closed.
+    const own = down.length > 1 ? down.filter((c) => !this.sampler.leads(c) || !this.panel(c)) : down
+    this.system(own.reduce((m, c) => m | this.sampler.means(c), 0))
   }
   private lead = ''
   /** True for a button that belongs to an interface action. */

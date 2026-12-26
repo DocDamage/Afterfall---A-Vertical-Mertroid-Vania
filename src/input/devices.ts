@@ -26,7 +26,7 @@ export class Sampler {
   private keys = new Set<string>()
   private pads = new Set<string>()
   /** Controls that finished a chord. They stay part of it until they are let go, whatever happens to the first half. */
-  private taken = new Set<string>()
+  private taken = new Map<string, number>()
   /** Actions pressed since the last tick, kept until a frame reports them. */
   private latch = 0
   private prior = 0
@@ -65,11 +65,16 @@ export class Sampler {
   private on(code: string) {
     return this.keys.has(code) || this.pads.has(code)
   }
+  /** Actions of a controller button that just went down. A finished chord hides the plain use of its last part. */
+  means(code: string): number {
+    return this.maskOf(code, [2, 3])
+  }
   keyDown(code: string, repeat = false): number {
     if (repeat || this.keys.has(code)) return 0
     this.keys.add(code)
     this.device = 'key'
     const m = this.maskOf(code, [0, 1])
+    this.taken.set(code, m)
     this.latch |= m
     // Let go and pressed again before the next tick is a fresh press, although no tick saw the release.
     this.stale &= ~m
@@ -77,6 +82,7 @@ export class Sampler {
   }
   keyUp(code: string) {
     this.keys.delete(code)
+    this.taken.delete(code)
   }
   /** Reads one pad snapshot. Returns the controls that went down. */
   pad(p: PadLike | null): string[] {
@@ -91,14 +97,29 @@ export class Sampler {
         if (on) now.add(name)
         if (on && !was) down.push(name)
       })
+      // A diagonal or a rolled stick must never turn a backstep into an inventory action.
+      const rx = Math.abs(p.axes[2] ?? 0),
+        ry = p.axes[3] ?? 0
+      const active = this.pads.has('RSide') ? 'RSide' : this.pads.has('RDown') ? 'RDown' : ''
+      if (active) {
+        if (Math.hypot(rx, ry) > 0.34) now.add(active)
+      } else {
+        const flick = rx >= 0.8 && Math.abs(ry) < 0.48 ? 'RSide' : ry >= 0.8 && rx < 0.45 ? 'RDown' : ''
+        if (flick) {
+          now.add(flick)
+          down.push(flick)
+        }
+      }
       ;[this.ax, this.ay] = stick(p.axes[0] ?? 0, -(p.axes[1] ?? 0), this.dead)
       if (this.flipX) this.ax = -this.ax
       if (this.flipY) this.ay = -this.ay
       if (down.length || Math.hypot(this.ax, this.ay) > 0.3) this.device = 'pad'
     } else this.ax = this.ay = 0
+    for (const c of this.pads) if (!now.has(c)) this.taken.delete(c)
     this.pads = now
     for (const d of down) {
       const m = this.maskOf(d, [2, 3])
+      this.taken.set(d, m)
       this.latch |= m
       this.stale &= ~m
     }
@@ -117,20 +138,13 @@ export class Sampler {
     const b = this.binds[a]
     return this.keys.has(b[0]) || this.keys.has(b[1])
   }
-  private full(bind: string) {
-    return !!bind && bind.split('+').every((p) => this.on(p))
-  }
   private down(): number {
     let m = 0
-    const eaten = new Set<string>()
-    for (const a of CONTROLS)
-      for (const b of this.binds[a]) {
-        if (!b.includes('+') || !this.full(b)) continue
-        m |= maskOf(a)
-        eaten.add(b.slice(b.lastIndexOf('+') + 1))
-      }
-    for (const c of this.taken) if (!this.on(c)) this.taken.delete(c)
-    for (const c of eaten) this.taken.add(c)
+    // A held technique must never turn into an art or a slash as modifiers are released.
+    for (const [code, mask] of this.taken) {
+      if (this.on(code)) m |= mask
+      else this.taken.delete(code)
+    }
     for (const a of CONTROLS)
       if (this.binds[a].some((b) => b && !b.includes('+') && !this.taken.has(b) && this.on(b))) m |= maskOf(a)
     if (this.ax < -0.45) m |= BIT.left

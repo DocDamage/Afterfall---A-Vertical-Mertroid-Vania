@@ -155,6 +155,46 @@
   display: none;
 }
 
+/* What the school asks for. It stands above the middle, where nothing of the hall is hidden for long. */
+.extra .lesson {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  translate: -50% 0;
+  width: 780px;
+  padding: 12px 26px 16px;
+  text-align: center;
+  font: 500 calc(25px * var(--t)) / 1.45 var(--sans);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(var(--umber-rgb) / 0.86) 12%,
+    rgb(var(--umber-rgb) / 0.86) 88%,
+    transparent
+  );
+  scale: min(var(--hud), 1.25);
+  transform-origin: 50% 0;
+}
+.extra .lesson .top {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 18px;
+}
+.extra .lesson .top b {
+  font: 600 calc(32px * var(--t)) / 1.25 var(--serif);
+}
+.extra .lesson small {
+  font-size: 19px;
+  color: #d8cbb2;
+}
+.extra .lesson .bar {
+  display: block;
+  width: 320px;
+  height: 5px;
+  margin: 10px auto 0;
+}
+
 /* Parts of the display. Every part has its own size and its own switch. The sheet with the hearts grows as one, and the
    fluid in its channel can stand out further. */
 .corner .soulbar {

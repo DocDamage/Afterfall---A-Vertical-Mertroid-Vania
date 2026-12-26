@@ -1,5 +1,5 @@
+import { art } from './illustrations.ts'
 import { memories as CIRCLES } from '../abyss/arena.ts'
-import { breaker } from './breaker.ts'
 import type { View } from './scene.ts'
 import type { S, Sup } from '../sim/kit.ts'
 import { beat, ledges, flying, memoryIndex, type Arena } from '../abyss/arena.ts'
@@ -44,7 +44,7 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
       const k = (i * 13.4 + (v.o.calm ? 0 : a.t * (0.04 + (i % 4) * 0.04))) % 23
       const x = -14 + ((i * 8.12) % 28),
         h = y + (a.c === 9 ? 17 - k : k - 5)
-      v.line(x, h, x, h + 0.4 + (i % 5), 0.035, tint, 0.35)
+      art(v, 'feather', x, h, 0.34, 0.56 + (i % 5) * 0.19, { tint, a: 0.41, rot: Math.sin(i + t * 0.01) })
     }
     if (a.c === 9)
       for (let j = 0; j < 9; j++)
@@ -58,8 +58,7 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
       v.line(p.x0, p.y, p.x1, p.y, 0.06, tint, 0.9)
     } else if (sc) v.shelf(sc, p, a.c === 4 ? -1 : 1, 1, 0)
     if ((a.c === 3 || a.c === 8) && a.breakAt === p.i && t < 80)
-      for (let i = 0; i < 7; i++)
-        v.line(p.x0 + 0.5 * i, p.y, p.x0 + 0.5 * i + 0.6, p.y - 1, 0.12, 0xff5233, 0.4 + t / 145)
+      art(v, 'claws', (p.x0 + p.x1) / 2, p.y - 0.43, p.x1 - p.x0, 1, { tint: 0xff5233, a: 0.4 + t / 145 })
   }
   if (a.c === 0 && tex) {
     for (let i = 12; i > 0; i--) {
@@ -77,9 +76,16 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
     if (c === 5 || c === 7) v.rig(b.id, pose, -b.x, b.y - b.size / 2, -b.face, 1, { a: 0.66, tint })
     const feet = b.y - b.size / 2
     if (a.c === 2) v.kit('glow', b.x, feet, 7.4, 0.58, { tint: 0x050812, a: 0.94 })
-    if (a.c === 4) breaker(v, b.x, feet, b.face, v.time, false, 1)
-    v.rig(b.id, pose, b.x, b.id === 'nadir' ? b.y : feet - (a.c === 2 ? 0.13 : 0), b.face, 1, { flash: b.hurtT / 14 })
-    if (a.c === 4) breaker(v, b.x, feet, b.face, v.time, true, 1)
+    const lies = a.c === 4 ? v.flood.steer(v, 'wrath', b.x, b.face, 1) : null
+    if (lies) v.flood.draw(v, feet, 0, 1)
+    v.rig(b.id, pose, b.x, b.id === 'nadir' ? b.y : feet + (lies?.lift ?? 0) - (a.c === 2 ? 0.13 : 0), b.face, 1, {
+      flash: b.hurtT / 14,
+      rot: lies?.tilt ?? 0,
+    })
+    if (lies) {
+      v.flood.spray(v, b.x, feet, b.face, 1)
+      v.flood.draw(v, feet, 1, 1)
+    }
     if (c === 5) v.kit('ring', b.x, b.y, 4, 4, { tint: 0xffbc55, a: 0.9 })
   }
   if (t >= 80 && t < 106 && !v.o.calm) {
@@ -94,6 +100,9 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
         add: 0.7,
       })
     }
+  }
+  if (a.cycle && t >= 92 && t < a.cycle - 8) {
+    v.kit('ring', b.x, b.y, b.size + 0.9, b.size + 0.9, { tint: 0xffdb86, a: 0.58 })
   }
   if (t < 92) {
     const r = t < 80 ? 3.3 + (80 - t) * 0.065 : 3.3

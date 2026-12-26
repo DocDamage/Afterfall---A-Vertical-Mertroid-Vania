@@ -13,14 +13,18 @@ import {
 } from '../../abyss/titans.ts'
 import { sideId } from '../../afterfall/pocket.ts'
 import { SIDE } from '../../afterfall/state.ts'
+import { ember, EMBER } from '../ember.ts'
+import { courierPose } from '../anim.ts'
 import { kit, type Row, type World } from '../../abyss/kit.ts'
 import { anchors, chapel } from '../../abyss/hooks.ts'
 import { RELIC_X } from '../../abyss/rooms.ts'
 import { depthOf, holds, pose } from '../../abyss/rows.ts'
 import { coverStages, paintHall, paintLair, paintStages } from '../road.ts'
 import { halo, paintFight } from '../road-lair.ts'
-import { onRoad, stageAtRow, stageHere } from '../../abyss/road/road.ts'
-import { after, circleAt, circleOrd, endOf, isShaft, on, shaftRun, starts, STEP } from '../../abyss/state.ts'
+import { paths, wings } from '../../abyss/road/wings.ts'
+import { galleries } from '../../abyss/road/galleries.ts'
+import { onRoad, stageAtRow, stageHere, stageOf } from '../../abyss/road/road.ts'
+import { after, circleAt, circleOrd, endOf, isShaft, on, ordAt, shaftRun, starts, STEP } from '../../abyss/state.ts'
 import type { Dive } from '../../abyss/types.ts'
 import type { Stage } from '../../abyss/road/types.ts'
 import { COMMON } from '../../abyss/cells.ts'
@@ -29,7 +33,7 @@ import type { GameEvent, GameState } from '../../sim/types.ts'
 import { put } from '../hero.ts'
 import type { View } from '../scene.ts'
 import { DEN, overlook, VISTA } from '../road-set.ts'
-import { WORKS } from '../road-works.ts'
+import { chain, part, spikes, wind, WORKS } from '../road-works.ts'
 import { filesOf, Sheets } from './art.ts'
 import { painters, type Art, type Look } from './kit.ts'
 import { colorOf, glow, line, Painter } from './paint.ts'
@@ -67,11 +71,14 @@ export class AbyssView {
   private a: Dive | null = null
   private s: Look | null = null
   /** Height of the feet between two ticks. */
+  private alternate: S | null = null
   private feet = 0
   /** Seconds of ambient motion. They stand still when the player asked for less movement. */
   private t = 0
   constructor(v: View) {
     this.v = v
+    this.pen.sheet = () => v.assets.kit
+    this.pen.illustration = (path) => v.assets.get(path)
     this.sheets = new Sheets(v.assets)
     this.paint = new Painter(this.sheets)
     this.art = {
@@ -100,11 +107,13 @@ export class AbyssView {
   }
   files(look: string): string[] {
     const c = CIRCLES.indexOf(look)
-    const road = this.road ? [WORKS] : []
+    const road = this.live || this.road ? [WORKS] : []
     if (this.live && c >= 0) return [...filesOf(c), ...road]
     // The rooms of the Nadir and the lairs use the machines of every circle.
     // From the bridge one sees the first tower of Limbo.
-    return this.road ? [...COMMON, ...road, ...(look === 'surface' ? ['art/limbo/props.webp'] : [])] : []
+    return this.road
+      ? [...COMMON, ...road, ...(look === 'surface' ? ['art/limbo/props.webp', 'road/quiet.png'] : [])]
+      : []
   }
   /** The place whose artwork comes next. */
   next(ord: number): number {
@@ -117,8 +126,14 @@ export class AbyssView {
     return []
   }
   /** Creatures that a stretch can send at any moment. */
-  cast(ord: number): string[] {
-    return this.live && isShaft(ord) ? Array.from({ length: 6 }, (_, j) => `ub${circleOrd(ord) * 6 + j}`) : []
+  cast(ord: number, tid = ''): string[] {
+    if (this.road && tid.startsWith('rd.')) return stageOf(tid.slice(3))?.foes.map((f) => f.kind) ?? []
+    if (!this.live || !isShaft(ord)) return []
+    const cast = new Set(Array.from({ length: 6 }, (_, j) => `ub${circleOrd(ord) * 6 + j}`))
+    if (this.road)
+      for (const st of [...galleries, ...wings])
+        if (ord >= ordAt(st.first) && ord <= ordAt(st.last)) for (const f of st.foes) cast.add(f.kind)
+    return [...cast]
   }
   /** The whole height of a circle, so its sky moves evenly from the first row to the last. */
   span(ord: number): [number, number] | null {
@@ -135,6 +150,7 @@ export class AbyssView {
   private peeked: [string, number] | null = null
   frame(S: S, al: number) {
     this.al = al
+    this.alternate = S.G.af?.ab?.atlas?.ledger?.hero === 'ember' ? S : null
     const w = on(S)
     this.a = w?.a ?? null
     this.s = null
@@ -295,6 +311,9 @@ export class AbyssView {
       c.fillRect(-400, -300, 2240, 1410)
       c.restore()
     }
+    // A painted balcony at the same height as the courier reads as a platform.
+    // Leave the gallery's walking plane entirely to solid architecture and its guards.
+    if (st.id.endsWith('.gallery') || paths.has(st.id)) return
     const ghost = Spirits.sample(s)
     c.save()
     c.globalAlpha = 0.75
@@ -341,7 +360,7 @@ export class AbyssView {
         this.paint.wild(c, i, t * 2 + j)
       } else if (i === 0 || i === 2 || i === 4) this.paint.ledge(c, i, t + j, 190)
       else {
-        c.line(0, -180, 0, 0, colorOf(i), 3)
+        c.prop('chain', 0, -90, 17, 180)
         c.glow(0, 0, 36, colorOf(i))
         this.paint.mark(c, i, 0, 0, 26, colorOf(i))
       }
@@ -461,12 +480,7 @@ export class AbyssView {
           const u = j / count,
             ax = x + (anchor - x) * u,
             ay = y + 1.1 + u * 5.2 - u * (1 - u) * (3 + 0.45 * Math.sin(3 * clock))
-          v.line(px, py, ax, ay, 0.14, 0x371b19, 0.95)
-          v.line(px, py, ax, ay, 0.054, 0xeab15b, 1)
-          v.kit('ring', ax, ay, 0.24, 0.35, {
-            tint: j % 2 === 0 ? 0xffe69d : 0xcf8642,
-            rot: Math.atan2(py - ay, px - ax) + Math.PI / 2,
-          })
+          chain(v, px, py, ax, ay, { tint: 0xffd79c })
           px = ax
           py = ay
         }
@@ -519,7 +533,7 @@ export class AbyssView {
     const road = onRoad(S.R)
     const inside = isShaft(S.R.ord) && !stageHere(S)
     for (let n = from; n <= to; n++) {
-      if (road && stageAtRow(n)) continue
+      if (road && stageAtRow(n, S.R.af!.ab!.sin!.road)) continue
       const r = pose(s, n, s.tick)
       const site = s.sites[n]
       if (!s.back && site?.hidden) {
@@ -571,21 +585,27 @@ export class AbyssView {
     c.translate(art.px(r.x), art.screen(r.y))
     const x0 = Math.max(-S.half, r.x - r.w / 2)
     const x1 = Math.min(S.half, r.x + r.w / 2)
-    this.paint.row(c, r, Descent.rowAt(r.n).x, this.t, w, gate ? Number(Descent.phase(s) < 160) : undefined, () => {
+    if (r.kind === 'pendulum' || r.kind === 'lift' || r.kind === 'shuttle') {
+      const base = Descent.rowAt(r.n).x
+      for (const d of [-0.4, 0.4]) chain(v, r.x + d * r.w, -r.y - 0.2, base + d * r.w, -r.y + 4.7)
+    }
+    if (gate && !s.cleared.includes(r.n))
+      for (const d of [-1, 1]) {
+        const x = r.x + d * (r.w / 2 - 1.3)
+        chain(v, x, -r.y, x, -r.y - 1.75)
+        v.object('lantern', x, -r.y - 2.3, 1.6)
+      }
+    this.paint.row(c, r, this.t, w, gate ? Number(Descent.phase(s) < 160) : undefined, () => {
       if (scene) v.shelf(scene, { key: '', i: r.n % 97, x0, x1, y: 0 - r.y, mat: 'stone' }, 1, 1, 0)
     })
     if (!s.back) Viscera.terrain(c, s, r, w, art.images, art.tile, glow, line)
     Spectacle.surface(c, s, r, w, art)
     if (r.kind === 'fang') {
       const p = s.tick % 300
-      c.line(0, 0, 0, -Math.min(90, Math.max(0, p - 220) * 2), '#ff7356', 10)
+      if (p > 220) spikes(v, r.i, r.x - 1, r.x + 1, -r.y, Math.min(2.1, (p - 220) / 21))
       if (p > 190) v.warn({ x0: r.x - 1, x1: r.x + 1, y0: 0 - r.y, y1: 2.1 - r.y }, Math.min(1, (p - 190) / 60), CORAL, p > 250)
     }
-    if (r.kind === 'wind')
-      for (let k = 0; k < 4; k++) {
-        const x = ((this.t * 240 + k * 80) % w) - w / 2
-        c.line(x, -18 - k * 12, x + 42, -24 - k * 12, color)
-      }
+    if (r.kind === 'wind') wind(v, r.i, { x0, x1, y0: -r.y, y1: 3 - r.y }, 6, 0, this.t)
     this.door(c, r, color)
     if (gate && !s.cleared.includes(r.n)) this.trial(c, r, color)
     c.restore()
@@ -600,17 +620,10 @@ export class AbyssView {
     if (r.kind === 'chapel') this.sheets.tile(c, 'relicArt', 8, -130, -168, 260, 172)
     else if (r.kind === 'mirror' || r.kind === 'return') {
       this.sheets.tile(c, 'angel', 7, -85, -145, 170, 113)
-      c.strokeStyle = color
-      c.lineWidth = 3
-      c.beginPath()
-      c.ellipse(0, -72, 34, 66)
-      c.stroke()
-    } else
-      for (let j = -2; j <= 2; j++) {
-        c.line(j * 26, 0, j * 34 + 9, 22, '#0b0f1a', 7)
-        c.line(j * 26, 0, j * 34 + 9, 22, color, 3)
-        c.line(j * 34 + 9, 22, j * 30, 44, color, 3)
-      }
+      c.prop(r.kind === 'mirror' ? 'mirror' : 'portal', 0, -72, r.kind === 'mirror' ? 100 : 138, 144)
+    } else {
+      for (const off of [-1, 0, 1]) this.v.object('crack', r.x + off * 1.45, -r.y, 2.15, { flipX: off < 0 }, -1)
+    }
   }
   /** What the closed seal wants. */
   private trial(c: Pen, r: Row, color: string) {
@@ -620,27 +633,33 @@ export class AbyssView {
     const own = r.n === s.gate
     const p = Descent.phase(s)
     const at = Descent.targets(i, r.n)
-    c.line(-580, 2, 580, 2, color, 4)
+    c.prop('beam',0,2,1160,13,color)
     const good = i !== 2 && i !== 6 ? true : i === 2 ? p < 160 : p >= 220 && p < 305
     at.forEach((x, j) => {
       if (own && ((i === 0 && s.progress & (1 << j)) || (i === 5 && j < s.progress))) return
       c.glow(x * 42, -53, 52, color)
       if (i === 7) return
       // The order of the three stars is part of the question.
-      this.paint.mark(c, i, x * 42, -53, good ? 26 : 18, good ? color : '#8d93a6')
+      const wx = r.x + x
+      const icon = ['bell', 'feather', 'bile', 'coin', 'flame', 'shard', 'spear', 'reflection', 'rime'][i]!
+      if (i === 0) {
+        part(v, 'bracket', wx, 4.05 - r.y, 1.5, 0.9)
+        chain(v, wx, 3.85 - r.y, wx, 1.8 - r.y)
+        v.object('bell', wx, 0.27 - r.y, 2.12)
+      } else v.object(icon, wx, 1.26 - r.y, good ? 1.95 : 1.48, { a: good ? 1 : 0.55 })
       if (i === 5) for (let k = 0; k <= j; k++) c.glow(x * 42 + (k - j / 2) * 18, -92, 8, '#ffeec6')
     })
     if (i === 1) {
       const x = s.ride ? s.x * 42 : 0
       const y = s.ride ? (s.y - r.y) * 42 - 40 : -40
-      c.line(0, -340, x, y, '#ffcb98', 5)
+      chain(v, r.x, 8.1 - r.y, r.x + x / 42, -r.y - y / 42)
       c.glow(x, y, 20, '#ffcb98')
     }
     if (i === 3)
       for (const sign of [-1, 1]) {
         const y = -90 + sign * Math.sign(at[0]!) * (own ? s.progress : 0) * 0.65
-        c.line(0, -240, sign * 210, y, '#eebb71', 5)
-        c.line(sign * 210 - 55, y, sign * 210 + 55, y, '#ffdb82', 12)
+        chain(v, r.x, 5.71 - r.y, r.x + sign * 5, -r.y - y / 42)
+        part(v, 'beam', r.x + sign * 5, -r.y - y / 42, 2.8, 0.36)
       }
     if (i === 4) {
       const x = Descent.wave(s)
@@ -649,20 +668,19 @@ export class AbyssView {
     }
     if (i === 6) {
       const down = p >= 305
-      c.line(0, 0, 0, down ? -128 : -24, p >= 220 ? '#ff5132' : '#ffc17b', 14)
+      spikes(v, i, r.x - 2, r.x + 2, -r.y, down ? 3 : 0.6)
       if (own && p >= 250) v.warn({ x0: -2, x1: 2, y0: 0 - r.y, y1: 3 - r.y }, Math.min(1, (p - 250) / 55), CORAL, down)
     }
     if (i === 7) {
-      this.paint.mark(c, 7, 0, -53, 26, color)
+      v.object('reflection', r.x, 1.26 - r.y, 2.5)
       // The true image stands where the false one does not.
-      if (s.back) this.paint.mark(c, 1, at[0]! * 42, -53, 26, '#ffeec6')
+      if (s.back) v.object('feather', r.x + at[0]!, 1.26 - r.y, 2.1)
       else c.glow(-at[0]! * 42, -53, 40, '#8d93a6')
     }
     if (i === 8 && own && s.progress)
       for (let k = 0; k < (180 - s.progress) / 8; k++) {
         const x = -300 + 25 * k
-        c.line(x, 0, x + 12, 40, color)
-        c.line(x + 12, 40, x - 3, 70, color)
+        v.object('crack', r.x + x / 42, -r.y, 1.7, { flipX: !!(k % 2) }, -1)
       }
   } // prettier-ignore
   private relic(S: S) {
@@ -701,6 +719,7 @@ export class AbyssView {
   veil(S: S) {
     const { s, v } = this
     if (this.a?.sin?.titan || !s || !isShaft(S.R.ord) || v.o.calm || v.warning) return
+    if (stageHere(S) || S.R.foes.some((f) => f.hp > 0 && Math.hypot(f.x - S.P.x, f.y - S.P.y) < 12)) return
     const i = circleOrd(S.R.ord)
     const c = this.flat()
     c.dim = 0.4
@@ -739,7 +758,8 @@ export class AbyssView {
       : m // prettier-ignore
     const o = { a: c.globalAlpha * c.dim * 0.8, tint: 0xbfdcff }
     const last = v.after.free.last
-    if (!last || !put(v.b, v.after.packs, last, 0, 0, 1, 1, o))
+    if(this.alternate)ember(v.b,v.assets.get(EMBER),this.alternate,courierPose(this.alternate.R,this.alternate.C,v.time),0,0,1,1,o,v.o.calm)
+    else if (!last || !put(v.b, v.after.packs, last, 0, 0, 1, 1, o))
       v.rig('courier', Math.abs(this.s?.vx ?? 0) > 1 ? { clip: 'run', t: v.time * 120 } : { clip: 'idle', t: v.time * 120 }, 0, 0, 1, 1, o) // prettier-ignore
     v.b.lens = outer
   }

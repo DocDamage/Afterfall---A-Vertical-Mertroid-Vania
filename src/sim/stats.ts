@@ -13,6 +13,7 @@ export interface Stats {
   graceTicks: number
   knock: number
   parry: number
+  guardBonus?: number
   reso: number
   resoMin: number
   pickup: number

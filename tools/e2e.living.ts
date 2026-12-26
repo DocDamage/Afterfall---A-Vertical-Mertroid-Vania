@@ -114,6 +114,7 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Surface and all of Limbo from an empty profile, then the shops, a restart of the page and the way on. */
   async lwroute(t) {
+    t.before = true
     await t.open()
     const tr = route('route')
     const end = play(L, tr)
@@ -242,6 +243,8 @@ export const LIVING: Record<string, (t: Lane) => Promise<void>> = {
   async lwsound(t) {
     await t.listen()
     await t.open()
+    // The forty new pieces have a check of their own (tools/ost-check.ts).
+    await t.ev(`app.apply({ ...app.settings, ost: false })`)
     await t.key('ArrowDown')
     await t.until(`app.audio.living?.ready && app.audio.living.now === 'title'`, 'the new title music', 30000)
     // The score fades in, and a busy machine decodes it late. It has eight seconds to be heard.

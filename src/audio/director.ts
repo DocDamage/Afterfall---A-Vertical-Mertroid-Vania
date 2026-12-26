@@ -11,11 +11,12 @@ import { refAt } from '../world/route.ts'
 import { LivingAudio } from './living.ts'
 import type { Hint, Press } from '../input/press.ts'
 import { PackAudio } from './pack.ts'
-import { room, tapped } from './tap.ts'
+import { Ost } from './ost.ts'
+import { room, tapped, veil } from './tap.ts'
 import { UnboundAudio } from './unbound.ts'
 import { createAudio, type Mode, type VerticalAudio, type Voice } from './verticalAudio.js'
 
-export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean; rumble?: number } // prettier-ignore
+export interface Mix { master: number; music: number; effects: number; ambience: number; mute: boolean; rumble?: number; ost?: boolean } // prettier-ignore
 export type Caption = { key: string; text: string; x: number }
 const WARM = ['fx/warning0', 'fx/shortWarning', 'fx/parry0', 'fx/impact0', 'fx/impact1', 'fx/impact2', 'fx/impact3', 'fx/damage0', 'fx/pogo0', 'fx/uiMove0', 'fx/uiConfirm0', 'fx/uiBack0'] // prettier-ignore
 
@@ -50,6 +51,11 @@ export class Director {
   abyss: AbyssAudio | null = null
   /** One-shots for steps, doors, blows, creatures, finds and every control of the menus. */
   pack: PackAudio | null = null
+  /** The forty pieces that lead through the circles, one fading into the next. */
+  ost: Ost | null = null
+  /** Gives the present place to the soundtrack again. */
+  private lead: (() => void) | null = null
+  private veils: { music: GainNode; air: GainNode } | null = null
   private rooms: ((under: boolean, hall: boolean) => void)[] = []
   onRumble: (strength: number, ms: number) => void = () => {}
   constructor(base: string, mix: Mix) {
@@ -68,7 +74,11 @@ export class Director {
           }),
         )
         this.audio = a
-        if (tap) this.rooms.push(room(a.context, tap.music, tap.master))
+        if (tap) {
+          const music = veil(a.context, tap.music, tap.master)
+          this.veils = { music, air: veil(a.context, tap.air, tap.master) }
+          this.rooms.push(room(a.context, music, tap.master))
+        }
         a.volumes(this.mix)
         await this.join()
         if (this.late) this.catchUp()
@@ -97,6 +107,8 @@ export class Director {
     this.unbound = new UnboundAudio(media + 'unbound/audio/', this.after, (c) => this.onCaption(c))
     this.abyss = new AbyssAudio(media + 'abyss/', this.after, (c) => this.onCaption(c))
     this.pack = new PackAudio(media + 'pack/', this.after)
+    this.ost = new Ost(media + 'ost/', this.after, (c) => this.onCaption(c))
+    this.ost.on = this.mix.ost ?? true
     this.living.tempo = (w) =>
       this.audio?.manifest.worlds[w]?.bpm ?? this.after?.bank?.score.find((c) => c.id === w)?.bpm
     this.living.env = (u, h) => this.rooms.forEach((f) => f(u, h))
@@ -109,10 +121,10 @@ export class Director {
     if (!this.after || !this.audio || this.after.bank) return
     try {
       await this.after.attach(this.audio, this.mix)
-      this.jukebox = new Jukebox(this.audio, this.after, this.living, this.unbound)
+      this.jukebox = new Jukebox(this.audio, this.after, this.living, this.unbound, this.ost)
       const b = this.after.bank!
       this.rooms.push(room(b.ctx, b.buses.music!, b.buses.master!))
-      await Promise.all([this.living?.attach(), this.pack?.attach()])
+      await Promise.all([this.living?.attach(), this.pack?.attach(), this.ost?.attach(this.veils?.music ?? null, this.veils?.air ?? null)]) // prettier-ignore
     } catch {
       this.onError('The expansion has no sound')
     }
@@ -127,6 +139,11 @@ export class Director {
     this.mix = m
     this.audio?.volumes(m)
     this.after?.volumes(m)
+    if (!this.ost || this.ost.on === (m.ost ?? true)) return
+    this.ost.on = m.ost ?? true
+    // The place that is open now changes its music at once.
+    if (this.front) this.title(this.front.levels, false)
+    else this.lead?.()
   }
   /** A missing, refused or premature cue never interrupts play. The transport may throw before it returns. */
   private guard(f: () => Promise<unknown> | undefined) {
@@ -142,6 +159,11 @@ export class Director {
     this.leave(0.4)
     this.front = { levels, bell }
     if (!this.audio) return void (this.late = () => this.title(levels, bell))
+    const own = (on: boolean) => void this.living?.show(on ? 'title' : '', levels)
+    if (this.ost?.story('title', this.living?.ready ? own : undefined)) {
+      if (bell) this.living?.effect('bell.1', 0, -8, { delay: 0.05 })
+      return
+    }
     if (!this.living?.ready) {
       this.world = ''
       const now = this.front
@@ -175,7 +197,8 @@ export class Director {
     }
   }
   set(mode: Mode) {
-    if (mode !== this.mode)
+    // A piece of the soundtrack says its own name.
+    if (mode !== this.mode && !this.ost?.now)
       this.onCaption({
         key: 'music',
         text: {
@@ -197,6 +220,7 @@ export class Director {
   }
   leave(seconds = 0.25) {
     this.unfront()
+    this.lead = null
     this.ahead('')
     this.world = this.want = ''
     this.late = null
@@ -204,6 +228,7 @@ export class Director {
     this.after?.leave(seconds)
     this.living?.leave()
     this.unbound?.leave()
+    this.ost?.leave(seconds)
   }
   phase() {
     return this.audio?.status().phase ?? 0
@@ -221,6 +246,7 @@ export class Director {
   /** Long single pieces for story scenes. The previous one stops. */
   async story(id: 'seal' | 'seed' | 'homecoming' | 'credits') {
     this.hush()
+    if (id === 'credits' && this.ost?.story('credits')) return
     try {
       this.held = await this.audio?.play('story', id)
     } catch {
@@ -232,10 +258,17 @@ export class Director {
     this.hush()
     this.leave(0.4)
     if (!this.audio) this.late = () => void this.after?.scene(id)
-    else await this.after?.scene(id)
+    else if (id !== 'letter' && id !== 'chorus' && id !== 'rest') await this.after?.scene(id)
+    // The three endings: the same envelope once more, a window for every voice, a morning.
+    else if (!this.ost?.story(id)) await this.after?.scene(id)
+  }
+  /** Music of the page that closes a descent. */
+  result(how: string) {
+    if (how === 'won' || how === 'dead') this.ost?.story(how)
   }
   hush() {
     this.after?.release()
+    this.ost?.unstory()
     try {
       this.held?.stop()
     } catch {
@@ -245,9 +278,11 @@ export class Director {
   }
   pause() {
     this.guard(() => this.audio?.pause())
+    this.ost?.pause()
   }
   resume() {
     this.guard(() => this.audio?.resume())
+    this.ost?.resume()
   }
 
   private soon = ''
@@ -289,6 +324,8 @@ export class Director {
       if (this.world) this.saved = { world: this.world, phase: this.phase() }
       this.audio?.leave(0.38)
       this.after?.leave(0.38)
+      this.lead = null
+      this.ost?.away()
       this.world = this.want = ''
       this.mode = mode
       this.late = null
@@ -301,6 +338,8 @@ export class Director {
       if (this.world && this.world !== 'reaper') this.saved = { world: this.world, phase: this.phase() }
       this.mode = mode
       if (this.world) this.audio?.leave(0.38)
+      this.lead = null
+      this.ost?.away()
       this.world = this.want = ''
       void this.after!.enter(spot, mode, G)
       return
@@ -310,12 +349,16 @@ export class Director {
     const later = this.after && !this.after.bank ? () => this.place(this.G!, C, offset) : null
     if (WORLD[w] || w === 'station') {
       if (this.world) this.audio?.leave(0.38)
+      this.lead = null
+      this.ost?.away()
       this.world = this.want = ''
       this.late = later
       return
     }
     const back = this.saved && this.saved.world === w ? this.saved.phase : offset
     if (w !== 'reaper' && this.saved?.world === w) this.saved = null
+    this.lead = () => this.ost?.place(w, this.G!, C)
+    this.lead()
     void this.enter(w, mode, back)
     this.late = later
   }
@@ -341,6 +384,13 @@ export class Director {
       if (e.kind === 'af' && /^living\.(scene|left|train)\b/.test(e.id)) this.place(G, C)
       // The supplied one-shots lie beside the tuned sounds, or take the place of a plain one.
       const own = !!this.pack?.react(e, G, C)
+      // A sound bank may consume the event. Pulse the motor once per blade contact first.
+      const contact = R?.p.atk?.impact
+      const direct = e.kind === 'hit' && contact && contact.x === e.x && contact.y === e.y
+      if (direct && !done.has('contact')) {
+        done.add('contact')
+        this.buzz(contact.guard ? 64 : contact.weight > 1 ? 92 : 42)
+      }
       if (this.abyss?.react(e)) continue
       if (this.unbound?.react(e, G)) continue
       if (
@@ -383,7 +433,7 @@ export class Director {
         case 'hit':
           if (e.n > 0) {
             once('impact', '', e.x)
-            this.buzz(30)
+            if (!done.has('contact')) this.buzz(30)
           } else if (!technique) once('strike', '', e.x)
           break
         case 'bounce':
@@ -498,6 +548,7 @@ export class Director {
       this.audio?.volumes(mix)
       this.after?.volumes(mix)
     }
+    this.ost?.tick(G, C)
     this.unbound?.tick(G, C)
     this.pack?.tick(G, C)
     this.abyss?.tick(G)

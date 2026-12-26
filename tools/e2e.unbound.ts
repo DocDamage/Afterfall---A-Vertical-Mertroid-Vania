@@ -83,6 +83,7 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Each of the sixteen techniques answers its key in the real loop. The first route is run to its marker from recorded presses. */
   async ubmoves(t) {
+    t.before = true
     await t.open()
     await own(t, rich())
     await t.ev(`app.after.startDrill({ kind: 'training', id: 'training' })`)
@@ -301,7 +302,7 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
     await t.until(`app.where === 'drill' && app.view.ready(app.G)`, 'the practice hall', 30000)
     await t.ev(`(() => {
       const say = app.hud.toast.bind(app.hud)
-      app.hud.toast = (s, ...a) => { if (s.startsWith('Playback is over')) window.ended = JSON.stringify(app.G.run); say(s, ...a) }
+      app.hud.toast = (s, ...a) => { if (s.startsWith('Playback is over')) { window.ended = JSON.stringify(app.G.run); window.struck = JSON.stringify(app.after.blows) }; say(s, ...a) }
     })()`)
     // A run may carry the courier past the dummy, so every round walks back to it and turns towards it first.
     for (let round = 0; round < 4 && !(await t.ev<boolean>(`app.after.blows.length > 2`)); round++) {
@@ -331,7 +332,8 @@ export const UNBOUND: Record<string, (t: Lane) => Promise<void>> = {
     await t.shot('playback')
     await t.until(`window.ended`, 'the end of the playback', 30000)
     t.same(await t.ev<string>(`window.ended`), live, 'the playback ends exactly where the player stopped')
-    t.same(await t.ev<string>(`JSON.stringify(app.after.blows)`), blows, 'with the same blows')
+    // The world goes on at once, and a stroke that was under way may still land.
+    t.same(await t.ev<string>(`window.struck`), blows, 'with the same blows')
     const at = await t.ev<number>(`app.G.run.p.x`)
     await t.hold([at > 0 ? 'KeyA' : 'KeyD'], `Math.abs(app.G.run.p.x - ${at}) > 2`, 'the controls to answer again')
     await t.pause('practice')

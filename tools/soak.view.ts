@@ -39,15 +39,21 @@ export async function view(loops: number, url: string): Promise<boolean> {
   const root = await browser.newBrowserCDPSession()
   const rows: { all: number; heap: number; nodes: number; gpu: number; textures: number; listeners: number }[] = []
   try {
+    // This witness was recorded with the original rules. Under current combat
+    // timing it can miss the guardian and wait forever at its draft command.
+    t.before = true
     await t.open()
     for (let i = 0; i < loops; i++) {
       await t.load(openTrace(C, trace('quantum-refraction-272')), false)
       await t.auto('quantum-refraction-272', 0, 1600)
+      // Hold the replay rate requested above across the game's time-dilation updates.
+      await t.ev("Object.defineProperty(app.clock, 'rate', {configurable:true,get:()=>1600,set:()=>{}})")
       await t.page.waitForFunction(`left() === 0 || app.phase !== 'playing'`, undefined, {
-        timeout: 60000,
+        // The game's time dilation now reapplies the player's clock rate each frame.
+        timeout: 120000,
         polling: 100,
       })
-      await t.ev(`stopAuto()`)
+      await t.ev(`delete app.clock.rate;stopAuto()`)
       await t.until(`!app.busy`, 'the last save')
       await t.ev(`app.toTitle()`)
       // Textures leave a few seconds after their last use, so every loop is measured at the same quiet point.

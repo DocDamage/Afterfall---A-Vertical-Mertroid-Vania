@@ -58,6 +58,19 @@ export function discover(p:P,id:string,meets:boolean,eligibleVisits:number,roll:
 export function title(n:number,limbo:boolean,station:boolean,quantum:boolean,end:boolean,rest:boolean){
  return rest?8:end?7:quantum?6:n>=9?5:n>=6?4:n>=3?3:station?2:limbo?1:0
 }
+// A full campaign with 24 weapons regularly exceeds 600 distinct chains.
+// Only the most frequently used chains influence the courier's echo.
+export const COMBO_LIMIT=4096
+export function recordCombo(s:S,c:string){
+ if(s.combos[c]===undefined){
+ const keys=Object.keys(s.combos)
+ if(keys.length>=COMBO_LIMIT){
+ keys.sort((a,b)=>s.combos[a]!-s.combos[b]!)
+ for(const rare of keys.slice(0,COMBO_LIMIT/8))delete s.combos[rare]
+ }
+ }
+ s.combos[c]=(s.combos[c]??0)+1
+}
 export function bestCombo(s:S){return Object.keys(s.combos).sort((a,b)=>s.combos[b]!-s.combos[a]!||(a<b?-1:1))[0]??''}
 export function resolve(p:P,s:S,ev:readonly Event[],hp:number){
  const out:string[]=[]
@@ -73,7 +86,7 @@ export function resolve(p:P,s:S,ev:readonly Event[],hp:number){
  if(s.last-s.lastHit>180)s.strikes=[]
  s.lastHit=s.last;s.strikes.push(s.echo);s.strikes=s.strikes.slice(-3)
  p.mastery[s.weapon]=(p.mastery[s.weapon]??0)+1
- if(s.strikes.length===3){let c=s.strikes.join('|');s.combos[c]=(s.combos[c]??0)+1}
+ if(s.strikes.length===3)recordCombo(s,s.strikes.join('|'))
  s.echo='';break
  }break
  case 'kill':if(e.n>0)p.kills++;break

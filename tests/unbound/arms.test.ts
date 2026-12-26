@@ -156,6 +156,62 @@ describe.each(FAMILY.map((w) => [w]))('%s', (w) => {
   })
 })
 
+describe.each([['scythe'], ['fangs'], ['cleaver'], ['whip']])('the classic moves of %s', (w) => {
+  const verb = (L: Free) => L.P.atk?.key.split('.')[1] ?? ''
+  /** Keeps the courier in the air beside the dummy and strikes as soon as the last blow allows it. */
+  const aloft = (L: Free, n: number) => {
+    const seen: string[] = []
+    for (let i = 0; i < 400 && seen.length < n; i++) {
+      Object.assign(L.P, { y: L.P.y, vy: 0, sup: null })
+      L.pin = [L.P.x + 1.2, L.P.y]
+      const was = L.heard('slot')
+      L.go(1, i % 4 < 2 ? { strike: true } : {})
+      if (L.heard('slot') > was) seen.push(verb(L))
+    }
+    return seen
+  }
+  const up = () => {
+    const L = stand(w)
+    L.go(14, { jump: true })
+    return L
+  }
+  it('go on in the air, close a string on the ground and answer a wall kick', () => {
+    expect(aloft(up(), 3)).toEqual(['air', 'turn', 'drop'])
+    let L = stand(w)
+    string(L, 2, { strike: true })
+    string(L, 1, { strike: true, down: true })
+    expect(verb(L)).toBe('end')
+    // Without two hits the same press stays the low cut.
+    L = stand(w)
+    hit(L, { strike: true, down: true }, 0, false)
+    expect(verb(L)).not.toBe('end')
+    L = up()
+    Object.assign(L.P, { kickT: 20, kickDir: -1 })
+    L.go(2, { strike: true })
+    expect([verb(L), L.P.atk!.face]).toEqual(['wall', -1])
+  })
+  it('stay out of a recording that was made without them', () => {
+    const L = up()
+    delete L.ub.kit
+    expect(aloft(L, 2)).toEqual(['air', 'air'])
+  })
+})
+describe('grapple and attack together', () => {
+  it.each(FAMILY.slice(4, 12).map((w) => [w]))('are the skill of %s, whichever comes first', (w) => {
+    for (const first of [{ hook: true, strike: true }, { hook: true }, { strike: true }]) {
+      const L = stand(w)
+      L.go(2, first).go(4, { hook: true, strike: true })
+      expect(L.P.atk?.key, JSON.stringify(first)).toBe(`${w}.skill`)
+      expect(L.R.soul).toBeLessThan(100)
+    }
+  })
+  it('stay two separate actions for the other weapons', () => {
+    const L = stand('scythe')
+    L.go(3, { hook: true, strike: true })
+    expect(L.P.atk?.key).toBe('scythe.open')
+  })
+})
+
 describe('rules around the blows', () => {
   it('opens the hidden techniques with use and lends them in practice', () => {
     const L = free(ord('limbo.lesson'), { weapon: 'scythe', G: plainStart() }).stand(0, 1)

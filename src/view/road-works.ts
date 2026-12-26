@@ -1,3 +1,4 @@
+import { pool } from './illustrations.ts'
 import { cellOf, CELL_H, CELL_W } from '../abyss/cells.ts'
 import { kit } from '../abyss/kit.ts'
 import type { Look } from './batch.ts'
@@ -193,7 +194,11 @@ export function flood(v: View, look: string, c: number, b: { x0: number; y0: num
   // Fire and smoke end in tongues, so their body stays a little behind the limit.
   const back = fire ? 1.1 : dark ? 1.5 : 0
   const at = (e: Edge) => (edges.includes(e) ? back : 0)
-  v.fill(x0 + at('left'), y0 + at('down'), x1 - at('right'), y1 - at('up'), fire ? 0x7a1d10 : dark ? 0x0b0514 : deep, fire ? 0.7 : dark ? 0.94 : 0.8)
+  if(dark)part(v,'shade',(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,{tint:0x180e31,a:.96})
+  else {
+    pool(v,fire,x0+at('left'),y0+at('down'),x1-at('right'),y1-at('up'),.76,edges.includes('down'))
+    v.fill(x0,y0,x1,y1,fire?0x7a1d10:deep,.16)
+  }
   if (!dark) caustics(v, x0, Math.max(y0, v.y - v.vh), x1, Math.min(y1, v.y + v.vh), t * (fire ? 3 : 1.4), fire ? 0xff9a3c : light, fire ? 0.22 : 0.2)
   else
     for (let i = 0; i < 14; i++) {
@@ -203,7 +208,7 @@ export function flood(v: View, look: string, c: number, b: { x0: number; y0: num
       const lid = v.o.calm ? 1 : Math.max(0.08, Math.min(1, 6 * Math.abs(Math.sin(t * 0.4 + i * 1.9)) - 0.4))
       for (const d of [-0.24, 0.24]) {
         v.kit('glow', x + d, y, 0.7, 0.5, { tint: 0xc9a0ff, a: 0.5 * lid, add: 1 })
-        v.kit('dot', x + d, y, 0.18, 0.12 * lid, { tint: 0xf4e6ff, a: 0.9 })
+        part(v,'eye', x + d, y, 0.36, 0.22 * lid, { tint: 0xf4e6ff, a: 0.9 })
       }
     }
   const n: PartName = fire ? 'flames' : dark ? 'shade' : 'surface'
@@ -284,7 +289,8 @@ export function basin(
       ? strip(v, 'surface', x0, top - lift, x1, top - lift, s, { tint: light, a, run })
       : strip(v, 'surface', x1, top + lift, x0, top + lift, s, { tint: light, a, run }))
   if (y1 > y0) {
-    v.fill(x0, y0, x1, y1, deep, front ? 0.2 : 0.62)
+    if (front) v.fill(x0, y0, x1, y1, deep, 0.2)
+    else pool(v, c === 4 || c === 6, x0, y0, x1, y1, 0.73, g < 0)
     if (!front) {
       // Brighter below its surface, darker with every metre.
       const [fx, fy, fw, fh] = PARTS.fade

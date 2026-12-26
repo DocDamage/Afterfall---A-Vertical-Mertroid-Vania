@@ -196,6 +196,10 @@ function change(S: S, b: Boss, h: Hidden) {
   const { R, P } = S
   b.pend = false
   h.phase = b.phase = phaseOf(b.hp, b.max)
+  if (R.af?.ab?.sin?.road?.spine) {
+    R.hp = Math.min(S.st.maxHp, R.hp + 1)
+    P.dashCd = 0
+  }
   h.mode = 'phase'
   b.mode = 'phase'
   h.t = b.t = 0
@@ -218,6 +222,12 @@ export function harmHidden(S: S, dmg: number, x: number, y: number): boolean | u
   if (b.mode === 'intro' || b.mode === 'phase' || b.mode === 'dead') {
     if (b.mode !== 'dead') emit(S, 'hit', 'guard', x, y, 0)
     return false
+  }
+  // These guardians can be challenged with a full set of campaign relics.
+  // Keep their native HP scale because it also selects the next attack.
+  if (R.af?.ab?.sin?.road?.spine) {
+    const window = b.mode === 'stagger' || R.p.parryPose > 0 ? 0.29 : h.mode === 'recover' ? 0.21 : 0.14
+    dmg = Math.max(1, Math.round(dmg * window))
   }
   const was = b.hp
   b.hp = Math.max(0, b.hp - dmg)

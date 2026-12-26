@@ -80,7 +80,7 @@ export const newPost = (): Post => ({
   v: 1, serial: 0, q: null, slot: -1, light: 0, heavy: 0, link: 0, n: 0, hold: 0, charge: 0, counter: 0, kind: 0, boost: 0, judge: null,
   pair: null, parry: 0, st: 100, cd: 0, move: -1, mt: 0, dir: 1, rope: null, anchor: null, flip: 0, jump: 0, hits: [], air: 0, fx: [],
   worn: [], marks: {}, binds: {}, stuns: {}, splat: {}, drops: {}, stored: 0, slow: 0, healed: -9999, powerAt: 0, copy: '', last: -1, minds: {},
-  parts: null, guard: '', step: 0, bt: 0, runes: [], at: '', weather: 0, trial: null, row: 0, door: '', calm: 0,
+  parts: null, guard: '', step: 0, bt: 0, runes: [], at: '', weather: 0, trial: null, row: 0, door: '', calm: 0, kit: 2,
 }) // prettier-ignore
 
 /** Durable and live part of this layer, or null when the descent began without it. */

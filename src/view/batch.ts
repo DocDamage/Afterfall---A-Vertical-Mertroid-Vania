@@ -19,8 +19,8 @@ void main(){
   vec4 t = texture2D(map, vUv, sharp);
   if (vMode.w > 0.0 && t.a > 0.01) t.rgb = dye(t.rgb / t.a, floor(vMode.w * 255.0 + 0.5), vUv) * t.a;
   float g = dot(t.rgb, vec3(0.299, 0.587, 0.114));
-  vec3 c = mix(t.rgb, vec3(g), vMode.z) * vTint.rgb;
-  c = mix(c, vec3(t.a), vMode.y) * vTint.a;
+  vec3 c = mix(t.rgb, vec3(g), vMode.z);
+  c = mix(c, vec3(t.a), vMode.y) * vTint.rgb * vTint.a;
   float a = t.a * vTint.a;
   gl_FragColor = vec4(c, a * (1.0 - vMode.x));
 }`
@@ -31,13 +31,14 @@ export function makeTex(
   source: TexImageSource & { width: number; height: number },
   mips: boolean,
   size?: [number, number],
+  pixels = false,
 ): Tex {
   const map = new THREE.Texture(source as HTMLImageElement)
   map.flipY = false
   map.premultiplyAlpha = false
   map.colorSpace = THREE.NoColorSpace
   map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping
-  map.magFilter = THREE.LinearFilter
+  map.magFilter = pixels ? THREE.NearestFilter : THREE.LinearFilter
   map.generateMipmaps = mips
   map.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter
   map.needsUpdate = true

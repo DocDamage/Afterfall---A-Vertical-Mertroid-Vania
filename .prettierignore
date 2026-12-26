@@ -29,3 +29,10 @@ src/living/previews.json
 tools/assets.lock.json
 tools/unbound/heads.json
 .vitest
+
+# Vendor animation exports and packed sprite metadata
+tools/road/ember
+src/view/ember.json
+src/view/returns.json
+tools/road/return-ranges.json
+tools/road/paint/sources.json

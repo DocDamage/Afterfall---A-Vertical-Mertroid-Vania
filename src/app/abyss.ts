@@ -15,8 +15,13 @@ import { applyCommand } from '../meta/commands.ts'
 import { context } from '../sim/kit.ts'
 import type { GameEvent } from '../sim/types.ts'
 import { AbyssScreens } from '../ui/abyss.ts'
+import { alcove, action } from '../abyss/road/cloister.ts'
 import { RoadScreens } from '../ui/road.ts'
+import { SPECIES } from '../unbound/species.ts'
+import { cracks, gifts, giftOf, vaults } from '../abyss/road/passages.ts'
+import { crests, paths } from '../abyss/road/wings.ts'
 import { stageOf } from '../abyss/road/road.ts'
+import { isSchool, TASKS } from '../abyss/road/lessons.ts'
 import { quests, taleOf } from '../abyss/road/tales.ts'
 import { PAR, TRIALS } from '../abyss/road/annex.ts'
 import type { App } from './app.ts'
@@ -74,7 +79,7 @@ export class AbyssApp {
     if (!R?.af?.ab) return false
     if (id.startsWith('rd.')) {
       const st = stageOf(id.slice(3))
-      if (st) app.hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
+      if (st && st.kind !== 'school') app.hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
       return true
     }
     if (id.startsWith('ab.chapel.')) {
@@ -171,9 +176,52 @@ export class AbyssApp {
     const st = stageOf(arg)
     switch (what) {
       case 'enter':
-        if (st) hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
+        if (st && st.kind !== 'school') hud.arrive(st.name, st.goal, app.settings.coach ? st.tip : '')
+        break
+      case 'through':
+        if(st)hud.arrive(st.name,st.kind==='vault'?'Hidden chamber  ·  '+SPECIES[Number(st.foes[0]!.kind.slice(2))]!.name:st.kind==='passage'?'The outer road':'', '')
+        break
+      case 'breach':
+        hud.trick('A passage behind the stone')
+        break
+      case 'relicFree':
+        hud.trick('Take the relic at the centre')
+        break
+      case 'gem':{
+        const [name,bonus]=gifts[giftOf(e.n)]!
+        hud.toast(name+' · '+bonus,4900)
+        break
+      }
+      case 'unguarded':
+        hud.trick('The crest is exposed')
+        break
+      case 'shortcut':
+        hud.trick('Shortcut unlocked')
+        break
+      case 'crest': {
+        const [name,bonus]=crests[e.n]!
+        hud.toast(name+' · '+bonus,4400)
+        break
+      }
+      case 'unbarred':
+        hud.trick('Gate open · Ring the bell')
+        break
+      case 'mend':
+      case 'surge':
+        hud.trick((e.n <= 30 ? 'Attack +' + (e.n / 5) * 4 + '%  ·  ' : '') + (what === 'mend' ? '+1 heart' : '+25 Soul'))
+        break
+      case 'learned':
+        app.audio.ui('Confirm')
+        hud.trick(`${TASKS[arg]?.name ?? ''} ✓`)
+        break
+      case 'left':
+        if (isSchool({ id: arg })) app.after.graduate()
         break
       case 'solved':
+        if (isSchool(st)) {
+          void app.remember(arg)
+          break
+        }
         if (st?.kind !== 'home') hud.toast(st?.seal ? 'The seal breaks' : st?.kind === 'hidden' ? 'The room opens below' : 'The way is open', 2200)
         break
       case 'save':
@@ -245,12 +293,12 @@ export class AbyssApp {
     const S = context(this.app.C, this.app.G, idle(R.tick))
     const w = inShaft(S)
     if (!w) return
-    this.teach('shaft')
+    if (!w.a.sin?.road?.spine) this.teach('shaft')
     if (w.a.sin && isShaft(R.ord)) {
       const depth = Math.max(0, -R.p.y)
       if (depth > 7) this.teach('look')
       if (depth > 40) this.teach('falling')
-      if (depth > 100) this.teach('vows')
+      if (depth > 100 && !w.a.sin.road?.spine) this.teach('vows')
       if (depth > 160) this.teach('flock')
     }
     const { s } = w.a
@@ -299,6 +347,41 @@ export class AbyssApp {
     const { app } = this
     const R = app.G.run
     if (!R?.af?.ab || !this.chart) return ''
+    const live = R.af.ab.sin?.road?.live
+    const st = live && stageOf(live.id)
+    if (st && live && st.by !== undefined && R.af.side === 'rd.' + st.id) {
+      if (st.id.startsWith('cloister.')) {
+        const spot = alcove(R.p.x, R.p.y - st.by)
+        if (spot === 'chair') return 'Hold Down to rest and recover hearts'
+        if (spot === 'study') return '{interact} ' + action[st.c % 3]
+        if (Math.abs(Math.abs(R.p.x) - 14) < 4 && R.p.y - st.by < 7)
+          return 'Silver glass · Vault over it or dash through with Mist'
+      }
+      const crack = cracks.get(st.id)
+      if (crack) {
+        const u = R.p.x,
+          y = R.p.y - st.by
+        const secret = st.switches.find(
+          (q) => q.look !== 'crack' && !live.v[q.ch] && Math.abs(q.x - u) < 5 && Math.abs(q.y - y) < 3,
+        )
+        if (secret) return 'A hollow echo  ·  {strike} Strike'
+        if (Math.abs(u - crack.x) < 8 && y > 11 && !live.v[crack.ch])
+          return 'Light leaks through the stone  ·  {strike} Strike'
+      }
+      if (st.kind === 'vault') {
+        const n = vaults.indexOf(st)
+        const [name, bonus] = gifts[giftOf(n)]!
+        return (app.G.af!.ab!.atlas!.gems?.includes(n) ? '✓ ' : '') + name + '  ·  ' + bonus
+      }
+    }
+    if (st && live && paths.has(st.id)) {
+      const y = R.p.y + st.last * 5
+      if (y >= -0.3 && y < st.top + 2) {
+        const q = st.signs.find((s) => Math.abs(s.x - R.p.x) < 3.4 && Math.abs(s.y + 0.8 - y) < 2.3)
+        if (q) return q.text
+        if (app.settings.coach) return app.deep.road.direction(st, live, R.p.x, y)
+      }
+    }
     return hint(context(app.C, app.G, idle()), !app.settings.coach)
   }
   /** Deepest opened seal of a circle as words for the start list, or null. */
@@ -312,7 +395,7 @@ export class AbyssApp {
 }
 const BRIDGE = [
   '',
-  'That is the way down. Choose a blessing on pause, or simply go.',
+  'Follow the shaft. Explore both sides to open the guardian’s gate.',
   'Hold down for nine metres and land. The impact clears a shelf.',
   'Good landing. Ten shards. The first bell tower waits in the mist.',
 ]

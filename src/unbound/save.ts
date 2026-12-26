@@ -35,10 +35,12 @@ export function checkPost(raw: unknown): string[] {
   const o = raw as Record<string, unknown>
   const out: string[] = []
   const ex = newPost() as unknown as Record<string, unknown>
-  for (const k of Object.keys(o)) if (!(k in ex)) out.push(`run.af.ub.${k} is unknown`)
+  // The second jump is only written down while it is spent.
+  if ('leapt' in o && typeof o.leapt !== 'boolean') out.push('run.af.ub.leapt has the wrong type')
+  for (const k of Object.keys(o)) if (!(k in ex) && k !== 'leapt') out.push(`run.af.ub.${k} is unknown`)
   for (const [k, v] of Object.entries(ex)) {
     const w = o[k]
-    if (!(k in o)) out.push(`run.af.ub.${k} is missing`)
+    if (!(k in o)) k !== 'kit' && out.push(`run.af.ub.${k} is missing`)
     else if (NULLABLE.has(k)) {
       if (w !== null && typeof w !== 'object') out.push(`run.af.ub.${k} has the wrong type`)
     } else if (typeof w !== typeof v || Array.isArray(w) !== Array.isArray(v) || w === null) out.push(`run.af.ub.${k} has the wrong type`)

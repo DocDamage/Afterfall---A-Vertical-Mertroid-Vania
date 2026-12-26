@@ -50,6 +50,7 @@ const PLACE: Record<string, string> = {
 export function hint(S: S, quiet = false): string {
   const g = S.R.af?.ab?.sin
   if (g && !quiet && S.geo.room.role === 'sanctuary' && S.P.x < -6) {
+    if (g.road?.spine) return 'Sanctuary · Progress saved · {map} Travel'
     const j = Math.max(0, Math.min(2, Math.round((S.P.x + 11.65) / 2.62)))
     const m = S.G.af!.ab!.memory!
     if (!m.camps.includes(g.met)) return 'Pause · Gravity of Sin · Settle the pilgrims'

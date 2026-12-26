@@ -6,9 +6,11 @@
  * With --abyss parts of 20 seconds from the proof of the shaft are played, four from every circle.
  * With --road every recorded way of the four-hour descent and every fight with a giant is played, 25 seconds of each.
  * With --slow 4 the page gets a quarter of the processor. That stands in for a slower processor, not for slower graphics.
+ * With --threads 2 the whole browser, with its drawing and sound, may only use that many processor threads (Windows).
  * Recorded routes run at normal speed through the real loop. The report keeps the worst frames instead of averaging them away.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { cpus, totalmem } from 'node:os'
 import { gunzipSync } from 'node:zlib'
 import { abyssContent } from '../src/abyss/registry.ts'
@@ -28,6 +30,7 @@ const quality = opt('--quality', 'medium')
 const [width, height] = opt('--size', '1920x1080').split('x').map(Number) as [number, number]
 const only = opt('--only', '')
 const slowed = Number(opt('--slow', '1'))
+const threads = Number(opt('--threads', '0'))
 const living = args.includes('--living')
 const unbound = args.includes('--unbound')
 const road = args.includes('--road')
@@ -111,6 +114,11 @@ const { browser, close, url } = await launch(
   args.includes('--built') ? 'built' : opt('--url', ''),
   args.includes('--headed'),
 )
+/** Holds every process of this browser on the first threads. Processes that it starts later inherit the limit. */
+if (threads)
+  console.log(
+    execFileSync('powershell.exe', ['-NoProfile', '-Command', `$n = 0; Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" | Where-Object { $_.CommandLine -match 'playwright_chromiumdev_profile' } | ForEach-Object { (Get-Process -Id $_.ProcessId).ProcessorAffinity = ${2 ** threads - 1}; $n++ }; "$n processes on ${threads} threads"`]).toString().trim(),
+  ) // prettier-ignore
 const ctx = await browser.newContext({ viewport: { width, height } })
 const page = await ctx.newPage()
 if (slowed > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slowed })
@@ -140,8 +148,16 @@ await t.page.evaluate(() => {
   wrap(app.view, 'render', (ms) => (draw += ms))
   wrap(app, 'run', (ms) => (cpu += ms))
   let last = 0
+  // Gaps that paused play, with their length and the time since the tool jumped to this place.
+  w.gaps = []
+  w.began = performance.now()
+  let stalls = app.stalls
+  let prior = 0
   const loop = (now: number) => {
     requestAnimationFrame(loop)
+    if (app.stalls > stalls) w.gaps.push({ gap: now - prior, since: now - w.began })
+    stalls = app.stalls
+    prior = now
     const R = app.G.run
     const s = app.view.stats
     if (last && app.phase === 'playing' && !app.nav.open && !app.busy && R)
@@ -168,8 +184,10 @@ const legs = (abyss ? [...parts.keys()] : unbound ? CIRCLES.flatMap((n, c) => [`
 const end = Date.now() + minutes * 60000
 let i = 0
 let pauses = 0
+const gaps: { gap: number; since: number; leg: string }[] = []
 while (Date.now() < end) {
   const id = legs[i++ % legs.length]!
+  await t.ev(`(window.began = performance.now())`)
   if (abyss) {
     const part = parts.get(id)!
     await t.load(part.state, false)
@@ -200,6 +218,7 @@ while (Date.now() < end) {
   })
   await t.ev(`(stopAuto(), clearInterval(window.keep))`)
   all.push(...(await t.ev<Sample[]>(`samples.splice(0)`)).map((s) => ({ ...s, leg: id })))
+  gaps.push(...(await t.ev<typeof gaps>(`gaps.splice(0)`)).map((g) => ({ ...g, leg: id })))
   await t.until(`!app.busy`, 'the last save')
 }
 pauses = await t.ev<number>(`app.stalls`)
@@ -220,10 +239,10 @@ const grown = (s: Sample) => s.mib - (all[Math.max(0, all.indexOf(s as (typeof a
 const slow = [...all].sort((a, b) => b.dt - a.dt).slice(0, 12)
 const text = `# Performance capture
 
-- Processor: ${cpus()[0]?.model.trim()} (${cpus().length} threads)${slowed > 1 ? `, slowed ${slowed} times for the page` : ''}, ${Math.round(totalmem() / 2 ** 30)} GiB memory
+- Processor: ${cpus()[0]?.model.trim()} (${cpus().length} threads)${slowed > 1 ? `, slowed ${slowed} times for the page` : ''}${threads ? `, the browser on ${threads} threads` : ''}, ${Math.round(totalmem() / 2 ** 30)} GiB memory
 - Graphics: ${gpu}
 - ${width}×${height}, ${quality} quality, ${args.includes('--headed') ? 'visible window' : 'headless window'}, ${all.length} frames over ${minutes} minutes of recorded play in ${new Set(all.map((s) => s.leg)).size} areas
-- Pauses caused by a gap over 250 ms: ${pauses}. Script memory at the end: ${heap} MiB
+- Pauses caused by a gap over 250 ms: ${pauses}, ${gaps.filter((g) => g.since > 4000).length} of them more than four seconds after the tool jumped to a place. Script memory at the end: ${heap} MiB
 
 | Measure | p50 | p95 | p99 | Worst |
 |---|---|---|---|---|
@@ -241,10 +260,16 @@ ${row('Voices', 'voices', 0)}
 The measuring browser keeps a copy of every download for its inspector. Four music stems of up to 19 MB then stop the page for 30 to 40 ms each. The same files in an Edge without inspector cause no long frame (measured 2026-12-23, 12 of 12 rounds at 17 to 19 ms).
 
 Longest frames: ${slow.map((s) => `${s.dt.toFixed(0)} ms in ${s.leg} at ${s.at} (processor ${s.cpu.toFixed(1)} ms, textures ${grown(s) >= 0 ? '+' : ''}${grown(s).toFixed(0)} MiB)`).join('; ')}
+${
+  gaps.length
+    ? `
+Pauses: ${gaps.map((g) => `${g.leg} after ${(g.since / 1000).toFixed(1)} s, ${g.gap.toFixed(0)} ms`).join('; ')}
 `
+    : ''
+}`
 mkdirSync('reports', { recursive: true })
 writeFileSync(
-  `reports/performance-${road ? 'road-' : abyss ? 'abyss-' : unbound ? 'unbound-' : living ? 'living-' : ''}${quality}${slowed > 1 ? `-slow${slowed}` : ''}.md`,
+  `reports/performance-${road ? 'road-' : abyss ? 'abyss-' : unbound ? 'unbound-' : living ? 'living-' : ''}${quality}${slowed > 1 ? `-slow${slowed}` : ''}${threads ? `-threads${threads}` : ''}.md`,
   text,
 )
 console.log(text)

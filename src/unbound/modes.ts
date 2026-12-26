@@ -109,7 +109,12 @@ export function choose(G: GameState, first: string, second: string) {
     if (!isExtra(first)) G.profile.weapon = first as Profile['weapon']
   }
   if (!u.second) k.reserve = second as WeaponId | ''
-  if (!u.first && k.reserve === k.primary) k.reserve = ''
+  // A relic can replace the primary at the same time that the former
+  // primary moves to reserve. Do not serialize that weapon in both slots.
+  if (k.reserve && k.reserve === k.primary) {
+    if (u.first) k.primary = ''
+    else k.reserve = ''
+  }
 }
 /** Two weapons, one letter and six hearts, the same for everybody on one day. Nothing is carried in or out. */
 export function letterOfTheDay(C: Content, o: Setup): GameState {

@@ -83,6 +83,7 @@ export async function createAudio(base = './audio/', {caption = () => {}, autoFo
     function remove(){
       const index=voices.indexOf(entry)
       if(index>=0)voices.splice(index,1)
+      source.onended=null
       source.disconnect();pan.disconnect();level.disconnect()
     }
     source.onended=remove
@@ -147,8 +148,9 @@ export async function createAudio(base = './audio/', {caption = () => {}, autoFo
       s.stems[k]=gain(k==='ambience'?filter:out.music,k==='ambience'||k==='melody'?1:0)
       src.connect(s.stems[k]);s.nodes.push(src)
       src.onended=()=>{
+        src.onended=null
         src.disconnect();s.stems[k].disconnect()
-        if(--left===0){loops.delete(s);filter.disconnect();Object.values(out).forEach(g=>g.disconnect())}
+        if(--left===0){loops.delete(s);s.nodes.length=0;filter.disconnect();Object.values(out).forEach(g=>g.disconnect())}
       }
       src.start(t,((offsetSeconds%src.buffer.duration)+src.buffer.duration)%src.buffer.duration)
       cache.delete(key)

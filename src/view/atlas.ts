@@ -143,10 +143,10 @@ export class Atlases {
 }
 
 /** Draws one trimmed frame. `size` is the world size of its full cell and `attach` names the point placed at x, y. */
-export function sprite(b: Batch, p: Pack | null, clip: string, q: Time, x: number, y: number, size: number, face = 1, g = 1, o: Look = {}, attach = ''): Trim | null {
+export function sprite(b: Batch, p: Pack | null, clip: string, q: Time, x: number, y: number, size: number, face = 1, g = 1, o: Look = {}, attach = '', frame?: Trim): Trim | null {
   const c = p?.clips[clip]
   if (!p?.tex || !c) return null
-  const f = c.frames[frameAt(c, q)]
+  const f = frame ?? c.frames[frameAt(c, q)]
   if (!f) return null
   const [px, py] = (attach && f.sockets[attach]) || f.pivot
   if (f.size) size *= f.size

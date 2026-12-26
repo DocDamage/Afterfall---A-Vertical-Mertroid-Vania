@@ -171,16 +171,43 @@ export function ceiling(S: S): number {
   return /\.lesson$/.test(geo.room.id) ? geo.top : Infinity
 }
 
-export interface Box { x0: number; x1: number; y0: number; y1: number } // prettier-ignore
+export interface Box { x0: number; x1: number; y0: number; y1: number; axis?: { x: number; y: number; length: number; width: number } } // prettier-ignore
 export const box = (x: number, y: number, w: number, h: number): Box => ({
   x0: x - w / 2,
   x1: x + w / 2,
   y0: y - h / 2,
   y1: y + h / 2,
 })
-export const hitBox = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
+// Directional lashes also need separation tests along the two axes of the
+// rotated rectangle. The surrounding square alone would hit both empty corners.
+function overlapsAxis(a: Box, b: Box) {
+  const { x, y, length, width } = a.axis!
+  const dx = b.x0 + b.x1 - a.x0 - a.x1
+  const dy = b.y0 + b.y1 - a.y0 - a.y1
+  const w = b.x1 - b.x0,
+    h = b.y1 - b.y0
+  return (
+    Math.abs(dx * x + dy * y) < length + w * Math.abs(x) + h * Math.abs(y) &&
+    Math.abs(dy * x - dx * y) < width + w * Math.abs(y) + h * Math.abs(x)
+  )
+}
+export const hitBox = (a: Box, b: Box) =>
+  a.x0 < b.x1 &&
+  b.x0 < a.x1 &&
+  a.y0 < b.y1 &&
+  b.y0 < a.y1 &&
+  (!a.axis || overlapsAxis(a, b)) &&
+  (!b.axis || overlapsAxis(b, a))
 export const grow = (b: Box, d: number): Box => ({ x0: b.x0 - d, x1: b.x1 + d, y0: b.y0 - d, y1: b.y1 + d })
 export function hitBall(b: Box, x: number, y: number, r: number): boolean {
+  if (b.axis) {
+    const q = b.axis
+    const u = x - (b.x0 + b.x1) / 2,
+      v = y - (b.y0 + b.y1) / 2
+    const along = Math.max(0, Math.abs(u * q.x + v * q.y) - q.length / 2)
+    const across = Math.max(0, Math.abs(v * q.x - u * q.y) - q.width / 2)
+    return along * along + across * across < r * r
+  }
   const dx = x - clamp(x, b.x0, b.x1)
   const dy = y - clamp(y, b.y0, b.y1)
   return dx * dx + dy * dy < r * r
@@ -222,6 +249,7 @@ export function body(P: Player): Box {
 
 export function addReso(S: S, n: number) {
   const { R } = S
+  if (R.af?.ab?.sin?.road?.spine) return
   R.reso = clamp(R.reso + n * S.st.reso, S.st.resoMin, 3.5)
   R.grace = 540
   R.stats.peak = Math.max(R.stats.peak, R.reso)

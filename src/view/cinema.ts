@@ -1,5 +1,7 @@
 /* Painted cast */
-import { cast, illustrate, panelAt, type Card, type Mood, type Panel } from './story.js'
+import { PARTS } from './road-parts.ts'
+import { WORKS } from './road-works.ts'
+import { cast, panelAt, type Card, type Mood, type Panel } from './story.js'
 import { fetchTwice } from './fetch.ts'
 
 export interface Speaker { id: string; mood: Mood; talking: boolean } // prettier-ignore
@@ -34,7 +36,10 @@ export class Cinema {
   /** Loads every panel of a sequence. A missing picture never blocks the story. */
   async panels(seq: readonly string[]): Promise<boolean> {
     if (!Object.keys(this.book).length) await this.start().catch(() => {})
-    const all = await Promise.allSettled(seq.map((id) => this.pic(this.root + this.book[id]!.path)))
+    const all = await Promise.allSettled([
+      ...seq.map((id) => this.pic(this.root + this.book[id]!.path)),
+      this.pic(this.media + WORKS),
+    ])
     return all.every((r) => r.status === 'fulfilled')
   }
   async faces(id: string) {
@@ -57,10 +62,43 @@ export class Cinema {
     const h = (c.height = Math.round((w * (c.clientHeight || 720)) / (c.clientWidth || 1280)))
     const g = c.getContext('2d')!
     const im = this.picture(card.id)
-    if (im) illustrate(g, card, im, w, h, clock, low)
-    else {
-      g.fillStyle = '#0b1523'
-      g.fillRect(0, 0, w, h)
+    g.fillStyle = '#0b1523'
+    g.fillRect(0, 0, w, h)
+    const sheet = this.pics.get(this.media + WORKS)
+    if (im) {
+      const u = Math.min(1, card.elapsed / 36)
+      const zoom = low ? 1 : 1 + (card.id === 'rest' ? 0.21 : 0.045) * card.progress
+      const z = zoom * Math.min(w / im.width, h / im.height)
+      g.save()
+      g.globalAlpha = low ? 1 : 0.34 + 0.66 * u * u * (3 - 2 * u)
+      g.drawImage(im, (w - z * im.width) / 2, (h - z * im.height) / 2, z * im.width, z * im.height)
+      if (sheet && card.id === 'chorus')
+        for (let i = 0; i < 9 && i * 33 <= card.elapsed; i++) {
+          const size = h * 0.105
+          g.drawImage(
+            sheet,
+            ...PARTS.spark,
+            w * (0.16 + 0.085 * i) - size / 2,
+            h * (0.38 + 0.05 * Math.sin(i)) - size / 2,
+            size,
+            size,
+          )
+        }
+      if (sheet && !low && card.id === 'moth')
+        for (let k = 0; k < 17; k++) {
+          const size = (0.017 + 0.005 * (k % 3)) * h
+          const x = w * (0.5 + 0.19 * Math.sin(k * 2 + clock * 0.02)),
+            y = h * (0.53 + 0.17 * Math.cos(k * 3 + clock * 0.01))
+          g.drawImage(
+            sheet,
+            ...PARTS.butterfly,
+            x - size / 2,
+            y - size * 0.35,
+            size * (0.72 + 0.28 * Math.cos(k + clock * 0.16)),
+            size * 0.7,
+          )
+        }
+      g.restore()
     }
     if (!hole || hole.size <= 0) return
     const r = hole.size * Math.hypot(w, h) * 0.5
@@ -73,11 +111,7 @@ export class Cinema {
     const cy = h * (0.5 + 0.03 * ((1 - z) / 0.78))
     g.drawImage(hole.source, w / 2 - (w * z) / 2, cy - h * 0.5 * z, w * z, h * z)
     g.restore()
-    g.strokeStyle = '#ffe5ad'
-    g.lineWidth = Math.max(1, h / 540)
-    g.beginPath()
-    g.arc(w / 2, h * 0.53, r, 0, Math.PI * 2)
-    g.stroke()
+    if (sheet) g.drawImage(sheet, ...PARTS.runes, w / 2 - r * 1.12, h * 0.53 - r * 1.12, r * 2.24, r * 2.24)
   }
   /** Resident on the left inner third, Iri on the right one. */
   talk(c: HTMLCanvasElement, who: Speaker, iri: { mood: Mood; talking: boolean }, tick: number, low: boolean) {

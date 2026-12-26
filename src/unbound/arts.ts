@@ -20,6 +20,11 @@ export const FORM_IDS = ['pride', 'greed', 'wrath', 'envy', 'lust', 'gluttony', 
 
 export function effect(S: S, k: FxKind, x: number, y: number, t: number, r: number, o: Partial<Fx> = {}): Fx {
   const a = S.R.af!.ub!
+  const w = S.C.feel
+  if (w) {
+    r *= w.wide
+    t = Math.round(t * w.long)
+  }
   const q: Fx = {
     id: ++a.serial,
     k,

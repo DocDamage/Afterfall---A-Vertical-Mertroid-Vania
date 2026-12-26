@@ -140,7 +140,7 @@ describe('controls', () => {
     expect(assign(s, 'game', 'ability', 1, 'KeyW', false)).toBe(false)
     expect(assign(s, 'game', 'ability', 1, 'KeyN', false)).toBe(false)
     expect(assign(s, 'game', 'ability', 1, 'Period', false)).toBe(true)
-    expect(assign(s, 'game', 'ability', 3, 'LB+DRight', false)).toBe(true)
+    expect(assign(s, 'game', 'ability', 3, 'RB+DRight', false)).toBe(true)
   })
   test('the skill control presses Grapple and Slash together', () => {
     const k = new Sampler(GAME_BINDS)

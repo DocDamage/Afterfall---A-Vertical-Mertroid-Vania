@@ -1,3 +1,7 @@
+import { art, pool } from './illustrations.ts'
+import { travel, depthOf } from './depth.ts'
+import { stationFloor, stationProp } from './world-props.ts'
+import { part as paintPart } from './road-works.ts'
 /* Painted cast */
 import { reachAt, hiddenId, SPINES } from '../afterfall/bosses.ts'
 import { currents, HUNT, live, stallAt } from '../afterfall/events.ts'
@@ -46,6 +50,8 @@ import { folkOf } from './road.ts'
 /** World units per model pixel. It gives every supplied figure the height of the original courier. */
 const K = 0.016
 const TALL = 1.75
+/** Height of a grown person beside the courier. */
+const FOLK = 2.45
 const SCALE = { low: 0.5, medium: 0.75, high: 1 } as const
 const AMBER = 0xffcf7d
 const CORAL = 0xff7866
@@ -147,7 +153,7 @@ export class AfterView {
   private racer: GameState | null = null
   private wings = { x: 0, y: 0, vx: 0, face: 1, ready: false }
   private words = new Map<string, Tex>()
-  readonly wood = new Furniture()
+  readonly wood = new Furniture(() => this.v.assets.kit)
   private stage: Record<string, Sheet> = {}
   private traces = new Traces()
   /** Hair, scarf and coat of the courier, in model pixels. */
@@ -179,7 +185,7 @@ export class AfterView {
     this.packs.reset()
     for (const t of this.words.values()) freeTex(t)
     this.words.clear()
-    this.wood.clear()
+
     this.pops = []
     this.traces.clear()
     this.quiet.reset()
@@ -300,6 +306,7 @@ export class AfterView {
   }
   /** Draws a frame with the middle of its visible part on a point. */
   mid(rig: string, clip: string, x: number, y: number, size: number, q: Time = { t: 0 }, o: Look = {}, face = 1) {
+    if(rig==='objects' && stationProp(this.v,clip,x,y,size,o))return
     const p = this.pack(rig, clip)
     const f = p?.clips[clip]?.frames[0]
     if (!p || !f) return
@@ -309,6 +316,7 @@ export class AfterView {
   } // prettier-ignore
   /** Draws an object with its lowest visible point on the ground. */
   private stand(clip: string, x: number, fy: number, size: number, q: Time = { t: this.v.time * 120 }, o: Look = {}) {
+    if (stationFloor(this.v, clip, x, fy, size, q.k ?? 0, o)) return
     const p = this.pack('objects', clip)
     const f = p?.clips[clip]?.frames[0]
     if (!p || !f) return
@@ -329,7 +337,7 @@ export class AfterView {
     const p = this.packs.get(`crowd.${group}`)
     if (!p) return
     const still = this.v.o.calm
-    sprite(this.v.b, p, `${near && !still ? 'wave' : 'rest'}${group % 3}`, { t: still ? 0 : this.v.time * 120 }, x, fy, 1.95, face, 1)
+    sprite(this.v.b, p, `${near && !still ? 'wave' : 'rest'}${group % 3}`, { t: still ? 0 : this.v.time * 120 }, x, fy, FOLK + 0.1, face, 1)
   } // prettier-ignore
   npc(id: string, clip: string, x: number, fy: number, face: number, o: Look = {}) {
     const p = this.packs.get(`npc.${id}`)
@@ -345,7 +353,7 @@ export class AfterView {
     const list = choices[clip] ?? [clip]
     const want = this.v.o.calm ? clip : list[cycle % list.length]!
     const name = p.clips[want] ? want : p.clips[clip] ? clip : 'idle'
-    sprite(this.v.b, p, name, { t: this.v.time * 120 }, x, fy, this.cellFor(p, 1.85), face, 1, o)
+    sprite(this.v.b, p, name, { t: this.v.time * 120 }, x, fy, this.cellFor(p, FOLK), face, 1, o)
   }
   /** Small lettering for numerals and rates, drawn once and kept. */
   /** Letters and signs on things in the room. */
@@ -570,7 +578,7 @@ export class AfterView {
     const p = this.painting(look)
     if (!b?.paint || !p) return false
     const { v } = this
-    const calm = v.o.calm
+    const par = depthOf(v.o)
     const { vw, vh } = v
     const file = this.wide && p.wide ? p.wide : p.plate
     const pal = v.assets.scene(look)?.palette ?? []
@@ -582,7 +590,7 @@ export class AfterView {
       const slack = Math.max(0, (h - vh) / 2 - 0.2)
       const side = Math.max(0, (h * ratio - vw) / 2 - 0.2)
       // The nested chamber shrinks behind the courier while the shelves keep their size.
-      v.b.quad(t, 0, 0, t.w, t.h, cx - (calm ? 0 : clamp(cx * p.factor, -side, side)), cy + (calm ? 0 : lerp(-slack, slack, along)), h * ratio * this.zoom, h * this.zoom, { a, tint: b.shade ?? 0xffffff })
+      v.b.quad(t, 0, 0, t.w, t.h, cx - travel(cx,p.factor,side,par), cy + par * lerp(-slack, slack, along), h * ratio * this.zoom, h * this.zoom, { a, tint: b.shade ?? 0xffffff })
       if (this.zoom < 0.99) for (const z of [1 / this.zoom, 1]) v.kit('hex', cx, cy, vh * 1.15 * this.zoom * z, vh * 1.15 * this.zoom * z, { tint: 0xcbb2f2, a: 0.5 * a })
     }
     this.cutouts(look, a, cy, cx, 0)
@@ -599,17 +607,15 @@ export class AfterView {
     const { v } = this
     const t = v.assets.get(`afterfall/${l.file}`)
     if (!t) return
-    const par = v.o.calm ? 1 : v.o.parallax / 100
-    const rate = 1 - (1 - l.factor) * par
+    const par = depthOf(v.o)
     const size = i ? 9 : 10.5
     const gap = i ? 34 : 27
-    const at = cy * (1 - (v.o.calm ? 1 : l.factor * par))
-    void rate
+    const at = cy * (1 - l.factor * par)
     for (let k = Math.floor((cy - v.vh / 2 - at - size) / gap); k * gap + at < cy + v.vh / 2 + size; k++) {
       const side = (k & 1) === i ? 1 : -1
       const y = at + k * gap + (i ? 9 : 0)
       const bob = v.o.calm ? 0 : Math.sin(v.time * 1.4 + k) * 0.12
-      v.b.quad(t, 0, 0, t.w, t.h, cx * (1 - l.factor) + side * (i ? 12.4 : 8.6), y + bob, (size * t.w) / t.h, size, {
+      v.b.quad(t, 0, 0, t.w, t.h, cx - travel(cx, l.factor, i ? 3.4 : 4, par) + side * (i ? 12.4 : 8.6), y + bob, (size * t.w) / t.h, size, {
         a: a * Math.min(l.alpha, i ? 0.18 : 0.86) * (i ? 1 : 0.9), flipX: side < 0, tint: i ? 0xffffff : 0xd4dbe4,
       })
     }
@@ -668,8 +674,7 @@ export class AfterView {
         v.fill(p.x0, p.y - 0.09, p.x1, p.y, IVORY, 0.9)
       } else if (p.i >= 310) {
         const ink = p.mat === 'arch'
-        v.fill(p.x0, p.y - 0.34, p.x1, p.y, ink ? 0x3a2418 : 0xbfeaff, 0.85)
-        v.fill(p.x0, p.y - 0.1, p.x1, p.y, ink ? AMBER : 0xffffff, 0.95)
+paintPart(v,ink?'beam':'ice',(p.x0+p.x1)/2,p.y-.21,p.x1-p.x0,.42)
       } else if (p.i >= 300) this.odd(p, x)
       else {
         const leaving = x?.ord === ord && x.q.rule === 'void' && p.i >= 2 && p.i <= 5 && x.q.time % 240 >= 150
@@ -681,13 +686,7 @@ export class AfterView {
   private odd(p: Sup, x: FloorX | null) {
     const { v } = this
     const tint = { rail: 0xe9e6d8, life: 0xffd27d, paint: 0xf6f6f2, memory: 0xe2574c }[p.mat === 'rail' ? 'rail' : (x?.q.rule ?? '')] ?? IVORY
-    if (p.mat === 'rail') {
-      v.line(p.x0, p.y, p.x1, p.y, 0.12, tint, 0.9)
-      for (let i = p.x0 + 1; i < p.x1; i += 2) v.line(i, p.y, i, p.y + 0.4, 0.07, tint, 0.7)
-      return
-    }
-    v.fill(p.x0, p.y - 0.36, p.x1, p.y, INK, 0.75)
-    for (let i = 0; i < 3; i++) v.line(p.x0, p.y - 0.06 - i * 0.12, p.x1, p.y - 0.06 - i * 0.12, 0.05, tint, 0.95 - i * 0.25, i ? 0.35 : 0)
+paintPart(v,p.mat==='rail'?'rail':'beam',(p.x0+p.x1)/2,p.y-.17,p.x1-p.x0,.34,{tint})
   } // prettier-ignore
 
   /** Everything that stands in a room, behind the figures. */
@@ -712,8 +711,7 @@ export class AfterView {
     const r = rail(S)
     if (r && v.onView(r.y)) {
       const at = r.side * 12.6
-      if (!r.broken) for (const h of [0.5, 1.1, 1.8]) v.line(at - 0.5, r.y + h, at + 1.3, r.y + h, 0.1, AMBER, 0.9)
-      if (!r.broken) v.line(at, r.y, at, r.y + 2.1, 0.16, AMBER, 0.95)
+if(!r.broken)paintPart(v,'grate',at,r.y+1.13,1.8,2.26)
       for (let i = 0; i < 4; i++) v.kit('arrow', r.side * 13.6, r.y + 0.35 + i * 0.5, 0.55, 0.6, { rot: (-r.side * Math.PI) / 2, tint: r.broken ? IVORY : 0x9aa3ad, a: r.broken ? 1 : 0.6 })
     }
   } // prettier-ignore
@@ -805,7 +803,7 @@ export class AfterView {
           if (guest) {
             const which = (Math.floor(v.time / 12) + place) % 3
             const anim = (near && !v.o.calm ? 'wave' : 'rest') + which
-            sprite(v.b, guest, anim, { t: v.o.calm ? 0 : v.time * 120 }, s.x - 1.65, y, 1.86, 1, 1, { a: 0.72, gray: 0.2 })
+            sprite(v.b, guest, anim, { t: v.o.calm ? 0 : v.time * 120 }, s.x - 1.65, y, FOLK, 1, 1, { a: 0.72, gray: 0.2 })
           }
           this.stallArt(S, s.id, s.x, y)
         // Residents with a day of their own are drawn where they are. A card on the desk keeps the service open.
@@ -826,9 +824,7 @@ export class AfterView {
       } else {
         // The clock hides a door with nine pins, and its drawing number is the number of letters.
         this.stand('station.lock', s.x, y, 5.2, { k: (p.letters.length + 0.5) / 10 })
-        v.kit('ring', s.x, y + 4.1, 1.5, 1.5, { tint: AMBER, a: 0.9 })
-        const h = (v.time * 0.05) % (Math.PI * 2)
-        v.line(s.x, y + 4.1, s.x + Math.sin(h) * 0.5, y + 4.1 + Math.cos(h) * 0.5, 0.07, IVORY, 1)
+        v.kit('glow', s.x, y + 4.1, 2.8, 2.8, { tint: AMBER, a: 0.18,add:1 })
       }
     }
     k.shown.forEach((e, i) => this.obj(`decor.${e}`, -10.6 + i * 1.1, loft + 3.1, 2.6))
@@ -903,7 +899,7 @@ export class AfterView {
       const tint = on ? CYAN : IVORY
       switch (id) {
         case 'bellspring':
-          v.line(m.x, m.y - 0.8, m.x, m.y + 0.6, 0.14, 0x9a6f3c, 1)
+paintPart(v,'post',m.x,m.y-.1,.3,1.4)
           this.wood.put(v.b, 'plaque', m.x, m.y + 0.38, { tint: on ? 0x3fa59d : 0xc08f43 })
           this.text(ROMAN[i]!, m.x, m.y + 0.9, 0.75)
           break
@@ -914,7 +910,7 @@ export class AfterView {
         case 'kitchen': {
           const low = 1 - q.low[i]! / 60
           this.wood.put(v.b, 'pot', m.x, m.y - 0.9)
-          if (low > 0) v.fill(m.x - 0.95, m.y - 0.6, m.x + 0.95, m.y - 0.6 + 0.72 * low, 0x7fc8a0, 0.95)
+          if (low > 0) pool(v,false,m.x-.95,m.y-.6,m.x+.95,m.y-.6+.72*low,.95)
           this.text(ROMAN[i]!, m.x, m.y + 0.8, 0.7, tint)
           break
         }
@@ -935,7 +931,7 @@ export class AfterView {
           this.wood.put(v.b, 'page', m.x, m.y - 0.75, { tint: on ? 0xffffff : 0xe2d5b5 })
           const n = [1, 0, 2].indexOf(i)
           if (q.t > 0 || q.done) this.text(ROMAN[n]!, m.x, m.y, 0.85, on ? 0x2d8c86 : 0x8a4a2a)
-          else for (let j = 0; j < 3; j++) v.fill(m.x - 0.36, m.y + 0.3 - j * 0.3, m.x + 0.36, m.y + 0.24 - j * 0.3, 0xb7a477, 0.7)
+else paintPart(v,'books',m.x,m.y,.88,.72)
           break
         }
         case 'root': {
@@ -943,7 +939,7 @@ export class AfterView {
           v.rig('imp', { clip: 'idle', t: c * 120 + i * 30 }, (w.x0 + w.x1) / 2, w.y0, S.P.x < m.x ? -1 : 1, 1, { gray: on ? 0 : 0.35 })
           if (!on) {
             v.kit('ring', m.x, m.y + 0.3, 1, 0.6, { tint: AMBER, a: 1 })
-            v.line(m.x, m.y + 0.2, m.x + 1.6, m.y - 0.6, 0.12, 0xb9c0c8, 1, 0.25)
+            art(v,'rope',m.x+.8,m.y-.2,.26,1.86,{rot:1.11})
           } else v.kit('ring', m.x, m.y + 1.5, 0.8, 0.8, { tint: CYAN, a: 0.8 })
           break
         }
@@ -981,11 +977,10 @@ export class AfterView {
       const [l, r] = [sum(-1), sum(1)]
       const tilt = clamp((r + (held && l > r ? 3 : 0) - l - (held && l <= r ? 3 : 0)) * 0.1, -0.35, 0.35)
       this.wood.put(v.b, 'fulcrum', x, p.y)
-      v.line(x - 2.6, p.y + 2.6 + tilt * 2.6, x + 2.6, p.y + 2.6 - tilt * 2.6, 0.16, 0xd2a75c, 1)
+paintPart(v,'scales',x,p.y+1.65,6.68,3.8,{rot:-Math.atan(tilt)})
       for (const s of [-1, 1]) {
         const y = p.y + 2.6 - s * tilt * 2.6
-        v.line(x + s * 2.6, y, x + s * 2.6, y - 1.2, 0.05, IVORY, 0.9)
-        v.fill(x + s * 2.6 - 0.8, y - 1.35, x + s * 2.6 + 0.8, y - 1.2, 0xd2a75c, 1)
+
         let n = 0
         q.pan.forEach((w, i) => {
           if (w !== s) return
@@ -1000,8 +995,9 @@ export class AfterView {
     }
     if (id === 'bellspring' || id === 'lake') {
       // The fall that turns into three steps of ice.
-      const f = v.o.calm ? 0 : (c * 6) % 1.6
-      for (let i = 0; i < 7; i++) for (let y = v.top + 1 - f; y > v.top - v.vh - 1; y -= 1.6) if (y < g.top && y > g.bottom) v.line(-1.8 + i * 0.6, y, -1.8 + i * 0.6, y - 0.9, 0.06, q.t > 0 ? 0xffffff : CYAN, q.t > 0 ? 0.7 : 0.34)
+      const height=g.top-g.bottom
+      art(v,'falls',0,g.bottom+height/2,4.6,height,{a:q.t>0?.74:.43})
+      if(!v.o.calm)paintPart(v,'fall',0,g.bottom+height/2,3.7,height,{a:.17+.08*Math.sin(c*5),add:.3})
     }
     void b
   } // prettier-ignore
@@ -1049,7 +1045,7 @@ export class AfterView {
             this.leaf(p.x, top + p.y, x.season, got ? 0.4 : 1)
             if (x.n >= 2) {
               // The vines sleep in spring and are marked before they shoot in autumn.
-              v.line(-6, top + p.y - 1.2, -6, top + p.y + 1.2, 0.14, x.season ? 0x8c3a34 : 0x5f8f4e, 0.9)
+              art(v,x.season?'briar':'vine',-6,top+p.y,1.38,2.6)
               const k = q.time % 240
               if (x.season && k >= 80 * i + 60 && k < 80 * i + 105) v.warn({ x0: -6, x1: S.P.x > -6 ? 8 : -14, y0: top + p.y - 0.4, y1: top + p.y + 0.4 }, (k - 80 * i - 60) / 45, IVORY)
             }
@@ -1078,14 +1074,11 @@ export class AfterView {
           const y = top + t.y + 1.2
           if (!v.onView(y, 3)) continue
           const shut = (q.bits & (1 << i)) !== 0
-          v.fill(t.x - 0.85, y - 0.55, t.x + 0.85, y + 0.55, shut ? 0x6a4a34 : 0xf0dcae, 1)
-          v.line(t.x, y - 0.55, t.x, y + 0.55, 0.08, 0x6a4a34, 1)
+paintPart(v,shut?'books':'book',t.x,y,1.85,1.16)
           if (!shut) {
             v.kit('glow', t.x, y, 3.4, 3.4, { tint: AMBER, a: 0.35, add: 1 })
             // Wind, falling ink and paired doors as three different signs.
-            if (i === 0) for (const d of [0.2, -0.05, -0.3]) v.line(t.x - 0.6, y + d, t.x + 0.6, y + d + 0.1, 0.07, 0x3a5a78, 1)
-            else if (i === 1) for (const d of [-0.4, 0.4]) v.kit('dot', t.x + d, y - 0.05, 0.42, 0.42, { tint: 0x261a30 })
-            else for (const d of [-0.45, 0.45]) v.fill(t.x + d - 0.2, y - 0.4, t.x + d + 0.2, y + 0.35, 0x3a5a78, 1)
+paintPart(v,i===0?'wisp':i===1?'drop':'door',t.x,y,.89,.73,{tint:0x394765})
           }
         }
         if (!(q.bits & 1) && !v.o.calm) for (let i = 0; i < 9; i++) {
@@ -1096,8 +1089,7 @@ export class AfterView {
         if (!(q.bits & 4)) {
           const y = S.geo.plats.at(-1)!.y
           if (v.onView(y)) for (const s of [-1, 1]) {
-            v.fill(s * 4 - 0.9, y, s * 4 + 0.9, y + 2.7, 0x2a1c12, 1)
-            v.fill(s * 4 - 0.75, y, s * 4 + 0.75, y + 2.55, 0x8c6239, 1)
+paintPart(v,'door',s*4,y+1.4,2.2,2.8)
             if (s === realDoor(x)) v.kit('glow', s * 4 + 0.7, y + 0.08, 3.4, 0.6, { tint: 0, a: 0.85 })
           }
         }
@@ -1126,8 +1118,7 @@ export class AfterView {
           if (!v.onView(y, 5)) continue
           const a = (x.hand / HAND) * Math.PI * 2
           v.kit('ring', h.x, y, 2.2, 2.2, { tint: AMBER, a: 0.9 })
-          v.line(h.x, y, h.x + Math.cos(a) * 4, y + Math.sin(a) * 4, 0.7, held ? 0x9fb6e8 : 0xb87a3c, held ? 0.6 : 0.95)
-          v.line(h.x, y, h.x + Math.cos(a) * 4, y + Math.sin(a) * 4, 0.18, held ? CYAN : IVORY, 1)
+paintPart(v,'blade',h.x+Math.cos(a)*2,y+Math.sin(a)*2,4.4,.88,{rot:a,tint:held?CYAN:IVORY})
           if (held) v.object('hook', h.x, y, 1.5)
         }
         const f = S.R.foes.find((z) => z.id === x.mark)
@@ -1148,18 +1139,17 @@ export class AfterView {
           }
           const pulse = soon && !v.o.calm ? 0.2 * Math.sin(c * 14) : 0
           v.kit('glow', k.x, y, 3.6, 3.6, { tint: 0xffc060, a: 0.5 + pulse, add: 1 })
-          v.kit('dot', k.x, y, 2.1, 2.9, { tint: 0xe9a24a, a: 0.92 })
-          v.kit('dot', k.x, y + 0.1, 1.3, 2, { tint: 0xffe2a0, a: 0.9 })
+          art(v,x.cocoon[i]===1?'husk':'cocoon',k.x,y,x.cocoon[i]===1?2:1.5,3.05)
           // Bud, leaf and ring name the platform, the moth and the husk.
           if (phase === 0) v.kit('hex', k.x, y, 1, 1, { tint: 0x7a4a20 })
           else if (phase === 1) this.leaf(k.x, y, 0, 1)
           else v.kit('ring', k.x, y, 1.1, 1.1, { tint: 0x7a4a20 })
-          if (x.cocoon[i] === 1) v.line(k.x - 0.7, y + 0.9, k.x + 0.5, y - 0.7, 0.08, 0x7a4a20, 1)
+
         }
         const t = target(S, 1)
         const py = top + t.y
         if (v.onView(py)) {
-          v.fill(t.x - 1, py, t.x + 1, py + (x.gate > 0 ? 0.08 : 0.2), x.gate > 0 ? CYAN : AMBER, 1)
+          paintPart(v,'beam',t.x,py+.07,2,.22,{tint:x.gate>0?CYAN:AMBER})
           if (x.gate > 0) v.fill(t.x - 1, py + 0.4, t.x - 1 + (2 * x.gate) / 360, py + 0.5, CYAN, 0.9)
         }
         if (left) {
@@ -1176,16 +1166,12 @@ export class AfterView {
           const on = (q.bits & (1 << i)) !== 0
           if (!v.onView(y, 3)) continue
           v.kit('glow', t.x, y, 3.2, 3.2, { tint: tints[i]!, a: on ? 0.6 : 0.3, add: 1 })
-          v.kit('dot', t.x, y, 1.5, 1.5, { tint: tints[i]!, a: on ? 1 : 0.75 })
-          // Triangle, wave and loop stay readable without colour.
-          if (i === 0) v.kit('arrow', t.x, y, 0.7, 0.6, { rot: Math.PI, tint: INK })
-          else if (i === 1) for (let j = 0; j < 4; j++) v.line(t.x - 0.45 + j * 0.22, y + (j & 1 ? 0.14 : -0.14), t.x - 0.23 + j * 0.22, y + (j & 1 ? -0.14 : 0.14), 0.1, INK, 1)
-          else v.kit('ring', t.x, y, 0.75, 0.75, { tint: INK })
+          art(v,(['red','blue','yellow'] as const)[i]!,t.x,y,1.75,1.75,{a:on?1:.83})
         }
         if (q.bits & 1) {
           const p = springPad(S)
           if (v.onView(p.y)) {
-            v.fill(p.x - 1.1, p.y, p.x + 1.1, p.y + 0.22, tints[0]!, 1)
+            paintPart(v,'beam',p.x,p.y+.11,2.2,.31,{tint:tints[0]!})
             v.kit('arrow', p.x, p.y + 1.1, 0.8, 0.7, { rot: Math.PI, tint: tints[0]!, a: 0.9 })
           }
         }
@@ -1246,18 +1232,17 @@ export class AfterView {
       v.fill(-w, v.top - v.vh, w, v.top, 0x7a1626, 0.13)
       this.obj('decor.blood', 9, v.top - 3.2, 5)
     } else if (e.id === 'toll') {
-      for (const x of [-11, -4, 4, 11]) v.line(x, v.top, x, v.top - 5 - Math.sin(x) * 2 - (v.o.calm ? 0 : Math.sin(c * 1.6 + x) * 0.4), 0.09, AMBER, 0.7)
+      for (const x of [-11,-4,4,11]){const h=5+Math.sin(x)*2+(v.o.calm?0:Math.sin(c*1.6+x)*.4);art(v,'pull',x,v.top-h/2,.78,h,{a:.92})}
       const l = latchAt(S)
       if (l) v.kit('ring', l.x, l.fy + 1.5, 4.4, 4.4, { tint: AMBER, a: 0.6 + 0.3 * Math.sin(c * 3) })
     } else if (e.id === 'silence') v.fill(-w, v.top - v.vh, w, v.top, 0x101a30, 0.3)
     const s = stallAt(S)
     if (s) {
       const p = this.packs.get('event.traveler')
-      v.fill(s.x - 1.8, s.fy + 0.6, s.x + 0.4, s.fy + 0.85, 0x7a5532, 1)
-      for (const q of [-1.6, 0.2]) v.line(s.x + q, s.fy, s.x + q, s.fy + 2.9, 0.12, 0x7a5532, 1)
+paintPart(v,'stall',s.x-.7,s.fy+1.54,3.2,3.08)
       this.obj('decor.caravan', s.x - 0.7, s.fy + 2.9, 8)
       v.object('lantern', s.x - 1.2, s.fy + 1.4, 0.9)
-      if (p) sprite(v.b, p, 'idle', { t: c * 120 }, s.x + 1.1, s.fy, this.cellFor(p, 1.85), S.P.x < s.x ? -1 : 1)
+      if (p) sprite(v.b, p, 'idle', { t: c * 120 }, s.x + 1.1, s.fy, this.cellFor(p, FOLK), S.P.x < s.x ? -1 : 1)
     }
   } // prettier-ignore
   private weatherFront(S: S) {
@@ -1267,9 +1252,9 @@ export class AfterView {
       const y = Math.min(e.y, v.top)
       const low = v.top - v.vh - 1
       if (y > low) {
-        v.fill(-14, low, 14, y, 0x2f9aa8, 0.34)
+paintPart(v,'ice',0,(low+y)/2,28,y-low,{a:.44,tint:0x48adbd})
         for (let i = 0; i < 14; i++) this.sig('world.ripple', -13 + i * 2, y, 2.6, { t: v.time * 120 + i * 13 }, { a: 0.8 })
-        v.line(-14, y, 14, y, 0.12, 0xeafcff, 0.95)
+paintPart(v,'surface',0,y,28,.66)
       }
       for (const c of currents(S)) {
         if (!v.onView(c.y)) continue
@@ -1303,9 +1288,9 @@ export class AfterView {
       if (!p) return false
       const clip = f.hurtT > 6 ? 'hurt' : ({ tell: 'tell', act: 'release', stagger: 'grounded', recover: 'grounded' } as Record<string, string>)[f.mode] ?? (hunter ? 'move' : 'idle')
       const q: Time = clip === 'tell' ? { k: hunter ? t / HUNT.tell : at / 90 } : clip === 'release' ? { k: hunter ? (t - HUNT.tell) / HUNT.dash : (at - 90) / 72 } : { t: v.time * 120 }
-      const size = this.cellFor(p, hunter ? 1.85 : 2.7)
+      const size = this.cellFor(p, hunter ? FOLK : 2.7)
       sprite(v.b, p, clip, q, x, hunter ? f.sy : y - 1.1, size, f.face, 1, { flash: f.hurtT > 6 ? 0.5 : 0 })
-      if (hunter) for (const i of [-1, 0, 1]) v.line(x + i * 0.35 - 0.2, y + 2.4, x + i * 0.35 + 0.1, y + 1.7, 0.09, CORAL, 0.9)
+      if (hunter) art(v,'claws',x,y+2.07,1,.95,{tint:CORAL})
       return true
     }
     if (f.tag === 'dummy' && f.seq === 61 && f.sx >= 90 && f.sx < 162 && f.mode !== 'stagger') {
@@ -1346,8 +1331,7 @@ export class AfterView {
     if (id === 'archivist') for (const j of [0, 1] as const) {
       const at = SPINES[j]
       const left = h.books[j]
-      v.fill(at - 0.55, by, at + 0.55, by + 2.2, left > 0 ? 0x7a3f78 : 0x3a2a3a, left > 0 ? 1 : 0.5)
-      v.fill(at - 0.4, by + 0.2, at + 0.4, by + 2, left > 0 ? 0xf0dcae : 0x55465a, left > 0 ? 1 : 0.5)
+paintPart(v,'book',at,by+1.1,1.65,2.2,{gray:left>0?0:.75,a:left>0?1:.52})
       if (left > 0 && left < 20) v.fill(at - 0.6, by + 2.4, at - 0.6 + (1.2 * left) / 20, by + 2.52, CORAL, 1)
     }
     if (id === 'distance') for (const s of [-6, 6]) {

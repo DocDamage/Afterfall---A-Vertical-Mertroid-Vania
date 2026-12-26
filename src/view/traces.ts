@@ -1,3 +1,5 @@
+import { part } from './road-works.ts'
+import { art } from './illustrations.ts'
 import type { GameEvent } from '../sim/types.ts'
 import type { S, Sup } from '../sim/kit.ts'
 import type { View } from './scene.ts'
@@ -77,7 +79,7 @@ export class Traces {
         .filter((q) => Math.abs(q.y - y) < 0.05 && now - q.t < FULL && q.x > p.x0 && q.x < p.x1)
         .sort((a, b) => a.x - b.x)
       const lay = (a: number, b: number, h: number) => {
-        if (h > 0.006 && b - a > 0.02) v.fill(a, p.y, b, p.y + h, tint, 0.8)
+        if (h > 0.006 && b - a > 0.02) part(v, 'mist', (a + b) / 2, p.y + h * 0.55, b - a, h * 3.5, { tint, a: 0.95 })
       }
       let from = p.x0 + 0.05
       for (const q of cuts) {
@@ -99,9 +101,7 @@ export class Traces {
     for (const q of l.marks) {
       if (Math.abs(q.y - y) > 0.05) continue
       const w = 0.22 + q.k * 0.1
-      v.line(q.x - w, p.y - 0.12, q.x - 0.04, p.y - 0.34, 0.05, 0x281b29, 0.65)
-      v.line(q.x - 0.04, p.y - 0.34, q.x + w * 0.9, p.y - 0.18, 0.05, 0x281b29, 0.65)
-      v.line(q.x - 0.04, p.y - 0.34, q.x + 0.08, p.y - 0.34 - w, 0.045, 0x281b29, 0.55)
+      art(v, 'claws', q.x, p.y - 0.28 - w * 0.3, w * 2, 0.29 + w, { tint: 0x281b29, a: 0.77 })
     }
   }
   /** Lean of a plant in radians. It bends away from a passing courier by up to 18° and returns within 60 ticks. */

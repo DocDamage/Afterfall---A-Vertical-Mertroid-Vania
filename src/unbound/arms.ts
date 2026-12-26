@@ -4,6 +4,7 @@ import { isExtra, push, say } from '../afterfall/state.ts'
 import type { Move, WeaponId } from '../content/schema.ts'
 import { BIT } from '../input/frame.ts'
 import { moveDamage, hitFoe } from '../sim/combat.ts'
+import { aimLash } from '../sim/whip.ts'
 import { foeSize } from '../sim/foes.ts'
 import { addSoul, sign, type S } from '../sim/kit.ts'
 import { detach, type Intent } from '../sim/player.ts'
@@ -25,7 +26,7 @@ import {
   speciesOf,
   tell,
 } from './state.ts'
-import { keyOf, SLOTS } from './tech.ts'
+import { keyOf, SLOTS, slotOfKey } from './tech.ts'
 import type { Post, Vault } from './types.ts'
 
 /** Ticks in which a string goes on after its last hit, and the pause after which the delayed branch answers. */
@@ -52,7 +53,10 @@ export function choose(S: S, a: Post, k: Vault): number {
   const air = P.sup === null
   const dn = q.y * P.g < -0.45
   const up = q.y * P.g > 0.45
-  const flat = Math.abs(q.x) >= Math.abs(q.y) && Math.abs(q.x) > 0.45
+  const diagonal = S.C.feel?.impact && S.R.weapon === 'whip' && q.k === 1
+  const flat = diagonal
+    ? Math.abs(q.x) > Math.abs(q.y) * (Math.SQRT2 - 1)
+    : Math.abs(q.x) >= Math.abs(q.y) && Math.abs(q.x) > 0.45
   const hv = q.k === 2
   if (a.counter > 0 || P.counterT > 0) return a.kind === 2 && P.counterT <= 0 ? 18 : 17
   if ((P.hook || P.hookT > 0 || a.rope || (a.move === 11 && a.mt > 0)) && air) return 20
@@ -85,6 +89,17 @@ export function choose(S: S, a: Post, k: Vault): number {
   return a.link > 0 ? a.light % 5 : 0
 }
 
+/** Moves of the first four weapons that go on in the air, close a ground string or answer a wall kick. */
+function classic(S: S, a: Post, slot: number): string {
+  const { P } = S
+  if (!a.kit || a.q!.k !== 1 || familyOf(S.R.weapon) > 3) return ''
+  if (P.sup !== null) return slot === 16 && !P.slide && a.link > 0 && a.light > 1 ? 'end' : ''
+  if (P.kickT > 0 && !P.dash && a.mt === 0 && (slot === 14 || slot === 15)) return 'wall'
+  if (slot !== 14 || a.link <= 0) return ''
+  const last = P.atk?.landed ? S.C.moves[P.atk.key]!.id : P.chain?.id
+  return last === 'air' ? 'turn' : last === 'turn' ? 'drop' : ''
+}
+
 /** Moves a swing on once its blow has landed. A buffered press never waits for more than its own window. */
 function ready(S: S): boolean {
   const { P, C } = S
@@ -94,12 +109,15 @@ function ready(S: S): boolean {
   if (m.id === 'super') return false
   const a = S.R.af!.ub!
   if (at.t >= 2 && (a.counter > 0 || P.counterT > 0) && !['counter', 'u17', 'u18'].includes(m.id)) return true
+  if (at.impact && at.landed && m.pulses === 1 && at.t >= at.impact.at + 9) return true
   return at.landed && at.t >= m.windup + m.active
 }
 
-function swing(S: S, I: Intent, a: Post, k: Vault, slot: number, w: string = S.R.weapon) {
+function swing(S: S, I: Intent, a: Post, k: Vault, slot: number, verb = '') {
   const { P } = S
-  const key = keyOf(w, slot)
+  const w: string = S.R.weapon
+  const key = verb ? `${w}.${verb}` : keyOf(w, slot)
+  if (verb) slot = slotOfKey(key)
   const chained = a.link > 0 || !!P.atk?.landed
   if (slot === 20 && P.hook) detach(S)
   const toward = slot === 17 && P.parryX ? sign(P.parryX - P.x) : 0
@@ -109,6 +127,8 @@ function swing(S: S, I: Intent, a: Post, k: Vault, slot: number, w: string = S.R
   P.aby = a.q?.y ?? I.iy
   open(S, key, I, chained)
   const at = P.atk!
+  aimLash(S, a.q?.k === 1)
+  if (verb === 'wall' && P.kickDir) at.ax = at.face = P.face = P.kickDir as 1 | -1
   if (toward && at.ax) at.ax = at.face = P.face = toward
   if (P.dash && slot === 15 && at.ax) at.ax = at.face = P.face = P.dash.dir as 1 | -1
   const m = S.C.moves[key]!
@@ -124,7 +144,7 @@ function swing(S: S, I: Intent, a: Post, k: Vault, slot: number, w: string = S.R
     a.kind = 0
   }
   if (slot === 15 && !P.dash) P.vx = P.face * Math.max(Math.abs(P.vx), 12)
-  if (slot === 16 && !P.slide) P.vx = P.face * Math.max(Math.abs(P.vx), 10)
+  if (slot === 16 && !P.slide && !at.lash && !S.C.feel?.impact) P.vx = P.face * Math.max(Math.abs(P.vx), 10)
   if (slot === 13 || slot === 12) P.climb = 0
   tell(S, `slot:${slot}`, P.x, P.y, familyOf(w))
 }
@@ -176,6 +196,16 @@ export function pick(S: S, I: Intent): void {
   }
   if (press(BIT.art)) a.q = { k: 3, until: R.act + 18, x: I.ix, y: I.iy }
   if (a.q && a.q.until < R.act) a.q = null
+  // Grapple and attack together are the skill of the later eight, whichever of the two came a moment earlier.
+  if (a.kit && isExtra(R.weapon) && I.held & BIT.hook && I.held & BIT.strike && !P.hook && !a.rope && !f.ammo) {
+    const late = press(BIT.hook) && !!P.atk && P.atk.t <= 4 && !P.atk.landed && a.slot >= 0 && a.slot < 24
+    if (late) P.atk = null
+    if (late || press(BIT.strike)) {
+      a.q = { k: 3, until: R.act + 18, x: I.ix, y: I.iy }
+      f.hookQ = 0
+      I.pressed &= ~BIT.hook
+    }
+  }
   // Holding the ordinary attack still readies the classic charge.
   if (P.charged > 0 && !a.q && P.sup !== null) {
     a.charge = Math.max(a.charge, 1)
@@ -211,7 +241,7 @@ export function pick(S: S, I: Intent): void {
     else if (extra && f.free) f.free = false
     else R.soul = Math.max(0, R.soul - cost)
   }
-  swing(S, I, a, k, slot)
+  swing(S, I, a, k, slot, classic(S, a, slot))
 }
 
 /** Relic Supers, form finishers, powers and Overdrive. Returns true when an ultimate has begun. */
@@ -272,7 +302,8 @@ export function during(S: S, at: Atk, m: Move) {
   const w = m.weapon as string
   const slot = a.slot
   const dmg = moveDamage(S, m, false)
-  effect(S, 'arc', P.x, P.y, 16, m.reach, { a: w, vx: at.ax, vy: at.ay, dmg: 0 })
+  if (!at.lash)
+    effect(S, 'arc', P.x, P.y, 16, S.C.feel ? m.reach / S.C.feel.wide : m.reach, { a: w, vx: at.ax, vy: at.ay, dmg: 0 })
   if (a.pair) {
     const q = pairing(...a.pair)
     a.pair = null

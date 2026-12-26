@@ -1,13 +1,15 @@
+import { forceful } from '../content/feel.ts'
 import type { Move, WeaponId } from '../content/schema.ts'
 import type { Foe, Shot } from './types.ts'
 import {
   addReso, addSoul, body, box, clamp, credit, DT, emit, grow, HX, HY, hitBall, hitBox, sign, type Box, type S,
 } from './kit.ts' // prettier-ignore
 import { round } from './stats.ts'
-import { detach, endDash, GROUND, rise, sweep, type Intent } from './player.ts'
+import { aimLash, holdingLash, lashBox, lashLine, lashReach, linkHit, loosen, reelIn, swingLinks } from './whip.ts'
+import { detach, findHook, endDash, GROUND, rise, sweep, type Intent } from './player.ts'
 import { ceiling, weaponPower } from './kit.ts'
 import { hurtBoss, bossBox, ringShell } from './boss.ts'
-import { BODIES, foeBox } from './foes.ts'
+import { BODIES, foeBox, targetBox } from './foes.ts'
 import { shatterShade, shadeBox } from './shade.ts'
 
 const NEXT: Record<string, string> = { open: 'return', return: 'finish', air: 'turn', turn: 'drop' }
@@ -105,6 +107,7 @@ function begin(S: S, I: Intent, key: string, chained: boolean) {
     chained,
     spur: id === 'pogo' && P.spur,
   }
+  aimLash(S, id !== 'charge')
   if (id === 'pogo') P.spur = false
   if (id === 'counter') P.counterT = 0
   P.ab = 0
@@ -121,6 +124,7 @@ export function strikeBox(S: S, m: Move): Box {
   const a = P.atk!
   const more = S.C.x?.reach(S, m) ?? 0
   if (more) m = { ...m, reach: m.reach + more }
+  if (a.lash) return lashBox(P, a, m)
   if (m.effect === 'trip') {
     const y = P.y - P.g * HY + P.g * 0.45
     return box(P.x + a.ax * (HX + m.reach / 2), y, m.reach, m.width)
@@ -144,6 +148,18 @@ export function stepAttack(S: S) {
   const m = C.moves[a.key]!
   const w = C.weapons[R.weapon]
   const end = m.windup + m.active + m.recovery
+  if (a.lash?.links) {
+    if (a.lash.retract || !holdingLash(S)) {
+      if (reelIn(S)) {
+        P.atk = null
+        P.parryAt = R.act + 12
+      }
+      return
+    }
+    stepLoose(S, m)
+    a.t++
+    return
+  }
   if (S.C.x?.swing(S, a, m)) return
   if (a.t < m.windup && m.effect === 'riposte' && P.sup !== null)
     P.x = clamp(P.x + (a.ax * 1.5) / Math.max(1, m.windup), -S.half + HX, S.half - HX)
@@ -163,10 +179,69 @@ export function stepAttack(S: S) {
     void w
   }
   a.t++
+  if (a.lash && a.t === m.windup + m.active && holdingLash(S)) {
+    if (!catchRing(S, m)) loosen(S, m)
+    return
+  }
   if (a.t >= end) {
     P.parryAt = R.act + 30
     P.chain = a.landed ? { id: m.id, ground: (P.chain?.ground ?? 0) + (GROUND.has(m.id) ? 1 : 0), until: 18 } : null
     P.atk = null
+  }
+}
+
+/** Hold an upward crack through its active frames to catch a real grapple ring.
+ * A tap always remains a strike, even underneath a ring. */
+function catchRing(S: S, m: Move) {
+  const { P } = S,
+    a = P.atk!
+  if (a.ay * P.g <= 0 || P.hookCd > 0 || P.hook || P.slide || P.dash) return false
+  const reach = lashReach(S, m) + (a.ax ? HX : HY)
+  const h = findHook(S, a.ax, a.ay, reach)
+  if (!h) return false
+  P.hook = { ...h, t: 0, swing: true, r: Math.hypot(h.x - P.x, h.y - P.y), whip: reach }
+  P.atk = null
+  P.sup = null
+  P.parryT = P.grace = P.climb = P.charge = 0
+  P.cur = false
+  emit(S, 'hook', h.id, h.x, h.y)
+  emit(S, 'move', 'swing')
+  return true
+}
+
+/** The loose chain can intercept fragile shots and sting a target, but cannot
+ * repeat the launch, stagger, Soul or combo rewards of a full crack. */
+function stepLoose(S: S, m: Move) {
+  const { P, R } = S,
+    a = P.atk!,
+    next = a.lash!.next!
+  const links = swingLinks(S, m)
+  R.shots = R.shots.filter((q) => {
+    if (!q.soft || q.wait > 0 || !linkHit(links, box(q.x, q.y, q.w, q.h))) return true
+    emit(S, 'break', 'shot', q.x, q.y)
+    return false
+  })
+  const dmg = Math.max(1, round(moveDamage(S, S.C.moves['whip.open']!, false) * 0.3))
+  for (const f of [...R.foes]) {
+    if (!near(S, f) || f.hp <= 0 || f.kind === 'fly' || f.tag === 'perch' || (next[f.id] ?? 0) > a.t) continue
+    const point = linkHit(links, targetBox(S, f))
+    if (!point) continue
+    next[f.id] = a.t + 36
+    if (blocked(S, f, m)) emit(S, 'hit', 'guard', point.x, point.y, 0)
+    else {
+      const style = S.C.x?.directDamage?.(S, f, dmg)
+      hitFoe(S, f, style?.damage ?? dmg, { soul: 0, reso: false, point })
+      style?.landed?.()
+    }
+  }
+  const b = R.boss
+  if (b && b.mode !== 'dead' && (next.boss ?? 0) <= a.t) {
+    const point = linkHit(links, bossBox(b))
+    if (point) {
+      next.boss = a.t + 36
+      const style = S.C.x?.directDamage?.(S, null, dmg)
+      if (hurtBoss(S, style?.damage ?? dmg, point.x, point.y)) style?.landed?.()
+    }
   }
 }
 
@@ -186,6 +261,30 @@ function connect(S: S) {
   a.landed = true
 }
 
+/** First point shared by the blade and the facing side of the victim. */
+function contact(S: S, m: Move, area: Box, b: Box, guard: boolean) {
+  const { P, R } = S
+  const a = P.atk!
+  let x = clamp(P.x, Math.max(b.x0, area.x0), Math.min(b.x1, area.x1))
+  let y = clamp(P.y + P.g * 0.48, Math.max(b.y0, area.y0), Math.min(b.y1, area.y1))
+  if (a.lash) {
+    const line = lashLine(P, a, lashReach(S, m))
+    const d = clamp((x - line.ax) * line.x + (y - line.ay) * line.y, 0, lashReach(S, m))
+    x = clamp(line.ax + d * line.x, b.x0, b.x1)
+    y = clamp(line.ay + d * line.y, b.y0, b.y1)
+  }
+  if (!a.impact) {
+    const heavy = forceful(m)
+    const weight = guard ? 1.35 : heavy ? 1.15 : 0.72
+    a.impact = { x, y, at: a.t, weight, guard }
+    const pause = Math.max(6, Math.min(12, S.C.weapons[R.weapon].freeze + 2))
+    R.freeze = Math.max(R.freeze, pause + (guard ? 2 : heavy ? 4 : 0))
+    // Arrest a running swing without pushing the courier off narrow shelves.
+    if (a.ax && !P.slide && !P.dash && !P.hook && P.sup !== null && P.vx * a.ax > 0) P.vx = 0
+  }
+  return { x, y }
+}
+
 function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
   const { P, R } = S
   const a = P.atk!
@@ -200,14 +299,28 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
   })
   for (const f of [...R.foes]) {
     if (f.hp <= 0 || !near(S, f)) continue
-    const b = foeBox(S, f)
+    const b = targetBox(S, f)
     if (!hitBox(area, b)) continue
     if (pogo && !below(f.y)) continue
     const c = claim(S, k, f.id)
     if (!c.ok) continue
     if (f.kind === 'fly' && !pogo) continue
-    if (blocked(S, f, m)) {
-      emit(S, 'hit', 'guard', f.x, f.y, 0)
+    const guard = blocked(S, f, m)
+    const point = S.C.feel?.impact ? contact(S, m, area, b, guard) : undefined
+    if (guard) {
+      const road = R.af?.ab?.sin?.road
+      if (road?.bounty !== undefined && f.tag === 'road' && f.kind === 'sentinel') {
+        const guardHits = (road.shields ??= {})
+        guardHits[f.id] = Math.min(3, (guardHits[f.id] ?? 0) + (forceful(m) ? 2 : 1))
+        if (guardHits[f.id] === 3) {
+          f.mode = 'stagger'
+          f.t = 95
+          f.vx = P.face * 9
+          R.freeze = Math.max(R.freeze, 16)
+          emit(S, 'shatter', 'guard', f.x, f.y)
+        }
+      }
+      emit(S, 'hit', 'guard', point?.x ?? f.x, point?.y ?? f.y, 0)
       continue
     }
     connect(S)
@@ -215,11 +328,16 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
     if (pogo && !a.bounced) springReso(S)
     const style = S.C.x?.directDamage?.(S, f, dmg)
     hitFoe(S, f, style?.damage ?? dmg, {
+      point,
       soul: c.first ? (pogo ? S.C.catalog.controller.pogoSoul : S.C.catalog.controller.hitSoul) : 0,
       reso: true,
     })
     S.C.x?.struck(S, f, m, c.first)
     if (f.hp > 0) affect(S, f, m)
+    else if (point && forceful(m) && f.tag === 'road') {
+      R.freeze = Math.max(R.freeze, 18)
+      emit(S, 'shatter', 'finish', point.x, point.y)
+    }
     style?.landed?.()
     if (P.needle > 0 && P.sup === null && !pogo && c.first) {
       P.needleHit = { id: f.id, at: R.act + 6, dmg: Math.max(1, round(dmg * 0.5)) }
@@ -234,7 +352,14 @@ function strikeAll(S: S, m: Move, area: Box, dmg: number, k: number) {
       if (pogo) sprung = true
       if (pogo && !a.bounced) springReso(S)
       const style = S.C.x?.directDamage?.(S, null, dmg)
-      const did = hurtBoss(S, style?.damage ?? dmg, P.x + a.ax * 1.5, clamp(P.y, area.y0, area.y1))
+      const point = S.C.feel?.impact ? contact(S, m, area, bossBox(b), false) : undefined
+      const did = hurtBoss(
+        S,
+        style?.damage ?? dmg,
+        point?.x ?? P.x + a.ax * 1.5,
+        point?.y ?? clamp(P.y, area.y0, area.y1),
+      )
+      if (a.impact && !did) a.impact.guard = true
       if (did) style?.landed?.()
       if (did && c.first) addSoul(S, round((pogo ? 14 : 8) * S.st.soul))
       if (did) S.C.x?.struck(S, 'boss', m, c.first)
@@ -274,6 +399,7 @@ const near = (S: S, f: Foe) => Math.abs(f.ord - S.R.ord) <= 1
 function blocked(S: S, f: Foe, m: Move): boolean {
   // The giant's exposed heart uses a sentinel-sized hitbox without the directional shield.
   if (f.tag === 'titan') return false
+  if (f.tag === 'road' && f.kind === 'sentinel' && S.R.af?.ab?.sin?.road?.shields?.[f.id] === 3) return false
   if (S.C.x?.blocks?.(S, f, m)) return true
   if (f.kind !== 'sentinel' || !['idle', 'move', 'tell'].includes(f.mode)) return false
   const a = S.P.atk!
@@ -382,7 +508,17 @@ function affect(S: S, f: Foe, m: Move) {
     else if (m.effect === 'lift') {
       f.vy = S.geo.g * 15
       f.lofted = true
-    } else if (m.effect !== 'bounce') f.vx = away * 2.5
+    } else if (m.effect !== 'bounce') f.vx = away * (S.C.feel?.impact ? (forceful(m) ? 6 : 4.2) : 2.5)
+  }
+  if (S.C.feel?.impact && f.tag === 'road' && f.mode === 'stagger' && forceful(m) && m.effect !== 'spike') {
+    if (a.ay * P.g > 0) {
+      f.vy = 14 * P.g
+      f.lofted = true
+    } else if (a.ax) {
+      f.vx = away * (R.weapon === 'cleaver' ? 16 : 12)
+      f.vy = P.g * 6
+      f.lofted = true
+    }
   }
   if (m.effect === 'spike') P.vy = -P.g * 12
   if (m.effect === 'hover' || m.effect === 'lift') chase(S, m)
@@ -393,13 +529,18 @@ function affect(S: S, f: Foe, m: Move) {
   }
 }
 
-export function hitFoe(S: S, f: Foe, dmg: number, o: { soul: number; reso: boolean }): boolean {
+export function hitFoe(
+  S: S,
+  f: Foe,
+  dmg: number,
+  o: { soul: number; reso: boolean; point?: { x: number; y: number } },
+): boolean {
   const { R, P, st } = S
   if (f.hp <= 0) return false
   f.hp -= dmg
   f.hurtT = 10
   R.stats.hits++
-  emit(S, 'hit', f.kind, f.x, f.y, dmg)
+  emit(S, 'hit', f.kind, o.point?.x ?? f.x, o.point?.y ?? f.y, dmg)
   const dead = f.hp <= 0
   let soul = o.soul
   if (dead && !f.summon && f.kind !== 'fly') {
@@ -418,7 +559,7 @@ export function hitFoe(S: S, f: Foe, dmg: number, o: { soul: number; reso: boole
     S.C.x?.slain?.(S, f)
     emit(S, 'kill', f.kind, f.x, f.y, f.summon ? 0 : 1)
     const room = R.rooms[f.ord]
-    if (room && !f.summon) room.spawn[f.seq] = 2
+    if (room && !f.summon && f.tag !== 'road') room.spawn[f.seq] = 2
     R.foes = R.foes.filter((x) => x !== f)
   }
   return dead
@@ -440,7 +581,12 @@ function fixtures(S: S, area: Box, m: Move) {
       if (!hitBox(area, box(q.x, q.fy + 1.2, 2.2, 2.4)) || !claim(S, 9, `p${q.i}`).ok) continue
       S.room.prop[q.i] = st + 1
       emit(S, 'break', st === 1 ? 'shrine' : 'crackHit', q.x, q.y)
-    } else if (q.kind === 'seal' && st === 0 && m.id === 'pogo' && a.spur && S.st.rel(9)) {
+    } else if (
+      q.kind === 'seal' &&
+      st === 0 &&
+      m.id === 'pogo' &&
+      (S.R.af?.ab?.sin?.road?.spine || (a.spur && S.st.rel(9)))
+    ) {
       if (!hitBox(area, box(q.x, q.fy + 0.6, 2.4, 1.6))) continue
       S.room.prop[q.i] = 1
       emit(S, 'break', 'seal', q.x, q.y)
@@ -498,6 +644,7 @@ export function stepSuper(S: S) {
   const base = weaponPower(S.C, S.R, u.w) * S.st.dmg
   const pulse = (r: number, k: number, factor: number, lift = 0) => {
     const dmg = Math.max(1, round(base * factor))
+    if (S.C.feel?.impact) r *= u.w === 'whip' ? 1.1 : 1.05
     emit(S, 'super', `${u.w}.pulse`, P.x, P.y, r)
     if (u.w === 'scythe')
       R.shots = R.shots.filter((q) => !(q.soft && q.wait <= 0 && Math.hypot(q.x - P.x, q.y - P.y) < r))
@@ -632,7 +779,7 @@ export function defend(S: S, list: Contact[]) {
 }
 
 export function secure(S: S, n: number) {
-  if (n <= 0) return
+  if (n <= 0 || S.R.af?.ab?.sin?.road?.spine) return
   S.R.pouch -= n
   S.G.profile.secured += n
   S.R.stats.banked += n
@@ -656,6 +803,17 @@ function hurt(S: S, c: Contact) {
   if (vow === 6 && sin?.miss) dmg *= 2
   if (S.C.x) dmg = S.C.x.wound(S, c, dmg)
   R.hp = Math.max(0, R.hp - dmg)
+  if (
+    !R.hp &&
+    sin?.road?.bounty !== undefined &&
+    !sin.road.revenant &&
+    S.G.af?.ab?.atlas?.ledger?.worn.includes('heart')
+  ) {
+    sin.road.revenant = true
+    R.hp = 1
+    R.aegis++
+    emit(S, 'refund', 'heart', P.x, P.y)
+  }
   const pre = R.reso
   R.reso = Math.max(st.resoMin, 1 + 0.45 * (R.reso - 1))
   // One tick of grace keeps the retained value exact on the tick of the hit.

@@ -16,6 +16,10 @@ const EDGE = BIT.jump | BIT.dash | BIT.strike | BIT.hook | BIT.super | BIT.inter
 export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
   const R = G.run
   if (!R || R.over || R.ask) return []
+  // Legacy checkpoints can fire on a phase, reward or room change. Only
+  // the bridge, a save room and a sanctuary can save the new campaign.
+  const road = R.af?.ab?.sin?.road
+  const saved = R.check
   R.tick++
   const S = context(C, G, fr)
   const { P } = S
@@ -86,6 +90,17 @@ export function step(G: GameState, fr: InputFrame, C: Content): GameEvent[] {
   camera(S)
   history(S)
   decay(P)
+  if (road?.spine && (!R.over || R.hp <= 0)) {
+    R.check = saved
+    R.reso = 1
+    if (road.savePending && !R.over && !R.ask) {
+      delete road.savePending
+      R.hp = S.st.maxHp
+      R.soul = 100
+      R.check = 'due'
+      emit(S, 'bell', 'saveRoom', P.x, P.y)
+    }
+  }
   if (R.check === 'due') {
     R.check = null
     R.check = JSON.stringify(G)

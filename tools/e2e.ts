@@ -35,6 +35,8 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.open()
     t.same(await t.focus(), 'begin', 'a new slot starts on Begin descent')
     await t.key('Enter')
+    await t.until(`app.nav.top?.id === 'welcome'`, 'the question about the school')
+    await t.press('bridge')
     await t.until(`app.phase === 'opening'`, 'the opening letter')
     await t.until(`app.canSkip()`, 'the skip prompt')
     await t.key('Enter')
@@ -195,6 +197,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
 
   /** Limbo from its tether to the next circle, with every Sanctuary counter used by keyboard. */
   async limbo(t) {
+    t.before = true
     await t.open()
     const tr = trace('limbo')
     await t.load(openTrace(C, tr), false)
@@ -292,6 +295,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
 
   /** The last guardian, the ending, credits, the seed and the first Quantum floor. */
   async nadir(t) {
+    t.before = true
     await t.open()
     await t.load(openTrace(C, trace('nadir')), false)
     await t.auto('nadir')
@@ -347,6 +351,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
 
   /** The optional duel and its reward pages. */
   async reaper(t) {
+    t.before = true
     await t.open()
     await t.load(openTrace(C, trace('reaper')), false)
     await t.auto('reaper')
@@ -361,6 +366,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
 
   /** One full Quantum loop and its draft. */
   async quantum(t) {
+    t.before = true
     await t.open()
     const tr = trace('quantum-tidal-32')
     await t.load(openTrace(C, tr), false)
@@ -544,6 +550,10 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await tap(B)
     await t.until(`app.nav.top?.id === 'title'`, 'the title')
     await go('begin')
+    await tap(A)
+    // A new save is asked about the school first.
+    await t.until(`app.nav.top?.id === 'welcome'`, 'the question about the school')
+    await go('bridge')
     await tap(A)
     await t.until(`app.phase === 'opening' && app.canSkip()`, 'the opening')
     await tap(A)
@@ -741,7 +751,7 @@ const LANES: Record<string, (t: Lane) => Promise<void>> = {
     await t.key('ArrowDown')
     await t.until(`app.audio.audio?.context.state === 'running'`, 'the audio device', 20000)
     // The title has a score of its own since the Living World.
-    await t.until(`app.audio.living?.now === 'title'`, 'the title music', 30000)
+    await t.until(`app.audio.living?.now === 'title' || app.audio.ost?.now`, 'the title music', 30000)
     let loud = 0
     for (let i = 0; i < 8 && loud <= 0.005; i++) loud = await t.ev<number>(`level(1000)`)
     t.ok(loud > 0.005, 'the title is audible')
