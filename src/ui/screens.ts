@@ -263,9 +263,10 @@ export class Screens {
           this.btn({ key: 'credits', label: T.credits }, () => app.credits(() => app.world.hymn())),
           app.platform.desktop && this.btn({ key: 'quit', label: T.quit }, () => void app.quit()),
         ]
-        const name = app.full ? 'Afterfall' : T.title
+        const name = T.title
+        const [firstLine, secondLine] = name.split(' : ')
         return h('div', { 'aria-label': name },
-          h('div', { class: 'logo' }, h('h1', null, name), h('p', { class: 'sub' }, 'A letter for the keeper below')),
+          h('div', { class: 'logo' }, h('h1', { 'aria-label': name }, firstLine, h('span', { class: 'colon' }, ' : '), h('span', { class: 'subtitle' }, secondLine)), h('p', { class: 'sub' }, 'A letter for the keeper below')),
           h('div', { class: `list scroll col ${rows.filter(Boolean).length > 8 ? 'dense' : ''}` }, ...(rows as Node[])),
           h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), R ? h('div', null, placeName(this.C, R)) : null, h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
             app.stranded ? h('div', { class: 'hurt' }, 'A saved descent needs its content pack') : null),
@@ -330,7 +331,7 @@ export class Screens {
         list === null ? h('p', null, T.loading) : list.length ? this.list(...list.map((x, i) => h('div', { class: 'row' },
           this.btn({ key: `use${i}`, label: x.name, note: x.at }, () => void this.previewImport(s, x.text)),
           this.btn({ key: `save${i}`, label: T.export, cls: 'mini' }, async () => {
-            if (await app.platform.saveText(`vertical-vania-slot-${s}-copy-${i + 1}.json`, x.text)) app.hud.toast('Copy exported')
+            if (await app.platform.saveText(`go-to-hell-slot-${s}-copy-${i + 1}.json`, x.text)) app.hud.toast('Copy exported')
           })))) : h('p', null, 'No copies yet. The first one is taken with the next save.'),
       ], [this.back(T.back, pop)]),
     } // prettier-ignore
@@ -376,8 +377,8 @@ export class Screens {
         h('p', null, 'This device and the cloud hold separate histories. They cannot be joined. Nothing has been changed yet.'),
       ], [
         this.btn({ key: 'both', label: 'Keep both for now' }, pop),
-        here ? this.btn({ key: 'here', label: 'Export this device' }, out('vertical-vania-this-device.json', here)) : null,
-        this.btn({ key: 'there', label: 'Export the cloud copy' }, out('vertical-vania-cloud.json', there)),
+        here ? this.btn({ key: 'here', label: 'Export this device' }, out('go-to-hell-this-device.json', here)) : null,
+        this.btn({ key: 'there', label: 'Export the cloud copy' }, out('go-to-hell-cloud.json', there)),
         this.btn({ key: 'use', label: 'Use the cloud copy here' }, () => { pop(); void this.previewImport(app.slot, there) }),
       ]),
     } // prettier-ignore
@@ -408,7 +409,7 @@ export class Screens {
             }),
             this.btn({ key: `out${s}`, label: T.export, why: ok || (x && 'text' in x && x.text) ? undefined : 'Nothing to export.' }, async () => {
               const text = (await app.store.exportSlot(s)) ?? (x && 'text' in x ? x.text : null)
-              if (text && (await app.platform.saveText(`vertical-vania-slot-${s}.json`, text))) app.hud.toast(`Slot ${s} exported`)
+              if (text && (await app.platform.saveText(`go-to-hell-slot-${s}.json`, text))) app.hud.toast(`Slot ${s} exported`)
             }),
             this.btn({ key: `in${s}`, label: T.import }, async () => {
               const text = await this.pick()
@@ -1943,7 +1944,7 @@ export class Screens {
       },
       build: () => {
         roll.replaceChildren(
-          h('h2', null, this.app.full ? 'Afterfall' : T.title), h('p', { class: 'quiet' }, `${T.title} · Version ${this.app.version}`),
+          h('h2', null, T.title), h('p', { class: 'quiet' }, `Version ${this.app.version}`),
           ...notices.roles.flatMap(([a, b]) => [h('h3', null, a!), h('p', { class: 'quiet' }, b!)]),
           h('h3', null, 'Open-source software'), ...notices.packages.map((p) => h('p', { class: 'quiet' }, `${p.name} ${p.version} · ${p.license}`)),
           h('h3', null, 'License notices'), ...notices.packages.map((p) => h('pre', null, `${p.name} ${p.version}\n\n${p.text}`)),

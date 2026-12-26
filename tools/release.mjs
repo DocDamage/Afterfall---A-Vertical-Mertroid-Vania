@@ -15,12 +15,13 @@ import {
 import { execFileSync } from 'node:child_process'
 
 const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+const { productName } = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
 const dir = `release/${version}`
 mkdirSync(dir, { recursive: true })
 const bundle = 'src-tauri/target/release/bundle'
 const found = ['nsis', 'appimage', 'macos', 'dmg'].flatMap((k) =>
   existsSync(`${bundle}/${k}`)
-    ? readdirSync(`${bundle}/${k}`).filter((f) => /\.(exe|AppImage|dmg|zip)$/.test(f) && f.includes(version)).map((f) => `${bundle}/${k}/${f}`)
+    ? readdirSync(`${bundle}/${k}`).filter((f) => /\.(exe|AppImage|dmg|zip)$/.test(f) && f.includes(version) && (k !== 'nsis' || f.startsWith(`${productName}_`))).map((f) => `${bundle}/${k}/${f}`)
     : [],
 ) // prettier-ignore
 if (!found.length) {

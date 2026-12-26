@@ -52,7 +52,7 @@ fn export_text(window: Window, name: String, text: String) -> Result<bool, Strin
         .dialog()
         .file()
         .set_parent(&window)
-        .add_filter("Vertical Vania", &["json"])
+        .add_filter("Go to Hell : GOD Won't Follow", &["json"])
         .set_file_name(name)
         .blocking_save_file();
     let Some(path) = pick.and_then(|p| p.into_path().ok()) else {
@@ -80,7 +80,7 @@ fn export_image(window: Window, request: tauri::ipc::Request<'_>) -> Result<bool
         .headers()
         .get("x-name")
         .and_then(|v| v.to_str().ok())
-        .unwrap_or("vertical-vania.png")
+        .unwrap_or("go-to-hell.png")
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
         .take(80)
@@ -105,7 +105,7 @@ fn import_text(window: Window) -> Result<Option<String>, String> {
         .dialog()
         .file()
         .set_parent(&window)
-        .add_filter("Vertical Vania", &["json"])
+        .add_filter("Go to Hell : GOD Won't Follow", &["json"])
         .blocking_pick_file();
     let Some(path) = pick.and_then(|p| p.into_path().ok()) else {
         return Ok(None);
@@ -148,8 +148,8 @@ fn main() {
                 use tauri_plugin_dialog::MessageDialogKind;
                 let handle = app.handle().clone();
                 app.dialog()
-                    .message("Vertical Vania is already open.")
-                    .title("Vertical Vania")
+                    .message("Go to Hell : GOD Won't Follow is already open.")
+                    .title("Go to Hell : GOD Won't Follow")
                     .kind(MessageDialogKind::Info)
                     .show(move |_| handle.exit(0));
                 return Ok(());
@@ -176,5 +176,5 @@ fn main() {
             quit
         ])
         .run(tauri::generate_context!())
-        .expect("Vertical Vania could not open its window");
+        .expect("Go to Hell : GOD Won't Follow could not open its window");
 }

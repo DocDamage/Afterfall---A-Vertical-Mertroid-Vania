@@ -1,232 +1,139 @@
-# Vertical Vania
+# Go to Hell : GOD Won't Follow
 
-A 2.5D vertical action game. A courier descends a bell-haunted well with one beat of silence. Version 1.4.0 includes the expansion **Afterfall** and its updates, the **Living World**, **Unbound** and the **Abyss**. Git holds the source, tests, tools and desktop shell. The licensed media stays in a separate private snapshot.
+[![Watch the one-minute gameplay trailer for Go to Hell : GOD Won't Follow. The Courier stands beneath a bell with a letter tied to its clapper.](docs/trailer/go-to-hell.jpg)](https://raw.githubusercontent.com/DocDamage/Afterfall---A-Vertical-Mertroid-Vania/main/docs/trailer/go-to-hell.mp4)
 
-Select **New campaign** for the 30,000-metre shaft. Visit the western landmark and defeat the eastern warden in each circle, then descend through the guardian gate. [The campaign guide](OUTER_ROADS.md) covers the first loop, controls and save rooms. Continue keeps the rules of an older descent.
+**[Watch or download the trailer · 1:00](https://raw.githubusercontent.com/DocDamage/Afterfall---A-Vertical-Mertroid-Vania/main/docs/trailer/go-to-hell.mp4)** · [Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
 
-The [director’s cut guide](DIRECTORS_CUT.md) covers the new outer roads, weapon techniques, letters and alternate ending. See [the controls](OUTER_ROADS.md) and [artwork notes](docs/DIRECTOR_ART.md) for more.
+A letter for the keeper below. A bell that rings across the water. And **30,000 metres** between Village Bridge and the last delivery.
 
-## Restoring game media
+Play as the Courier or Ember in a gothic action RPG that descends through nine circles of Hell. Follow the shaft down, slip through a cracked wall into a flooded cathedral, and find your way back to a ledge you could see from the other side. Some of the people waiting below still have mail.
 
-Keep the private .vvmedia snapshot beside the checkout. Run `npm run media:restore` before the first build, or pass its location with `npm run media:restore -- "path/to/snapshot.vvmedia"`. Node reads the index in tools/assets.lock.json, checks the byte length and SHA-256 of every file and refuses to replace changed files. A second restore verifies the existing tree. Run `npm run assets:release` after installing dependencies.
+## The first descent
 
-To capture a new approved media revision, update the lock, review the provenance and run `npm run media:save`. Back up the matching snapshot and Git revision together in private storage. Never publish the snapshot. CI needs an access-controlled HTTPS download in the VV_MEDIA_URL repository secret. Only run media builds in a trusted checkout. Forks without credentials cannot restore private media.
+Choose **New campaign** to start at Village Bridge. The optional **Couriers’ School** lets you practise jumps, grapples, weapons and parries in nine short halls without changing your save.
 
-## Run it
+| [![The Courier drops from Village Bridge toward the first enemy.](docs/screenshots/village-bridge.jpg)](docs/screenshots/village-bridge.jpg) | [![Bells hang over the water and platforms of Limbo.](docs/screenshots/ropes-or-water.jpg)](docs/screenshots/ropes-or-water.jpg) |
+|:---:|:---:|
+| Village Bridge | Ropes or Water · Limbo |
+
+Each circle opens on both sides of the shaft. **Operate the western mechanism and defeat the eastern warden** in either order. Both marks open the guardian gate. In Limbo, listen for the organ bell in the Drowned Cathedral and look for the high arch in the Blue Belfry.
+
+The two sides reconnect at different heights. Warden victories give you permanent abilities that open new paths, from a higher vault to a dash through silver screens. Return to earlier circles to put them to use.
+
+**Save at the red arches.** Village Bridge and the sanctuary after each guardian also save your progress. Death restores the last checkpoint, including your gear, XP and discoveries. If you want to stop between chapels, choose **Pause → System → Return to title**. Continue resumes there without moving your checkpoint.
+
+## Two travellers, one inventory
+
+Switch under **Pause → Equipment → Traveller**. The Courier and Ember share their map, equipment and weapon mastery. Ember’s Cinder Step burns nearby enemies, and her attacks can leave a second hit that goes off after she moves away.
+
+| [![The Courier clashes with the immense winged skeleton of the Choir Below.](docs/screenshots/choir-below.jpg)](docs/screenshots/choir-below.jpg) | [![Ember faces the stone warden in the Amber Orrery.](docs/screenshots/amber-orrery.jpg)](docs/screenshots/amber-orrery.jpg) |
+|:---:|:---:|
+| The Choir Below · Limbo | Amber Orrery · Greed |
+
+- **24 weapons.** Start with the Ashen Scythe and the Styx Chain-Whip in reserve. Hold a whip strike to steer the loose chain. Every weapon can grapple, swing and launch from rings.
+- **Weapon mastery.** After six victories with a weapon, tap down, then press forward and light attack together. The scythe throws a foe behind you. The grimoire catches a projectile and casts it back. Check **Journal → Weapon mastery** for the others.
+- **48 equipment items.** Compare drops, wear two different rings and choose an armament that changes how your attacks work. **Abilities** holds forms and guardian powers.
+- **27 giants and nine circle guardians.** Step clear of a red warning. A gold ring marks a chance to strike for extra damage. Parry to turn an attack around. A phase change refreshes your dash and restores one missing heart.
+
+| [![The Bellwarden marks a dive with a red ring over the arena floor.](docs/screenshots/bellwarden.jpg)](docs/screenshots/bellwarden.jpg) | [![The winged Drowned Admiral fills the shaft in Wrath.](docs/screenshots/drowned-admiral.jpg)](docs/screenshots/drowned-admiral.jpg) |
+|:---:|:---:|
+| The Bellwarden · Limbo | The Drowned Admiral · Wrath |
+
+## What the map leaves out
+
+Mark a ledge on the local map, switch to the regional view to trace a loop, or zoom out again to see the nine circles. **Travel** lists discovered stops by circle. A cleared gate is safe to walk across. Hold **Down + Jump** to drop through.
+
+| [![The regional map connects Limbo’s western and eastern branches to the shaft.](docs/screenshots/limbo-map.jpg)](docs/screenshots/limbo-map.jpg) | [![Ember enters the House of Dead Letters under a wall of books.](docs/screenshots/house-of-dead-letters.jpg)](docs/screenshots/house-of-dead-letters.jpg) |
+|:---:|:---:|
+| Limbo’s return routes | The House of Dead Letters |
+
+There are 54 district rooms, 27 old halls, 27 vault gems, 110 crests, 111 hidden chapels and nine hidden guardians to seek out. A telescope can mark a secret on your map. Try the piano in Choir of Rain with Ember.
+
+**One dead letter waits in each circle.** In **Pause → Journal → Dead letters**, you can break a seal, find the intended recipient, divert a letter to open a crossing, or burn it to restore hearts and Soul. Your decisions stay in that save. The [campaign guide](OUTER_ROADS.md#secrets-ahead) contains more specific clues.
+
+## Default controls
+
+| Action | Keyboard | DualSense | Xbox |
+|---|---|---|---|
+| Move and aim | WASD or arrows | Left stick or D-pad | Left stick or D-pad |
+| Jump, double jump, hold to glide | Space | Cross | A |
+| Light attack | J or Z | Square | X |
+| Heavy attack, hold to charge | U | Triangle | Y |
+| Backstep | Left Ctrl or comma | Circle | B |
+| Dash | Shift or K | R2 | RT |
+| Guard or parry | H | L2 | LT |
+| Grapple | L or C | R1 | RB |
+| Interact | E | D-pad up | D-pad up |
+| Swap weapons | R | R3 | Right stick click |
+| Change form | T | L3 | Left stick click |
+| Weapon art | X | L1 + Square | LB + X |
+| Guardian power | P | L1 + R2 | LB + RT |
+| Super | Q | L1 + Triangle | LB + Y |
+| Map | M | Create | View |
+| Pause | Esc | Options | Menu |
+
+Tap Grapple to pull yourself to a ring. Hold to swing, steer left or right, and reel in or out with up or down. Jump to launch. You can rebind controls in **Settings**.
+
+<details>
+<summary>More combat, movement and map controls</summary>
+
+| Action | Keyboard | DualSense | Xbox |
+|---|---|---|---|
+| Weapon skill | V | R1 + Square | RB + X |
+| World ability | G | L1 + R1 | LB + RB |
+| Hidden technique | Hold G and press J | L1 + R1 + Square | LB + RB + X |
+| Traversal technique | I | L1 + Cross | LB + A |
+| Cycle traversal technique | O | L1 + Circle | LB + B |
+| Overdrive | N | L1 + L2 | LB + LT |
+| Form finisher | Y | L1 + R3 | LB + right stick click |
+| Finish a staggered enemy | F | D-pad up | D-pad up |
+| Near plane, far plane, valve | 1, 2, 3 | L1 + D-pad up, down, left | LB + D-pad up, down, left |
+| Inspect loadout | Tab | Flick right stick down | Flick right stick down |
+| Photo mode | F8 | L1 + Options | LB + Menu |
+| Local or regional map | G | Options | Menu |
+| Map zoom | − / + | L2 / R2 | LT / RT |
+| Change pin symbol | P | R3 | Right stick click |
+| Place or remove pin | X | Square | X |
+| Travel from map | R | R1 | RB |
+
+</details>
+
+## Build from source
+
+The public repository includes the source, desktop shell, tests, input recordings and promotional media. **A playable build also needs the matching private game media.** The licensed artwork and sound files are distributed separately. If you already have the Windows installer, you can play without the development tools.
+
+Use Node.js 26 and npm. Keep the matching `.vvmedia` file beside the checkout, then run these commands from the repository root.
 
 ```powershell
 npm ci
-```
-```powershell
+npm run media:restore
+npm run assets:release
 npm run dev
 ```
 
-Open the address it prints. Any key or button starts the sound.
+Open the local address printed by Vite. To use a different snapshot location, run `npm run media:restore -- "path/to/snapshot.vvmedia"`. The restore verifies sizes and SHA-256 hashes against [the media inventory](tools/assets.lock.json).
 
-To play the finished build instead of the development version:
-
-```powershell
-npm run build
-```
-```powershell
-npm run preview
-```
-
-On Windows the installer in `src-tauri/target/release/bundle/nsis` needs none of this. See **Desktop build**.
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Move, aim | Arrows or WASD | Left stick or D-pad |
-| Jump, glide | Space | A |
-| Second jump | Space again in the air | A again in the air |
-| Attack | J or Z | X |
-| Dash | Shift or K | RT |
-| Grapple | L or C | RB |
-| Super | Q | LB and Y |
-| Interact | E | D-pad up |
-| Backstep | Left Ctrl or Comma | B |
-| Inspect loadout | Tab | Flick right stick down |
-| Map | M | View |
-
-With Afterfall active
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Change weapon | R | Right stick click |
-| Take on a form | T | Left stick click |
-| World ability | G | LB and RB |
-| Hidden technique | Hold G and press J | Hold both bumpers and press X |
-| Finish a staggered enemy | F | D-pad up |
-| Weapon skill, weapons 5 to 12 | V, or Grapple and Attack together | RB and X together |
-
-With the Living World:
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Quiet actions (tap), soft steps (hold) | B | LB and D-pad right |
-| Photo mode | F8 | LB and Menu |
-
-With Unbound:
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Heavy attack, hold to charge | U | Y |
-| Weapon art | X | LB and X |
-| Traversal technique | I | LB and A |
-| Next traversal technique | O | LB and B |
-| Overdrive | N | LB and LT |
-| Form finisher | Y | LB and right stick click |
-| Guardian power | P | LB and RT |
-| Form step | Left Ctrl or Comma | B |
-| Guard and parry | H | LT |
-
-With the Abyss:
-
-| Action | Keyboard | Controller |
-|---|---|---|
-| Cross to the nearer plane | 1 | LB and D-pad up |
-| Cross to the farther plane | 2 | LB and D-pad down |
-| Turn the valve | 3 | LB and D-pad left |
-
-With any weapon, aim and tap Grapple to pull, or hold to swing. Steer left and right, reel with Up and Down, and jump to launch from the swing. After release you can catch another ring in a quarter second. These controls are the defaults for new players. Existing layouts stay with their saves.
-
-With the Styx Chain-Whip, tap X or J to crack the chain. Aim with the stick, D-pad or movement keys. You can strike diagonally, sweep low on the ground or lash straight down in midair. Hold through the crack to let the chain hang. Steer to swing it into enemies and break fragile shots. A loose chain deals lighter damage and does not earn extra Soul. Hold an upward strike at a grapple ring to catch it, swing left or right, and climb or descend with Up or Down. Release to carry momentum or jump off. Hold Y or U for a charged attack.
-
-The first four weapons have four more moves on the attack button: a second and a third stroke in the air, a heavy end to a string on the ground, and a stroke right after a wall kick. The move list under Practice shows every move of the weapon in hand.
-
-Press **View** or **M** for the map. Pan with the stick, D-pad or arrows. Use LT / RT or − / + to zoom and A or Enter to centre. Mark a ledge with X. Use Menu or G for the regional view and RB or R for travel.
-
-The two sides of each circle branch from the shaft at different heights. Strike the western mechanism and defeat the eastern warden in either order. The pause screen tracks both objectives. Optional courts, hidden chambers, letters and bridges reward detours.
-
-Step through a red arch to save at a chapel. The bridge is your first save and sanctuaries after guardians are safe too. Death restores the entire last save, including the equipment, experience and map you had then. **System → Return to title** lets you continue from where you left off without moving that checkpoint.
-
-Hold down in the air to fall. Release down before pressing Jump for a second jump.
-
-Everything can be rebound under Settings.
-
-The **Living World** is on for new expanded campaigns. Its movement and each of its parts can be switched off under Settings → Living World.
-
-**Unbound** is on for new expanded campaigns and has its own page under Settings. It needs no menu to begin: the first inscription hangs near the lesson of the first circle. A descent that was started without it finishes under its old rules.
-
-The **Abyss** makes the descent of new expanded campaigns one shaft of thirty thousand metres. The switch **The long shaft** under Settings → Unbound brings the older rooms back. Challenge modes and Quantum are unchanged, and a descent that is under way keeps its route.
-
-**The couriers' school** walks a new player through everything in nine halls: running and both jumps, dashes and walls, the rope, every kind of blow, machines, falling and the planes, water and gravity, the map and the quiet actions, and three opponents at the end. A new save is asked about it before the bridge. Every hall can be left at any time, single exercises can be skipped, and the title opens each hall again. Nothing in it touches the save.
-
-**The soundtrack** has forty more pieces. One piece plays at a time and gives way to the next as danger grows, passes or the place changes. Settings → Sound brings the original score back.
-
-In a fresh campaign, open Equipment on the bridge to change traveller or equip the Styx Chain-Whip.
-
-## Commands
-
-| Command | What it does |
+| Target | Command |
 |---|---|
-| `npm run dev`, `desktop:dev` | Browser or desktop development with reload |
-| `node --expose-gc tools/abyss/memory.ts` | Replay all ten legs in one process and measure retained heap and save size |
-| `npm run build` | Type check, web bundle and media in `dist/` |
-| `npm run verify` | Types, lint, content, assets, unit tests, recordings, web build and a browser smoke test |
-| `npm run release:check` | `verify` plus the whole play test, the soak, release asset rules, version and package checks |
-| `npm test` | Unit, rules, route, chain, save, pack and menu tests |
-| `npm run validate` | Content against the plan, room rules, pack fixtures and recordings |
-| `npm run replay` | Replays the stored recordings, one recording, or compares two |
-| `npm run assets`, `assets:release` | Presence, dimensions, references, fingerprints and origin of every asset |
-| `npm run e2e` | Plays the real game in Edge with key presses. Add lane names to run only some, `--built` for the finished build |
-| `node tools/ost.mjs`, `node tools/ost-check.ts` | Brings the forty pieces from `OST/` into `public/ost`, and listens in Edge whether they fade into each other as they should |
-| `node tools/road/school.ts` | Walks through the starter area in Edge, from the first question to the last hall |
-| `npm run perf -- --minutes 10` | Frame, simulation, draw and texture measurements of recorded play |
-| `npm run soak` | 100 simulated and 10 displayed Quantum loops with memory measurements |
-| `npm run witness`, `chains` | Search again for the route and weapon-chain recordings after a rules or room change |
-| `npm run after:witness`, `after:fuzz` | Checks the 66 recordings of the expansion, and plays random descents with saves in between |
-| `node tools/living-witness.ts --check` | Checks the 20 recordings of the Living World, with and without its movement |
-| `node tools/living-capture.ts OUT --only hub,iri` | Pictures of its places, gestures, encounters and pages |
-| `node tools/unbound-fuzz.ts all 7` | Random play through the Unbound layer with any seed. Checks numbers, bounds and saves |
-| `node tools/unbound-capture.ts OUT --only arms,moves,foes` | Pictures of weapons, techniques, forms, creatures, guardians, rooms and home |
-| `node tools/fidelity.ts` | Measures how close a drawn figure comes to its painted source |
-| `npm run abyss:witness` | Checks the recorded descent from the surface to 30,000 m, played with input frames only. `node tools/abyss/witness.ts` searches it again after a change of rules, `--renew` plays the same presses under the new ones |
-| `npm run abyss:fuzz -- 7` | Random play in every circle of the shaft with a reload in the middle |
-| `npm run abyss:capture -- OUT --legs 0,4` | Pictures along the recorded descent. `node tools/abyss/places.ts OUT` takes every set piece, room and seal |
-| `node tools/perf.ts --abyss` | Frame times in four parts of every circle of the shaft |
-| `node tools/road/campaign.ts --check`, `ui.ts`, `strain.ts` | Checks of the four-hour descent. All of its tools are listed in [its guide](docs/THE_LONG_ROAD.md#checks) |
-| `node tools/road/descent.ts` | Replays a fresh nine-circle campaign with a virtual gamepad and checks saves, collectibles, guardian phases and the ending. See the [controller playtest](CONTROLLER_PLAYTEST.md). |
-| `node tools/road/pad.ts` | Checks controller polling, movement, the map and pause menus in a separate Edge profile |
-| `node tools/road/times.ts FOLDER` | Reads the diaries in exported saves of testers and compares them with the plan |
-| `node tools/perf.ts --road` | Frame times on every stretch and giant of the long road |
-| `node tools/perf.ts --unbound` | Frame times of recorded Unbound fights, guardians and routes |
-| `node tools/sheets.mjs`, `node tools/gallery.mjs` | Makes `docs/previews` and `docs/screenshots` again |
-| `node tools/previews.ts` | Records the watched combinations again after a change of rules |
-| `npm run after:pages`, `after:capture` | Pictures of every expansion page, and of its rooms, weapons, forms and guardians |
-| `node tools/after-perf.ts frames`, `memory`, `station` | Frame times, half an hour of Infinite Descent, and 50 visits to the Station |
-| `npm run strings` | Collects every text a player can see |
-| `npm run pack -- list` | Room packs: `list`, `scaffold ROOM OUT.json`, `export ROOM OUT.json`, `validate FILE.json` |
-| `npm run desktop:test`, `desktop:build`, `desktop:play` | Tests of the desktop shell, the native package for this computer, and a play test of it |
-| `node tools/clean.mjs` | Setup, first start, desktop test, update and uninstall in Windows Sandbox, a throwaway Windows that never had the game |
-| `node tools/release.mjs` | Collects packages, checksums and notes in `release/` |
+| Production web build | `npm run build` followed by `npm run preview` |
+| Windows installer | `npm run desktop:build -- --bundles nsis` |
+| macOS app on macOS | `npm run desktop:build -- --bundles app` |
+| Linux AppImage on Linux | `npm run desktop:build -- --bundles appimage` |
 
-The browser tools use the installed Microsoft Edge. Nothing here uploads anything.
+The Windows build needs Rust, the Visual Studio C++ build tools and WebView2. The installer is written to `src-tauri/target/release/bundle/nsis/`. The desktop app keeps its existing save location under `com.verticalvania.game`. Browser saves belong to the browser and site where you played. Use **Save slots → Export** and **Import** to move them.
 
-## Web build
+### Verification
 
-`npm run build` fills `dist/`. All addresses in it are relative, so the folder can be placed anywhere on a static web server. It does not work when `index.html` is opened directly as a file.
-
-## Desktop build
-
-`npm run desktop:build -- --bundles nsis` packs the sound without loss and makes the Windows installer in `src-tauri/target/release/bundle/nsis`. It needs Rust and the Visual Studio C++ build tools. The first build downloads crates and the NSIS packaging tool. `npm run desktop:play` then plays the finished program in a throwaway data folder. Set `VERTICAL_VANIA_DATA` to a full folder path to keep saves somewhere else.
-
-macOS and Linux use the same command with `--bundles app` or `--bundles appimage` on their own systems. `.github/workflows/build.yml` describes all four targets. It has not been run.
-
-## Layout
-
-| Folder | Owns |
+| Command | Coverage |
 |---|---|
-| `src/content` | Catalog, rooms, techniques, story text and their validation |
-| `src/sim` | The 120 Hz deterministic rules |
-| `src/world` | Routes, room geometry, pack checks and the route search |
-| `src/meta` | Shops, relics, Echo, summaries and other commands |
-| `src/input`, `src/save` | Devices and recordings, durable storage |
-| `src/view`, `src/audio`, `src/ui` | Drawing, sound, menus and status display |
-| `src/afterfall` | Rules, places, guardians, events and modes of the expansion |
-| `src/living` | Rules, places, encounters and achievements of the Living World |
-| `src/unbound` | Rules, weapons, traversal, creatures, rooms and modes of Unbound |
-| `src/abyss` | Rules, route, seals, creatures and rooms of the shaft. `kit` holds the supplied files unchanged |
-| `docs` | Art audit, performance, preview sheets and screenshots |
-| `src/app` | Connects the parts |
-| `src-tauri` | Desktop window, save files and read-only media |
-| `public` | Supplied art and sound. Treated as read-only |
+| `npm run lint` and `npm test` | Formatting, module boundaries and game rules |
+| `node tools/road/descent.ts` | Replay the full nine-circle campaign through the virtual controller sampler |
+| `node tools/road/pad.ts` | Check gamepad polling and menus in Microsoft Edge |
+| `npm run verify` | Type checks, assets, recordings, tests, browser smoke test and web build |
+| `npm run desktop:test` | Desktop media and save tests |
 
-`npm run lint` enforces which folder may import which.
+The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and the ending reached on the recorded route. Its timings exclude reading and menus.
 
-## Without the expansion
+Keep private snapshots out of Git. The [build workflow](.github/workflows/build.yml) needs a protected HTTPS download configured as `VV_MEDIA_URL`. See [media provenance](tools/assets.origin.json) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
-```powershell
-$env:VITE_AFTERFALL = 'off'; npm run build; Remove-Item Env:VITE_AFTERFALL
-```
-
-This makes a build of the original game alone. It opens the copy that is kept of every save from before Afterfall and leaves newer saves untouched. The git tag `base-1.0.0` holds the source from before the expansion.
-
-## Room packs
-
-The game brings one pack of eight alternative lessons, switched off. A pack is one JSON file with up to 16 alternative lessons and trials for circles II to IX. `tools/room-pack.schema.json` describes it for editors.
-
-```powershell
-npm run pack -- scaffold lust.lesson my-room.json
-```
-```powershell
-npm run pack -- validate my-room.json
-```
-
-Import it in the game under Settings.
-
-## Toolchain used
-
-| Tool | Version |
-|---|---|
-| Node | 26.15.0 |
-| TypeScript | 6.0.3 |
-| Vite, Vitest | 8.4.5, 5.1.2 |
-| Three.js, Rapier 2D, Zod | 0.188.0, 0.21.0, 4.6.7 |
-| Tauri CLI, API | 2.13.1, 2.13.0 |
-| Rust | 1.100.1 |
-| Windows | 11 Pro, x64, Visual Studio 18 build tools |
-
-## More
-
-`ABYSS_IMPLEMENTATION.md` every requirement of the Abyss with its evidence and what is open. `UNBOUND_REPORT.md` what the Unbound update brought, how complete each part is and what is open. `UNBOUND_IMPLEMENTATION.md` its checklist with evidence. `docs/CHARACTER_ART.md` the audit of every figure. `docs/PERFORMANCE.md` measurements. `LIVING_IMPLEMENTATION.md` every requirement of the Living World with its evidence. For Afterfall: `AFTERFALL_IMPLEMENTATION.md` every requirement of the expansion with its evidence, `AFTERFALL_PROGRESS.md`, `AFTERFALL_TEST_RESULTS.md`, `AFTERFALL_KNOWN_ISSUES.md`, `AFTERFALL_FILES.md`, `PROGRESS.md` status by task, `TEST_RESULTS.md` evidence and what is still pending, `DECISIONS.md` choices, `BUGS.md` faults, `RELEASE_NOTES.md` installation, saves and known issues.
+The trailer uses footage from the controller replay, the game’s illustrations and effects, and “Cathedral of Echoes” by sakte from *Crimson Nocturne*. The [screenshot gallery](docs/screenshots) shows the in-game interface at 1920 × 1080.

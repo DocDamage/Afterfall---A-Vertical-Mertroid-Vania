@@ -6,7 +6,8 @@ function Add-Check([string]$what, [bool]$ok, [string]$note = '') {
   $checks.Add([ordered]@{ ok = $ok; what = $what; note = $note })
   "$(if ($ok) { 'ok  ' } else { 'FAIL' }) $what  $note" | Out-File C:\out\log.txt -Append -Encoding utf8
 }
-function Get-Entry { Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Vertical Vania' -ErrorAction SilentlyContinue }
+$product = (Get-Content -LiteralPath 'C:\game\src-tauri\tauri.conf.json' -Encoding UTF8 -Raw | ConvertFrom-Json).productName
+function Get-Entry { Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\$product" -ErrorAction SilentlyContinue }
 function Get-WebView {
   $id = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
   foreach ($k in "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$id", "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$id") {
@@ -21,9 +22,9 @@ function Get-Saves([string]$dir) {
 }
 try {
   $os = Get-CimInstance Win32_OperatingSystem
-  $setup = Get-ChildItem 'C:\game\src-tauri\target\release\bundle\nsis\*-setup.exe' | Sort-Object LastWriteTime | Select-Object -Last 1
-  $home1 = "$env:LOCALAPPDATA\Vertical Vania"
-  $exe = "$home1\vertical-vania.exe"
+  $setup = Get-ChildItem 'C:\game\src-tauri\target\release\bundle\nsis' -Filter "${product}_*-setup.exe" | Sort-Object LastWriteTime | Select-Object -Last 1
+  $home1 = "$env:LOCALAPPDATA\$product"
+  $exe = "$home1\go-to-hell.exe"
   $data = "$env:APPDATA\com.verticalvania.game"
   Add-Check 'this Windows never had the game' (-not (Test-Path $home1) -and -not (Test-Path $data) -and -not (Get-Entry)) "$($os.Caption) $($os.Version), web view before: $(Get-WebView)"
 
@@ -32,14 +33,14 @@ try {
   Add-Check 'setup ends without an error' ($p.ExitCode -eq 0) "$($setup.Name), code $($p.ExitCode)"
   Add-Check 'the program is there' (Test-Path $exe)
   Add-Check 'Windows lists it among its programs' ([bool](Get-Entry)) "version $((Get-Entry).DisplayVersion)"
-  Add-Check 'the start menu has it' ([bool](Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Vertical Vania.lnk'))
+  Add-Check 'the start menu has it' ([bool](Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "$product.lnk"))
   Add-Check 'the web view is present' ([bool](Get-WebView)) (Get-WebView)
 
   # A first start as a player would do it.
   $g = Start-Process $exe -PassThru
   Start-Sleep 25
   $g.Refresh()
-  Add-Check 'it opens a window and answers' (-not $g.HasExited -and $g.MainWindowTitle -eq 'Vertical Vania' -and $g.Responding) $g.MainWindowTitle
+  Add-Check 'it opens a window and answers' (-not $g.HasExited -and $g.MainWindowTitle -eq "Go to Hell : GOD Won't Follow" -and $g.Responding) $g.MainWindowTitle
   [void]$g.CloseMainWindow()
   Add-Check 'it ends when its window is closed' ($g.WaitForExit(20000))
   Add-Check 'it has a data folder' (Test-Path $data)
@@ -66,7 +67,7 @@ try {
   $left = @(Get-ChildItem $home1 -Recurse -File -ErrorAction SilentlyContinue).Count
   Add-Check 'the uninstaller takes the program away' ($left -eq 0) "$left files left"
   Add-Check 'Windows no longer lists it' (-not (Get-Entry))
-  Add-Check 'the start menu no longer has it' (-not (Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Vertical Vania.lnk'))
+  Add-Check 'the start menu no longer has it' (-not (Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "$product.lnk"))
   Add-Check 'the uninstaller leaves the saves alone' ((Get-Saves "$data\saves") -eq $before)
 } catch {
   Add-Check 'the test runs to its end' $false "$_ $($_.ScriptStackTrace)"

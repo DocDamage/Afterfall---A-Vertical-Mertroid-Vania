@@ -20,6 +20,6 @@ try {
   p.setAttribute('role', 'alert')
   p.style.cssText =
     'position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:10vw;font:22px/1.5 system-ui'
-  p.textContent = `Vertical Vania could not start. A graphics device with WebGL 2 is required. (${e instanceof Error ? e.message : String(e)})`
+  p.textContent = `Go to Hell : GOD Won't Follow could not start. A graphics device with WebGL 2 is required. (${e instanceof Error ? e.message : String(e)})`
   document.body.append(p)
 }

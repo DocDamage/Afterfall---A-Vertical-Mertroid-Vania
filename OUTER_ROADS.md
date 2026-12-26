@@ -1,4 +1,4 @@
-# Vertical Vania · The outer roads
+# Go to Hell : GOD Won't Follow · The outer roads
 
 ## Start here
 
@@ -62,7 +62,7 @@ The seven rare armaments modify your equipped weapon. Try Widow’s Promise for 
 
 ## The missing mail
 
-Open **Pause → Journal → Dead letters** once you enter an outer road. Each circle has one letter. The choice you make about it stays in this save. See the [director’s cut guide](DIRECTORS_CUT.md) for landmarks, the new equipment and the optional route.
+Open **Pause → Journal → Dead letters** once you enter an outer road. Each circle has one letter. You can read it and still deliver it, but keeping the seal intact earns an extra 55 XP. A delivery opens the cloister and high balcony. Diverting a letter at its false address opens a hidden crossing. Burning it restores all hearts and Soul. Your decision stays in this save.
 
 ## Secrets ahead
 

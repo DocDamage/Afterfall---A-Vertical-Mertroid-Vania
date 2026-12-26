@@ -78,7 +78,8 @@ if (release) {
     bad.push(`CHANGELOG.md has no entry for ${v}`)
   check('versions', bad)
   const dir = 'src-tauri/target/release/bundle/nsis'
-  const setup = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.exe') && f.includes(v)) : []
+  const prefix = `${json('src-tauri/tauri.conf.json').productName}_${v}_`
+  const setup = existsSync(dir) ? readdirSync(dir).filter((f) => f.startsWith(prefix) && f.endsWith('-setup.exe')) : []
   // A package built before the latest source change would be checked and shipped by mistake.
   const newest = (d) =>
     Math.max(

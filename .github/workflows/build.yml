@@ -54,7 +54,10 @@ jobs:
       # Signing is used only when its credentials are configured for the repository. Without them the packages are unsigned test builds.
       - run: npm run desktop:build -- --bundles ${{ matrix.bundle }}
       - if: runner.os == 'macOS'
-        run: ditto -c -k --keepParent "src-tauri/target/release/bundle/macos/Vertical Vania.app" "src-tauri/target/release/bundle/macos/Vertical Vania_$(node -p "require('./package.json').version")_${{ matrix.name }}.zip"
+        run: |
+          product=$(node -p "require('./src-tauri/tauri.conf.json').productName")
+          version=$(node -p "require('./package.json').version")
+          ditto -c -k --keepParent "src-tauri/target/release/bundle/macos/$product.app" "src-tauri/target/release/bundle/macos/${product}_${version}_${{ matrix.name }}.zip"
       - run: node tools/release.mjs
       - uses: actions/upload-artifact@v5
         with: { name: '${{ matrix.name }}-unsigned', path: release }

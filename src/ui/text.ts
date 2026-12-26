@@ -3,7 +3,7 @@ import type { MenuAction } from '../app/settings.ts'
 
 /** All interface copy. Content names live in catalog.json and story.json. */
 export const T = {
-  title: 'Vertical Vania',
+  title: "Go to Hell : GOD Won't Follow",
   boot: 'Preparing the well…',
   noStore: 'Progress cannot be saved here.',
   volatile: 'This session is not being saved',

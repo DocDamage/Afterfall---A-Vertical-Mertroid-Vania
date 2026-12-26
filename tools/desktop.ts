@@ -33,12 +33,12 @@ function shaft(): GameState {
   return play(LIB.abyss, { ...tr, items: tr.items.slice(0, 700) })
 }
 
-const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/vertical-vania.exe')
+const exe = resolve(process.argv[2] ?? 'src-tauri/target/release/go-to-hell.exe')
 if (!existsSync(exe)) {
   console.error(`No program at ${exe}. Run npm run desktop:build first.`)
   process.exit(1)
 }
-const home = mkdtempSync(join(tmpdir(), 'vertical-vania-'))
+const home = mkdtempSync(join(tmpdir(), 'go-to-hell-'))
 const data = join(home, 'data')
 const saves = join(data, 'saves')
 mkdirSync(data)

@@ -1,10 +1,10 @@
-// Takes the pictures for docs/screenshots from the running game.
+// Keep the historical capture set separate from the campaign screenshots in the README.
 //   node tools/gallery.mjs [group …]        groups: iri arms moves forms people creatures bosses places pages
 // Each entry names the picture of a capture tool and the file it becomes.
 import { spawn } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
 
-const OUT = 'docs/screenshots'
+const OUT = 'reports/gallery/legacy'
 const TMP = 'reports/gallery'
 /** `near`: world units around Iri, cut from a 1920 by 1080 picture. */
 const U = (only, near = 0) => [

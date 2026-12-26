@@ -1,10 +1,10 @@
 {
-  "name": "vertical-vania",
-  "productName": "Vertical Vania",
+  "name": "go-to-hell",
+  "productName": "Go to Hell : GOD Won't Follow",
   "version": "1.4.0",
   "private": true,
   "type": "module",
-  "description": "A courier descends a bell-haunted well with one beat of silence.",
+  "description": "Carry a letter through nine circles in a gothic vertical action RPG.",
   "scripts": {
     "dev": "vite",
     "desktop:dev": "tauri dev",

@@ -124,7 +124,7 @@ export async function open(text: string, lib: Content | Library, slot: SlotId): 
   const o = raw as Record<string, unknown>
   const top = abyss ? SCHEMA_AB : unbound ? SCHEMA_UB : living ? SCHEMA_LW : full ? SCHEMA_AF : SCHEMA
   if (typeof o.schema === 'number' && o.schema > top)
-    return { ok: false, why: 'This save comes from a newer version of Vertical Vania.', kind: 'newer' }
+    return { ok: false, why: "This save comes from a newer version of Go to Hell : GOD Won't Follow.", kind: 'newer' }
   if (o.schema === undefined || o.schema === 1) {
     const r = migrate(o, text, plain, slot)
     if (r.ok && full) r.env.payload.after = { keep: newKeep(r.env.payload.profile), slots: {} }
@@ -203,7 +203,7 @@ function readSide(lib: Library, id: string, raw: unknown): GameState | string {
 function migrate(o: Record<string, unknown>, text: string, C: Content, slot: SlotId): Opened {
   const src = (o.profile && typeof o.profile === 'object' ? o.profile : o) as Record<string, unknown>
   const known = ['bankedShards', 'deepestDepth', 'unlockedWeapons', 'settings']
-  if (!known.some((k) => k in src)) return bad('This file is not a Vertical Vania save.')
+  if (!known.some((k) => k in src)) return bad("This file is not a Go to Hell : GOD Won't Follow save.")
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.min(1e12, Math.floor(v)) : 0)
   const p = newProfile()
   p.secured = num(src.bankedShards)

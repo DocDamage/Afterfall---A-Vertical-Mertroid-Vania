@@ -58,7 +58,7 @@ What changed:
 
 `docs/previews` holds eleven new sheets, made from the drawings the game uses. `Motion.jpg` replaces the outdated `LivingWorld/review/Motion.jpg`, `Afterfall.jpg` replaces `Afterfall/review/Motion.jpg`. The old files stay in their source packages.
 
-`docs/screenshots` holds pictures of the running game. Each was looked at and compared with the reference sheets of the Character Overhaul: brown tousled hair, red scarf, ivory hood, navy split coat with gold trim, brown leather. No picture shows an old figure.
+The [current gallery](screenshots) shows the campaign with both travellers. Run `node tools/gallery.mjs` to regenerate the earlier character comparison shots in `reports/gallery/legacy`.
 
 ## Artwork gaps
 

@@ -471,7 +471,7 @@ export class App {
   }
   async exportPending() {
     const text = await this.store.exportPending(this.slot, this.payload())
-    await this.platform.saveText(`vertical-vania-slot-${this.slot}.json`, text)
+    await this.platform.saveText(`go-to-hell-slot-${this.slot}.json`, text)
   }
   /** Returns to the last durable state after an explicit warning. */
   async rollback() {
@@ -665,10 +665,7 @@ export class App {
   /** Writes the present picture without the interface. */
   async savePicture(vignette: number): Promise<boolean> {
     const blob = await this.view.snapshot(this.G, vignette)
-    return this.platform.saveImage(
-      `vertical-vania-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}.png`,
-      blob,
-    )
+    return this.platform.saveImage(`go-to-hell-${new Date().toISOString().slice(0, 19).replace(/\D/g, '')}.png`, blob)
   }
   /** Enters or returns to live play. */
   play(paused = false) {

@@ -1,7 +1,7 @@
 [package]
-name = "vertical-vania"
+name = "go-to-hell"
 version = "1.4.0"
-description = "A courier descends a bell-haunted well with one beat of silence."
+description = "Carry a letter through nine circles in a gothic vertical action RPG."
 edition = "2024"
 rust-version = "1.100"
 publish = false

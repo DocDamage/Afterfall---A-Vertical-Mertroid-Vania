@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Go to Hell : GOD Won't Follow
+
+- The title screen, window, desktop packages and exports use the new name. Save locations are unchanged.
+- The nine circles now share one permanent campaign. Open both sides of each guardian gate, save at red arches and return to earlier districts with new movement abilities.
+- Switch between the Courier and Ember, master 24 weapons and decide what happens to nine dead letters. See the [campaign guide](OUTER_ROADS.md).
+- The [controller playtest](CONTROLLER_PLAYTEST.md) records the full route and revised guardian fights. The [trailer and screenshots](README.md) show the current game.
+
 ### The long road
 
 New Gravity of Sin campaigns are built for a first clear of about four hours. Descents that began earlier keep their route, giants and rules. See [the long road](docs/THE_LONG_ROAD.md).

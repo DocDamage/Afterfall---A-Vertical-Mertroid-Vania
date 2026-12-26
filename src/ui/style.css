@@ -780,31 +780,42 @@ input:focus {
 .s-title .logo {
   position: absolute;
   inset-inline-start: 132px;
-  top: 134px;
+  top: 88px;
 }
 .s-title h1 {
   position: relative;
   width: max-content;
-  font: 600 112px/1 var(--title);
+  font: 600 100px/1 var(--title);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-shadow: 0 6px 30px rgb(4 10 14 / 0.9);
 }
-/* A red stitch through the last letter. It ends with the word, so that the title keeps its own width. */
-.s-title h1::after {
+.s-title h1 .colon {
+  color: #e45956;
+}
+.s-title h1 .subtitle {
+  display: block;
+  position: relative;
+  margin: 10px 0 0 6px;
+  font-size: 47px;
+  letter-spacing: 0.085em;
+  text-transform: none;
+  color: #f0ca8a;
+}
+.s-title h1 .subtitle::after {
   content: '';
   position: absolute;
-  inset-inline-end: 0;
-  top: 47%;
-  width: 62px;
+  inset-inline-start: 0;
+  bottom: -12px;
+  width: 94px;
   height: 3px;
   border-radius: 3px;
   background: linear-gradient(90deg, transparent, #c03244 18% 86%, transparent);
-  rotate: -5deg;
+  rotate: -2deg;
 }
 .s-title .sub {
   font: italic 27px/1.3 var(--serif);
-  margin-top: 14px;
+  margin-top: 25px;
   margin-inline-start: 8px;
   color: var(--quiet);
 }

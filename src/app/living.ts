@@ -437,7 +437,7 @@ export class LivingApp {
   async saveShot() {
     const s = this.shot
     if (!s) return
-    if (!(await this.app.platform.saveImage(`vertical-vania-victory-${s.id.replace(/\W/g, '-')}.png`, s.blob))) return
+    if (!(await this.app.platform.saveImage(`go-to-hell-victory-${s.id.replace(/\W/g, '-')}.png`, s.blob))) return
     this.shot = null
     await this.set({ act: 'shot', id: s.id })
     this.app.hud.toast('Picture saved')
