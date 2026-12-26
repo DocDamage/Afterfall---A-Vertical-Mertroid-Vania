@@ -160,7 +160,7 @@ export const abyss: Hooks = {
               tell(
                 S,
                 stage.c === 8
-                  ? 'sin:The Redactor falls. Deliver the last letter in Nadir.'
+                  ? 'sin:The last sentry falls. Orra is at the first bell.'
                   : 'sin:Page restored · The next arch opens.',
               )
             }
@@ -210,7 +210,7 @@ export const abyss: Hooks = {
     if (f.tag === 'fallen') {
       m.duel = true
       credit(S, 100, f.x, f.y)
-      tell(S, 'sin:The Fallen Courier leaves you the last letter.')
+      tell(S, 'sin:The last deserter points down at the bell.')
     }
     if (f.tag === 'scavenger') {
       credit(S, 25, f.x, f.y)
@@ -252,6 +252,10 @@ export const abyss: Hooks = {
         if (x.again && k.atlas.world) {
           // The finished world opens again. Its seals and guardians stay as they were left.
           const w = k.atlas.world
+          if (k.atlas.journey) {
+            R.af!.ab.s.gate = LAST
+            Object.assign(R.af!.ab.sin.road, { spine: true, bounty: 0, saveRoom: 'Village Bridge', savePending: true })
+          }
           R.af!.ab.s.cleared.push(...w.cleared)
           R.af!.ab.sin.giants = [...w.giants]
           Object.assign(R.af!.ab.sin.road, {

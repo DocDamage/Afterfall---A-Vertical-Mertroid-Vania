@@ -124,20 +124,20 @@ export function beforeGravity(S: S) {
         ? m.allegiance > 0
           ? 'A familiar scarf waits below.'
           : 'The other courier is ahead.'
-        : 'The Fallen Courier offers a pact. Decide in Gravity of Sin on pause.',
+        : 'The Deserter offers a pact. Decide in Gravity of Sin on pause.',
     )
   }
   if (g.rival === 1 && !m.choices.includes(c) && n > Math.max(starts[c]!, a.from) + 22) {
     g.rival = 2
     g.stolen = 1
-    note(S, 'The Fallen Courier reached the chapel purse first.')
+    note(S, 'The Deserter reached the chapel purse first.')
   }
   if (m.allegiance > 0 && R.hp <= 2 && R.foes.some((f) => Math.abs(f.y - P.y) < 7) && !g.rescue) {
     const f = R.foes.find((f) => Math.abs(f.y - P.y) < 7)!
     hitFoe(S, f, 42 + 6 * (m.signed?.length ?? 0), { soul: 0, reso: false })
     g.rescue = 1800
     P.inv = Math.max(P.inv, 90)
-    note(S, 'The Fallen Courier covers your escape.')
+    note(S, 'The Deserter covers your escape.')
   }
   const deaths = m.dead.filter((d) => Math.abs(n - d) <= 1)
   if (deaths.length && g.scavenger === 6000) {
@@ -166,7 +166,7 @@ export function beforeGravity(S: S) {
     })
     f.hp = f.max = tough(S.C, g.living ? 260 + 20 * (m.choices.length - (m.signed?.length ?? 0)) : 320)
     g.rival = 3
-    note(S, 'The Fallen Courier has learned your hand.')
+    note(S, 'The Deserter has learned your hand.')
   }
   for (const f of R.foes)
     if (f.tag === 'fallen') {

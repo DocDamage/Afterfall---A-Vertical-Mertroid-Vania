@@ -1,6 +1,6 @@
 import { FAMILY } from '../../unbound/state.ts'
 import { listen } from './visitors.ts'
-import { mailTick } from './mail.ts'
+import { rescueTick } from './rescue.ts'
 import { quietRoom } from './cloister.ts'
 import { ledger, findItem, oddities } from './ledger.ts'
 import type { Contact } from '../../sim/combat.ts'
@@ -550,7 +550,7 @@ function wake(S: S) {
   R.cam = R.pcam = S.geo.top - 10
   emit(S, 'intro', 'nadir', spawn.x, spawn.y, 0)
 }
-/** The last letter is delivered. The world stays as this descent left it. */
+/** Orra falls silent. The world stays as this descent left it. */
 function finish(S: S) {
   const { R, G } = S
   const p = G.profile
@@ -625,14 +625,14 @@ export function roadLate(S: S) {
       tell(
         S,
         b.hero === 'ember'
-          ? 'sin:Courier · “I thought the address was gone.”   Ember · “I kept a corner.”'
-          : 'sin:Ember · “You came back.”   Courier · “There were two names on the letter.”',
+          ? 'sin:Rook · “Those beds are tiny.”   Ember · “They were all we had.”'
+          : 'sin:Ember · “Two names on every bed.”   Rook · “Who scratched these ones out?”',
       )
       S.R.check = 'due'
     }
   }
   if (st && r.bounty !== undefined && st.id.startsWith('walk.')) {
-    mailTick(S, st, ledger(k))
+    rescueTick(S, st, ledger(k))
     listen(S, st, ledger(k))
   }
   if (st && k.ledger?.worn.includes('candle') && r.live?.id === st.id) {

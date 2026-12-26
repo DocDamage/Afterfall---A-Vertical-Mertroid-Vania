@@ -60,12 +60,12 @@ export const tales: Tale[] = [
     id: 'wrath.pilgrim', who: PEOPLE[4], c: 4,
     open: since('greed.pilgrim', 'The weigher sent word. She said that you may pass without paying, and that nobody ever did before.', 'The weigher sent word. She said that I should count my tools after you leave.', 'Stand still. The river hears footsteps.'),
     lines: ['Every gate here was built by two brothers. One shouted and the other left.', 'I am the one who shouted.'],
-    ask: { text: 'Corvin holds a letter that was never sent.', a: 'Carry it to his brother', b: 'Read it aloud', costA: COST, gainB: GAIN },
+    ask: { text: 'Corvin holds a bloody nameplate.', a: 'Carry it to his brother', b: 'Speak the name', costA: COST, gainB: GAIN },
     then: ['He keeps books, in the burnt library. He will pretend not to know me.', 'Yes. That is how I sounded.'],
   },
   {
     id: 'heresy.pilgrim', who: PEOPLE[5], c: 5,
-    open: since('wrath.pilgrim', 'You have ink on your fingers. That is my brother’s hand. Give me a moment.', 'I know what my brother wrote. The whole river heard you read it.', 'Every face in this room is mine except one.'),
+    open: since('wrath.pilgrim', 'Did he keep the little brass plate all these years? Give me a moment.', 'I heard you call him. The river carried his name all the way down.', 'Every face in this room is mine except one.'),
     lines: ['I burned the books that disagreed. Now I am looking for one line that I miss.', 'It said what to do when you were wrong.'],
     ask: { text: 'Hesper offers you the torch.', a: 'Help to search', b: 'Burn the last shelf', costA: COST, gainB: GAIN },
     then: ['Here it is. “Say so.” That is all that it says.', 'It is warm, at least.'],
@@ -80,8 +80,8 @@ export const tales: Tale[] = [
   {
     id: 'fraud.pilgrim', who: PEOPLE[7], c: 7,
     open: since('violence.pilgrim', 'A stag walked across my stage. It was the first honest entrance in years.', 'Somebody sold me antlers for the villain. I did not ask where they came from.', 'Which of us is holding the strings? No, look up first.'),
-    lines: ['I carved a courier once. It learned to walk like you.', 'It asks me every night whether it is real.'],
-    ask: { text: 'A wooden courier waits for your answer.', a: 'Give it your name', b: 'Sell it a mask', costA: COST, gainB: GAIN },
+    lines: ['I carved a captain once. It learned to walk like you.', 'It asks me every night whether it is real.'],
+    ask: { text: 'A wooden captain waits for your answer.', a: 'Give it your name', b: 'Sell it a mask', costA: COST, gainB: GAIN },
     then: ['It has gone to look for a door of its own.', 'It wears the mask well. Too well.'],
   },
   {
@@ -92,13 +92,13 @@ export const tales: Tale[] = [
     then: ['Three hands. I counted three hands.', 'Then I will stay and wave back.'],
   },
   {
-    id: 'treachery.courier', who: 'The Fallen Courier', c: 8,
-    open: (o) => o.m.duel ? 'The envelope is empty. The red scarf hangs from a spear of ice.' : o.m.allegiance > 0 ? 'I thought that you would be faster. I waited anyway.' : o.m.allegiance < 0 ? 'Every purse, every letter. I kept count, too.' : 'We never spoke, did we? Two couriers and one address.',
-    lines: ['I wrote the last letter myself. I was afraid to arrive and find nobody.', 'It has no name on it yet.'],
+    id: 'treachery.courier', who: 'The Deserter', c: 8,
+    open: (o) => o.m.duel ? 'The camp is empty. The red scarf hangs from a spear of ice.' : o.m.allegiance > 0 ? 'I thought that you would be faster. I waited anyway.' : o.m.allegiance < 0 ? 'Every coin, every life. I kept count, too.' : 'We never spoke, did we? Two captains in one grave.',
+    lines: ['I have been digging a grave for myself for six years.', 'Whenever I get it deep enough, somebody else needs it.'],
   },
   {
     id: 'nadir.camps', who: 'The keeper of the ruins', c: 9,
-    open: (o) => (o.m.projects?.length ?? 0) > 5 ? 'These stairs fell with you, and they still hold. You built well.' : (o.m.projects?.length ?? 0) > 0 ? 'I know this stone. You paid for it when you had little.' : 'You built nothing on the way. The bare rock carries you all the same.',
+    open: (o) => (o.m.projects?.length ?? 0) > 5 ? 'These stairs fell with you, and they still hold. You built well.' : (o.m.projects?.length ?? 0) > 0 ? 'I know this stone. You paid for it when you had little.' : 'I hear them knocking inside the stone. Lend me your pick.',
     lines: ['Whatever was made up there lands here in the end.'],
   },
   {
@@ -113,7 +113,7 @@ export const tales: Tale[] = [
   {
     id: 'school.master', who: 'Maren, who teaches', c: 5,
     open: say('You are early. Most of them come to me with the bell already ringing.'),
-    lines: ['I carried letters for forty years. I fell every day, and I was never once lost.', 'Three things. Look before you drop. Rest where it is lit. And speak to people, for nobody else down there will.'],
+    lines: ['I served in the guard for forty years. I fell every day, and I was never once lost.', 'Three things. Look before you drop. Rest where it is lit. And speak to people, for nobody else down there will.'],
   },
 ] // prettier-ignore
 function HOME(i: number): [string, string] {

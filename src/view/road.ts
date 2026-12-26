@@ -1,3 +1,4 @@
+import { watch, figure } from './watch.ts'
 import { art } from './illustrations.ts'
 import { visitor } from '../abyss/road/visitors.ts'
 import { witness } from './returns.ts'
@@ -162,6 +163,7 @@ function paint(e: Eye, from = 0) {
   const atlas = e.S.G.af?.ab?.atlas,
     road = e.S.R.af?.ab?.sin?.road
   if (atlas && road && road.bounty !== undefined) {
+    if (road.spine) watch(e.v, e.S, e.st.id, e.c, e.by)
     if (road.spine && e.st.id === 'walk.' + e.c + '.5' && !atlas.hunts.includes(e.c)) {
       part(e.v, 'portal', -32, e.by + 2.6, 4.2, 5.4, { tint: 0xbb96ff })
       e.v.kit('glow', -32, e.by + 2.8, 5, 6, { tint: 0x9462ff, a: 0.46, add: 1 })
@@ -178,20 +180,36 @@ function paint(e: Eye, from = 0) {
         e.S.P.x > guest.x ? 1 : -1,
         !!atlas.ledger?.visitors?.includes(guest.key),
       )
-    if (
-      e.st.id === 'walk.' + e.st.c + '.2' &&
-      !atlas.ledger?.feats.some(
-        (key) => key === 'delivered.' + e.st.c || key === 'burned.' + e.st.c || key === 'diverted.' + e.st.c,
-      )
-    ) {
-      const c = e.st.c,
-        y = [2, 416, 834][Math.floor(c / 3)]!,
-        height = [406, 407, 414][Math.floor(c / 3)]!
-      e.v.b.quad(e.v.assets.get('road/readers.png'), 418 * (c % 3) + 4, y, 410, height, 12, e.by + 11.94, 3.87, 3.88, {
-        a: 0.94,
-        flipX: e.S.P.x > 12,
+    if (e.st.id === 'walk.' + e.st.c + '.2' && !atlas.ledger?.feats.includes('freed.' + e.st.c)) {
+      figure(e.v, e.S, 'kit', 12, e.by + 10, 3.3)
+      figure(e.v, e.S, 'imp', 13, e.by + 10, 2.4, true)
+      e.v.object('memory', 12, e.by + 13.4, 1.1)
+    }
+    if (e.st.id === 'nadir.home') {
+      const landings = [
+        [-25, 6],
+        [-20, 6],
+        [-14, 7.6],
+        [-6, 9],
+        [2, 7.6],
+        [10, 9],
+        [17, 7],
+        [20, 7],
+        [23, 7],
+      ] as const
+      landings.forEach(([x, y], c) => {
+        if (!atlas.ledger?.feats.includes('freed.' + c)) return
+        figure(
+          e.v,
+          e.S,
+          (['sentry', 'music', 'cook', 'thief', 'heavy', 'bishop', 'kit', 'keeper', 'ferry'] as const)[c]!,
+          x + 1,
+          e.by + y,
+          2.7,
+          c > 4,
+        )
+        figure(e.v, e.S, 'imp', x + 0.2, e.by + y, 2, c <= 4)
       })
-      e.v.object('memory', 12, e.by + 14.55, 1.1)
     }
     for (const port of exits.get(e.st.id) ?? []) {
       if (!visible(port, atlas) || Math.abs(port.x - e.v.x) > e.v.vw / 2 + 5) continue
@@ -658,7 +676,7 @@ function loot(e: Eye, i: number) {
   else if (q.k === 'sack') part(v, 'sack', p.x, y + 0.05, 1.6, 1.6)
   else if (q.k === 'relic') v.object('altar', p.x, by + p.y - 0.8, 2.4)
   else if (q.k === 'lift') v.object('lantern', p.x, y, 1.6)
-  else v.object('letter', p.x, y, 1.1)
+  else v.object('lantern', p.x, y, 1.1)
 }
 
 function sign({ v, by }: Eye, q: Stage['signs'][number]) {

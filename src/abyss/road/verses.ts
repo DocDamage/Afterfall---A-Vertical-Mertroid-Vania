@@ -1,9 +1,9 @@
 import { Plan, zone } from './plan.ts'
 import type { Atlas } from './state.ts'
-import { closed } from './mail.ts'
+import { savedPairs } from './rescue.ts'
 export function unlocked(k: Atlas) {
   const b = k.ledger
-  return !!b && b.feats.includes('redpost') && closed(b) >= 3
+  return !!b && b.feats.includes('redpost') && savedPairs(b).length >= 3
 }
 export const chapters = [
   ['A Bell Without a Tongue', 'Strike the two bells to lead the blind keeper away.'],
@@ -12,9 +12,9 @@ export const chapters = [
   ['Orchard of Paper Birds', 'Cut the vine. Follow the lifted bough.'],
   ['The White Procession', 'Keep your feet off the bridge when the staff falls.'],
   ['The Name Between Lines', 'The glass remembers Ember. Dash through it or take the stacks.'],
-  ['A Familiar Footfall', 'Change the rhythm of your blows. The other courier is listening.'],
-  ['The Undelivered Hour', 'Take the last letter to the high desk.'],
-  ['The White Margin', 'Parry the Redactor and leave a way home.'],
+  ['A Familiar Footfall', 'Change the rhythm of your blows. The deserter is listening.'],
+  ['The Missing Hour', 'Climb to the abandoned beds.'],
+  ['The Field Hospital', 'Parry the Surgeon and leave a way home.'],
 ] as const
 export function verse(c: number) {
   const [name, goal] = chapters[c]!

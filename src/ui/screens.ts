@@ -1,11 +1,10 @@
-import { dispatches, resultOf, epilogue, closed } from '../abyss/road/mail.ts'
+import { savedPairs } from '../abyss/road/rescue.ts'
 import { stageHere } from '../abyss/road/road.ts'
 import { CIRCLE } from '../abyss/words.ts'
 import { halls, westDone, eastDone, cloisters, westTask } from '../abyss/road/passages.ts'
 import { techniques } from '../abyss/road/techniques.ts'
 import { oddities, elements, emptyLedger, equipment, level, monster, slots } from '../abyss/road/ledger.ts'
 import { castleMap } from './atlas.ts'
-import { ending as courierEnding } from '../abyss/letters.ts'
 import type { App } from '../app/app.ts'
 import { assign, clash, defaults, type Bind, type Context, type Settings } from '../app/settings.ts'
 import { checkPack } from '../content/load.ts'
@@ -27,7 +26,7 @@ import { floorLabel, REAPER_ORD, refAt } from '../world/route.ts'
 import { proveInWorker } from '../app/prove.ts'
 import notices from '../content/notices.json' with { type: 'json' }
 import { circleOrd, isShaft } from '../abyss/state.ts'
-import { picture, treasureArt, art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
+import { treasureArt, art, EFFECT_ART, h, RELIC_ART } from './dom.ts'
 import { STORY } from './hud.ts'
 import { makeButton, type ButtonOptions, type Screen } from './nav.ts'
 import { ACTION, DURATION, ENEMY, keyName, LESSONS, MENUS, METRES, NUM, T } from './text.ts'
@@ -252,7 +251,7 @@ export class Screens {
             this.btn(
               {
                 key: 'school',
-                label: 'The couriers’ school',
+                label: 'Company drill yard',
                 note: p.hints.includes('school.tower') ? '' : 'Learn every move',
               },
               () => app.nav.push(app.after.ui.halls(() => app.nav.pop('halls'))),
@@ -266,7 +265,7 @@ export class Screens {
         const name = T.title
         const [firstLine, secondLine] = name.split(' : ')
         return h('div', { 'aria-label': name },
-          h('div', { class: 'logo' }, h('h1', { 'aria-label': name }, firstLine, h('span', { class: 'colon' }, ' : '), h('span', { class: 'subtitle' }, secondLine)), h('p', { class: 'sub' }, 'A letter for the keeper below')),
+          h('div', { class: 'logo' }, h('h1', { 'aria-label': name }, firstLine, h('span', { class: 'colon' }, ' : '), h('span', { class: 'subtitle' }, secondLine)), h('p', { class: 'sub' }, 'The War Inside Your Skin')),
           h('div', { class: `list scroll col ${rows.filter(Boolean).length > 8 ? 'dense' : ''}` }, ...(rows as Node[])),
           h('div', { class: 'foot' }, h('div', null, `Slot ${app.slot}`), R ? h('div', null, placeName(this.C, R)) : null, h('div', { class: 'quiet' }, p.bestDepth ? `Deepest descent ${METRES(p.bestDepth)}` : 'No descent yet'),
             app.stranded ? h('div', { class: 'hurt' }, 'A saved descent needs its content pack') : null),
@@ -295,7 +294,7 @@ export class Screens {
       k.letter === 1
         ? this.btn({ key: 'station', label: 'The Last Station' }, () => void app.after.startVisit())
         : known &&
-          this.btn({ key: 'letter', label: 'A sealed letter' }, () => app.nav.push(ui.letter(pop('letter'), true))),
+          this.btn({ key: 'letter', label: 'A broken oath' }, () => app.nav.push(ui.letter(pop('letter'), true))),
     ]
   }
   /** Older copies of a slot: rotating snapshots and the untouched save from before the expansion. */
@@ -668,132 +667,6 @@ export class Screens {
 
   // Pause and its pages
 
-  letters(): Screen {
-    const app = this.app,
-      nav = app.nav,
-      back = () => nav.pop('deadletters')
-    const ledger = () => app.G.af!.ab!.atlas!.ledger ?? emptyLedger()
-    let n = dispatches.findIndex((_, i) => ledger().feats.includes('mail.' + i) && !resultOf(ledger(), i))
-    if (n < 0)
-      n = Math.max(
-        0,
-        dispatches.findIndex((_, i) => ledger().feats.includes('mail.' + i)),
-      )
-    return {
-      id: 'deadletters',
-      back,
-      first: 'letter' + n,
-      build: () => {
-        const b = ledger(),
-          stage = app.G.run!.af!.ab!.sin!.road!.live?.id
-        const opened = b.feats.includes('open.' + n),
-          result = resultOf(b, n),
-          known = b.feats.includes('mail.' + n)
-        const [who, title, words, ending] = dispatches[n]!
-        const to = halls[n * 6 + 2]!,
-          other = halls[n * 6 + 5]!
-        const commit = async (id: string) => {
-          await app.act({ type: 'af', do: 'abyss', act: 'mail', n, id })
-          nav.refresh()
-        }
-        const decision = (id: string, label: string, note: string, why?: string) =>
-          this.btn({ key: id, label, note, why }, () =>
-            nav.push(
-              this.confirm(
-                label + '?',
-                [
-                  note,
-                  id === 'open'
-                    ? 'You can still deliver it. An unbroken seal earns 55 more experience.'
-                    : 'This decision stays in this save.',
-                ],
-                label,
-                () => void commit(id),
-                id === 'burned',
-              ),
-            ),
-          )
-        const cards = dispatches.map((row, i) =>
-          this.btn(
-            {
-              key: 'letter' + i,
-              label: b.feats.includes('mail.' + i) ? row[1] : 'Undiscovered',
-              note: CIRCLES[i]![0]!.toUpperCase() + CIRCLES[i]!.slice(1),
-              on: n === i,
-            },
-            () => {
-              n = i
-              nav.refresh()
-            },
-          ),
-        )
-        const pane = h(
-          'div',
-          { class: 'card dispatch' },
-          treasureArt(23, 70),
-          h('h3', null, known ? title : 'A missing letter'),
-          !known
-            ? h('p', null, 'Search ' + halls[n * 6]!.name + ' or ' + halls[n * 6 + 3]!.name + '.')
-            : h(
-                'div',
-                null,
-                h('p', { class: 'brass' }, 'For ' + who.toLowerCase() + ' · ' + to.name),
-                opened || result === 'delivered' ? h('p', null, '“' + words + '”') : null,
-                result
-                  ? h(
-                      'p',
-                      { class: 'soul' },
-                      result === 'delivered'
-                        ? ending
-                        : result === 'burned'
-                          ? 'Burned. The ashes restored your life and Soul.'
-                          : 'Misdelivered. A passage opens from the eastern road to the west.',
-                    )
-                  : h(
-                      'div',
-                      null,
-                      !opened ? decision('open', 'Read', 'Break the wax seal.') : null,
-                      decision(
-                        'delivered',
-                        'Deliver',
-                        'Open the cloister and the high balcony.',
-                        stage !== to.id
-                          ? 'Find the recipient in ' + to.name
-                          : Math.hypot(app.G.run!.p.x - 12, app.G.run!.p.y - to.by! - 10.9) > 4
-                            ? 'Approach the figure on the east balcony.'
-                            : undefined,
-                      ),
-                      decision(
-                        'diverted',
-                        'Divert',
-                        'Open a hidden crossing.',
-                        stage === other.id ? undefined : 'Use the false address in ' + other.name,
-                      ),
-                      decision('burned', 'Burn', 'Recover all hearts and Soul.'),
-                    ),
-              ),
-        )
-        return this.panel(
-          'Dead letters',
-          'wide',
-          null,
-          [
-            h(
-              'p',
-              { class: 'quiet' },
-              b.feats.includes('verse.8')
-                ? 'The white margin is open. Deliver the last letter in Nadir.'
-                : b.feats.includes('redpost') && closed(b) >= 3
-                  ? 'Return to the highest balcony in the House of Dead Letters. The paper has split.'
-                  : 'A note in Ember’s hand · Settle three letters and defeat the Postmaster. Look above his desk.',
-            ),
-            h('div', { class: 'two' }, this.list(...cards), pane),
-          ],
-          [this.back('Back', back)],
-        )
-      },
-    }
-  }
   wardrobe(slot: number): Screen {
     const app = this.app,
       nav = app.nav,
@@ -871,14 +744,14 @@ export class Screens {
               'Choose a slot to compare finds. Both signets can infuse a blow. Your first item for an empty slot equips automatically. Armaments add a special effect to your current weapon.',
               'Each entry lists the weakness, common treasure and rare armament. The third and twelfth victories guarantee their respective finds.',
               'At six victories, press down, then forward and attack to perform your weapon’s technique. Further victories add damage up to 15%.',
-              'Choose who carries the letter. Both travellers keep your exploration, experience and equipment.',
+              'Swap with 4 or L1 + L3. Rook and Ember share exploration, experience and equipment.',
             ][page],
           ),
           page === 3
             ? h(
                 'p',
                 { class: 'soul' },
-                'Ember · “The Postmaster trapped me in a stamp. The bell copied me back into the world, one square of ink at a time. The edges never dried.”',
+                'Ember · “Three taps. Doesn’t matter who’s got the hands. Either of us knocks, I let go.”',
               )
             : null,
         )
@@ -930,11 +803,11 @@ export class Screens {
                     this.btn(
                       {
                         key: 'g' + i,
-                        label: i ? 'Ember' : 'The Courier',
+                        label: i ? 'Ember' : 'Ivo Rook',
                         on: b.hero === id,
                         note: i
                           ? 'Cinder Step · Dash through silver screens and scorch nearby foes.'
-                          : 'Keeper of the letter · A longer parry window.',
+                          : 'Captain of the guard · A longer parry window.',
                       },
                       async () => {
                         await app.act({ type: 'af', do: 'abyss', act: 'hero', id })
@@ -1010,7 +883,10 @@ export class Screens {
         const name = R.ord === 0 ? 'Village Bridge' : (here?.name ?? CIRCLE[c] ?? 'Nadir')
         const journal = () =>
           sub('journal', 'Journal', () => [
-            this.btn({ key: 'mail', label: 'Dead letters', note: closed(b) + ' / 9' }, () => nav.push(this.letters())),
+            this.btn(
+              { key: 'voices', label: 'Company & conversations', note: savedPairs(b).length + ' / 9 rescued' },
+              () => nav.push(app.war.journal()),
+            ),
             this.btn({ key: 'gear', label: 'Bestiary' }, () => nav.push(this.gear(1))),
             this.btn({ key: 'mastery', label: 'Weapon mastery' }, () => nav.push(this.gear(2))),
             this.btn({ key: 'stories', label: 'Stories' }, () =>
@@ -1042,14 +918,21 @@ export class Screens {
               this.btn({ key: 'map', label: 'Map', note: 'Explore & travel' }, () =>
                 nav.push(this.map(() => nav.pop('map'))),
               ),
-              this.btn({ key: 'journal', label: 'Journal', note: 'Letters & bestiary' }, () => nav.push(journal())),
+              ...(app.war.atRest()
+                ? [
+                    this.btn({ key: 'campfire', label: 'Sit by the fire', note: 'Talk' }, () =>
+                      nav.push(app.war.journal(true)),
+                    ),
+                  ]
+                : []),
+              this.btn({ key: 'journal', label: 'Journal', note: 'Company & bestiary' }, () => nav.push(journal())),
               this.btn({ key: 'system', label: 'System' }, () => nav.push(system())),
               ...app.deep.road.aside(),
             ),
             h(
               'div',
               { class: 'card scroll' },
-              h('h3', null, (b.hero === 'ember' ? 'Ember' : 'The Courier') + '  ·  Level ' + level(b.xp)),
+              h('h3', null, (b.hero === 'ember' ? 'Ember' : 'Ivo Rook') + '  ·  Level ' + level(b.xp)),
               this.facts([
                 ['Hearts', R.hp + ' / ' + derive(this.C, app.G).maxHp],
                 ['Soul', NUM(Math.floor(R.soul))],
@@ -1064,7 +947,7 @@ export class Screens {
                     h('p', null, flag(eastDone(k, c)) + 'East · ' + cloisters[c]!.name),
                     !eastDone(k, c) && h('p', { class: 'quiet' }, 'Defeat the warden to inherit its art.'),
                   ]
-                : [h('p', null, c === 9 ? 'Deliver the last letter.' : 'Guardian defeated')]),
+                : [h('p', null, c === 9 ? 'Silence the first bell.' : 'Guardian defeated')]),
               h('p', { class: 'soul' }, 'Last save · ' + r.saveRoom),
               h('p', { class: 'quiet' }, 'Red arches lead to save rooms. Death restores your last save.'),
             ),
@@ -1089,9 +972,8 @@ export class Screens {
           h('div', { class: 'two' },
             h('div', { class: 'scroll col', 'data-column': '' },
               this.btn({ key: 'resume', label: T.resume }, () => app.unpause()),
-              R.af?.ab?.sin?.road?.bounty !== undefined && app.G.af?.ab?.atlas ? this.btn({key:'traveller',label:'Change traveller',note:app.G.af.ab.atlas.ledger?.hero==='ember'?'Ember':'The Courier'},()=>nav.push(this.gear(3))):null,
+              R.af?.ab?.sin?.road?.bounty !== undefined && app.G.af?.ab?.atlas ? this.btn({key:'traveller',label:'Change traveller',note:app.G.af.ab.atlas.ledger?.hero==='ember'?'Ember':'Ivo Rook'},()=>nav.push(this.gear(3))):null,
               R.af?.ab?.sin?.road?.bounty !== undefined && app.G.af?.ab?.atlas ? this.btn({key:'gear',label:'Equipment & bestiary',note:'Level '+level(app.G.af.ab.atlas.ledger?.xp??0)},()=>nav.push(this.gear())):null,
-              R.af?.ab?.sin?.road?.bounty!==undefined&&app.G.af?.ab?.atlas?this.btn({key:'mail',label:'Dead letters',note:closed(app.G.af.ab.atlas.ledger??emptyLedger())+' / 9'},()=>nav.push(this.letters())):null,
               this.btn({ key: 'loadout', label: 'Loadout' }, () => nav.push(this.loadout(() => nav.pop('loadout')))),
               R.af?.ab?.sin ? this.btn({key:'sin',label:'Gravity of Sin',note:'Blessings and pacts'},()=>nav.push(app.deep.ui.gravity(()=>nav.pop('sin')))):null,
               app.deep.road.live ? this.btn({ key: 'road', label: 'The long road', note: 'Travel, workshop and stories' }, () => nav.push(app.deep.road.book(() => nav.pop('road')))) : null,
@@ -1245,9 +1127,9 @@ export class Screens {
         const threads = p.threads ? h('p', { class: 'brass' }, `${p.threads} gold thread${p.threads > 1 ? 's' : ''} in the constellation`) : null
         return this.panel('Journal', app.world.life ? 'wide' : '', this.tabs(names, at, go), [h('div', { class: 'scroll col', style: { gap: '22px' } }, ...body, at === 0 ? threads : null),
           p.titles.length && at === 1 ? h('p', { class: 'brass' }, `Titles: ${p.titles.join(', ')}`) : null], [
-          app.world.life ? this.btn({ key: 'book', label: `The courier’s book${app.world.dot ? ' •' : ''}` }, () => nav.push(app.world.book.book())) : null,
+          app.world.life ? this.btn({ key: 'book', label: `Field manual${app.world.dot ? ' •' : ''}` }, () => nav.push(app.world.book.book())) : null,
           app.world.life ? this.btn({ key: 'moves', label: 'Moves' }, () => nav.push(app.world.book.moves())) : null,
-          app.full && app.G.af?.letter === 1 ? this.btn({ key: 'archive', label: 'Letters, goals and records' }, () => nav.push(app.after.ui.archive(() => nav.pop('archive')))) : null,
+          app.full && app.G.af?.letter === 1 ? this.btn({ key: 'archive', label: 'Orders, goals and records' }, () => nav.push(app.after.ui.archive(() => nav.pop('archive')))) : null,
           this.back(),
         ])
       },
@@ -1896,12 +1778,13 @@ export class Screens {
   victory(): Screen {
     const { app } = this
     const R = app.G.run!
+    if (R.af?.ab?.sin?.road?.spine) return app.war.victory()
     return {
       id: 'victory', clear: true, first: app.deep.road.live ? 'world' : 'seed', back: () => {},
       build: () => this.panel(T.delivered, '', h('span', { class: 'brass' }, `Campaign complete${this.P.clears > 1 ? ` ×${this.P.clears}` : ''}`), [this.facts([
         ['Depth', METRES(depthOf(R))], ['Time', DURATION(R.act)], ['Defeated', NUM(R.stats.kills)], ['Best Resonance', `×${R.stats.peak.toFixed(2)}`],
         ['Secured this descent', h('span', { class: 'brass' }, `+${NUM(R.stats.banked)}`)], ['Carried', NUM(R.pouch)],
-      ]), app.G.af?.ab?.atlas?.ledger?.feats.includes('verse.8')?h('img',{class:'reunion',src:picture('road/reunion.png'),alt:'Ember and the Courier opening the last letter together.'}):null,R.af?.ab?.sin&&app.G.af?.ab?.memory?h('p',{class:'soul'},((app.G.af.ab.atlas?.ledger?.hero==='ember'||app.G.af.ab.atlas?.ledger?.feats.includes('verse.8'))?'':courierEnding(app.G.af.ab.memory))+epilogue(app.G.af.ab.atlas?.ledger??emptyLedger())):null,...(app.deep.road.live ? app.deep.road.farewell() as Node[] : []),h('p', { class: 'quiet' }, R.pouch ? `Returning to the title ends this descent. Carried shards travel on only through the seed.` : '')], [
+      ])], [
         app.deep.road.live ? this.btn({ key: 'world', label: 'Back into the open world', note: 'Seals stay open' }, () => void app.deep.road.again()) : null,
         this.btn({ key: 'seed', label: 'Enter the seed' }, () => {
           if (!app.full || !R.af) return void app.enterSeed()

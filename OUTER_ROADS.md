@@ -2,9 +2,9 @@
 
 ## Start here
 
-Choose **New campaign** to begin at Village Bridge. **Continue** keeps the rules of an existing descent. Choose **Pause → Equipment → Traveller** for Ember or the Courier. Both share equipment, weapons, discoveries and mastery.
+Choose **New campaign** to start at Village Bridge. Use **4** or **L1 + L3** (Xbox **LB + left stick click**) to switch between Rook and Ember. They share equipment, weapons, discoveries and mastery. Rook has the longer parry window. Ember’s Cinder Step burns nearby enemies, and her weapon can leave a delayed hit.
 
-Ember’s Cinder Step burns enemies close to the start of her dash. Her ordinary weapon hits can leave a delayed burn. An elemental signet changes that follow-up. The Postmaster once trapped her in a stamp. The bell restored her one square of ink at a time. Her outline still flickers where the ink never dried. Reduced motion turns off the flicker. Ember stands about four inches shorter than the Courier, measured from boots to crown. Both share the same collision body.
+Use **Confirm** to read at your pace or **Back** to skip a scene. At the tomb, switch to Ember, clear the two bound enemies and cross to the blue flame. During quiet stretches Rook and Ember talk automatically. Conversation pauses for threats and menus. **Pause → Journal → Company & conversations** lets you browse by circle or silence travelling banter. Sit by a chapel fire with **Interact** or choose **Sit by the fire** in the pause menu at a refuge for longer conversations.
 
 ## Saving and death
 
@@ -60,15 +60,15 @@ Pause and choose **Equipment**. The first item for an empty slot equips automati
 
 The seven rare armaments modify your equipped weapon. Try Widow’s Promise for a delayed cut, Gravekeeper’s Bell for waves in both directions or Glass Testament for more damage at full health. Hollow Fang restores health, Thorn Gospel jumps to nearby targets, Mourning Star hits behind you and Ashen Covenant repeats a blow at low health.
 
-## The missing mail
+## The missing companies
 
-Open **Pause → Journal → Dead letters** once you enter an outer road. Each circle has one letter. You can read it and still deliver it, but keeping the seal intact earns an extra 55 XP. A delivery opens the cloister and high balcony. Diverting a letter at its false address opens a hidden crossing. Burning it restores all hearts and Soul. Your decision stays in this save.
+Each circle has a captive soldier and demon in the western district. Stand beside them and use **Interact**. Each pair grants 120 XP once and opens a crossing. Visit the journal to see their names. Save at a chapel to keep the rescue if you die.
 
 ## Secrets ahead
 
 Follow the balcony in **Choir of Rain** before returning to the shaft. In later districts, try bells and waterfalls.
 
-In **Choir of Rain**, hold down beside the chair on the left balcony to recover hearts. Play the piano on the right to drop a chandelier. With Ember, the inscription also opens a door just left of the piano. It leads to **The House of Dead Letters**. Defeat the keeper to obtain the Postmaster’s Seal. Equip it in a ring slot to restore air dashes on a clean hit. The western exit takes you to **The Orchard Wall**, and the route stays open for both travellers.
+In **Choir of Rain**, hold down beside the chair on the left balcony to recover hearts. Play the piano on the right to drop a chandelier. With Ember, the inscription also opens a door just left of the piano. It leads to **The Abandoned Infirmary**. Defeat the Oath Collector to obtain the Oathbreaker’s Seal. After freeing three pairs, climb to the high arch for the route to the Field Hospital. Equip it in a ring slot to restore air dashes on a clean hit. The western exit takes you to **The Orchard Wall**, and the route stays open for both travellers.
 
 | Warden’s room | Permanent reward |
 | --- | --- |
@@ -82,4 +82,12 @@ In **Choir of Rain**, hold down beside the chair on the left balcony to recover 
 | Gilded Menagerie | Plume grants an extra air dash |
 | The Ninth Window | Mercy extends protection after damage |
 
-A telescope marks a nearby secret on the map. A bookshelf reveals the local warden’s reward and restores Soul. Revisit these places with Ember to read her letters.
+A telescope marks a nearby secret on the map. A bookshelf reveals the local warden’s reward and restores Soul. Revisit these places with Ember for hidden field kits.
+
+## Wrath and the first bell
+
+After the Juggernaut, take Ember to the left marker and hold Strike. Clear the gun crew, then take Rook to the right marker and hold Strike to turn the barrel. Kit can escape when the gun fires.
+
+Once the ice breaks in Treachery, Rook and Ember walk side by side. At the first bell, use Ember to strike a burning seal, switch to Rook and parry the spear inside the column of light. Grapple up to the moving platform. Break all three chains, then switch one last time. Rescued companies can restore hearts here. They wait on the walk home.
+
+After the last scene choose **By the fire** for the visits home. You can also return to the open shaft. The family scenes are available regardless of how many prisoners you rescued.

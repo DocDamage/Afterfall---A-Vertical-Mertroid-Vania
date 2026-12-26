@@ -225,7 +225,7 @@ export function extend(base: Content): Content {
   for (const b of d.bosses)
     C.bosses[`hidden.${b.id}`] = {
       id: `hidden.${b.id}`,
-      name: b.name,
+      name: b.id === 'courier' ? 'The First Conscript' : b.name,
       hp: b.hp,
       thresholds: [0.65, 0.3],
       drop: 0,

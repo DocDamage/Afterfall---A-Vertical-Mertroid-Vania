@@ -2,7 +2,8 @@ import { say } from '../afterfall/state.ts'
 import { RELICS, type RelicWeapon } from '../content/schema.ts'
 import type { S } from '../sim/kit.ts'
 import type { GameState } from '../sim/types.ts'
-import { bosses, enemies, weapons } from './kit/content.mjs'
+import { bosses } from './kit/content.mjs'
+import { enemies, weapons } from './company.ts'
 import type { Post, Vault } from './types.ts'
 
 /** Weapon families in the order of the source tables. The place in this list is the family number. */

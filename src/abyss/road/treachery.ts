@@ -99,7 +99,7 @@ const add = (p: Plan) => void treachery.push(p.s)
 {
   const p = new Plan('treachery.footprint', 8, [228, 240], {
     name: 'The Footprint in the Ice',
-    goal: 'Follow the frozen footprints to the other courier’s camp',
+    goal: 'Follow the frozen footprints to the deserter’s camp',
     tip: 'They stopped here before you. The crystal at their camp opens the ice below.',
   }, { mark: 'hanging' }) // prettier-ignore
   const foot = p.cp(0, 8, 11)

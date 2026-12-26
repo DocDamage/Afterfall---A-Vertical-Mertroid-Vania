@@ -64,13 +64,13 @@ export function quietRoom(S: S, st: Stage, k: Atlas, r: Road) {
     tell(S, 'sin:The warden’s art · ' + arts[c])
     R.soul = Math.min(100, R.soul + 35)
   }
-  if (b.hero === 'ember' && put(b.feats, 'letter.' + c, 120)) {
+  if (b.hero === 'ember' && put(b.feats, 'ward.' + c, 120)) {
     findItem(S, b, ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'mask', 'silk', 'luck'][c]!)
     tell(
       S,
       c === 0
-        ? 'sin:Ember · “My stamp. See where I stepped out?” A door opens left of the piano.'
-        : 'sin:Ember · “That’s my handwriting. I left this letter for myself.”',
+        ? 'sin:Ember · “Three knocks. Nessa used to let me in here.” A door opens left of the piano.'
+        : 'sin:Ember · “A field kit. I used to hide them where the officers wouldn’t look.”',
     )
   }
 }

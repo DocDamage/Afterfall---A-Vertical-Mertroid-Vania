@@ -1,5 +1,5 @@
 import bodies from './bodies.json' with { type: 'json' }
-import { enemies } from './kit/content.mjs'
+import { enemies } from './company.ts'
 
 export type Way =
   | 'duel' | 'shoot' | 'blink' | 'guard' | 'sentinel' | 'flee' | 'dive' | 'dash' | 'parry' | 'charm' | 'swarm' | 'summon' | 'burrow' | 'eat'

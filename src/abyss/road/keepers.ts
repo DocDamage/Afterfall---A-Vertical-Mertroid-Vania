@@ -8,9 +8,9 @@ export const names = [
   'The Blind Bellringer',
   'The Portrait Widow',
   'The Pallbearer',
-  'The Postmaster',
-  'The Other Courier',
-  'The Redactor',
+  'The Oath Collector',
+  'The Deserter',
+  'The Surgeon',
 ]
 export const faceOf: Record<string, number> = {
   redpost: 3,
@@ -42,12 +42,12 @@ export function keeperTick(S: S, f: Foe, list: Contact[]) {
         names[n] +
         ' · ' +
         (n === 3 && S.G.af?.ab?.atlas?.ledger?.hero === 'ember'
-          ? 'I remember every square of you.'
+          ? 'You swore to let her go, Ember.'
           : [
               'Sound draws the hammer. Ring a bell.',
               'Break the frames to trap her.',
               'Stay above the procession.',
-              'Evade the stamp or lose your dash.',
+              'Evade the brand or lose your dash.',
               'Your own habits give you away.',
               'Parry the final stroke.',
             ][n]!),

@@ -1,3 +1,4 @@
+import { scriptById } from './road/war.ts'
 import type { AfCommand } from '../afterfall/commands.ts'
 import type { Content } from '../content/load.ts'
 import type { Result } from '../meta/commands.ts'
@@ -10,11 +11,24 @@ import { idle } from '../input/frame.ts'
 import { context, geoFor } from '../sim/kit.ts'
 import { deed, DEEDS, type Deed } from './road/ways.ts'
 import { halls } from './road/passages.ts'
-import { resultOf, receiver, dispatches } from './road/mail.ts'
+import { freePair, nearPair } from './road/rescue.ts'
 import { equipment, ledger } from './road/ledger.ts'
 import { derive } from '../sim/stats.ts'
 export type Plunge =
-  'mail' | 'adorn' | 'pin' | 'hero' | 'on' | 'seen' | 'vow' | 'pact' | 'camp' | 'project' | 'retry' | 'train' | Deed
+  | 'recall'
+  | 'rescue'
+  | 'adorn'
+  | 'pin'
+  | 'hero'
+  | 'on'
+  | 'seen'
+  | 'vow'
+  | 'pact'
+  | 'camp'
+  | 'project'
+  | 'retry'
+  | 'train'
+  | Deed
 type Next = (G: GameState, cmd: AfCommand, C: Content) => Result
 
 export const command =
@@ -44,7 +58,9 @@ export function apply(G: GameState, cmd: Extract<AfCommand, { do: 'abyss' }>, C:
     if (!r || !g || !m || r.over || (g.course && cmd.act !== 'retry')) return no
     if (
       g.road?.spine &&
-      !['mail', 'pin', 'hero', 'adorn', 'travel', 'tale', 'leave', 'watch', 'learn', 'skip'].includes(cmd.act)
+      !['recall', 'rescue', 'pin', 'hero', 'adorn', 'travel', 'tale', 'leave', 'watch', 'learn', 'skip'].includes(
+        cmd.act,
+      )
     )
       return no
     if ((DEEDS as readonly string[]).includes(cmd.act)) {
@@ -56,29 +72,21 @@ export function apply(G: GameState, cmd: Extract<AfCommand, { do: 'abyss' }>, C:
     const c = g.met,
       n = cmd.n ?? -1
     switch (cmd.act) {
-      case 'mail': {
-        if (!k.atlas || !g.road?.live || !Number.isInteger(n) || !dispatches[n]) return no
-        const b = ledger(k.atlas),
-          choice = cmd.id
-        if (!b.feats.includes('mail.' + n) || resultOf(b, n)) return no
-        if (choice === 'open') {
-          if (!put(b.feats, 'open.' + n, 120)) return no
-        } else {
-          if (choice !== 'delivered' && choice !== 'diverted' && choice !== 'burned') return no
-          if (
-            choice === 'delivered' &&
-            (g.road.live.id !== receiver(n) || Math.hypot(r.p.x - 12, r.p.y - halls[n * 6 + 2]!.by! - 10.9) > 4)
-          )
-            return no
-          if (choice === 'diverted' && g.road.live.id !== 'walk.' + n + '.5') return no
-          if (!put(b.feats, choice + '.' + n, 120)) return no
-          b.xp += b.feats.includes('open.' + n) ? 65 : 120
-          if (choice === 'burned') {
-            r.hp = derive(C, G).maxHp
-            r.soul = 100
-          }
-          if (choice === 'delivered') put(b.feats, 'portal.' + n, 120)
-        }
+      case 'recall': {
+        if (!g.road?.spine || !k.atlas || !cmd.id || !scriptById.has(cmd.id)) return no
+        put((k.atlas.heard ??= []), cmd.id, 140)
+        break
+      }
+      case 'rescue': {
+        if (
+          !k.atlas ||
+          !g.road?.live ||
+          !Number.isInteger(n) ||
+          !halls[n * 6 + 2] ||
+          !nearPair(g.road.live.id, n, r.p.x, r.p.y - halls[n * 6 + 2]!.by!) ||
+          !freePair(ledger(k.atlas), n)
+        )
+          return no
         r.check = 'due'
         break
       }

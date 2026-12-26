@@ -56,7 +56,7 @@ class Hall extends Plan {
 {
   const p = new Hall('yard', 0, 30, 49, {
     name: 'The Yard',
-    goal: 'Every courier begins here. Try each step once',
+    goal: 'Every recruit begins here. Try each step once',
     tip: 'Doors open as soon as you have done what they ask. Pause to skip an exercise, or to leave for the bridge.',
   }, { next: 'school.loft', mark: 'arch' }) // prettier-ignore
   p.slab(36, [[16, 26]])

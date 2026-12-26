@@ -1,3 +1,4 @@
+import { figure } from './watch.ts'
 import { art } from './illustrations.ts'
 import frames from './returns.json'
 import { heightOf, pattern, wardens, returned } from '../abyss/road/returns.ts'
@@ -109,6 +110,25 @@ export function warden(v: View, tick: number, f: Foe, n: number, x: number) {
 export function sentry(v: View, S: S, f: Foe, n: number, x: number, y: number, wait: number) {
   const h = heightOf(n),
     floor = n === 29 ? y - h / 2 : y - (f.kind === 'sentinel' ? 1.1 : 0.7)
+  // The gaoler at the west cells uses the same hit boxes and tells as its patrol.
+  const road = S.R.af?.ab?.sin?.road
+  const room = road?.live?.id
+  if (road?.spine && room?.startsWith('walk.') && room.endsWith('.2') && f.seq === 0) {
+    const key = n === 29 ? 'head' : Number(room[5]) % 2 ? 'damned' : 'twisted'
+    if (v.assets.get('road/watch/' + key + '.png')) {
+      figure(
+        v,
+        S,
+        key,
+        x,
+        floor,
+        h * 1.38,
+        f.face < 0,
+        key === 'head' ? 0 : f.mode === 'tell' || f.mode === 'act' ? 2 : f.mode === 'move' ? 1 : 0,
+      )
+      return true
+    }
+  }
   const phase =
     f.mode === 'tell'
       ? (0.5 * f.t) / wait

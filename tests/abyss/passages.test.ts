@@ -163,17 +163,11 @@ function exercise(e: Exit, fight: boolean, testVault = false) {
   for (let i = 0; i < 250 && !here(); i++) tick(BIT.down | (i % 36 === 0 ? BIT.jump : 0))
   if (st.id.startsWith('verse.') || e.to.st.id.startsWith('verse.')) {
     const b = ledger(k)
-    b.feats.push(
-      'redpost',
-      'delivered.0',
-      'delivered.1',
-      'delivered.2',
-      ...Array.from({ length: 9 }, (_, i) => 'verse.' + i),
-    )
+    b.feats.push('redpost', 'freed.0', 'freed.1', 'freed.2', ...Array.from({ length: 9 }, (_, i) => 'verse.' + i))
     if (st.c > 0) road.beaten.push(st.c - 1)
   }
-  if (e.x === 26 && e.to.x === 26) ledger(k).feats.push('diverted.' + st.c)
-  if (e.to.st.id === 'redpost') ledger(k).feats.push('letter.0')
+  if (e.x === 26 && e.to.x === 26) ledger(k).feats.push('freed.' + st.c)
+  if (e.to.st.id === 'redpost') ledger(k).feats.push('ward.0')
   if (e.kind === 'bridge') k.shortcuts = Array.from({ length: 110 }, (_, i) => i)
   if (e.kind === 'boundary' && e.to.st.c < st.c) road.beaten.push(e.to.st.c)
   if ((e.kind === 'boundary' && e.to.st.c > st.c) || e.kind === 'throne') {

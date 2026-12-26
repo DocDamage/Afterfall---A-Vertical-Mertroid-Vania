@@ -450,7 +450,7 @@ function explore(from: Place, c: number): Place {
   press(p, 0, 24)
   press(p, B.interact)
   press(p, 0, 24)
-  if (!atlas(p).ledger!.feats.includes('letter.' + c)) throw Error('study ' + state(p))
+  if (!atlas(p).ledger!.feats.includes('ward.' + c)) throw Error('study ' + state(p))
   walk(p, 12, 10.8, 1.9)
   brawl(p, () => atlas(p).ledger!.feats.includes(room.id))
   walk(p, 13, 10.8)
@@ -530,7 +530,7 @@ function verify(input: Item[]) {
         item.type === 'exit' ||
         (item.type === 'af' &&
           (item.do === 'slots' ||
-            (item.do === 'abyss' && ['hero', 'mail', 'travel', 'tale', 'adorn'].includes(item.act))))
+            (item.do === 'abyss' && ['hero', 'rescue', 'travel', 'tale', 'adorn'].includes(item.act))))
       if (!allowed) throw Error('Unexpected menu command ' + JSON.stringify(item))
       // Preserve the first late-game travel menu for the browser regression.
       // This is an output of the replay, never an input to it.
@@ -658,7 +658,7 @@ function verify(input: Item[]) {
     marks: k.marks,
     hidden: k.hidden,
     gems: k.gems,
-    letters: k.ledger?.feats,
+    rescues: k.ledger?.feats,
     visitors: k.ledger?.visitors,
     hunts: k.hunts,
     loot: k.loot,
@@ -687,7 +687,7 @@ function verify(input: Item[]) {
       throw Error('Missing side rooms')
     for (let c = 0; c < 9; c++) {
       for (let i = 1; i <= 3; i++) if (!seen.has('room' + (5 * c + i))) throw Error('Missed old halls')
-      if (!report.letters?.includes('delivered.' + c)) throw Error('Undelivered letter')
+      if (!report.rescues?.includes('freed.' + c)) throw Error('Missing rescue')
     }
   }
   console.log('controller', state(p), report.result, damage, seen.size, uses)
@@ -776,7 +776,7 @@ function tour(p: Place, c: number) {
     press(p, B.right | B.up | B.jump, 44)
   }
   walk(p, 12, 10.8, 1.7)
-  cmd(p, { type: 'af', do: 'abyss', act: 'mail', n: c, id: 'delivered' } as Command)
+  cmd(p, { type: 'af', do: 'abyss', act: 'rescue', n: c } as Command)
   go(p, save)
   change(p, 'ember', 'scythe')
   if (!c) {

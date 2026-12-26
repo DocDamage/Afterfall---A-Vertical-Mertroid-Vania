@@ -1,4 +1,5 @@
-import { bosses, decor, extras, forms, travel, weapons } from './kit/content.mjs'
+import { bosses, decor, extras, forms, travel } from './kit/content.mjs'
+import { weapons } from './company.ts'
 import { SPECIES } from './species.ts'
 import { CHAPTER_NAMES, FAMILY } from './state.ts'
 
@@ -36,7 +37,7 @@ export const RELIC_CLUE = (i: number): string =>
   i === 23
     ? 'It hangs in the first Sanctuary. It asks for every guardian power and three marks in each of the seven forms.'
     : i === 22
-      ? 'In the undercroft below the Station, or at the end of the 88 Letters.'
+      ? 'In the undercroft below the Station.'
       : `In the undercroft of ${CHAPTER_NAMES[i - 12] ?? 'the well'}.`
 
 export const POWER_LINES = [
@@ -53,7 +54,7 @@ export const FORM_LINES = [
 ] as const // prettier-ignore
 
 export const DECOR_LINES = [
-  'The weapons that rest today.', 'Somebody small insisted that it looks festive.', 'The valley as the moth remembers it.', 'Its strings know five short tunes.', 'It fits exactly one courier.',
+  'The weapons that rest today.', 'Somebody small insisted that it looks festive.', 'The valley as the moth remembers it.', 'Its strings know five short tunes.', 'It fits exactly one captain.',
   'Every answer you were given.', 'They ring when somebody comes home.', 'Kite sleeps here. Kite may be petted.', 'Every stair you have walked, drawn from memory.', 'Not opened yet. That is the best part.',
   'Books that nobody has to return.', 'Ink, paper and a lamp that never hurries.',
 ] as const // prettier-ignore
@@ -69,12 +70,12 @@ export const GUESTS = [
   'The Keeper of names',
 ]
 export const GUEST_LINES = [
-  'The post has never looked so tidy.', 'Is that the map I gave you?', 'I brought you something from the market.',
+  'The camp has never looked so tidy.', 'Is that the map I gave you?', 'I brought you something from the market.',
 ] as const // prettier-ignore
 /** One line per inscription. */
 export const JOURNAL = [
-  'The bell remembers every hand that pulled the rope.', 'Wind is a letter without a seal.', 'The hungry do not ask what you carry.', 'Weigh a promise against a mountain of gold.', 'An oar can be a bridge.',
-  'The archive burned. Its words still walk.', 'A forest took root in a wound.', 'The mirror addressed its letter to me.', 'Some names survive even under ice.', 'In another well, I never left.', 'One last delivery. This one is addressed to you.',
+  'The bell remembers every hand that pulled the rope.', 'The wind carries the marching song.', 'The hungry do not ask what you carry.', 'Weigh a promise against a mountain of gold.', 'An oar can be a bridge.',
+  'The archive burned. Its words still walk.', 'A forest took root in a wound.', 'The woman in the glass knew my name.', 'Some names survive even under ice.', 'In another well, I never left.', 'We came for the ones who couldn’t answer.',
 ] as const // prettier-ignore
 /** Names of the undercrofts. */
 export const UNDER = [

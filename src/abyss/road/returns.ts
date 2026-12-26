@@ -2,7 +2,7 @@ import { box, clamp, emit, hitBox, type S } from '../../sim/kit.ts'
 import { threaten, type Contact } from '../../sim/combat.ts'
 import type { Foe } from '../../sim/types.ts'
 
-// The stamp left fragments of an older world in the outer roads. Reuse the
+// The muster left scattered patrols in the outer roads. Reuse the
 // encounter slot and reward key, including on existing saves.
 export const wardens = [
   ['The Ossuary King', 'sweep', 'crown', 6.5, 4.8],

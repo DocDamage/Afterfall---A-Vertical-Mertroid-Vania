@@ -2,7 +2,7 @@ import type { Move } from '../content/schema.ts'
 import { RELICS } from '../content/schema.ts'
 import type { WeaponDef } from '../content/load.ts'
 import { FAMILY, isRelic } from './state.ts'
-import { weapons } from './kit/content.mjs'
+import { weapons } from './company.ts'
 
 /** Twenty-five situations in which a weapon answers differently. */
 export interface Slot {

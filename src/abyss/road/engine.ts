@@ -196,9 +196,9 @@ export function stageTick(S: S, list: Contact[], st: Stage, L: Live, by = baseOf
   if (L.back) respawn(S, st, L, by)
   last.set(P, { x: P.x, y: P.y, key: P.sup, act: R.act })
   L.t++
-  const mail = S.G.af?.ab?.atlas?.ledger
-  if (mail && st.id === 'walk.' + st.c + '.2' && mail.feats.includes('delivered.' + st.c)) {
-    const channel = st.channels.findIndex((q) => q.k === 'fact' && q.id === 'delivered')
+  const company = S.G.af?.ab?.atlas?.ledger
+  if (company && st.id === 'walk.' + st.c + '.2' && company.feats.includes('freed.' + st.c)) {
+    const channel = st.channels.findIndex((q) => q.k === 'fact' && q.id === 'freed')
     if (channel >= 0) L.v[channel] = L.u[channel] = 1
     if (st.c === 0 && !S.R.af?.ab?.sin?.road?.spine) {
       const drain = st.switches.find((q) => q.look === 'bell')

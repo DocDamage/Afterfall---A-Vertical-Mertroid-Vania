@@ -1,12 +1,12 @@
 # Go to Hell : GOD Won't Follow · Nine circles with a virtual DualSense
 
-The Courier and Ember completed the 30,000-metre campaign and reached the Unwritten ending in **2 hours 55 minutes 53 seconds** of simulation. The route took 1,266,357 gameplay ticks. The first visit to the ninth sanctuary came at 1 hour 45 minutes. Returning to optional rooms added about 67 minutes. The Nadir and the walk home took another four minutes.
+Rook and Ember completed the 30,000-metre campaign and reached the chapel bell in **2 hours 55 minutes 53 seconds** of simulation. The route took 1,266,357 gameplay ticks. The first visit to the ninth sanctuary came at 1 hour 45 minutes. Returning to optional rooms added about 67 minutes. The Nadir and the walk home took another four minutes.
 
 ## Combat
 
 Times run from the first tick with the boss present through the killing blow. They include the introduction and phase transitions and exclude the exit animation. The numbers are rounded to the nearest second.
 
-| Circle | Guardian | Courier’s weapon | Duration | Phase changes in seconds | Parries |
+| Circle | Guardian | Rook’s weapon | Duration | Phase changes in seconds | Parries |
 | --- | --- | --- | --- | --- | --- |
 | I · Limbo | The Bellwarden | Seraphim Spear | 1:05 | 26 | 10 |
 | II · Lust | Zephyr Matriarch | Living Grimoire | 0:56 | 20, 40 | 4 |
@@ -23,11 +23,11 @@ The Bellwarden lasted about seven seconds in the first test. The revised fight r
 
 Run `node tools/road/descent.ts --photos` locally to see the Bellwarden’s [attack warning](reports/descent/pass/photos/limbo-warning.jpg) and the [opening after the dive](reports/descent/pass/photos/limbo-recovery.jpg).
 
-The Courier took the circle guardians and the finale. Ember fought the hidden guardians with the Ashen Scythe and took the eastern wardens on the way down. All 24 weapons recorded attacks across the campaign.
+Rook took the circle guardians and the finale. Ember fought the hidden guardians with the Ashen Scythe and took the eastern wardens on the way down. All 24 weapons recorded attacks across the campaign.
 
 | Hidden guardian | Duration |
 | --- | --- |
-| The First Courier | 0:41 |
+| The First Conscript | 0:41 |
 | The Bell That Walks | 0:51 |
 | The Devourer of Distance | 0:56 |
 | The Archivist | 0:50 |
@@ -43,10 +43,10 @@ The Courier took the circle guardians and the finale. Ember fought the hidden gu
 - All 54 district rooms, 27 breakable-wall vaults and gems, nine hidden relic rooms, 110 crests and 111 hidden chapels.
 - All 27 old hall rooms, including their memories and the downward-strike and phase-marker caches.
 - All 48 equipment entries, 36 visitors, 21 stories, three journal pages and the nave lamp.
-- Every study, nine delivered letters, three completed errand chains, the Postmaster, all nine verses and Ember’s meeting at the high desk.
-- All seven Nadir rooms and the final delivery.
+- Every study, nine rescued companies, three completed errand chains, the Oath Collector, all nine verses and Ember’s meeting at the high desk.
+- All seven Nadir rooms and the walk home.
 
-The route chose the generous pilgrim responses and delivered the letters. It did not also burn those letters, pursue mutually exclusive endings, or collect every expendable heart, shard, plate or puzzle sack. Training and retired challenge modes are outside this campaign.
+The recorded route covers the simulation. The three playable story encounters run separately. A browser test with a virtual DualSense exercised the first swap, the siege gun, the three-chain climb, quick switching, automatic banter, the fireside menu and the finale. The test set story milestones between encounters. Reading time, story combat and menus are outside the recorded route time.
 
 ## Issues fixed
 

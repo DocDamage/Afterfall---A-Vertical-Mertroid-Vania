@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import sheet from '../../src/view/ember.json' with { type: 'json' }
+import sheet from '../../src/content/ember.json' with { type: 'json' }
 import { ember, emberFit } from '../../src/view/ember.ts'
 import type { Batch, Tex } from '../../src/view/batch.ts'
 import type { S } from '../../src/sim/kit.ts'

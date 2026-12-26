@@ -1,67 +1,67 @@
 {
   "surface": {
-    "arrival": "A letter for the keeper below. No return address.",
-    "memory": "The postmaster stitched a red thread into every coat. It was how the village counted us home.",
+    "arrival": "When your name is called, answer.",
+    "memory": "Kit kept losing his place in line. I drew a little skull on the bad plank so he’d remember where to stand.",
     "transition": "Follow the last swift through a circular iris of ivy.",
     "phases": []
   },
   "limbo": {
-    "arrival": "The lake keeps every sound.",
-    "memory": "The first keeper tied bells to the arches. When the water rose we heard whole streets ringing.",
+    "arrival": "The bells can hear you under water.",
+    "memory": "We heard the congregation knocking. Each hand pressed against the glass wore a wedding ring.",
     "transition": "Swifts become strips of red cloth.",
     "phases": ["The toll", "Double stroke"]
   },
   "lust": {
-    "arrival": "The wind remembers which way you turned.",
-    "memory": "Our letters flew between balconies. Each reply came back in a different hand.",
+    "arrival": "In the windows, the dead are dancing.",
+    "memory": "Ember bought two oranges. She ate one slowly, with both hands.",
     "transition": "Wet silk catches on a gutter. Its red dye runs into rain.",
     "phases": ["Featherfall", "Tempest", "Hurricane"]
   },
   "gluttony": {
-    "arrival": "Here even the rain is hungry.",
-    "memory": "The table grew another place each night. By winter we could no longer see across it.",
+    "arrival": "Every jar has a voice.",
+    "memory": "I thought the boys were afraid to swear. They were waiting for me to go first.",
     "transition": "A bowl tips and pours bright coins into a dark chute.",
     "phases": ["The feast", "Overflow", "Famine"]
   },
   "greed": {
-    "arrival": "Some things grow heavier when shared.",
-    "memory": "We melted down the hour bell. Every clock in the city stopped at payday.",
+    "arrival": "The auctioneer asks to see your teeth.",
+    "memory": "You could buy a pair of hands here. A whole afternoon for an extra thumb.",
     "transition": "A scale tips into the river and its chains become ferry ropes.",
     "phases": ["Interest", "Liquidation", "Bankruptcy"]
   },
   "wrath": {
-    "arrival": "The ferryman has cut the rope.",
-    "memory": "We fought over who would steer. Nobody saw the shore slip away.",
+    "arrival": "A white rag flies from the gun.",
+    "memory": "That’s my regiment. I know the way they knot their coats.",
     "transition": "A burning mast falls through the roof of an upside-down chapel.",
     "phases": ["Broadside", "Bloodboil", "Berserk"]
   },
   "heresy": {
-    "arrival": "The books burn from the inside.",
-    "memory": "We hid the forbidden names in the margins. The fire learned to read.",
+    "arrival": "The witness has been waiting seventy-three years.",
+    "memory": "The first man to offer God a hand went home alone.",
     "transition": "A charred page sprouts red veins that grow into roots.",
     "phases": ["The verdict", "Procession", "Ashen pyre"]
   },
   "violence": {
-    "arrival": "Every branch points to a wound.",
-    "memory": "The wood remembers the axes. In spring it grows their blades.",
+    "arrival": "The square is full of little black footprints.",
+    "memory": "Kit cut the insignia off himself. His stitches were a damned sight tidier than mine.",
     "transition": "A falling spear hits a pool that splits into mirrors.",
     "phases": ["First blood", "Carnage", "Last stand"]
   },
   "fraud": {
-    "arrival": "One shadow is telling the truth.",
-    "memory": "I waved at the courier in the glass. She was already waving goodbye.",
+    "arrival": "The mirrors speak before you do.",
+    "memory": "Nessa kept a chair by the door for the friend who could never come in.",
     "transition": "The reflections stop moving. Frost creeps inward from all four corners.",
     "phases": ["False face", "Hall of mirrors", "Shattered mask"]
   },
   "treachery": {
-    "arrival": "The last bell is under the ice.",
-    "memory": "We promised to ring the warning together. I still had my hand on the rope when the lake froze.",
+    "arrival": "Someone is breathing beneath the ice.",
+    "memory": "Ember taught me which bowl was hers. Whichever one was bigger.",
     "transition": "The crack in the lake widens into the slit of an enormous bell.",
     "phases": ["Rime", "Permafrost", "Absolute zero"]
   },
   "nadir": {
-    "arrival": "You brought the final note.",
-    "memory": "The note inside the letter was a rest. For one beat the whole world was allowed to be quiet.",
+    "arrival": "Orra is calling the roll.",
+    "memory": "A small black hand closed over Kit’s mouth. Three knocks. The whole regiment answered.",
     "transition": "The core shrinks to a seed. The bridge appears in a raindrop before unfolding into a tiny sky.",
     "phases": ["Swarm and Carapace", "Choir of Rupture", "Compression"]
   },

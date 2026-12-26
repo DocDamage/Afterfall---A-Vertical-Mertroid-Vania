@@ -163,14 +163,14 @@ export const westTask = [
   'Raise the standard above the cortege',
   'Turn the wheel beyond the silver glass',
   'Strike the small bell beside the great one',
-  'Reverse the sorting chute',
+  'Reverse the mirror lift',
   'Ride the draft and strike the lens bell',
 ]
 export const westDone = (k: Atlas, c: number) => !!k.journey?.west.includes(c)
 export const eastDone = (k: Atlas, c: number) => !!k.ledger?.feats.includes('cloister.' + c)
 export const ready = (k: Atlas, c: number) => westDone(k, c) && eastDone(k, c)
 export function nextTask(k: Atlas, c: number) {
-  if (c < 0 || c > 8) return 'Deliver the last letter'
+  if (c < 0 || c > 8) return 'Silence the first bell'
   if (!westDone(k, c)) return 'West · ' + landmarks[c]![0] + ' · ' + westTask[c]
   if (!eastDone(k, c)) return 'East · Defeat the warden in ' + cloisters[c]!.name
   return 'Both sides cleared · Descend to the guardian'
@@ -271,10 +271,10 @@ for (let c = 0; c < 9; c++) {
             ],
           })
         }
-        const letter = p.fact('delivered')
-        p.piece(28, 13, 6, { when: [[letter, 1]] })
-        p.piece(20, 16, 9, { when: [[letter, 1]] })
-        p.loot('plate', 20, 17, 1, { when: [[letter, 1]] })
+        const freed = p.fact('freed')
+        p.piece(28, 13, 6, { when: [[freed, 1]] })
+        p.piece(20, 16, 9, { when: [[freed, 1]] })
+        p.loot('plate', 20, 17, 1, { when: [[freed, 1]] })
       }
       const ch = p.lever(1)
       p.rock(x - 1.3, 15.4, x + 1.3, 20.3, { when: [[ch, 0, 0]] })
@@ -423,14 +423,14 @@ for (let c = 0; c < 9; c++) {
   p.loot('plate', 0, 1.2, 1, { when: [[fall, 1]] })
   p.win([[p.fact('floor'), 1]])
 }
-// Ember can read a return address in the piano lid. The postern is permanent for both travellers.
+// Ember knows the signal for the field hospital. The postern is permanent for both travellers.
 const post = new Plan(
   'redpost',
   0,
   [0, 4],
   {
-    name: 'The House of Dead Letters',
-    goal: 'Face the keeper of the lost mail',
+    name: 'The Abandoned Infirmary',
+    goal: 'Defeat the oath collector',
     tip: 'The western arch opens on the high road.',
   },
   { kind: 'passage', half: 35, mark: 'tower' },
@@ -446,7 +446,7 @@ for (const d of [-1, 1]) {
 }
 post.piece(0, 15.6, 8)
 post.loot('plate', 0, 16.8)
-post.foe('ub92', 0, post.piece(0, 0, 30), { opens: post.fact('postmaster') })
+post.foe('ub92', 0, post.piece(0, 0, 30), { opens: post.fact('collector') })
 post.win([[post.fact('floor'), 1]])
 join(at(cloisters[0]!, 16, 10), at(redpost, 31))
 join(at(halls[3]!, -20, 10), at(redpost, -31))
@@ -588,8 +588,8 @@ export function visible(e: Exit, k: Atlas) {
   if (e.st.id.startsWith('verse.')) return true
   if (e.to.st.id.startsWith('verse.')) return e.st === redpost ? unlocked(k) : !!k.ledger?.feats.includes(e.to.st.id)
   if (e.st.id.startsWith('walk.') && e.to.st.id.startsWith('walk.') && e.x === 26 && e.to.x === 26)
-    return !!k.ledger?.feats.includes('diverted.' + e.st.c)
-  if (e.to.st === redpost) return !!k.ledger?.feats.includes('letter.0')
+    return !!k.ledger?.feats.includes('freed.' + e.st.c)
+  if (e.to.st === redpost) return !!k.ledger?.feats.includes('ward.0')
   if (e.st.id.startsWith('walk.') && e.to.st.id.startsWith('cloister.'))
     return !!k.ledger?.feats.includes('portal.' + e.st.c) || !!k.ledger?.worn.includes('portrait')
   return (

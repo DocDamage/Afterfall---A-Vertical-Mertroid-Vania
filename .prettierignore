@@ -32,7 +32,7 @@ tools/unbound/heads.json
 
 # Vendor animation exports and packed sprite metadata
 tools/road/ember
-src/view/ember.json
+src/content/ember.json
 src/view/returns.json
 tools/road/return-ranges.json
 tools/road/paint/sources.json

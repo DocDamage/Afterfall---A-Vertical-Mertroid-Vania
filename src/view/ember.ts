@@ -1,4 +1,4 @@
-import sheet from './ember.json' with { type: 'json' }
+import sheet from '../content/ember.json' with { type: 'json' }
 import type { S } from '../sim/kit.ts'
 import { COURIER_HEIGHT_M, COURIER_SCALE, type Pose } from './anim.ts'
 import type { Batch, Look, Tex } from './batch.ts'

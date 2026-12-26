@@ -1,18 +1,24 @@
 # Go to Hell : GOD Won't Follow
 
-[![Watch the one-minute gameplay trailer for Go to Hell : GOD Won't Follow. The Courier stands beneath a bell with a letter tied to its clapper.](docs/trailer/go-to-hell.jpg)](https://raw.githubusercontent.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/main/docs/trailer/go-to-hell.mp4)
+![Rook and Ember in the crypt](docs/screenshots/war-inside.jpg)
 
-**[Watch or download the trailer · 1:00](https://raw.githubusercontent.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/main/docs/trailer/go-to-hell.mp4)** · [Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
+[Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
 
-A letter for the keeper below. A bell that rings across the water. And **30,000 metres** between Village Bridge and the last delivery.
+At evening muster, Captain Ivo Rook promises Kit Vale that if the boy ever misses his name twice, he’ll come and find him. Then the bell calls the roll in somebody else’s voice.
 
-Play as the Courier or Ember in a gothic action RPG that descends through nine circles of Hell. Follow the shaft down, slip through a cracked wall into a flooded cathedral, and find your way back to a ledge you could see from the other side. Some of the people waiting below still have mail.
+An angel has taken the regiment. Rook has a hole through his chest. The demon holding his ribs together would like a word.
+
+## The War Inside Your Skin
+
+Share a body with Ember and descend **30,000 metres** through nine circles of Hell. Heaven is raising an army from the dead. Hell needs volunteers. Get your people back before the first bell rings.
+
+There are **63 short exchanges** for quiet stretches and **26 longer conversations** for the fireside. At a chapel fire, use **Interact** to sit together. **Pause → Journal → Company & conversations** keeps track of rescues and lets you revisit scenes or turn off travelling banter. Story scenes can be skipped. The crypt, the siege gun and the climb to the bell are playable.
 
 ## The first descent
 
-Choose **New campaign** to start at Village Bridge. The optional **Couriers’ School** lets you practise jumps, grapples, weapons and parries in nine short halls without changing your save.
+Choose **New campaign** to start at Village Bridge. The optional **Company drill yard** lets you practise jumps, grapples, weapons and parries in nine short halls without changing your save.
 
-| [![The Courier drops from Village Bridge toward the first enemy.](docs/screenshots/village-bridge.jpg)](docs/screenshots/village-bridge.jpg) | [![Bells hang over the water and platforms of Limbo.](docs/screenshots/ropes-or-water.jpg)](docs/screenshots/ropes-or-water.jpg) |
+| [![Ember stands on Village Bridge.](docs/screenshots/village-bridge.jpg)](docs/screenshots/village-bridge.jpg) | [![Bells hang over the water and platforms of Limbo.](docs/screenshots/ropes-or-water.jpg)](docs/screenshots/ropes-or-water.jpg) |
 |:---:|:---:|
 | Village Bridge | Ropes or Water · Limbo |
 
@@ -24,9 +30,9 @@ The two sides reconnect at different heights. Warden victories give you permanen
 
 ## Two travellers, one inventory
 
-Switch under **Pause → Equipment → Traveller**. The Courier and Ember share their map, equipment and weapon mastery. Ember’s Cinder Step burns nearby enemies, and her attacks can leave a second hit that goes off after she moves away.
+Switch on the move with **4**, **L1 + L3** or **LB + left stick click**. Rook and Ember share their map, equipment and weapon mastery. Ember’s Cinder Step burns nearby enemies, and her attacks can leave a second hit that goes off after she moves away.
 
-| [![The Courier clashes with the immense winged skeleton of the Choir Below.](docs/screenshots/choir-below.jpg)](docs/screenshots/choir-below.jpg) | [![Ember faces the stone warden in the Amber Orrery.](docs/screenshots/amber-orrery.jpg)](docs/screenshots/amber-orrery.jpg) |
+| [![Rook clashes with the immense winged skeleton of the Choir Below.](docs/screenshots/choir-below.jpg)](docs/screenshots/choir-below.jpg) | [![Ember faces the stone warden in the Amber Orrery.](docs/screenshots/amber-orrery.jpg)](docs/screenshots/amber-orrery.jpg) |
 |:---:|:---:|
 | The Choir Below · Limbo | Amber Orrery · Greed |
 
@@ -43,13 +49,13 @@ Switch under **Pause → Equipment → Traveller**. The Courier and Ember share 
 
 Mark a ledge on the local map, switch to the regional view to trace a loop, or zoom out again to see the nine circles. **Travel** lists discovered stops by circle. A cleared gate is safe to walk across. Hold **Down + Jump** to drop through.
 
-| [![The regional map connects Limbo’s western and eastern branches to the shaft.](docs/screenshots/limbo-map.jpg)](docs/screenshots/limbo-map.jpg) | [![Ember enters the House of Dead Letters under a wall of books.](docs/screenshots/house-of-dead-letters.jpg)](docs/screenshots/house-of-dead-letters.jpg) |
+| [![The regional map connects Limbo’s western and eastern branches to the shaft.](docs/screenshots/limbo-map.jpg)](docs/screenshots/limbo-map.jpg) | [![Two captives await rescue in the west district.](docs/screenshots/west-cells.jpg)](docs/screenshots/west-cells.jpg) |
 |:---:|:---:|
-| Limbo’s return routes | The House of Dead Letters |
+| Limbo’s return routes | The western cells |
 
 There are 54 district rooms, 27 old halls, 27 vault gems, 110 crests, 111 hidden chapels and nine hidden guardians to seek out. A telescope can mark a secret on your map. Try the piano in Choir of Rain with Ember.
 
-**One dead letter waits in each circle.** In **Pause → Journal → Dead letters**, you can break a seal, find the intended recipient, divert a letter to open a crossing, or burn it to restore hearts and Soul. Your decisions stay in that save. The [campaign guide](OUTER_ROADS.md#secrets-ahead) contains more specific clues.
+**One pair of prisoners waits in each circle.** Look for a soldier and a demon on the west road. Free them to open a crossing. The [campaign guide](OUTER_ROADS.md#secrets-ahead) explains how they can help at the bell.
 
 ## Default controls
 
@@ -64,6 +70,7 @@ There are 54 district rooms, 27 old halls, 27 vault gems, 110 crests, 111 hidden
 | Guard or parry | H | L2 | LT |
 | Grapple | L or C | R1 | RB |
 | Interact | E | D-pad up | D-pad up |
+| Switch Rook and Ember | 4 | L1 + L3 | LB + left stick click |
 | Swap weapons | R | R3 | Right stick click |
 | Change form | T | L3 | Left stick click |
 | Weapon art | X | L1 + Square | LB + X |
@@ -135,10 +142,10 @@ The Windows build needs Rust, the Visual Studio C++ build tools and WebView2. Th
 | `npm run verify` | Type checks, assets, recordings, tests, browser smoke test and web build |
 | `npm run desktop:test` | Desktop media and save tests |
 
-The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and the ending reached on the recorded route. Its timings exclude reading and menus.
+The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and all nine rescues. Its route timing excludes the separate story encounters, reading and menus.
 
 The [public build workflow](https://github.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/actions/workflows/build.yml) checks source, content, tests, the web bundle and recorded gameplay. It runs on pushes to `main` and pull requests without private credentials.
 
 Maintainers run desktop builds manually in a separate private repository. Each build restores the snapshot for the checked-out media inventory. The licensed files and installer artifacts stay private. See [media provenance](tools/assets.origin.json) and [third-party notices](THIRD_PARTY_NOTICES.txt).
 
-The trailer uses footage from the controller replay, the game’s illustrations and effects, and “Cathedral of Echoes” by sakte from *Crimson Nocturne*. The [screenshot gallery](docs/screenshots) shows the in-game interface at 1920 × 1080.
+The [screenshot gallery](docs/screenshots) includes the playable story scenes and the company journal. The game uses licensed artwork from the supplied GandalfHardcore character, village, fantasy and Hell packs.

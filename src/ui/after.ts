@@ -106,9 +106,9 @@ export class AfterScreens {
   letter(close: () => void, visit = false): Screen {
     return {
       id: 'letter', clear: !visit, first: 'open', back: close,
-      build: () => this.s.panel('A sealed letter', 'slim', art('letter', 90), [
+      build: () => this.s.panel('A broken oath', 'slim', art('letter', 90), [
         h('p', null, TALE.letter),
-        h('p', { class: 'quiet' }, 'Opening it names the courier and shows a way from every Sanctuary to the Last Station. Nothing on the way down depends on it, and it will wait.'),
+        h('p', { class: 'quiet' }, 'Breaking the oath frees a soldier and shows a way from every Sanctuary to the Last Station. Nothing on the way down depends on it, and it will wait.'),
       ], [
         this.btn({ key: 'open', label: 'Break the seal' }, () => void this.app.after.accept(visit)),
         this.btn({ key: 'back', label: 'Leave it' }, close),
@@ -709,7 +709,7 @@ export class AfterScreens {
           : at === 1
             ? [h('p', { class: 'quiet' }, ...app.hud.rich('{transform} takes on the chosen form when its charge is full.')), this.s.list(this.btn({ key: 'f-', label: 'No form', on: !this.K.form }, () => void this.put({ type: 'af', do: 'form', id: '' })), ...D.forms.map((f, i) => {
               const has = this.P.forms.includes(f.id)
-              const b = this.btn({ key: `f-${f.id}`, label: has ? f.name : '???', on: this.K.form === f.id, why: has ? undefined : `Wakes with the letter of ${D.branches[i]?.name}.` }, () => void this.put({ type: 'af', do: 'form', id: f.id }, `${f.name} is ready`))
+              const b = this.btn({ key: `f-${f.id}`, label: has ? f.name : '???', on: this.K.form === f.id, why: has ? undefined : `Awaken this form by helping ${D.branches[i]?.rescue}.` }, () => void this.put({ type: 'af', do: 'form', id: f.id }, `${f.name} is ready`))
               if (has) b.querySelector('.lab')!.append(h('small', { class: 'why' }, `${f.advantage}. ${f.price}.`))
               return b
             }))]
@@ -889,7 +889,7 @@ export class AfterScreens {
     return {
       id: 'welcome', first: 'school', back: () => this.nav.pop('welcome'),
       build: () => this.s.panel('Before the bridge', 'slim', null, [
-        h('p', null, 'The couriers keep a school above the bridge. Nine halls show you everything a courier can do, one step at a time.'),
+        h('p', null, 'Train with the guard above Village Bridge. Nine halls cover movement, combat and survival at your own pace.'),
         h('p', { class: 'quiet' }, 'You can leave at any moment and come back from the title.'),
       ], [
         this.btn({ key: 'school', label: 'Go to the school' }, () => void app.after.startSchool()),
@@ -904,7 +904,7 @@ export class AfterScreens {
     const next = HALLS.find((q) => !has(q.id)) ?? HALLS[0]!
     return {
       id: 'halls', first: next.id, back: close,
-      build: () => this.s.panel('The couriers’ school', 'slim', h('span', { class: 'quiet num' }, `${HALLS.filter((q) => has(q.id)).length} of ${HALLS.length}`), [
+      build: () => this.s.panel('Company drill yard', 'slim', h('span', { class: 'quiet num' }, `${HALLS.filter((q) => has(q.id)).length} of ${HALLS.length}`), [
         h('p', { class: 'quiet' }, 'Nothing here can be lost, and nothing you find here is kept.'),
         h('div', { class: 'scroll col' }, ...HALLS.map((q) => this.btn({ key: q.id, label: `${has(q.id) ? '✓ ' : ''}${q.name}`, note: `${q.n} exercises` }, () => void app.after.startSchool(q.id)))),
       ], [this.s.back(T.back, close)]),
@@ -1074,7 +1074,7 @@ export class AfterScreens {
     ] // prettier-ignore
   }
   private letters(): Kid[] {
-    if (this.K.letter !== 1) return [h('p', { class: 'quiet' }, 'A sealed letter waits beside the first Sanctuary bell.')]
+    if (this.K.letter !== 1) return [h('p', { class: 'quiet' }, 'A broken oath waits beside the first Sanctuary bell.')]
     return [
       h('div', null, h('h3', null, 'The opening'), h('p', { class: 'quiet' }, `${TALE.seal} “${TALE.open}” ${TALE.moth}`)),
       ...D.branches.map((b) => this.P.letters.includes(b.id)

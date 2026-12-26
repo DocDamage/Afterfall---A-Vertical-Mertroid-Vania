@@ -1,3 +1,4 @@
+import { watchFiles } from './watch.ts'
 /* Painted cast */
 import { art, illustrations as paintings } from './illustrations.ts'
 import { part as paintedPart, strip as paintedStrip } from './road-works.ts'
@@ -72,7 +73,7 @@ const CELL: Record<string, number> = {
   courier: 2.06, broker: 2.4, forge: 2.5, gargoyle: 2.45, wisp: 1.7, sentinel: 2.95, leech: 1.7, imp: 1.95, acolyte: 1.85, duelist: 2.25,
   valkyrie: 2.2, fly: 1.5, nadir: 10.1, limbo: 7.6, lust: 7.8, gluttony: 8.2, greed: 7.9, wrath: 8.1, heresy: 8.3, violence: 8.6, fraud: 8.5, treachery: 9.7, refraction: 8.2, tidal: 8.7, echo: 7.9, reaper: 8.5,
 } // prettier-ignore
-const expeditionArt = ['road/mural.png', 'road/keepers.png', 'road/unwritten.png', 'road/readers.png']
+const expeditionArt = ['road/mural.png', 'road/keepers.png', 'road/unwritten.png', EMBER, ...watchFiles]
 const expeditionFiles = (g: GameState) => [...expeditionArt, ...returnFilesFor(g.run?.af?.side ?? '')]
 
 const FLOAT = new Set(['wisp', 'acolyte', 'valkyrie', 'fly', 'nadir', 'echo', 'refraction', 'tidal'])
@@ -833,7 +834,7 @@ export class View {
       const index = chamber === 'redpost' ? 7 : Number(chamber.split('.')[1])
       const restored =
         chamber.startsWith('verse.') ||
-        (chamber === 'walk.' + index + '.2' && G.af?.ab?.atlas?.ledger?.feats.includes('delivered.' + index))
+        (chamber === 'walk.' + index + '.2' && G.af?.ab?.atlas?.ledger?.feats.includes('freed.' + index))
       const plate = this.assets.get(restored ? 'road/unwritten.png' : 'road/mural.png')
       const left = (restored ? [0, 511, 1024] : [0, 513, 1026])[index % 3]! + 3,
         top = [0, 342, 683][Math.floor(index / 3)]! + 3
@@ -1971,7 +1972,18 @@ export class View {
     const calm = this.o.calm
     const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
     const feet = y - P.g * 0.8
-    if (R.af?.side === 'rd.verse.7') {
+    const road = R.af?.ab?.sin?.road
+    if (road?.spine && road.beaten.includes(8)) {
+      // After the ice breaks the inactive traveller walks half a step behind.
+      const bx = x - 1.32 * P.face,
+        idle = P.sup !== null && Math.abs(P.vx) < 0.5
+      const follow = { clip: idle ? 'idle' : P.sup === null ? 'fall' : 'run', t: this.clock * 120 }
+      this.b.scaled(bx, feet, COURIER_SCALE, () => {
+        const look = { a: 0.83 }
+        if (S.G.af?.ab?.atlas?.ledger?.hero === 'ember') this.rig('courier', follow, bx, feet, P.face, P.g, look)
+        else ember(this.b, this.assets.get(EMBER), S, follow, bx, feet, P.face, P.g, look, calm, true)
+      })
+    } else if (R.af?.side === 'rd.verse.7') {
       const by = R.af.ab?.sin?.road?.live
       if (by && by.id === 'verse.7') {
         const floor = stageOf('verse.7')!.by! + 12

@@ -30,7 +30,7 @@ export type SharedName = (typeof SHARED)[number]
  * 1080p, which keeps two whole circles and their guardians inside 256 MiB.
  */
 function scaleOf(path: string, q: Quality, crisp: boolean): number {
-  if (path.startsWith('road/returns-') || path === 'road/ember.webp') return 1
+  if (path.startsWith('road/watch/') || path.startsWith('road/returns-') || path === 'road/ember.webp') return 1
   if (crisp && path.startsWith('actors/')) return 1
   // The drawn effects are small already. Soft edges let them sit in the painted world.
   if (path.startsWith('pack/')) return 1
@@ -158,7 +158,12 @@ export class Assets {
         // Figures keep smaller copies at every quality, so fine lines stay calm in motion.
         const mips =
           path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky') && !path.startsWith('pack/'))
-        me.tex = makeTex(bmp, mips, full, path.startsWith('road/returns-') || path === 'road/ember.webp')
+        me.tex = makeTex(
+          bmp,
+          mips,
+          full,
+          path.startsWith('road/watch/') || path.startsWith('road/returns-') || path === 'road/ember.webp',
+        )
         me.bytes = bmp.width * bmp.height * 4 * (mips ? 1.333 : 1)
         this.fresh.push(me.tex)
         this.missing.delete(path)

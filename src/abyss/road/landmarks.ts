@@ -7,7 +7,7 @@ export const landmarks = [
   ['The Funeral Viaduct', 'Cross above the cortege before the volley.'],
   ['Library of Unwritten Deaths', 'Read the high shelf from the other side of the glass.'],
   ['The Blind Belfry', 'The great bell still swings. Strike the small one.'],
-  ['The Lost Sorting Hall', 'Turn the wheel to reverse the mail chute.'],
+  ['The Triage Hall', 'Turn the wheel to reverse the furnace lift.'],
   ['Inverted Observatory', 'The draft catches you above the lens.'],
 ] as const
 // Each line describes a particular walk, west to east. Signed offsets place the concealed gallery.

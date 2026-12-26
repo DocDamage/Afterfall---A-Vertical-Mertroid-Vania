@@ -1,0 +1,1163 @@
+[
+  {
+    "id": "00-R1",
+    "title": "Left hand",
+    "lines": [
+      "R Give me my fingers back.",
+      "E Make a fist.",
+      "R I am.",
+      "E Oh. Hang on.",
+      "* Two fingers curl. The middle one stays up.",
+      "E That one's mine."
+    ]
+  },
+  {
+    "id": "00-R2",
+    "title": "An honest assessment",
+    "lines": [
+      "R How bad is it?",
+      "E Well, I can see what you had for breakfast.",
+      "R Through the hole?",
+      "E Through the other hole."
+    ]
+  },
+  {
+    "id": "00-R3",
+    "title": "Rules of engagement",
+    "lines": [
+      "E If I knock three times, let me out.",
+      "R Even if we're fighting?",
+      "E Especially then.",
+      "R Same goes for me.",
+      "E Good. Now stop testing it. That's six times in a hundred yards."
+    ]
+  },
+  {
+    "id": "00-S1",
+    "title": "The inventory",
+    "lines": [
+      "* Rook empties his pockets. Someone offscreen is counting the casualties. He waits for each number.",
+      "E Knife. Flint. Another knife. Bit of string. Little wooden horse with a stick up its arse.",
+      "R It's a giraffe.",
+      "E My apologies to the artist.",
+      "R My daughter made it. She'd only seen one described.",
+      "E Where is she?",
+      "R With her mother. Three days north. Four if you're riding what the army calls a horse.",
+      "E Does she know what you do?",
+      "R She thinks I go round putting bridges up.",
+      "E And do you?",
+      "R Sometimes.",
+      "* He uses his thumb to test a loose leg.",
+      "E Put it back in the inside pocket.",
+      "R That's where I keep the flint.",
+      "E I know. I can feel it sawing through the lining. Give me the fucking needle.",
+      "* She takes the left hand. He keeps the right. It takes them three attempts to thread the needle."
+    ]
+  },
+  {
+    "id": "00-S2",
+    "title": "Terms of burial",
+    "lines": [
+      "R Who put you in there?",
+      "E A priest with very bad knees.",
+      "R Was he the one you were hiding from?",
+      "E He came every Thursday. Sat on the lid and read me the racing results.",
+      "R You bet on horses?",
+      "E Spent a hundred and seventy years perfecting a system.",
+      "R Did it work?",
+      "E He died owing me a great deal of money.",
+      "* Rook looks over the edge.",
+      "R I can break the lid. If you want.",
+      "E There are twelve scratches beside the handle. See them?",
+      "R Yes.",
+      "E Last twelve Thursdays. I kept thinking he'd come.",
+      "* Rook waits.",
+      "E Break it."
+    ]
+  },
+  {
+    "id": "01-R1",
+    "title": "Cold feet",
+    "lines": [
+      "E Something just went up our trouser leg.",
+      "R Leech. It'll drop off when it's full.",
+      "E That's a remarkably generous policy.",
+      "R We could apply it to you."
+    ]
+  },
+  {
+    "id": "01-R2",
+    "title": "The tower",
+    "lines": [
+      "R How many teeth did you have when you came in?",
+      "E Why?",
+      "R Think I've just swallowed one.",
+      "E Was it trying to get back up?",
+      "R No.",
+      "E Yours, then."
+    ]
+  },
+  {
+    "id": "01-R3",
+    "title": "Lanterns",
+    "lines": [
+      "E People put those out so the newly dead can find the steps.",
+      "R Does it work?",
+      "E Mostly. Some bastard's put one on a fishing rod."
+    ]
+  },
+  {
+    "id": "01-R4",
+    "title": "The wrong echo",
+    "lines": ["R Did you say my name?", "E No.", "R I heard you.", "E I heard my mother. Keep walking."]
+  },
+  {
+    "id": "01-R5",
+    "title": "A little help",
+    "lines": [
+      "* Three soft knocks behind masonry.",
+      "R Three. There are more of them.",
+      "E Knock back, Captain. Even if we can't get in yet.",
+      "* He does. The knocking stops on the other side."
+    ]
+  },
+  {
+    "id": "01-R6",
+    "title": "The bell rope",
+    "lines": [
+      "E You could've warned me.",
+      "R What did you think the rope was for?",
+      "E Last three times I saw a man in uniform put one over a beam, it was for me."
+    ]
+  },
+  {
+    "id": "01-S1",
+    "title": "Good black cloth",
+    "lines": [
+      "R His buttons are on the wrong side.",
+      "E Corpses are famously poor dressers.",
+      "R My mother could dress one in eight minutes. Six if the family helped.",
+      "E I liked her until you said that.",
+      "R We lived above the shop. She'd let me sew up the backs. Nobody looks at the backs.",
+      "E How old?",
+      "R Seven. She paid a farthing a cuff. I used to pray for uncles. Big family. Lot of cuffs.",
+      "E Did you get any?",
+      "R Three in a winter. Thought I'd killed them.",
+      "* A drop of water hits the empty basin.",
+      "R She made me a little ledger. Wrote down what they died of. Made the doctor sign each page.",
+      "E Did it help?",
+      "R I took it to bed for a year.",
+      "E Good woman.",
+      "R Hard woman.",
+      "E I heard you.",
+      "* Rook gets up and goes to help with the buttons."
+    ]
+  },
+  {
+    "id": "01-S2",
+    "title": "Mother Fen",
+    "lines": [
+      "E My mother used to hit that note with a spoon. Meant get your arse in for supper.",
+      "R Devils have mothers?",
+      "E Sometimes a woman finds six little shits in the ash behind a bakery and makes a poor decision.",
+      "R Which one were you?",
+      "E The pretty one.",
+      "R Which one?",
+      "E I was biting the others. She had to pick me up first.",
+      "R What did you call her?",
+      "E Mother Fen. Everybody called her Mother Fen. Even bailiffs. She'd make them take their boots off before they repossessed the furniture.",
+      "R Is she down here?",
+      "E Last I heard.",
+      "R How long ago was that?",
+      "E I know how long ago it was.",
+      "* She turns their face away from the flame.",
+      "R ... My mother used a spoon too.",
+      "E Did you come in?",
+      "R Never once.",
+      "E No. Neither did I."
+    ]
+  },
+  {
+    "id": "02-R1",
+    "title": "Perfumer's Lane",
+    "lines": [
+      "E Something in there made your heart jump.",
+      "R Smells like Mara.",
+      "E Your wife?",
+      "R Ex-wife.",
+      "E Ah. That explains what the bowels did."
+    ]
+  },
+  {
+    "id": "02-R2",
+    "title": "House of Veils",
+    "lines": [
+      "R There's a couple behind that curtain.",
+      "E Just one man.",
+      "R Then whose hand is that?",
+      "E That's why he's screaming."
+    ]
+  },
+  {
+    "id": "02-R3",
+    "title": "The balcony",
+    "lines": [
+      "E Do you dance?",
+      "R They tried to teach us for the officers' ball.",
+      "E How did it go?",
+      "R They made me hold the fucking coats."
+    ]
+  },
+  {
+    "id": "02-R4",
+    "title": "Borrowed",
+    "lines": [
+      "R You've got a bit of peel on your chin.",
+      "E You mean you've got a bit of peel on your chin.",
+      "R I know what I mean.",
+      "* He leaves it there."
+    ]
+  },
+  {
+    "id": "02-R5",
+    "title": "Piano lesson",
+    "lines": ["R Know anything a bit quieter?", "E I know one that brings down the rest of the building."]
+  },
+  {
+    "id": "02-R6",
+    "title": "The high road",
+    "lines": [
+      "E Ever made love somewhere dangerous?",
+      "R Vestry. Archbishop was just the other side of the door.",
+      "E What was her name?",
+      "R Mara. We were married by then. Very small wedding. Long sermon."
+    ]
+  },
+  {
+    "id": "02-S1",
+    "title": "The second wedding",
+    "lines": [
+      "E Tell me something awful about your ex-wife.",
+      "R She can whistle through her teeth. Carries half a mile.",
+      "E Come on. Who was she fucking?",
+      "R These days? A decent man named Tom. Repairs clocks. Makes Nell little birds with moving wings.",
+      "E I hate the cunt already.",
+      "R Me too. We have a fortnightly pint.",
+      "E Explain.",
+      "R I spent eleven years coming home for a week at a time. Every time I did, I moved the cups back where they were when I left.",
+      "E ... Oh.",
+      "R At her wedding she asked if I'd take Nell for the first dance. I told her I didn't know the steps.",
+      "E And?",
+      "R Tom offered to show me.",
+      "E Oh, I really hate him.",
+      "R Lovely man. I hope he gets piles."
+    ]
+  },
+  {
+    "id": "02-S2",
+    "title": "The orange",
+    "lines": [
+      "* Ember rolls a seed between finger and thumb.",
+      "R D'you want my half?",
+      "E I put it there for you.",
+      "R You liked it more.",
+      "E When I was little my brother Brin and I stole an orange. We ate the whole thing. Skin, pith, the lot. Spent the night shitting fire.",
+      "R Is that a figure of speech?",
+      "E We had to buy the landlord a new privy.",
+      "* Rook cuts his half into quarters.",
+      "E Brin told Fen it was his idea. It was mine. Got six switches across the back of his legs.",
+      "R Why'd he do that?",
+      "E She was going to send me back. Had my bundles tied and everything.",
+      "R Did she?",
+      "E No. I went to get him water and heard her in the kitchen, crying. Couldn't afford us. Couldn't bear to lose one.",
+      "* Rook eats one piece and gives her the other.",
+      "E Do you think a tree would grow down here?",
+      "R Spit the seed in my hand. Let's find out."
+    ]
+  },
+  {
+    "id": "03-R1",
+    "title": "Rations",
+    "lines": ["R Nobody eats until we know what it is.", "E Understood.", "R You're chewing.", "E I'm finding out."]
+  },
+  {
+    "id": "03-R2",
+    "title": "The pot",
+    "lines": ["E That stew needs a bay leaf.", "R That stew needs a priest.", "E A whole one? There's only four of us."]
+  },
+  {
+    "id": "03-R3",
+    "title": "The good knife",
+    "lines": [
+      "R Why are you wiping the knife on the inside of my coat?",
+      "E Outside's filthy.",
+      "R You've been in there two days and you're already my mother."
+    ]
+  },
+  {
+    "id": "03-R4",
+    "title": "Bottled",
+    "lines": ["E Don't open that one.", "R It says it's a baby's first word.", "E Look at the date.", "R Tomorrow."]
+  },
+  {
+    "id": "03-R5",
+    "title": "Practice",
+    "lines": [
+      "* Far away, Rook's voice calls for Kit.",
+      "R That sounded like me.",
+      "E No. You always clear your throat before you say it.",
+      "R Do I?",
+      "E You did before you asked just now."
+    ]
+  },
+  {
+    "id": "03-R6",
+    "title": "The private dining room",
+    "lines": ["R Someone's laid two places.", "E Don't sit.", "R Why?", "E The chairs are salivating."]
+  },
+  {
+    "id": "03-S1",
+    "title": "Soup for six",
+    "lines": [
+      "E You're doing it wrong.",
+      "R Stirring a pot?",
+      "E All the fat's on top. Dip the ladle down the side. Come up from the bottom.",
+      "R You cook?",
+      "E I can feed twelve people with a bone, an onion and a plausible account of where the meat went.",
+      "R My girl won't eat onions.",
+      "E Chop them fine.",
+      "R She lines the pieces up on the table. Once made them spell out NO.",
+      "E What's her name again?",
+      "R Nell. Eight. Has a terrible temper. Opens her birthday presents with a knife so she can use the paper again.",
+      "E That's sensible.",
+      "R It's unnerving when the package moves.",
+      "E What did you get her?",
+      "R A rabbit. Tom caught it before she got the knife through.",
+      "* Ember laughs into the steam.",
+      "R What's funny?",
+      "E You said Tom caught it. I just saw you diving across the room in your good trousers.",
+      "R Stay out of my bloody memories.",
+      "E I was in the soup. You brought me along."
+    ]
+  },
+  {
+    "id": "03-S2",
+    "title": "The last breath",
+    "lines": [
+      "R Why would anybody buy this?",
+      "E See the little tooth marks in the cork? People fall asleep with it in their mouth.",
+      "R What does it do?",
+      "E Lets them say goodnight in somebody else's voice.",
+      "R That's obscene.",
+      "E There's a stall up the road where you can rent a whole childhood. By the hour.",
+      "R Did you ever buy one?",
+      "E Six breaths. Same woman every time. She used to say, “Feet up, Em. I've got the rest.”",
+      "* The bottle comes to rest.",
+      "R Who was she?",
+      "E Nessa. We worked the tents together.",
+      "R What happened to her?",
+      "E I'd like to finish eating now.",
+      "* He sets the bottle upright. Neither speaks again until they leave."
+    ]
+  },
+  {
+    "id": "04-R1",
+    "title": "Worth",
+    "lines": ["R They've put a price on my head.", "E That's per pound.", "R Still.", "E Includes the helmet."]
+  },
+  {
+    "id": "04-R2",
+    "title": "The King's Scale",
+    "lines": [
+      "E What's in your right boot?",
+      "R Emergency money.",
+      "E It's a rock.",
+      "R A deserter sold me a diamond in the dark. I'm aware of my mistakes."
+    ]
+  },
+  {
+    "id": "04-R3",
+    "title": "Expenses",
+    "lines": [
+      "R A silver penny to take a piss?",
+      "E You get it back if you fill the jar.",
+      "R I'm suddenly very concerned about the beer."
+    ]
+  },
+  {
+    "id": "04-R4",
+    "title": "The fine print",
+    "lines": [
+      "R This one says “suitable for a family of four.”",
+      "E Put it down.",
+      "R It's a man, Ember. It's a drawing of one man.",
+      "E I can see it."
+    ]
+  },
+  {
+    "id": "04-R5",
+    "title": "Distance",
+    "lines": [
+      "R You can take the hand. It's a hard climb.",
+      "E Managing fine from here.",
+      "R Right.",
+      "* The left hand steadies him on the last pull. Neither remarks on it."
+    ]
+  },
+  {
+    "id": "04-R6",
+    "title": "A confession of sorts",
+    "lines": [
+      "E Have you ever stolen anything?",
+      "R Payroll, two horses, twelve yards of fishing line. And a bishop's hat.",
+      "E Why the hat?",
+      "R He was still in it. We needed a hostage."
+    ]
+  },
+  {
+    "id": "04-S1",
+    "title": "A man of property",
+    "lines": [
+      "R My father owned fourteen acres. Used to tell everyone at the inn.",
+      "E Good land?",
+      "R Bottom of a lake. Priest sold him the deed on the understanding the world was ending and the waters would recede.",
+      "E Did they?",
+      "R An inch or so.",
+      "E Enterprising man could grow a little cress.",
+      "R He'd disappear every spring with his measuring stick. I'd go with him. We'd take cheese and a pair of clean socks.",
+      "E Sounds nice.",
+      "R It was. One year he walked out to check the depth. Came back without his boots. Mother went through the roof.",
+      "E Couldn't afford another pair?",
+      "R He'd given them to a dead man. Body caught in the reeds. Said he looked cold.",
+      "* Rook leans on the rail.",
+      "R He'd have been easy pickings down here.",
+      "E I'd have sat with him at the lake."
+    ]
+  },
+  {
+    "id": "04-S2",
+    "title": "The price",
+    "lines": [
+      "R Did you have one?",
+      "E One what?",
+      "R A deed.",
+      "* A long pause. The fire settles.",
+      "E Seamstress. Thirty-six. Bad eyes. A son at the tannery. They gave her to me instead of a pension.",
+      "R What did you do?",
+      "E Went to see her. I thought if she was a bitch it'd be easier.",
+      "R Christ.",
+      "E She was. Charged a girl twice for the same hem. I hated her.",
+      "R Did you take her?",
+      "E No. I watched her get home and take her boots off and rub her feet. I'm sitting there outside her window thinking, I've had a long day too.",
+      "R So that makes it all right?",
+      "E No. It means the thing that saved that woman's life was having sore feet on the right fucking evening.",
+      "* Rook's hand starts to close. He opens it.",
+      "R I don't know what to say to you.",
+      "E I know.",
+      "* They keep watch together, watching opposite ends of the street through the same window."
+    ]
+  },
+  {
+    "id": "05-R1",
+    "title": "Old friends",
+    "lines": [
+      "R Good lads, the artillery.",
+      "E You sound fond of them.",
+      "R Best thing about a gun crew is you can tell the same joke for six years. Deaf as fence posts."
+    ]
+  },
+  {
+    "id": "05-R2",
+    "title": "Smoke",
+    "lines": [
+      "E Mouth open. Short breaths.",
+      "R Smoke?",
+      "E No, you've been clenching your jaw for a mile and I've got a tongue in there."
+    ]
+  },
+  {
+    "id": "05-R3",
+    "title": "Laundry",
+    "lines": [
+      "R Kit did that. Ties everything with the same ridiculous knot.",
+      "E You sound very sure.",
+      "R I spent three hours getting him out of a hammock."
+    ]
+  },
+  {
+    "id": "05-R4",
+    "title": "Roll call",
+    "lines": [
+      "R Vale. Hendry. Senn. The twins. Six of Lyle's. That's twelve.",
+      "E You counted eleven.",
+      "R I know. There's a little one behind the gun. I can see his boots."
+    ]
+  },
+  {
+    "id": "05-R5",
+    "title": "The blast",
+    "lines": [
+      "E Can you hear anything?",
+      "R A sort of high whining.",
+      "E That's you. I'm asking about the ear on my side."
+    ]
+  },
+  {
+    "id": "05-R6",
+    "title": "The sound of money",
+    "lines": [
+      "R That's the noise the forge at home makes.",
+      "E You miss it?",
+      "R I miss going deaf for twenty minutes at a time.",
+      "E You're a prick, Rook.",
+      "R Pardon?"
+    ]
+  },
+  {
+    "id": "05-S1",
+    "title": "How to bury a captain",
+    "lines": [
+      "E If you're about to tell me to kill you if the angel gets back in, save your breath.",
+      "R I want you to get Kit clear.",
+      "E You think he wants to go anywhere with us?",
+      "R Doesn't matter what he wants.",
+      "* Ember lets the words sit there.",
+      "R Fuck.",
+      "E There he is.",
+      "R I used to make them write down how they wanted burying. Kept the book under my bed.",
+      "E And Kit?",
+      "R Put down “At sea.” We're a mountain regiment. I told him to pick somewhere closer.",
+      "E What did he put?",
+      "R “Nearer the sea.”",
+      "* He stops cleaning.",
+      "R I can see his face when he wrote it. Proud as a dog with two cocks.",
+      "E Then let's get down there and spoil his funeral."
+    ]
+  },
+  {
+    "id": "05-S2",
+    "title": "Outside the tent",
+    "lines": [
+      "* Kit is talking to Ember through the canvas. Rook sits with his hands flat on the ground.",
+      "K Is he listening?",
+      "E Yes.",
+      "K Can you stop him?",
+      "E No. I can make him put his hands where you can see them.",
+      "K He already has.",
+      "* Cloth rustles.",
+      "K Captain?",
+      "R I'm here.",
+      "K When you had the sword, I thought I'd done something wrong. I kept trying to remember what I'd done.",
+      "R You hadn't done anything, Kit.",
+      "K I know that now. I still want you outside.",
+      "R All right.",
+      "* A lamp goes out inside. Long silence.",
+      "R He used to come and sit in the doorway of my tent when he couldn't sleep.",
+      "E Then you know where to sit.",
+      "* Dawn comes up the shaft. Rook hasn't moved."
+    ]
+  },
+  {
+    "id": "06-R1",
+    "title": "Library rules",
+    "lines": [
+      "E See the sign?",
+      "R Silence on pain of death.",
+      "E This used to be a very good library.",
+      "R What happened?",
+      "E They started enforcing it."
+    ]
+  },
+  {
+    "id": "06-R2",
+    "title": "Marginalia",
+    "lines": [
+      "R Somebody's carved a cock in every one of these.",
+      "E Same somebody, too.",
+      "R You can tell?",
+      "E I was here a long time and the sermons were very dull."
+    ]
+  },
+  {
+    "id": "06-R3",
+    "title": "No congregation",
+    "lines": [
+      "R There's somebody in there whispering.",
+      "E That's your confession.",
+      "R I haven't made one.",
+      "E Apparently it gets worse."
+    ]
+  },
+  {
+    "id": "06-R4",
+    "title": "Seventy-three years",
+    "lines": [
+      "R My mother died waiting for Him to answer her.",
+      "E I know.",
+      "R How?",
+      "E You say the end of her prayer every time we go to sleep."
+    ]
+  },
+  {
+    "id": "06-R5",
+    "title": "Carrying",
+    "lines": [
+      "E Let me take the climb.",
+      "R My arms are all right.",
+      "E I know. Give them here.",
+      "* No joke. She carries him in silence."
+    ]
+  },
+  {
+    "id": "06-R6",
+    "title": "Testimony",
+    "lines": [
+      "E Now we've got a spare minute. Anything you want to confess?",
+      "R Sometimes, when you think I'm asleep, I hear you practising how you'll say hello to your mum.",
+      "* A beat.",
+      "E How am I doing?",
+      "R I like the short one."
+    ]
+  },
+  {
+    "id": "06-S1",
+    "title": "The small god under the stairs",
+    "lines": [
+      "E Do you still pray?",
+      "R I still kneel. Hard to tell the difference when you're doing it.",
+      "E We had a god growing up. Lived under the stairs.",
+      "R What was he god of?",
+      "E Stairs, I suppose. Brin left him a sausage every week. Never fell down them once.",
+      "R Rat?",
+      "E Very likely. We all went to the funeral.",
+      "* Rook rubs the old dents in the kneeler.",
+      "R I prayed for a boy once. When Mara was carrying Nell.",
+      "E Did you tell her?",
+      "R They put this furious little red thing on my chest. She took a handful of hair and pulled herself up till we were nose to nose. I thought, shit, she's heard me.",
+      "E Has she let go yet?",
+      "R No.",
+      "* Ember takes their hand away from the kneeler and tucks the little wooden animal back into the coat.",
+      "R Giraffe.",
+      "E I know."
+    ]
+  },
+  {
+    "id": "06-S2",
+    "title": "The empty place",
+    "lines": [
+      "R When my father went missing, Mother put a plate out for him every night.",
+      "E The one with the lake?",
+      "R Aye. Took a job on a boat in the end. Three came back out of twenty.",
+      "E How long did she keep setting it?",
+      "R Nine years. Till I broke the plate.",
+      "E Accident?",
+      "R I was twenty. Had a skinful. Told her everyone in the street knew what a fool she was.",
+      "* Water drips from the chapel roof.",
+      "R Next morning there was a tin one in its place.",
+      "E I like her.",
+      "R I went round to apologize. She'd made enough eggs for three. We sat there very quietly and ate his.",
+      "E Is that what you're thinking about? Orra standing at that gate?",
+      "R I keep wanting somebody to take that poor bastard a chair.",
+      "E I could hate him sitting down."
+    ]
+  },
+  {
+    "id": "07-R1",
+    "title": "The dent",
+    "lines": [
+      "E Shield's on upside down.",
+      "R That dent's for my nose.",
+      "E My mistake. I thought somebody'd hit it with an axe.",
+      "R Somebody did. That's why there's room for my nose."
+    ]
+  },
+  {
+    "id": "07-R2",
+    "title": "Anatomy",
+    "lines": [
+      "R If you've been a surgeon that long, where'd you learn to fight?",
+      "E Rook, which bit of cutting people's limbs off are you struggling with?"
+    ]
+  },
+  {
+    "id": "07-R3",
+    "title": "The sergeant",
+    "lines": [
+      "E That big bastard just called a recruit “a fart in search of an arse.”",
+      "R Sergeant Lyle.",
+      "E You can see him from here?",
+      "R I'd know the poetry anywhere."
+    ]
+  },
+  {
+    "id": "07-R4",
+    "title": "Before the breach",
+    "lines": [
+      "R Listen. Two quick, one slow.",
+      "E Somebody's getting it wrong.",
+      "R No. That's a left-handed man knocking with a broken wrist.",
+      "E How do you know?",
+      "R Because I set it."
+    ]
+  },
+  {
+    "id": "07-R5",
+    "title": "A volunteer",
+    "lines": [
+      "R He's wearing his coat inside out.",
+      "E Gives the little one somewhere to sleep.",
+      "R ... I'll put a pocket on the other side too."
+    ]
+  },
+  {
+    "id": "07-R6",
+    "title": "Cold steel",
+    "lines": [
+      "E That was beautiful.",
+      "R Thank you.",
+      "E Genuine compliment, Rook. Don't spoil it.",
+      "R Could you do that again in front of the men?",
+      "E And there it goes."
+    ]
+  },
+  {
+    "id": "07-S1",
+    "title": "The introduction",
+    "lines": [
+      "K Have you got any advice?",
+      "R Agree on a signal. Practise it while you're both calm. Keep a few things private if you can.",
+      "E Never let a soldier decide what counts as edible.",
+      "K What if we both need a shit?",
+      "R You'll be delighted to learn there's an economy of scale.",
+      "* The little demon sticks his head out. Kit strokes it with one finger.",
+      "K He wants to know what happens when I get scared.",
+      "E Tell him the truth.",
+      "K I usually throw up.",
+      "* The demon disappears into the boot.",
+      "K He says he can do that.",
+      "R Sounds like a natural soldier.",
+      "K Captain? Will you show him how we used to do that bloody knot?",
+      "* Rook goes down on one knee. Kit holds the string. His hands are quite steady."
+    ]
+  },
+  {
+    "id": "07-S2",
+    "title": "A particular kind of courage",
+    "lines": [
+      "E Hold the lamp straight.",
+      "R He was trying to gut us an hour ago.",
+      "E And his aim will be shit if I lose this eye. Straight.",
+      "* A wet thread pulls tight. The angel on the bed is very young.",
+      "R How do you decide which ones to take first?",
+      "E Once? Loudest. Then I found out how much effort it takes to scream.",
+      "R Who taught you?",
+      "E Nessa. First night in her tent I made a terrible mess of a leg. Said I'd never do another.",
+      "R What did she say?",
+      "E “That's a pity. He's got two.”",
+      "* Rook reaches for a clean cloth before she asks.",
+      "E She kept her spectacles in her hair. Wouldn't let me tell her when she was looking for them. Said she got a good ten minutes off her feet.",
+      "R Nell's mother does that with her keys.",
+      "E Sensible woman.",
+      "* Rook holds the lamp until the angel wakes."
+    ]
+  },
+  {
+    "id": "08-R1",
+    "title": "A better offer",
+    "lines": [
+      "R That version of me looks ten years younger.",
+      "E Go on over, then.",
+      "R Can't. You're in here.",
+      "E Oh, I've been offered the same deal. My Rook's got a smaller mouth."
+    ]
+  },
+  {
+    "id": "08-R2",
+    "title": "Not quite",
+    "lines": [
+      "E Is that Nell?",
+      "R No.",
+      "E You hardly looked.",
+      "R She cuts the crusts off and eats them first. That thing's left them on the plate."
+    ]
+  },
+  {
+    "id": "08-R3",
+    "title": "Tailoring",
+    "lines": [
+      "E Did you see the size of the codpiece on that fellow?",
+      "R Regimental issue. We used to keep our sandwiches in them.",
+      "E I'm trying very hard to find a memory that says you're lying."
+    ]
+  },
+  {
+    "id": "08-R4",
+    "title": "The other voice",
+    "lines": [
+      "E How did you know she wasn't me?",
+      "R She waited for me to finish a sentence.",
+      "E I bloody well let you finish when you have something worth—",
+      "* Ember hears herself. Rook starts to laugh."
+    ]
+  },
+  {
+    "id": "08-R5",
+    "title": "Leave it",
+    "lines": [
+      "E One of them showed me your daughter all grown up.",
+      "R Did she look happy?",
+      "E She was laughing so hard milk came out her nose.",
+      "R That'll do."
+    ]
+  },
+  {
+    "id": "08-R6",
+    "title": "The wrong boots",
+    "lines": [
+      "E Don't turn round.",
+      "R What is it?",
+      "E Somebody's been matching our steps since the fountain.",
+      "R We've been standing still for a minute.",
+      "E I know. He's getting better at it."
+    ]
+  },
+  {
+    "id": "08-S1",
+    "title": "Six days",
+    "lines": [
+      "E The first day I told her I just wanted to get her home. She said yes.",
+      "R I saw.",
+      "E By the second day she was home. Her room smelled of lavender and piss and all her sisters were there. She asked me to let go.",
+      "* The cloth over the mirror draws inward with a breath.",
+      "E I made her squeeze my hand if it hurt. When she couldn't squeeze any more I decided that meant it didn't hurt.",
+      "R Ember.",
+      "E I'd counted how many minutes I got with her between shifts. Eleven, if I had everything laid out for breakfast. And now I could sit with her all day.",
+      "* Rook puts the mirror face down.",
+      "E There's a part you didn't see. Her sister came in on the sixth night. I'd been using Nessa's hand to stroke my hair.",
+      "* Long silence.",
+      "R What was her sister's name?",
+      "E Ada.",
+      "R What did Ada do?",
+      "E Took my hand. Stroked my hair herself.",
+      "* They stay there until the candle gutters.",
+      "E You can ask me to go.",
+      "R I know I can.",
+      "* He offers her the left hand, palm up. Wait for her to take it."
+    ]
+  },
+  {
+    "id": "08-S2",
+    "title": "Two inconvenient truths",
+    "lines": [
+      "R When I came home from the border, Nell used to hide behind Mara's skirt.",
+      "E You were away a long time.",
+      "R First time, yes. Next time I knew exactly why she was there.",
+      "E What happened?",
+      "R Dropped a jug behind me. I spun round and had my hand round her wrist before the thing hit the floor.",
+      "* He folds a strip of cloth into smaller and smaller squares.",
+      "R I told her it was all right. That her father would never hurt her. There were four little bruises up her arm.",
+      "E Did you tell her you were sorry?",
+      "R I told Mara.",
+      "E Wrong person.",
+      "R I know.",
+      "E You could practise.",
+      "R Now?",
+      "E No, Rook. In the middle of the next fucking siege.",
+      "* He tries. At first every sentence starts with “I was.” She waits until he gets to “You were scared.”"
+    ]
+  },
+  {
+    "id": "09-R1",
+    "title": "Winter provisions",
+    "lines": ["E Can't feel our toes.", "R How many can you see?", "E Nine.", "R Good. That's what we started with."]
+  },
+  {
+    "id": "09-R2",
+    "title": "The ferryman",
+    "lines": [
+      "R He ferried angels across for free?",
+      "E Charged them a joke.",
+      "R That's nice.",
+      "E If he'd heard it before you swam."
+    ]
+  },
+  {
+    "id": "09-R3",
+    "title": "Beneath the ice",
+    "lines": [
+      "E Walk on the dark patches.",
+      "R It's thinner there.",
+      "E I know. The clear parts can see up your coat.",
+      "* A palm moves against the underside of the lake."
+    ]
+  },
+  {
+    "id": "09-R4",
+    "title": "A familiar face",
+    "lines": [
+      "E Oh, fuck me.",
+      "R What?",
+      "E I've been pulling that face for nine circles. Why didn't anybody say?",
+      "R It looks worse from here."
+    ]
+  },
+  {
+    "id": "09-R5",
+    "title": "The stairs",
+    "lines": [
+      "R You're limping.",
+      "E First time I've had knees in two centuries.",
+      "R Anything I can do?",
+      "E Go on ahead. I want to see what my shadow looks like on its own."
+    ]
+  },
+  {
+    "id": "09-R6",
+    "title": "The last watch",
+    "lines": [
+      "R Would you mind taking first watch?",
+      "E I thought we agreed we'd alternate.",
+      "R We did. I watched the last two hundred yards of you trying to put trousers on.",
+      "E Sleep lightly, Captain."
+    ]
+  },
+  {
+    "id": "09-S1",
+    "title": "What I saved you",
+    "lines": [
+      "E Put your hand in the torn bit of your lining.",
+      "R If you've laid eggs in there I swear to God—",
+      "E Other side.",
+      "* Several neat loops of orange peel come out on a length of thread.",
+      "R You made these?",
+      "E Fen used to hang them over the stove. Said it made the house smell expensive.",
+      "R What about the seed?",
+      "E Wrapped in damp wool. There's a little white foot coming out.",
+      "R Root.",
+      "E It's a foot till I see evidence to the contrary.",
+      "* He hangs the peel where the iron is warm.",
+      "E Where will you plant it?",
+      "R Your tree.",
+      "E I asked where we'd plant it.",
+      "* The kettle starts to whistle.",
+      "R Mara has a wall that gets sun all afternoon. We'd have to ask.",
+      "E We can ask."
+    ]
+  },
+  {
+    "id": "09-S2",
+    "title": "The second bowl",
+    "lines": [
+      "* Each eats with their own spoon. A full ten seconds of poor table manners.",
+      "E Is this how loud you've been chewing the entire time?",
+      "R I'm enjoying the privacy.",
+      "* Ember puts her bowl down.",
+      "* Ember tests the old private voice. Her lips stay still.",
+      "E Can you hear me if I talk like this?",
+      "* Rook keeps eating.",
+      "E Good.",
+      "R You said something?",
+      "E Something extremely fucking rude.",
+      "* She picks up her bowl. The spoon rattles against the rim.",
+      "R Em?",
+      "E Can't sleep. It's very quiet. Where your heart used to be.",
+      "* Rook takes off his breastplate. He lies down on the far side of the fire.",
+      "R My mother used to do this when we were little. Terrible singing voice. Had to improvise.",
+      "* He taps a steady pulse on the side of his bowl. When he gets tired she takes over on hers.",
+      "E I said I was glad it was you.",
+      "R I know.",
+      "E You couldn't have heard.",
+      "R I said it too."
+    ]
+  },
+  {
+    "id": "10-R1",
+    "title": "Fitting",
+    "lines": [
+      "E Tuck your coat in.",
+      "R Why?",
+      "E In about a second your entire regiment's going to know you sleep in a pair of drawers with little ducks on.",
+      "R Geese. Nell did the stitching."
+    ]
+  },
+  {
+    "id": "10-R2",
+    "title": "The weight",
+    "lines": [
+      "R Is it wrong that I enjoyed that?",
+      "E Rook, I watched you run across a ceiling giggling like a little girl. It's a bit late to ask."
+    ]
+  },
+  {
+    "id": "10-R3",
+    "title": "The hush",
+    "lines": ["E When he calls your name, look at me.", "R What are you going to do?", "E Depends how fast you look."]
+  },
+  {
+    "id": "10-S1",
+    "title": "A very short list",
+    "lines": [
+      "R Standard procedure, this close to an engagement, is to put your affairs in order.",
+      "E Mine are in this bag.",
+      "R That bag has a sock, four teeth and a spoon in it.",
+      "E Aye. All in order.",
+      "* Rook produces a square of cloth with a little row of wooden beads sewn to it.",
+      "R Nell made it for counting days. You slide one over every night you're away.",
+      "E You've run out.",
+      "R More than once.",
+      "* Ember works one loose and threads it onto her cuff.",
+      "E Right. Now you have to come and find me after.",
+      "R Are we making arrangements for the event of our deaths?",
+      "E I'm making arrangements for breakfast. If you die first you're paying.",
+      "R I'll have eggs.",
+      "E I know how you take your fucking eggs."
+    ]
+  },
+  {
+    "id": "10-S2",
+    "title": "The man with the basin",
+    "lines": [
+      "* Beelzebub is down to his last basin. Rook quietly sets a clean one beside him.",
+      "B My eldest brought me water in his helmet the day I lost my wings. Leaked out of the eye slits. By the time he got to me there was a mouthful.",
+      "E What happened to him?",
+      "B He's over there, helping the tall woman with the splint.",
+      "* Ember turns. A big soldier is trying to tie a bow with two thick fingers.",
+      "B Were you hoping I'd say he died?",
+      "E It's usually how that story goes.",
+      "B I know. I have been quite monstrously unfair to other people's sons to keep him there.",
+      "* He lifts the basin. His hands are shaking.",
+      "R What's his name?",
+      "B Saul.",
+      "R That's a good name.",
+      "* Beelzebub waits for the accusation. Rook rolls up his sleeves and helps."
+    ]
+  },
+  {
+    "id": "11-R1",
+    "title": "Daylight",
+    "lines": [
+      "E What's that bloody awful noise?",
+      "R Birds.",
+      "E All at once?",
+      "R They do it most mornings.",
+      "E Christ. Shut the gate."
+    ]
+  },
+  {
+    "id": "11-R2",
+    "title": "Repairs",
+    "lines": [
+      "R Who drew the skull?",
+      "E Kit. Felt it lacked something.",
+      "R It's got my moustache.",
+      "E Remarkable likeness, isn't it?"
+    ]
+  },
+  {
+    "id": "11-R3",
+    "title": "Inspection",
+    "lines": [
+      "E They've started putting names on the beds again.",
+      "R Three on that one.",
+      "E Twins. One demon. The poor bastard hasn't slept in a week."
+    ]
+  },
+  {
+    "id": "11-S1",
+    "title": "The terms of surrender",
+    "lines": [
+      "* A demon sits on a sack, rubbing the backs of his legs. The freckles on his face glow when he sees Ember.",
+      "E Brin?",
+      "D Two hundred years. Two hundred fucking years, and I end up finding you because some soldier asks me if I know a good place to grow oranges.",
+      "* He stands up. He's a head taller than she is.",
+      "E You were little.",
+      "D And you were dead. Seems we've both had a busy time.",
+      "E Is Fen—",
+      "D Still at the same address. They've built a fort round her. Less trouble than asking her to move.",
+      "* Ember opens her mouth. Nothing comes out.",
+      "D She thought you might do that. Sent instructions.",
+      "* He hits a spoon against the side of a pot. Once. Twice.",
+      "E I know what it means.",
+      "D Will you come in this time?",
+      "* Rook steps away. Ember catches him by the sleeve.",
+      "E How many places?",
+      "D Brought every bloody spoon in the house, Em. Bring who you like."
+    ]
+  },
+  {
+    "id": "11-S2",
+    "title": "Mother Fen's front room",
+    "lines": [
+      "* Ember has been scrubbing the same spot on her cuff. Rook takes the brush away. An old woman opens the door.",
+      "M You look thin.",
+      "E Hello, Mum.",
+      "M And you've cut it yourself again.",
+      "E I was going to come sooner.",
+      "M I know.",
+      "* Mother Fen is trying to undo the chain. Her fingers keep slipping. Ember reaches through the gap and helps.",
+      "M I had a lovely speech. Been doing it at your brother for years. Where were you, how could you, all the usual.",
+      "E I'll sit through it. Promise.",
+      "M All that's coming to me is, there's a bit of skin on your soup. I kept it hot too long.",
+      "* Ember folds up very small in her mother's arms.",
+      "E I like the skin.",
+      "* Brin quietly pushes Rook a chair. A small clay bowl sits at the foot of the stairs.",
+      "R Is that for the rat?",
+      "M That's a household god you're talking about.",
+      "R Beg pardon.",
+      "M He's partial to the little sausages."
+    ]
+  },
+  {
+    "id": "11-S3",
+    "title": "Three days north",
+    "lines": [
+      "* A small pair of boots stops outside the door. Rook has been holding a cold mug for some time.",
+      "N Are you living here again?",
+      "R No. I've got a room at the inn. Your mum says I can come round on Sundays if you'd like.",
+      "N Have you still got the giraffe?",
+      "* He sets it on the table. One leg is held together with gold wire.",
+      "N That's a shit repair.",
+      "R Nell.",
+      "N Mum says I can swear if it's about workmanship.",
+      "* He takes a breath.",
+      "R Do you remember when you dropped that jug and I grabbed you?",
+      "N It was blue.",
+      "R Aye. I scared you. I hurt your arm. I'm sorry I did that. And I'm sorry I didn't say so when it happened.",
+      "* Nell looks at the giraffe for a long time.",
+      "N I didn't drop it. I threw it at Tom.",
+      "R Did you hit him?",
+      "N No.",
+      "R Good.",
+      "* She nudges the wooden animal back toward him.",
+      "N Sunday you can bring your tools. I'll show you how to mend it.",
+      "R I'd like that.",
+      "* A muffled argument in the garden. A shovel clangs against stone.",
+      "N Is that your friend?",
+      "R Best one I've got.",
+      "N She's digging up Mum's fucking onions.",
+      "* Rook moves faster than he did in the entire war."
+    ]
+  },
+  {
+    "id": "11-S4",
+    "title": "The cups",
+    "lines": [
+      "* Mara is cleaning mud off a pair of little boots. Rook is very carefully leaving the cups where he found them.",
+      "A Your friend asked whether it's all right if she kills the slugs.",
+      "R That's unusually considerate.",
+      "A I thought so too. Then she asked how much of the shed we were particularly attached to.",
+      "* Mara gives him one boot and a brush.",
+      "R Did Nell tell you what I said?",
+      "A Yes.",
+      "R Did she say anything else?",
+      "A Ivo. You have to stop looking at me after you've talked to her to see if you've got it right.",
+      "* He works a pebble out of the heel.",
+      "R She asked me to come back today.",
+      "A I know. She's been at the window since six.",
+      "R I thought she might change her mind.",
+      "A She might. Come anyway. Take a walk if she doesn't want to see you. Try again next Sunday.",
+      "* Ember calls from the garden. A very small puff of smoke rises above the wall.",
+      "A If that's my fucking shed, you're both building me a new one."
+    ]
+  }
+]

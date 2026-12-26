@@ -3,7 +3,7 @@ import type { Nav, Screen } from './nav.ts'
 
 /** Painted place behind each page. A page that is missing here and lies over live play keeps the play in sight. */
 const SCENES: Record<string, string> = {
-  title: 'gate', slots: 'gate', copies: 'gate', boot: 'gate', noStorage: 'gate', fault: 'gate', letter: 'gate', summary: 'gate', result: 'gate', phase: 'gate',
+  title: 'tower', slots: 'tower', copies: 'tower', boot: 'tower', noStorage: 'tower', fault: 'tower', letter: 'tower', summary: 'tower', result: 'tower', phase: 'tower',
   victory: 'nadir', credits: 'nadir', desk: 'nadir', gate: 'nadir', pass: 'nadir', portal: 'nadir',
   prepare: 'tower', map: 'tower', notes: 'tower', stationMap: 'tower', services: 'tower', board: 'tower', mode: 'tower', chronicle: 'tower', next: 'tower',
   journal: 'archive', archive: 'archive', stats: 'archive', bestiary: 'archive', book: 'archive', museum: 'archive', mural: 'archive', codex: 'archive', gallery: 'archive',
@@ -16,7 +16,7 @@ const SCENES: Record<string, string> = {
 /** Challenges have places of their own. The others share the tower. */
 export const MODE_SCENE: Record<string, string> = {
   daily: 'cistern', post: 'cistern', infinite: 'cistern', survival: 'cistern', hardcore: 'lake', flawless: 'lake', letters: 'archive', nightmare: 'nadir', eclipse: 'nadir',
-  random: 'foundry', forge: 'foundry', style: 'mirror', ascent: 'gate',
+  random: 'foundry', forge: 'foundry', style: 'mirror', ascent: 'tower',
 } // prettier-ignore
 /** Pages that cannot be left by going back. */
 const FIRM = new Set(['boot', 'title', 'noStorage', 'fault', 'saveError', 'artError', 'phase', 'victory'])
@@ -35,7 +35,7 @@ export class Folio {
     nav.root.addEventListener('focusin', () => this.keys())
   }
   private sceneOf(s: Screen) {
-    return s.scene ?? SCENES[s.id] ?? (s.clear ? '' : 'gate')
+    return s.scene ?? SCENES[s.id] ?? (s.clear ? '' : 'tower')
   }
   /** Fetches every place once the title stands, one after another, so that a page opens with its picture. */
   private async warm() {

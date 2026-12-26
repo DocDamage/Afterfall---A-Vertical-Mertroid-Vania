@@ -1,6 +1,6 @@
 # Go to Hell : GOD Won't Follow · 1.4.0
 
-This is the new name of Vertical Vania. Start **New campaign** for the current nine-circle journey. **Continue** keeps the rules of an existing descent.
+**The War Inside Your Skin** follows Captain Ivo Rook and Ember through all nine circles. Start **New campaign** to play from the first roll call. Rescue a soldier and demon in each circle and look for them at the first bell.
 
 ## Installing on Windows
 
@@ -10,7 +10,7 @@ This is the new name of Vertical Vania. Start **New campaign** for the current n
 
 ## Starting the journey
 
-The Couriers’ School offers nine optional practice halls. On Village Bridge, open **Pause → Equipment → Traveller** to switch between the Courier and Ember. The Styx Chain-Whip starts in reserve and either traveller can grapple with any weapon equipped.
+The company drill yard offers nine optional practice halls. Switch between Rook and Ember with **4** or **L1 + L3**. Either traveller can grapple with any weapon equipped. Hear short exchanges on quiet roads and longer conversations at fires and sanctuaries. Revisit them from **Pause → Journal → Company & conversations**.
 
 At each circle, operate the mechanism to the west and defeat the warden to the east. The two marks open the guardian gate. Red warnings show where to dodge. Watch for the gold ring that marks recovery. Unlock movement abilities and revisit old routes from **Map → Travel**.
 

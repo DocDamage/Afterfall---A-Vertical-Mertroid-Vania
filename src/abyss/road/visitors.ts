@@ -5,7 +5,7 @@ import type { Ledger } from './ledger.ts'
 import { cracks, vaults } from './passages.ts'
 import type { Stage } from './types.ts'
 
-// The same stamp that caught Ember also caught these people.
+// Survivors of the first muster.
 const voices = [
   ['Cartographer', 'One side of this map is folded into the other.'],
   ['Lutenist', 'The far arch sings in another key.'],
@@ -25,7 +25,7 @@ const voices = [
   ['Old soldier', 'Even an empty frame can open a door. Hit it.'],
   ['The baroness', 'Wake the bell. I have a score to settle.'],
   ['Marsh sage', 'Strike the cascade. Listen beneath the ice.'],
-  ['Ash novice', 'The stamp took the curves out of us. Ember remembers.'],
+  ['Ash novice', 'You feel him in the teeth first. A tune you never learned.'],
   ['Crimson novice', 'Parry a warden and it will kneel.'],
   ['Violet novice', 'Vault doors come in pairs. Leave through the far one.'],
   ['Night novice', 'Look for the gold seam above the crossing.'],
@@ -41,7 +41,7 @@ const voices = [
   ['Privateer', 'A volley follows the funeral procession. Take the high way.'],
   ['Binder', 'There is writing on the back of the glass. Read it from the far shelf.'],
   ['Yew archer', 'I put three arrows in the great bell. Only the little one answered.'],
-  ['Keeper of keys', 'Every letter in the sorting hall is going the wrong way. Turn the wheel.'],
+  ['Keeper of keys', 'They’re loading the wounded into the furnace. Turn the wheel.'],
   ['Lantern knight', 'The observatory lens still gives off heat. Ride the air above it.'],
 ] as const
 export function visitor(st: Stage) {

@@ -221,7 +221,7 @@ export function loadContent(base: BaseInput, packs: Pack[] = []): Content {
     campaign: lib.data.campaign,
     quantum: lib.data.quantum,
     optional: lib.data.optional,
-    worlds: byId(catalog.worlds),
+    worlds: byId(catalog.worlds.map((w) => (w.id === 'surface' ? { ...w, title: 'Village Bridge' } : w))),
     enemies: byId(catalog.enemies),
     bosses: byId(catalog.bosses),
     attacks: catalog.attacks,

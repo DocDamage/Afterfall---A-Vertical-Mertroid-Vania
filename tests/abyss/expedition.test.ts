@@ -3,7 +3,7 @@ import { above, C } from '../../tools/road/pilot.ts'
 import { tempered } from '../../src/content/feel.ts'
 import { galleries } from '../../src/abyss/road/galleries.ts'
 import { unwritten, barred, halls, cloisters, redpost, exits, visible } from '../../src/abyss/road/passages.ts'
-import { epilogue, closed } from '../../src/abyss/road/mail.ts'
+import { epilogue, savedPairs } from '../../src/abyss/road/rescue.ts'
 import { techniques, technique } from '../../src/abyss/road/techniques.ts'
 import { ledger, level, enchant } from '../../src/abyss/road/ledger.ts'
 import { apply } from '../../src/abyss/commands.ts'
@@ -19,32 +19,31 @@ import { readKeep } from '../../src/afterfall/save.ts'
 import type { Stage } from '../../src/abyss/road/types.ts'
 import { atlasSchema } from '../../src/abyss/road/state.ts'
 const rules = tempered(C)
-it('keeps sealed decisions at the correct address and writes consequences to the save', () => {
+it('requires reaching the captives and writes consequences to the save', () => {
   const { g, r, go, k, state, stand } = start(halls[0]!, 20, 10)
-  const send = (id: string, n = 0) => apply(g, { type: 'af', do: 'abyss', act: 'mail', id, n }, rules).ok
-  expect(send('delivered')).toBe(false)
-  expect(send('open')).toBe(true)
-  expect(send('open')).toBe(false)
-  expect(send('burned', 4)).toBe(false)
+  const save = (n = 0) => apply(g, { type: 'af', do: 'abyss', act: 'rescue', n }, rules).ok
+  expect(save()).toBe(false)
+  expect(save(9)).toBe(false)
   expect(enterStage(state(), halls[2]!.id)).toBe(true)
   stand(halls[2]!, 10, 10)
-  expect(send('delivered')).toBe(true)
-  expect(send('burned')).toBe(false)
+  expect(save(1)).toBe(false)
+  expect(save()).toBe(true)
+  expect(save()).toBe(false)
   go(0, 5)
   const b = ledger(k)
-  expect(closed(b)).toBe(1)
+  expect(savedPairs(b).length).toBe(1)
   expect(b.feats).toContain('portal.0')
-  expect(epilogue(b)).toContain('1 letter')
+  expect(epilogue(b)).toContain('One company')
   expect(readKeep(g.af!).why).toBe('')
   expect(checkRun(rules, g.profile, structuredClone(r), g.af).errors).toEqual([])
 })
-it('hides the margin until three choices and the Postmaster, then makes all nine victories permanent', () => {
+it('hides the hospital until three rescues and the collector, then makes all nine victories permanent', () => {
   const { g, r, k, go, state, stand } = start(redpost, -6, 0)
   const b = ledger(k),
     road = r.af!.ab!.sin!.road!
   const e = exits.get(redpost.id)!.find((q) => q.to.st === unwritten[0])!
   expect(visible(e, k)).toBe(false)
-  b.feats.push('delivered.0', 'burned.1', 'diverted.2')
+  b.feats.push('freed.0', 'freed.1', 'freed.2')
   expect(visible(e, k)).toBe(false)
   hitFoe(
     state(),
@@ -69,7 +68,7 @@ it('hides the margin until three choices and the Postmaster, then makes all nine
     stand(room, -5, 0)
     expect(r.foes.some((q) => q.seq === 0 && q.tag === 'road')).toBe(false)
   }
-  expect(epilogue(b)).toContain('white margin')
+  expect(epilogue(b)).toContain('hospital doors')
 })
 it('can execute all 24 mastery actions and save their effects', () => {
   expect(Object.keys(techniques)).toHaveLength(24)

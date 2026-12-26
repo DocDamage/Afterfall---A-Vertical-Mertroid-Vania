@@ -34,7 +34,7 @@ export const equipment: Record<string, [number, string, string]> = {
   ),
 }
 export const treasures = Object.keys(equipment).slice(0, 7)
-equipment.seal = [4, 'Postmaster’s Seal', 'A clean hit recharges your air dash']
+equipment.seal = [4, 'Oathbreaker’s Seal', 'A clean hit recharges your air dash']
 const common = Object.keys(equipment).slice(7, -1)
 export const rarities: Record<string, [number, string, string]> = {
   threadhook: [0, 'Executioner’s Thread', 'Whip hits reel in small enemies or pull you toward giants.'],
@@ -44,7 +44,7 @@ export const rarities: Record<string, [number, string, string]> = {
   hungry: [0, 'Hungry Blade', 'Kills add power until you are wounded.'],
   heart: [2, 'False Heart', 'Survive a fatal wound once per descent.'],
   portrait: [4, 'Unfinished Portrait', 'See the other road through sealed frames.'],
-  quill: [4, 'Postmaster’s Quill', 'Open the far vault door before taking its relic.'],
+  quill: [4, 'Field Scalpel', 'Open the far vault door before taking its relic.'],
   sheath: [0, 'Empty Scabbard', 'Gauntlet blows launch enemies and restore Soul.'],
   candle: [4, 'Last Candle', 'Reveal hidden wall openings on approach.'],
   timeglass: [4, 'Borrowed Time', 'Perfect parries refresh your technique.'],

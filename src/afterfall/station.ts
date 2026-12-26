@@ -117,7 +117,7 @@ export const DOOR_X = -9.2
 export function doorAt(S: S): { x: number; fy: number; letter: boolean } | null {
   const { R, G } = S
   const k = G.af!
-  if (S.geo.room.role !== 'sanctuary' || sideId(S) || !story(S) || R.ask) return null
+  if (R.af?.ab?.sin?.road?.spine || S.geo.room.role !== 'sanctuary' || sideId(S) || !story(S) || R.ask) return null
   const fy = S.geo.plats[0]!.y
   if (k.letter === 1) return { x: DOOR_X, fy, letter: false }
   return S.geo.room.id.endsWith('limbo.rest') || G.profile.clears > 0 ? { x: DOOR_X, fy, letter: true } : null

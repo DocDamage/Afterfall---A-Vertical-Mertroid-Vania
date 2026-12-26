@@ -27,7 +27,7 @@ export const techniques: Record<WeaponId, string> = {
   double: 'Twinned · Echo a cut',
   zero: 'Stillness · Arrest an attack',
   paradox: 'Contrary · Attack behind you',
-  letter: 'Dispatch · Seek a distant enemy',
+  letter: 'Judgment · Seek a distant enemy',
   scarf: 'Red silk · Restore flight',
 }
 export function technique(S: S, r: Road) {

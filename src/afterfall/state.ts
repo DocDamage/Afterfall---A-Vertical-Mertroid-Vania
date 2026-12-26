@@ -13,7 +13,14 @@ export const BRANCH = Object.fromEntries(D.branches.map((b) => [b.id, b])) as Re
   string,
   (typeof D.branches)[number]
 >
-export const BOSS = Object.fromEntries(D.bosses.map((b) => [b.id, b])) as Record<string, (typeof D.bosses)[number]>
+export const BOSS = Object.fromEntries(
+  D.bosses.map((b) => [
+    b.id,
+    b.id === 'courier'
+      ? { ...b, name: 'The First Conscript', phases: ['Mirror Guard', 'Reverse Tread', 'Broken Oath'] }
+      : b,
+  ]),
+) as Record<string, (typeof D.bosses)[number]>
 /** Every challenge of the game. The page of the expansion lists its own ten. */
 export const MODE = Object.fromEntries([...D.modes, ...MODES].map((b) => [b.id, b])) as Record<
   string,

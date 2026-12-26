@@ -125,7 +125,7 @@ export class AbyssScreens {
               h(
                 'div',
                 { class: 'scroll col', 'data-column': '' },
-                h('h3', null, 'The Fallen Courier'),
+                h('h3', null, 'The Deserter'),
                 h('div', {
                   style: {
                     width: '6rem',
@@ -140,7 +140,7 @@ export class AbyssScreens {
                       'p',
                       { class: 'quiet' },
                       (m.signed?.length ?? 0) +
-                        ' letters shared · ' +
+                        ' soldiers sheltered · ' +
                         (m.choices.length - (m.signed?.length ?? 0)) +
                         ' purses taken',
                     )
@@ -149,22 +149,18 @@ export class AbyssScreens {
                   'p',
                   null,
                   m.duel
-                    ? 'You carry the last letter.'
+                    ? 'The deserter has fled.'
                     : m.allegiance > 0
                       ? 'An ally will intervene when your health runs low.'
                       : m.allegiance < 0
                         ? 'Your rival is studying your attacks. At the ice, a reckoning.'
-                        : 'One letter, two couriers. Who gets there first?',
+                        : 'We took the same oath. Can you still hear him?',
                 ),
                 m.allegiance < 0 && !m.duel
                   ? h('p', { class: 'quiet' }, 'Copied technique · ' + techName(r.weapon, imitation(m).slot))
                   : null,
                 m.duel
-                  ? h(
-                      'p',
-                      { class: 'quiet' },
-                      '“I carried an empty envelope all this way. I wanted someone to wait for me.”',
-                    )
+                  ? h('p', { class: 'quiet' }, '“I slept in my boots for six years. I forgot what grass felt like.”')
                   : null,
                 pact
                   ? this.s.btn({ key: 'ally', label: talk.share, note: 'Gain an ally' }, () => void choose('pact', 1))

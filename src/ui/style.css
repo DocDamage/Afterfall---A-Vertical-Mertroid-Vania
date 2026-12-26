@@ -1,36 +1,110 @@
-.reunion {
+.screen.s-siege,
+.screen.s-story {
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+}
+.screen.s-siege::before,
+.screen.s-story::before {
+  display: none;
+}
+.siege-frame canvas {
   display: block;
-  max-width: 100%;
-  max-height: 26vh;
-  object-fit: contain;
-  margin: 0 auto 0.6em;
+  width: 1920px;
+  height: 1080px;
 }
-.dispatch {
-  overflow-y: auto;
-  max-height: min(650px, 70vh);
+.war-scene {
+  width: 1920px;
+  height: 1080px;
+  padding: 76px 200px;
+  background-position: center;
+  background-size: cover;
+  text-align: center;
+  color: #fff1d9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: inset 0 0 260px #060410;
 }
-.dispatch > .art {
-  float: right;
-  margin: 0 0 0.3em 0.7em;
-}
-.panel .two > .dispatch {
-  height: auto;
-  max-height: 100%;
+.war-scene header {
+  display: flex;
+  justify-content: space-between;
   align-self: stretch;
-  font-size: calc(23px * var(--r));
+  padding-bottom: 16px;
+  border-bottom: 1px solid #baa07677;
+  font:
+    26px Georgia,
+    serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e4c99a;
 }
-.panel .two > .dispatch .btn {
-  font-size: calc(26px * var(--r));
-  min-height: 46px;
-  line-height: 1.05;
-  padding-block: 7px;
+.war-scene h2 {
+  font:
+    62px Georgia,
+    serif;
+  margin: 25px 0 0;
+  text-shadow: 0 4px 18px #000;
 }
-.panel .two > .dispatch .btn .note {
-  font-size: calc(19px * var(--r));
-  max-width: 60%;
+.war-dialogue {
+  width: 100%;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  border-top: 1px solid #c79b6e66;
 }
-.panel .two > .dispatch p {
-  margin-block: 10px;
+.spoken {
+  font:
+    calc(33px * var(--r))/1.34 Georgia,
+    serif;
+  color: #fff1d9;
+  max-width: 1420px;
+  text-shadow: 0 2px 6px black;
+}
+.spoken strong {
+  color: #91e3fb;
+  display: block;
+  margin-bottom: 12px;
+  letter-spacing: 0.055em;
+}
+.spoken.voice-E strong {
+  color: #ff94ae;
+}
+.spoken.voice-stage {
+  font-style: italic;
+  color: #e6cfb4;
+}
+.war-scene footer {
+  display: flex;
+  gap: 60px;
+  justify-content: center;
+}
+.war-scene .btn {
+  width: 328px;
+  justify-content: center;
+}
+.war-sub {
+  position: absolute;
+  bottom: 108px;
+  width: 1240px;
+  left: 340px;
+  text-align: center;
+  background: linear-gradient(to right, transparent, #090713f2 8% 92%, transparent);
+  padding: 14px 98px;
+  pointer-events: none;
+}
+.war-sub .spoken {
+  font-size: calc(28px * var(--r));
+}
+.war-sub strong {
+  display: inline-block;
+  margin: 0 21px 0 0;
+}
+.panel.company .two {
+  max-height: 625px;
+}
+.panel.company .card {
+  font-size: calc(24px * var(--r));
 }
 .panel .wardrobe-grid {
   display: grid;

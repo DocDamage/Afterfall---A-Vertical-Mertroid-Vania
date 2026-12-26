@@ -2,7 +2,7 @@ import { gadget, RISE } from './gadgets.ts'
 import { Plan, turned, zone } from './plan.ts'
 import type { Cond, Stage } from './types.ts'
 
-/** The last circle: down through the ruins of earlier choices, up through nine memories, and home with the letter. */
+/** The last circle: down through the ruins of earlier choices, up through nine memories, and home with the survivors. */
 export const nadir: Stage[] = []
 const N = 9
 const add = (p: Plan) => void nadir.push(p.s)
@@ -50,7 +50,7 @@ const add = (p: Plan) => void nadir.push(p.s)
 {
   const p = new Plan('nadir.crossing', N, [0, 12], {
     name: 'The Parting',
-    goal: 'Take the road that your pact left open',
+    goal: 'Follow the volunteers through the breach',
     tip: 'An ally holds the rope. A rival cut it. Alone, you find the long way round.',
   }, { half: 30, next: 'nadir.deep', mark: 'arch' }) // prettier-ignore
   const ally = p.fact('ally')
@@ -186,8 +186,8 @@ memory(2)
 {
   const all: Cond[] = []
   const p = new Plan('nadir.home', N, [0, 6], {
-    name: 'The Last Letter',
-    goal: 'Carry the last letter home',
+    name: 'The walk home',
+    goal: 'Gather the survivors and ring the chapel bell',
     tip: 'Everybody you helped is here. Knock when you are ready.',
   }, { half: 30, kind: 'home', mark: 'arch' }) // prettier-ignore
   p.cp(-24, 6, 11)

@@ -1,3 +1,4 @@
+import { CampaignStory } from '../ui/story.ts'
 import { baseContent } from '../content/base.ts'
 import { tempered } from '../content/feel.ts'
 import type { Content } from '../content/load.ts'
@@ -60,7 +61,7 @@ const KEPT =
   /^(rescue|seal|event\.done|mode|trophy|latch|note|living\.(trophy|title|done|card|new|solved|record|recursive|spare)|ub\.(new|wall|solved|route|letter|home|mastered))\b/
 const TALES: [number, string][] = [
   [0, ''],
-  [120, 'The letter holds a single musical rest.'],
+  [120, 'The first bell falls silent.'],
   [330, 'For one beat the whole world is allowed to be quiet.'],
   [560, 'In the reflection, every dark window of the village lights up.'],
 ]
@@ -104,6 +105,7 @@ export class App {
   readonly folio: Folio
   readonly sparks = new Sparks()
   readonly hud: Hud
+  readonly war: CampaignStory
   readonly screens: Screens
   view!: View
   audio: Director
@@ -121,6 +123,9 @@ export class App {
   private seq = 0
   private seqLen = 0
   private busy = 0
+  get saving() {
+    return this.busy > 0
+  }
   private readyKey = ''
   private preparing = false
   private waited = 0
@@ -202,6 +207,8 @@ export class App {
     this.audio.onError = (why) => this.hud.toast(why.startsWith('The expansion') ? why : 'Sound is unavailable')
     this.audio.onRumble = (s, ms) => this.shakePad(s, ms)
     this.screens = new Screens(this)
+    this.war = new CampaignStory(this)
+    dom.frame.append(this.war.subtitle)
     this.hints.onDone = (id) => {
       applyCommand(this.G, { type: 'hint', id }, this.C)
       this.rec?.command({ type: 'hint', id })
@@ -608,7 +615,8 @@ export class App {
     this.nav.reset()
     this.readyKey = ''
     await this.world.race(o)
-    if (o.mode === 'campaign' && o.start === 0) this.opening()
+    if (this.G.run?.af?.ab?.sin?.road?.spine) this.play()
+    else if (o.mode === 'campaign' && o.start === 0) this.opening()
     else this.play()
   }
   private opening() {
@@ -671,6 +679,7 @@ export class App {
   play(paused = false) {
     this.hush()
     this.phase = 'playing'
+    this.war.reset()
     this.hud.root.hidden = true
     this.hud.clear()
     this.view.pack.clear()
@@ -817,6 +826,14 @@ export class App {
   finale() {
     if (this.where) return void this.after.end()
     void this.world.won()
+    if (this.G.run?.af?.ab?.sin?.road?.spine) {
+      this.phase = 'ledger'
+      this.hud.root.hidden = true
+      this.nav.reset()
+      this.cover(0, 0.4)
+      this.war.ending()
+      return
+    }
     this.phase = 'ending'
     this.nav.reset()
     this.hud.root.hidden = true
@@ -1046,7 +1063,10 @@ export class App {
       this.world.frame(now, dt)
       this.free.frame(now)
       this.deep.frame(now)
-      if (!this.world.playing(dt)) this.run(now, dt)
+      if (!this.world.playing(dt)) {
+        this.war.frame(dt)
+        this.run(now, dt)
+      }
     } catch (e) {
       this.crash(e)
     }
@@ -1211,7 +1231,11 @@ export class App {
       ? ''
       : this.after.replaying
         ? 'Playback. Pause to stop it.'
-        : this.hints.text || this.free.note || this.deep.note || (this.after.card ? '' : this.deep.hint)
+        : this.war.hint() ||
+          this.hints.text ||
+          this.free.note ||
+          this.deep.note ||
+          (this.after.card ? '' : this.deep.hint)
     this.hud.root.hidden = false
     this.hud.update(this.G, this.C, dt, this.sampler.device)
     this.hud.diag(this.debug ? this.diagnostics() : '')
@@ -1232,6 +1256,7 @@ export class App {
     const G = this.G
     const R = G.run!
     const f = this.after.taped(R.tick + 1) ?? this.sampler.sample(R.tick + 1, R.p.sup === null)
+    if (!this.after.replaying && f.pressed & BIT.interact && this.war.talk()) return false
     this.rec?.add(f.held, f.x, f.y)
     // Endless play must not collect input forever. Past this length the recording is given up.
     if (this.rec && this.rec.items.length > RECORDED) this.rec = null
@@ -1377,6 +1402,7 @@ export class App {
         this.menuPress(e.code, false)
         return
       }
+      if (e.code === 'Digit4' && this.war.swap()) return
       if (this.after.key(e.code, false)) return
       if (this.phase === 'opening' || this.phase === 'ending') {
         this.sampler.keyDown(e.code)
@@ -1540,6 +1566,10 @@ export class App {
       return
     }
     if (!down.length) return
+    if (down.includes('LS') && this.sampler.isDown('LB') && this.war.swap()) {
+      this.sampler.spare(['LS'])
+      return
+    }
     if (down.some((c) => this.after.key(c, true))) return
     if (this.phase === 'opening' || this.phase === 'ending') {
       if (down.some((c) => this.menuAction(c, [2, 3]))) this.skip()

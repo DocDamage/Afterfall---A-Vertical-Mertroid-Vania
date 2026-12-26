@@ -85,6 +85,7 @@ export const GIFTS = ['', 'shock', 'glide'] as const
 export const CRAFTS = ['rend', 'recoil', 'tether'] as const
 /** Durable part: what stays true after the descent ends. */
 export const atlasSchema = z.strictObject({
+  heard: ids(140).optional(),
   v: z.literal(1),
   /** Lifts and sanctuaries that were reached. 0–8 are sanctuaries, 10–18 the chapel lifts. */
   journey: z.strictObject({ west:z.array(int.max(8)).max(9), entry:id, shrines:ids(9) }).optional(),

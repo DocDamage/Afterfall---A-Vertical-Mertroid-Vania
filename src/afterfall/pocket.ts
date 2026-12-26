@@ -159,6 +159,7 @@ export function rideTo(S: S, tid: string, latch: boolean): boolean {
 export interface Spot { x: number; fy: number; branch: string } // prettier-ignore
 /** Brass latch on the entry shelf of a source vault. */
 export function latchAt(S: S): Spot | null {
+  if (S.R.af?.ab?.sin?.road?.spine) return null
   const id = plain(S.geo.room.id)
   const b = S.R.ord < SIDE ? D.branches.find((v) => `${v.from}.vault` === id) : undefined
   if (!b) return null
@@ -167,6 +168,7 @@ export function latchAt(S: S): Spot | null {
 }
 /** Lift on the entry shelf of the lesson where a restored branch ends. */
 export function liftAt(S: S): Spot | null {
+  if (S.R.af?.ab?.sin?.road?.spine) return null
   const id = plain(S.geo.room.id)
   const b = S.R.ord < SIDE ? D.branches.find((v) => `${v.to}.lesson` === id) : undefined
   if (!b) return null
