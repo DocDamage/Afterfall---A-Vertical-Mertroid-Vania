@@ -30,11 +30,19 @@ if (!found.length) {
 }
 const signed = (f) => {
   if (!f.endsWith('.exe') || process.platform !== 'win32') return 'not checked here'
-  const q = f.replaceAll("'", "''")
+  // PowerShell treats typographic apostrophes in the product name as quote marks.
+  const env = { ...process.env, INSTALLER_PATH: f }
+  // Windows PowerShell needs its own Security module even when called from PowerShell 7.
+  for (const key of Object.keys(env)) if (key.toLowerCase() === 'psmodulepath') delete env[key]
   return execFileSync(
     'powershell',
-    ['-NoProfile', '-Command', `(Get-AuthenticodeSignature -LiteralPath '${q}').Status`],
-    { encoding: 'utf8' },
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      '(Get-AuthenticodeSignature -LiteralPath $env:INSTALLER_PATH -ErrorAction Stop).Status',
+    ],
+    { encoding: 'utf8', env },
   ).trim() === 'Valid'
     ? 'signed'
     : 'UNSIGNED test build'
