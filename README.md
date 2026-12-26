@@ -1,6 +1,8 @@
 # Go to Hell : GOD Won't Follow
 
-![Rook and Ember in the crypt](docs/screenshots/war-inside.jpg)
+[![Play the 2:58 story trailer. Rook faces the Sovereign of Cocytus.](docs/trailer/go-to-hell.jpg)](docs/trailer/go-to-hell.mp4)
+
+**[Story trailer · 2:58](docs/trailer/go-to-hell.mp4)** · [Download 1080p · 282 MB](https://github.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/releases/download/story-trailer/Go-to-Hell-GOD-Wont-Follow-Story-Trailer.mp4) · [Download 720p · 48 MB](https://github.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/raw/refs/heads/main/docs/trailer/go-to-hell.mp4)
 
 [Screenshots](docs/screenshots) · [Campaign guide](OUTER_ROADS.md) · [Controller playtest](CONTROLLER_PLAYTEST.md) · [Build instructions](#build-from-source)
 
@@ -8,11 +10,17 @@ At evening muster, Captain Ivo Rook promises Kit Vale that if the boy ever misse
 
 An angel has taken the regiment. Rook has a hole through his chest. The demon holding his ribs together would like a word.
 
-## The War Inside Your Skin
+| [![Rook promises to come and find Kit.](docs/screenshots/roll-call.jpg)](docs/screenshots/roll-call.jpg) | [![Ember explains why Rook needs her.](docs/screenshots/war-inside.jpg)](docs/screenshots/war-inside.jpg) |
+|:---:|:---:|
+| Evening muster | The War Inside Your Skin |
 
-Share a body with Ember and descend **30,000 metres** through nine circles of Hell. Heaven is raising an army from the dead. Hell needs volunteers. Get your people back before the first bell rings.
+## A soldier and a demon
 
-There are **63 short exchanges** for quiet stretches and **26 longer conversations** for the fireside. At a chapel fire, use **Interact** to sit together. **Pause → Journal → Company & conversations** keeps track of rescues and lets you revisit scenes or turn off travelling banter. Story scenes can be skipped. The crypt, the siege gun and the climb to the bell are playable.
+In this gothic action RPG, Captain Rook and Ember share one body on a **30,000-metre descent through nine circles of Hell**. Heaven is raising an army from the dead. Hell needs volunteers. Get your people back before the first bell rings.
+
+There are **63 short exchanges** for quiet stretches and **26 longer conversations** for the fireside. At a chapel fire, use **Interact** to sit together. **Pause → Journal → Company & conversations** keeps track of rescues and lets you revisit scenes or turn off travelling banter. Story scenes can be skipped. In the crypt, you’ll hand control to Ember for the first time. In Wrath, she lights the powder while Rook turns the Cathedral gun. At the bell, you’ll need both of them to make the climb.
+
+[![Ember fights the gun crew beneath the Cathedral gun’s jaws in Wrath.](docs/screenshots/cathedral-gun.jpg)](docs/screenshots/cathedral-gun.jpg)
 
 ## The first descent
 
@@ -32,18 +40,20 @@ The two sides reconnect at different heights. Warden victories give you permanen
 
 Switch on the move with **4**, **L1 + L3** or **LB + left stick click**. Rook and Ember share their map, equipment and weapon mastery. Ember’s Cinder Step burns nearby enemies, and her attacks can leave a second hit that goes off after she moves away.
 
-| [![Rook clashes with the immense winged skeleton of the Choir Below.](docs/screenshots/choir-below.jpg)](docs/screenshots/choir-below.jpg) | [![Ember faces the stone warden in the Amber Orrery.](docs/screenshots/amber-orrery.jpg)](docs/screenshots/amber-orrery.jpg) |
-|:---:|:---:|
-| The Choir Below · Limbo | Amber Orrery · Greed |
-
 - **24 weapons.** Start with the Ashen Scythe and the Styx Chain-Whip in reserve. Hold a whip strike to steer the loose chain. Every weapon can grapple, swing and launch from rings.
 - **Weapon mastery.** After six victories with a weapon, tap down, then press forward and light attack together. The scythe throws a foe behind you. The grimoire catches a projectile and casts it back. Check **Journal → Weapon mastery** for the others.
 - **48 equipment items.** Compare drops, wear two different rings and choose an armament that changes how your attacks work. **Abilities** holds forms and guardian powers.
 - **27 giants and nine circle guardians.** Step clear of a red warning. A gold ring marks a chance to strike for extra damage. Parry to turn an attack around. A phase change refreshes your dash and restores one missing heart.
 
-| [![The Bellwarden marks a dive with a red ring over the arena floor.](docs/screenshots/bellwarden.jpg)](docs/screenshots/bellwarden.jpg) | [![The winged Drowned Admiral fills the shaft in Wrath.](docs/screenshots/drowned-admiral.jpg)](docs/screenshots/drowned-admiral.jpg) |
+## Guardians and wardens
+
+Nine cloisters and six hidden vaults have their own wardens. In Limbo, the Ossuary King guards the Choir of Rain. Behind a breakable wall on the other side of the shaft, the Hollow Moon follows you with its eyes. Watch its hands rise, move out of the marked columns and be ready for shorter warnings when its crown breaks.
+
+| [![Ember strikes the Ossuary King in the Choir of Rain.](docs/screenshots/ossuary-king.jpg)](docs/screenshots/ossuary-king.jpg) | [![The crowned Hollow Moon raises both hands over Ember.](docs/screenshots/hollow-moon.jpg)](docs/screenshots/hollow-moon.jpg) |
 |:---:|:---:|
-| The Bellwarden · Limbo | The Drowned Admiral · Wrath |
+| The Ossuary King · Limbo | The Hollow Moon · Limbo |
+| [![The stone warden of the Amber Orrery towers over Ember.](docs/screenshots/amber-orrery.jpg)](docs/screenshots/amber-orrery.jpg) | [![Rook dodges the winged Sovereign above the ice.](docs/screenshots/cocytus.jpg)](docs/screenshots/cocytus.jpg) |
+| The Quarry Heart · Greed | Sovereign of Cocytus · Treachery |
 
 ## What the map leaves out
 
@@ -142,7 +152,7 @@ The Windows build needs Rust, the Visual Studio C++ build tools and WebView2. Th
 | `npm run verify` | Type checks, assets, recordings, tests, browser smoke test and web build |
 | `npm run desktop:test` | Desktop media and save tests |
 
-The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and all nine rescues. Its route timing excludes the separate story encounters, reading and menus.
+The [playtest report](CONTROLLER_PLAYTEST.md) covers both travellers, all 24 weapons, 77 save checks and all nine rescues in 2 hours 55 minutes 56 seconds of simulation. Its route timing excludes the separate story encounters, reading and menus.
 
 The [public build workflow](https://github.com/DocDamage/Go-to-Hell-GOD-Wont-Follow/actions/workflows/build.yml) checks source, content, tests, the web bundle and recorded gameplay. It runs on pushes to `main` and pull requests without private credentials.
 

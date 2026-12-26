@@ -1,3 +1,4 @@
+import { returnOf, gateGuard } from '../abyss/road/returns.ts'
 import { forceful } from '../content/feel.ts'
 import type { Move, WeaponId } from '../content/schema.ts'
 import type { Foe, Shot } from './types.ts'
@@ -556,8 +557,11 @@ export function hitFoe(
   if (f.summon) soul = o.soul
   if (o.reso && soul > 0) addSoul(S, round(soul * st.soul))
   if (dead) {
+    const guest = returnOf(S, f)
+    const road = R.af?.ab?.sin?.road
+    const guard = guest !== undefined && road?.spine ? gateGuard(road.live?.id, f.seq, guest) : undefined
     S.C.x?.slain?.(S, f)
-    emit(S, 'kill', f.kind, f.x, f.y, f.summon ? 0 : 1)
+    emit(S, 'kill', f.kind, f.x, f.y, f.summon ? 0 : 1, { guest, guard, face: f.face, floor: f.sy })
     const room = R.rooms[f.ord]
     if (room && !f.summon && f.tag !== 'road') room.spawn[f.seq] = 2
     R.foes = R.foes.filter((x) => x !== f)

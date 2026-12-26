@@ -24,13 +24,19 @@ interface Entry { tex: Tex | null; bytes: number; used: number; job: Promise<voi
 
 export type Quality = 'low' | 'medium' | 'high'
 const SHARED = ['objects', 'materials', 'particles', 'hud'] as const
+const pixelArt = (path: string) =>
+  path.startsWith('road/watch/') ||
+  path.startsWith('road/returns-') ||
+  path.startsWith('road/fall-') ||
+  path === 'road/moon.png' ||
+  path === 'road/ember.webp'
 export type SharedName = (typeof SHARED)[number]
 /**
  * Upload scale. Large cells that are always shown small are halved everywhere. Medium matches one texel to one pixel at
  * 1080p, which keeps two whole circles and their guardians inside 256 MiB.
  */
 function scaleOf(path: string, q: Quality, crisp: boolean): number {
-  if (path.startsWith('road/watch/') || path.startsWith('road/returns-') || path === 'road/ember.webp') return 1
+  if (pixelArt(path)) return 1
   if (crisp && path.startsWith('actors/')) return 1
   // The drawn effects are small already. Soft edges let them sit in the painted world.
   if (path.startsWith('pack/')) return 1
@@ -158,12 +164,7 @@ export class Assets {
         // Figures keep smaller copies at every quality, so fine lines stay calm in motion.
         const mips =
           path.startsWith('actors/') || (this.quality === 'high' && !path.includes('/sky') && !path.startsWith('pack/'))
-        me.tex = makeTex(
-          bmp,
-          mips,
-          full,
-          path.startsWith('road/watch/') || path.startsWith('road/returns-') || path === 'road/ember.webp',
-        )
+        me.tex = makeTex(bmp, mips, full, pixelArt(path))
         me.bytes = bmp.width * bmp.height * 4 * (mips ? 1.333 : 1)
         this.fresh.push(me.tex)
         this.missing.delete(path)

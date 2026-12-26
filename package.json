@@ -4,7 +4,7 @@
   "version": "1.4.0",
   "private": true,
   "type": "module",
-  "description": "Carry a letter through nine circles in a gothic vertical action RPG.",
+  "description": "Share a body with a demon and fight Heaven through nine circles of Hell.",
   "scripts": {
     "dev": "vite",
     "desktop:dev": "tauri dev",

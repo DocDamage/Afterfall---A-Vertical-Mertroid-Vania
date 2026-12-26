@@ -50,8 +50,10 @@ export const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b
 export const toward = (x: number, to: number, d: number) => (x < to ? Math.min(to, x + d) : Math.max(to, x - d))
 export const sign = (x: number): 1 | -1 => (x < 0 ? -1 : 1)
 
-export function emit(S: S, kind: EventKind, id = '', x = S.P.x, y = S.P.y, n = 0) {
-  S.ev.push({ runId: S.R.id, tick: S.R.tick, seq: S.R.seq++, kind, id, x, y, n })
+export function emit(S: S, kind: EventKind, id = '', x = S.P.x, y = S.P.y, n = 0, fallen?: S['ev'][number]['fallen']) {
+  const e: S['ev'][number] = { runId: S.R.id, tick: S.R.tick, seq: S.R.seq++, kind, id, x, y, n }
+  if (fallen) e.fallen = fallen
+  S.ev.push(e)
 }
 export const uid = (R: Run, p: string) => `${p}${++R.serial}`
 

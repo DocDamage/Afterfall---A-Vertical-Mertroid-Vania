@@ -3,6 +3,7 @@ import { memories as CIRCLES } from '../abyss/arena.ts'
 import type { View } from './scene.ts'
 import type { S, Sup } from '../sim/kit.ts'
 import { beat, ledges, flying, memoryIndex, type Arena } from '../abyss/arena.ts'
+import type { Boss } from '../sim/types.ts'
 import { bossPose } from './anim.ts'
 const oath = new URL('./gravity-art/oath.png', import.meta.url).href
 const mask = new URL('./gravity-art/fallen.png', import.meta.url).href
@@ -60,18 +61,7 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
     if ((a.c === 3 || a.c === 8) && a.breakAt === p.i && t < 80)
       art(v, 'claws', (p.x0 + p.x1) / 2, p.y - 0.43, p.x1 - p.x0, 1, { tint: 0xff5233, a: 0.4 + t / 145 })
   }
-  if (a.c === 0 && tex) {
-    for (let i = 12; i > 0; i--) {
-      const x = b.x + Math.sin((a.t - i * 10) / 45) * Math.min(4, i * 0.6),
-        h = b.y + i * 1.15
-      v.b.quad(tex, 0, tex.h / 2, tex.w / 2, tex.h / 2, x, h, 3.6, 3.2, { rot: Math.sin((a.t - i * 10) / 45) * 0.32 })
-    }
-    v.b.quad(tex, tex.w / 2, 0, tex.w / 2, tex.h / 2, b.x, b.y, 5, 5, {
-      flash: b.hurtT / 14,
-      flipX: b.face > 0,
-      rot: Math.sin(a.t / 45) * 0.15,
-    })
-  } else {
+  if (a.c !== 0 || !serpent(v, b, a.t)) {
     const pose = bossPose(b, S.R.act / 120)
     if (c === 5 || c === 7) v.rig(b.id, pose, -b.x, b.y - b.size / 2, -b.face, 1, { a: 0.66, tint })
     const feet = b.y - b.size / 2
@@ -110,4 +100,31 @@ export function arenaView(v: View, S: S, a: Arena, world: string) {
     v.kit('glow', a.aim, a.ay, 4, 4, { tint: 0xff4433, a: t < 80 ? 0.22 : 0.97, add: 1 })
     v.line(c === 7 ? -b.x : b.x, b.y, a.aim, a.ay, 0.045, 0xff944c, 0.55)
   }
+}
+
+// The arena is released on the killing blow. Retain the last coil through
+// the defeat so the serpent never changes back into the ferryman.
+export function serpent(v: View, b: Boss, tick: number, death = 0) {
+  const tex = v.assets.get(oath)
+  if (!tex) return false
+  const drop = v.o.calm ? 0 : death * death
+  const y = b.y - 1.42 * drop
+  const opacity = Math.min(1, (1 - death) * 3.5)
+  for (let i = 12; i > 0; i--) {
+    const phase = (tick - i * 10) / 45
+    const x = b.x + Math.sin(phase) * Math.min(4, i * 0.6) * (1 - drop)
+    const h = y + i * 1.15 * (1 - drop)
+    v.b.quad(tex, 0, tex.h / 2, tex.w / 2, tex.h / 2, x, h, 3.6, 3.2, {
+      rot: Math.sin(phase) * 0.32 + drop * i * 0.1,
+      a: opacity * (1 - drop),
+    })
+  }
+  v.b.quad(tex, tex.w / 2, 0, tex.w / 2, tex.h / 2, b.x, y, 5, 5, {
+    flash: v.o.calm ? 0 : b.hurtT / 14,
+    flipX: b.face > 0,
+    rot: Math.sin(tick / 45) * 0.15 + drop * b.face * 0.62,
+    a: opacity,
+    gray: death * 0.85,
+  })
+  return true
 }

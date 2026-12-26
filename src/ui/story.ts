@@ -1,3 +1,4 @@
+import { guardianFallTicks } from '../abyss/road/returns.ts'
 import type { App } from '../app/app.ts'
 import {
   canTalk,
@@ -54,6 +55,8 @@ export class CampaignStory {
   private lastPage = -1
   private cast?: HTMLCanvasElement
   private speaker = ''
+  private line = ''
+  private lineStart = 0
   private setting = 0
   private muster = false
   private time = 0
@@ -125,6 +128,8 @@ export class CampaignStory {
       build: () => {
         const current = lines[pos]!
         this.speaker = current[0]!
+        this.line = current.slice(2)
+        this.lineStart = this.time
         this.muster = id === 'muster' || (id === 'crypt' && pos < 7)
         this.cast = h('canvas', { width: 1320, height: 386 })
         return h(
@@ -252,7 +257,16 @@ export class CampaignStory {
     this.subtitle.hidden = true
     this.time += dt
     if (app.nav.top?.id === 'story' && this.cast && typeof CanvasRenderingContext2D !== 'undefined')
-      paintCast(this.cast, this.speaker, this.setting, this.time, app.settings.calm, this.muster)
+      paintCast(
+        this.cast,
+        this.speaker,
+        this.setting,
+        this.time,
+        app.settings.calm,
+        this.muster,
+        this.line,
+        this.time - this.lineStart,
+      )
     if (app.nav.top?.id === 'siege') this.battle?.frame(dt)
     if (
       app.phase !== 'playing' ||
@@ -265,6 +279,8 @@ export class CampaignStory {
       app.saving
     )
       return
+    // Keep the chapter overlay off the last guardian frames.
+    if (R.boss?.mode === 'dead' && R.boss.t < guardianFallTicks) return
     if (this.storyBeat()) {
       this.talking = undefined
       return

@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest'
-import { Siege, type Fight } from '../../src/abyss/road/siege.ts'
+import { delivery } from '../../src/ui/performance.ts'
+import { Siege, type Fight, fallTicks } from '../../src/abyss/road/siege.ts'
 import {
   chapters,
   conversations,
@@ -106,3 +107,31 @@ for (const kind of ['bridge', 'gun', 'bell'] as Fight[])
     expect(m.done).toBe(true)
     if (kind === 'bell') expect(m.floor).toBe(990)
   })
+
+it.each(['bridge', 'gun'] as const)('removes %s combatants from combat while the last death plays', (kind) => {
+  const m = new Siege(kind)
+  if (kind === 'bridge') m.swap()
+  m.x = 1420
+  for (const e of m.enemies) {
+    e.x = m.x + 30
+    e.hp = 1
+  }
+  const cast = m.enemies.map((e) => e.kind)
+  for (let i = 0; i < 6; i++) m.step(frameFrom(i, BIT.strike, i ? BIT.strike : 0))
+  expect(m.enemies).toHaveLength(0)
+  expect(m.fallen.map((e) => e.kind)).toEqual(cast)
+  for (let i = 1; i < fallTicks; i++) m.step(frameFrom(i + 6, 0, 0))
+  expect(m.done).toBe(false)
+  expect(m.fallen).toHaveLength(cast.length)
+  m.step(frameFrom(m.tick + 1, 0, 0))
+  expect(m.fallen).toHaveLength(0)
+  expect(m.done).toBe(kind === 'bridge')
+})
+it('articulates syllables, settles on punctuation and stops when the line ends', () => {
+  expect(delivery('Kit?', 0.12).lift).toBeLessThan(0)
+  expect(delivery('Kit. Here.', 0.41).open).toBeCloseTo(0)
+  expect(delivery('Kit. Here.', 0.74).open).toBeGreaterThan(0.4)
+  expect(delivery('Kit. Here.', 3)).toMatchObject({ open: 0, speaking: false })
+  const poses = Array.from({ length: 30 }, (_, i) => delivery('Then I’ll come and find you.', i / 30).open.toFixed(3))
+  expect(new Set(poses).size).toBeGreaterThan(20)
+})

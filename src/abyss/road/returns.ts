@@ -4,25 +4,28 @@ import type { Foe } from '../../sim/types.ts'
 
 // The muster left scattered patrols in the outer roads. Reuse the
 // encounter slot and reward key, including on existing saves.
+// Allow the whole 132-tick defeat clip and its final burst before showing dialogue.
+export const guardianFallTicks = 144
+export const MOON = 13
 export const wardens = [
-  ['The Ossuary King', 'sweep', 'crown', 6.5, 4.8],
-  ['Lady of the Veil', 'mirror', 'pillar', 6.8, 3.8],
-  ['The Famished', 'claw', 'sweep', 6.3, 4.2],
-  ['The Quarry Heart', 'pillar', 'quake', 6.8, 5.0],
-  ['Red Knuckles', 'quake', 'claw', 6.6, 4.8],
-  ['The Unburied', 'mirror', 'crown', 6.2, 4.2],
-  ['Ashhorn', 'claw', 'quake', 6.4, 4.2],
-  ['The False Angel', 'crown', 'mirror', 6.7, 4.1],
-  ['The Last Thaw', 'sweep', 'mirror', 6.9, 5.2],
-  ['The Eclipse', 'crown', 'sweep', 5.1, 5.1],
-  ['The Coroner', 'mirror', 'claw', 5.4, 3.9],
-  ['The Ferrier', 'sweep', 'claw', 4.3, 3.1],
-  ['The Tithe', 'quake', 'pillar', 4.2, 3.2],
-  ['The Hollow Moon', 'crown', 'pillar', 4.8, 4.3],
-  ['The Undertow', 'sweep', 'quake', 4.5, 2.7],
+  ['The Ossuary King', 'sweep', 'crown', 10.6, 6.6],
+  ['Lady of the Veil', 'mirror', 'pillar', 9, 5.1],
+  ['The Famished', 'claw', 'sweep', 10, 6.2],
+  ['The Quarry Heart', 'pillar', 'quake', 10.6, 6.6],
+  ['Red Knuckles', 'quake', 'claw', 10.3, 6.6],
+  ['The Unburied', 'mirror', 'crown', 10.15, 6.3],
+  ['Ashhorn', 'claw', 'quake', 10.4, 6.1],
+  ['The False Angel', 'crown', 'mirror', 9.6, 5.4],
+  ['The Last Thaw', 'sweep', 'mirror', 10.55, 6.7],
+  ['The Eclipse', 'crown', 'sweep', 9.8, 6.4],
+  ['The Coroner', 'mirror', 'claw', 9.9, 6.3],
+  ['The Ferrier', 'sweep', 'claw', 6.6, 3.8],
+  ['The Tithe', 'quake', 'pillar', 8.2, 5.8],
+  ['The Hollow Moon', 'crown', 'pillar', 11.2, 11.6],
+  ['The Undertow', 'sweep', 'quake', 7.6, 4.9],
 ] as const
 const crypts: Record<string, number> = {
-  'vault.2': 13,
+  'vault.2': MOON,
   'vault.3': 11,
   'vault.8': 14,
   'vault.11': 12,
@@ -55,6 +58,11 @@ export function returnOf(S: S, f: Foe) {
   if (f.tag !== 'road') return
   const road = S.R.af?.ab?.sin?.road
   if (road?.bounty !== undefined && road.live) return returned(road.live.id, f.seq)
+}
+export function gateGuard(room: string | undefined, slot: number, n: number) {
+  if (room?.startsWith('walk.') && room.endsWith('.2') && slot === 0)
+    return n === 29 ? 'head' : Number(room[5]) % 2 ? 'damned' : 'twisted'
+  return undefined
 }
 export const heightOf = (n: number) =>
   wardens[n]?.[3] ?? (n === 29 ? 2.05 : n === 20 || n === 26 ? 2.3 : n === 24 ? 3.25 : 2.85)

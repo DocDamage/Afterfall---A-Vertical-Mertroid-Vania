@@ -2,7 +2,8 @@ import { it, expect } from 'vitest'
 import { above, C } from '../../tools/road/pilot.ts'
 import { tempered } from '../../src/content/feel.ts'
 import { halls, cloisters, vaults } from '../../src/abyss/road/passages.ts'
-import { heightOf, pattern, returned, returnOf, wardens, wardenTick } from '../../src/abyss/road/returns.ts'
+import { nativeFall, fallFile, returnFilesFor } from '../../src/view/returns.ts'
+import { MOON, heightOf, pattern, returned, returnOf, wardens, wardenTick } from '../../src/abyss/road/returns.ts'
 import { visitor } from '../../src/abyss/road/visitors.ts'
 import { atlasSchema } from '../../src/abyss/road/state.ts'
 import { baseOf } from '../../src/abyss/road/engine.ts'
@@ -64,7 +65,10 @@ it.each(guardians)('plays both warden strikes and pays the original reward in $i
   defend(ctx(), contacts)
   expect(f.mode).toBe('stagger')
   expect(r.hp).toBe(hp)
-  hitFoe(ctx(), f, f.max * 2, { soul: 0, reso: false })
+  const killingBlow = ctx()
+  hitFoe(killingBlow, f, f.max * 2, { soul: 0, reso: false })
+  expect(r.foes).not.toContain(f)
+  expect(killingBlow.ev.find((e) => e.kind === 'kill')?.fallen).toMatchObject({ guest: who, face: f.face, floor: f.sy })
   for (let i = 0; i < 3; i++) tick()
   expect(r.af!.ab!.sin!.road!.live!.v[s.foes[0]!.opens!]).toBe(1)
 })
@@ -119,4 +123,18 @@ it('keeps paintings inside their bleed on reversals, including reduced motion', 
         expect(travel(x, rate, bleed, depthOf({ calm: true, parallax: 100 }))).toBe(0)
         expect(travel(x, rate, bleed, depthOf({ calm: false, parallax: 0 }))).toBe(0)
       }
+})
+
+it('loads the skull and timed death sheets only in their own rooms', () => {
+  expect(returned('vault.2', 0)).toBe(MOON)
+  expect(heightOf(MOON)).toBeGreaterThan(10)
+  expect(returnFilesFor('rd.vault.2')).toContain('road/moon.png')
+  expect(returnFilesFor('rd.cloister.0')).not.toContain('road/moon.png')
+  for (const i of [0, 1, 2, 3, 4, 7, 8]) {
+    const clip = nativeFall(i)!
+    expect(clip.delays.length).toBeGreaterThan(30)
+    expect(clip.delays.every((t) => t > 0)).toBe(true)
+    expect(returnFilesFor('rd.cloister.' + i)).toContain(fallFile(i))
+    expect(returnFilesFor('rd.vault.2')).not.toContain(fallFile(i))
+  }
 })

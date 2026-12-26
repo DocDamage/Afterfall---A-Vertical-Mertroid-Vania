@@ -1,7 +1,9 @@
+import { moon, MOON_ART } from './hollow-moon.ts'
 import { figure } from './watch.ts'
 import { art } from './illustrations.ts'
+import atlas from './falls.json'
 import frames from './returns.json'
-import { heightOf, pattern, wardens, returned } from '../abyss/road/returns.ts'
+import { MOON, gateGuard, heightOf, pattern, wardens, returned } from '../abyss/road/returns.ts'
 import type { View } from './scene.ts'
 import type { Foe } from '../sim/types.ts'
 import type { S } from '../sim/kit.ts'
@@ -22,6 +24,9 @@ export function returnFilesFor(side: string) {
   for (const slot of [0, 2]) {
     const n = returned(id, slot)
     if (n === undefined) continue
+    if (n === MOON) needed.add(MOON_ART)
+    const death = fallFile(n)
+    if (death) needed.add(death)
     for (const clip of cast[n]![3]) for (const frame of clip) needed.add(returnFiles[frame[0]]!)
   }
   if (id.startsWith('walk.')) needed.add(returnFiles[id.endsWith('.3') ? 5 : 4]!)
@@ -29,10 +34,16 @@ export function returnFilesFor(side: string) {
   pages.set(side, files)
   return files
 }
+export function nativeFall(n: number) {
+  return (atlas as Partial<Record<number, (typeof atlas)['0']>>)[n]
+}
+export function fallFile(n: number) {
+  return nativeFall(n) ? 'road/fall-' + n + '.webp' : undefined
+}
 const left = new Set([
   6, 25, 28, 29, 30, 31, 34, 36, 38, 39, 40, 41, 42, 43, 44, 45, 47, 48, 49, 50, 51, 52, 54, 55, 56, 57, 63, 64, 65,
 ])
-function sprite(
+export function sprite(
   v: View,
   tick: number,
   n: number,
@@ -43,6 +54,7 @@ function sprite(
   clip = 0,
   phase = -1,
   flash = 0,
+  a = 1,
 ) {
   const [ox, oy, high, clips] = cast[n]!
   const frames = clips[clip]?.length ? clips[clip]! : clips[0]!
@@ -64,8 +76,8 @@ function sprite(
   const tex = v.assets.get(returnFiles[page]!)
   if (!tex) return false
   // These pages contain both native facings. Mirror the ink with the actual cel.
-  if (!v.o.calm) inkEdges(v.b, tex, tick, sx, sy, w, t, tx, ty, unit, flipX ? -1 : 1, 1)
-  v.b.quad(tex, sx, sy, w, t, tx, ty, w * unit, t * unit, { flipX, flash })
+  if (!v.o.calm) inkEdges(v.b, tex, tick, sx, sy, w, t, tx, ty, unit, flipX ? -1 : 1, 1, a)
+  v.b.quad(tex, sx, sy, w, t, tx, ty, w * unit, t * unit, { flipX, flash, a })
   return true
 }
 
@@ -78,7 +90,10 @@ export function warden(v: View, tick: number, f: Foe, n: number, x: number) {
   const hurt = f.mode === 'stagger' || f.hurtT > 0
   const clip = telling || active ? (special ? 3 : 1) : hurt ? 2 : 0
   const flash = f.hurtT > 6 && !v.o.calm ? 0.42 : 0
-  const shown = sprite(v, tick, n, x, f.sy, f.face, h, clip, phase, flash)
+  const shown =
+    (n === MOON &&
+      moon(v, tick, x, f.sy, h, f.face, telling ? f.t / warn : 0, active ? f.t / live : 0, f.hp <= f.max / 2, flash)) ||
+    sprite(v, tick, n, x, f.sy, f.face, h, clip, phase, flash)
   if (telling || active)
     for (const b of boxes) {
       const cx = (b.x1 + b.x0) / 2,
@@ -113,8 +128,8 @@ export function sentry(v: View, S: S, f: Foe, n: number, x: number, y: number, w
   // The gaoler at the west cells uses the same hit boxes and tells as its patrol.
   const road = S.R.af?.ab?.sin?.road
   const room = road?.live?.id
-  if (road?.spine && room?.startsWith('walk.') && room.endsWith('.2') && f.seq === 0) {
-    const key = n === 29 ? 'head' : Number(room[5]) % 2 ? 'damned' : 'twisted'
+  const key = road?.spine ? gateGuard(room, f.seq, n) : undefined
+  if (key) {
     if (v.assets.get('road/watch/' + key + '.png')) {
       figure(
         v,

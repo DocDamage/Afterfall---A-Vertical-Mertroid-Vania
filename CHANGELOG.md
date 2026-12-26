@@ -6,8 +6,10 @@
 
 - The title screen, window, desktop packages and exports use the new name. Save locations are unchanged.
 - The nine circles now share one permanent campaign. Open both sides of each guardian gate, save at red arches and return to earlier districts with new movement abilities.
-- Switch between the Courier and Ember, master 24 weapons and decide what happens to nine dead letters. See the [campaign guide](OUTER_ROADS.md).
-- The [controller playtest](CONTROLLER_PLAYTEST.md) records the full route and revised guardian fights. The [trailer and screenshots](README.md) show the current game.
+- Switch between Rook and Ember, master 24 weapons and rescue soldiers and demons in every circle. See the [campaign guide](OUTER_ROADS.md).
+- The 15 wardens have grown. The Hollow Moon tracks the player with its eyes, raises its hands and sheds its crown at half health. Seven wardens now play their full defeat animations.
+- The Cathedral gun glows, tilts and recoils. The bridge waits for the last enemy’s defeat before advancing. Rook, Kit and Ember gesture in time with their lines.
+- The [controller playtest](CONTROLLER_PLAYTEST.md) records the full route and revised guardian fights. The [2:58 story trailer](docs/trailer/go-to-hell.mp4) and [new screenshots](docs/screenshots) show the current game.
 
 ### The long road
 

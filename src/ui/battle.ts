@@ -1,5 +1,7 @@
+import { perform, delivery } from './performance.ts'
+import { cathedralGun } from './cathedral.ts'
 import type { App } from '../app/app.ts'
-import { Siege, type Fight, spearCycle } from '../abyss/road/siege.ts'
+import { Siege, type Fight, fallTicks, spearCycle } from '../abyss/road/siege.ts'
 import { h, picture } from './dom.ts'
 import type { Screen } from './nav.ts'
 import { clips } from '../content/watch.ts'
@@ -115,6 +117,22 @@ function glow(c: Brush, x: number, y: number, r: number, color: string) {
   c.fillStyle = g
   c.fillRect(x - r, y - r, 2 * r, 2 * r)
 }
+export function actor(
+  c: Brush,
+  role: 'R' | 'E' | 'K',
+  x: number,
+  y: number,
+  size: number,
+  face: number,
+  t: number,
+  line: string,
+  age: number,
+  calm = false,
+) {
+  const src =
+    role === 'R' ? 'painted/actors/courier/page-0.webp' : role === 'K' ? 'road/watch/heavy.png' : 'road/ember.webp'
+  perform(c, role, asset(src), x, y, size, face, t, line, age, calm)
+}
 export function paintCast(
   canvas: HTMLCanvasElement,
   who: string,
@@ -122,6 +140,8 @@ export function paintCast(
   time: number,
   calm: boolean,
   muster: boolean,
+  line = '',
+  age = 0,
 ) {
   const c = canvas.getContext('2d')!,
     t = calm ? 0 : time
@@ -134,12 +154,12 @@ export function paintCast(
   c.ellipse(660, 349, 508, 23, 0, 0, Math.PI * 2)
   c.fill()
   c.globalAlpha = who === 'R' || who === '*' ? 1 : 0.66
-  hero(c, false, 350, 350, 244, 1, t)
+  actor(c, 'R', 350, 350, 244, 1, t, who === 'R' ? line : '', age, calm)
   c.globalAlpha = who === 'E' || who === '*' ? 1 : 0.66
-  if (!muster) hero(c, true, 968, 350, 233, -1, t)
+  if (!muster) actor(c, 'E', 968, 350, 233, -1, t, who === 'E' ? line : '', age, calm)
   c.globalAlpha = 1
-  if (muster) kit(c, 'heavy', 928, 350, 321, -1, t)
-  else if (who === 'O' || who === 'G') orra(c, 660, 269, 342, t)
+  if (muster) actor(c, 'K', 928, 350, 321, -1, t, who === 'K' ? line : '', age, calm)
+  else if (who === 'O' || who === 'G') orra(c, 660, 264 + 9 * Math.sin(t * 1.7), 342, t)
   else {
     const cast: Record<string, keyof typeof clips> = {
       K: 'kit',
@@ -156,7 +176,13 @@ export function paintCast(
       (['kit', 'blue', 'music', 'cook', 'thief', 'heavy', 'bishop', 'imp', 'eye', 'ferry', 'blue', 'camp'] as const)[
         page
       ]!
-    kit(c, prop, 660, 345, cast[who] ? 316 : prop === 'blue' ? 122 : 246, -1, t)
+    const phrase = delivery(calm ? '' : line, age)
+    const active = cast[who] && !calm
+    c.save()
+    c.translate(660, 345)
+    if (active) c.rotate(0.022 * Math.sin(t * 3) + phrase.lift * 0.034)
+    kit(c, prop, 0, 0, active ? 316 + phrase.stress * 6 : cast[who] ? 316 : prop === 'blue' ? 122 : 246, -1, t)
+    c.restore()
   }
 }
 export class Battle {
@@ -294,33 +320,10 @@ export class Battle {
         : 'In the crypt   /   ' + m.enemies.length + ' bound'
     } else if (m.kind === 'gun') {
       const escape = stage === 2 ? Math.min(1, m.charge / 47) : 0
-      kit(c, 'kit', 1340 + 95 * escape, 486 + escape * 230, 220, -1, t)
-      kit(c, 'imp', 1452 + 70 * escape, 485 + escape * 230, 150, -1, t)
-      c.save()
-      c.translate(1175, 521)
-      c.rotate(stage === 2 ? 0.52 : 0.14)
-      const iron = c.createLinearGradient(0, -70, 0, 64)
-      ;['#201828', '#91674f', '#42303c', '#261d2e', '#0c0a14'].forEach((tone, i) => iron.addColorStop(i / 4, tone))
-      c.fillStyle = iron
-      c.strokeStyle = '#b89056'
-      c.lineWidth = 6
-      c.fillRect(-490, -64, 710, 118)
-      c.strokeRect(-490, -64, 710, 118)
-      for (let x = -480; x < 214; x += 110) {
-        c.fillRect(x, -70, 16, 132)
-        c.strokeRect(x, -70, 16, 132)
-        for (let i = 0; i < 5; i++) {
-          c.fillStyle = '#dbbb85'
-          c.fillRect(x + 5, -48 + 21 * i, 6, 6)
-        }
-        c.fillStyle = iron
-      }
-      c.fillStyle = '#19141c'
-      c.beginPath()
-      c.ellipse(-490, -6, 23, 64, 0, 0, Math.PI * 2)
-      c.fill()
-      c.stroke()
-      c.restore()
+      cathedralGun(c, asset('road/cathedral-gun.png'), m, t, app.settings.calm)
+      const deckY = 405 + escape * 295
+      kit(c, 'kit', 1220 + 170 * escape, deckY, 228, -1, t)
+      kit(c, 'imp', 1322 + 142 * escape, deckY, 152, -1, t)
       for (const x of [480, 1260]) kit(c, 'mine', x, ground, 160, 1, t)
       if (stage === 2) glow(c, 751, 267, 520, '#ffe8a1d0')
       else {
@@ -383,16 +386,48 @@ export class Battle {
       }
       if (!m.ready) hero(c, !m.ember, m.x - m.face * 104, py + shift, 111, m.face, t)
     }
+    for (const e of m.fallen) {
+      const p = (m.tick - e.tick) / fallTicks
+      const flying = e.kind === 'burning' || e.kind === 'head'
+      const row = flying ? 1 : 3
+      const count = e.kind === 'burning' ? 7 : flying ? 6 : 8
+      const x = e.x - e.face * (app.settings.calm ? 0 : 19 * Math.sin(p * 2.9))
+      const foot = ground - e.y
+      c.save()
+      c.globalAlpha = 1 - p ** 3
+      cel(
+        c,
+        'road/watch/' + e.kind + '.png',
+        64 * Math.min(count - 1, Math.floor(p * count)),
+        row * 64,
+        64,
+        64,
+        x,
+        foot,
+        262,
+        e.face,
+        t,
+      )
+      glow(c, x, foot - 91, 45 + 100 * p, flying ? '#6dceff82' : '#ff824f73')
+      if (!app.settings.calm)
+        for (let j = 0; j < 16; j++) {
+          const a = j * 2.4,
+            r = (40 + 8 * (j % 9)) * p
+          c.fillStyle = j % 2 ? '#ffebac' : '#81ebfe'
+          c.fillRect(x + Math.cos(a) * r, foot - 88 + Math.sin(a) * r + 98 * p * p - 55 * p, 4, 7)
+        }
+      c.restore()
+    }
     for (const e of m.enemies) {
       if (e.wind < 52) {
         glow(c, e.x, ground - e.y - 76, 119, '#fa5f4da0')
-        text('!', e.x, ground - e.y - 170)
+        text('!', e.x, ground - e.y - 206)
       }
       c.globalAlpha = e.hurt ? 0.65 : 1
-      kit(c, e.kind, e.x, ground - e.y, 222, m.x < e.x ? -1 : 1, t, e.y ? 0 : e.wind < 50 ? 2 : 1)
+      kit(c, e.kind, e.x, ground - e.y, 262, m.x < e.x ? -1 : 1, t, e.y ? 0 : e.wind < 50 ? 2 : 1)
       c.globalAlpha = 1
       c.fillStyle = '#e77970'
-      c.fillRect(e.x - 34, ground - e.y - 149, e.hp * 22, 5)
+      c.fillRect(e.x - 34, ground - e.y - 181, e.hp * 22, 5)
     }
     for (const b of m.bolts) {
       glow(c, b.x, ground - b.y, 46, '#ff7211ff')

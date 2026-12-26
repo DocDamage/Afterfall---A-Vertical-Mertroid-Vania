@@ -1,7 +1,7 @@
 [package]
 name = "go-to-hell"
 version = "1.4.0"
-description = "Carry a letter through nine circles in a gothic vertical action RPG."
+description = "Share a body with a demon and fight Heaven through nine circles of Hell."
 edition = "2024"
 rust-version = "1.100"
 publish = false

@@ -1,9 +1,10 @@
+import { Falls, fragments } from './falls.ts'
 import { watchFiles } from './watch.ts'
 /* Painted cast */
 import { art, illustrations as paintings } from './illustrations.ts'
 import { part as paintedPart, strip as paintedStrip } from './road-works.ts'
 import { warden, wardens, sentry, returnFilesFor } from './returns.ts'
-import { returnOf } from '../abyss/road/returns.ts'
+import { guardianFallTicks, returnOf } from '../abyss/road/returns.ts'
 import { travel, depthOf } from './depth.ts'
 import * as THREE from 'three'
 import type { Content } from '../content/load.ts'
@@ -29,7 +30,7 @@ import { REAPER_ORD, refAt } from '../world/route.ts'
 import { isShaft } from '../abyss/state.ts'
 import { imitation } from '../abyss/sin.ts'
 import { Flood } from './flood.ts'
-import { arenaView, fallen } from './arena.ts'
+import { arenaView, fallen, serpent } from './arena.ts'
 import { accents, passage } from './gravity.ts'
 import { AbyssView } from './abyss/view.ts'
 import { cavern } from './road.ts'
@@ -71,7 +72,7 @@ export interface ViewOptions {
 /** World size of a full atlas cell. Chosen so painted feet and heads match the collision bodies. */
 const CELL: Record<string, number> = {
   courier: 2.06, broker: 2.4, forge: 2.5, gargoyle: 2.45, wisp: 1.7, sentinel: 2.95, leech: 1.7, imp: 1.95, acolyte: 1.85, duelist: 2.25,
-  valkyrie: 2.2, fly: 1.5, nadir: 10.1, limbo: 7.6, lust: 7.8, gluttony: 8.2, greed: 7.9, wrath: 8.1, heresy: 8.3, violence: 8.6, fraud: 8.5, treachery: 9.7, refraction: 8.2, tidal: 8.7, echo: 7.9, reaper: 8.5,
+  valkyrie: 2.2, fly: 1.5, nadir: 10.1, limbo: 7.6, lust: 7.8, gluttony: 8.2, greed: 7.9, wrath: 8.1, heresy: 8.3, violence: 8.6, fraud: 8.5, treachery: 11.45, refraction: 8.2, tidal: 8.7, echo: 7.9, reaper: 8.5,
 } // prettier-ignore
 const expeditionArt = ['road/mural.png', 'road/keepers.png', 'road/unwritten.png', EMBER, ...watchFiles]
 const expeditionFiles = (g: GameState) => [...expeditionArt, ...returnFilesFor(g.run?.af?.side ?? '')]
@@ -105,6 +106,8 @@ export class View {
   readonly canvas: HTMLCanvasElement
   readonly assets: Assets
   readonly fx = new Effects()
+  private falls = new Falls()
+  private coil?: { boss: Boss; tick: number }
   readonly debris = new Debris()
   /** Pictures of the expansion. It stays switched off until its catalog has loaded. */
   readonly after: AfterView
@@ -458,6 +461,7 @@ export class View {
           }
           break
         case 'kill':
+          if (R) this.falls.add(e, R)
           if (['sentinel', 'gargoyle', 'duelist'].includes(e.id))
             fx.spawn('shatter', e.x, e.y, { size: 4.6, life: 0.55, tint: 0xffdea8 })
           else if (['wisp', 'acolyte'].includes(e.id))
@@ -781,8 +785,10 @@ export class View {
     const chamber = sin?.road?.live?.id ?? ''
     const vista = /^(walk\.\d\.2|cloister\.\d|verse\.\d|redpost)$/.test(chamber)
     const wideRoom = sin?.road?.bounty !== undefined && cavern(S) > 38
-    const zoom =
-      !sin || this.o.calm
+    const moonRoom = chamber === 'vault.2'
+    const zoom = moonRoom
+      ? 0.76
+      : !sin || this.o.calm
         ? 1
         : sin.course
           ? 1
@@ -816,7 +822,7 @@ export class View {
         ? want
         : this.across + (want - this.across) * (1 - Math.exp(-dt * (cave ? 9 : 5)))
     const cx = this.across + (this.lens?.x ?? 0)
-    const cy = lerp(R.pcam, R.cam, alpha) + (this.lens?.y ?? 0)
+    const cy = lerp(R.pcam, R.cam, alpha) + (this.lens?.y ?? (moonRoom ? 2.4 : 0))
     this.x = cx
     this.y = cy
     const amp = (this.trauma * this.traumaMax * (this.o.shake / 40)) / 60
@@ -855,8 +861,11 @@ export class View {
     this.fill(cx - this.vw, cy - this.vh, cx + this.vw, cy + this.vh, 0x070c1c, shade + this.combatShade)
     this.abyss.lens(true)
     const seen = S.near.filter((n) => this.look(G, n.s.ord) === w || Math.abs(n.g.top - cy) < 30)
-    if (sin?.arena && R.boss) arenaView(this, S, sin.arena, w)
-    else {
+    if (this.coil && this.coil.boss !== R.boss) this.coil = undefined
+    if (sin?.arena && R.boss) {
+      if (sin.arena.c === 0) this.coil = { boss: R.boss, tick: sin.arena.t }
+      arenaView(this, S, sin.arena, w)
+    } else {
       for (const n of seen) this.structure(S, n.g, n.s.ord)
       for (const n of seen) this.after.dress(S, n.g, n.s.ord)
       for (const n of seen) this.dressing(S, n.g, n.s.ord)
@@ -868,6 +877,7 @@ export class View {
     if (!isShaft(R.ord)) this.pack.weather(S, playing ? dt : 0, false)
     if (playing) this.pack.feet(S, dt)
 
+    this.falls.draw(this, R, playing ? dt : 0)
     for (const f of R.foes) {
       if (f.tag === 'titan') continue
       this.foe(S, f, alpha)
@@ -1753,6 +1763,58 @@ export class View {
   private guardian(S: S, b: Boss, al: number) {
     const x = lerp(b.px, b.x, al)
     const y = lerp(b.py, b.y, al)
+    if (b.mode === 'dead' && b.ord <= 46 && S.R.af?.ab?.sin?.road?.spine) {
+      this.wading = null
+      const t = Math.min(1, b.t / guardianFallTicks),
+        floor = b.y - b.size / 2,
+        drop = this.o.calm ? 0 : t * t
+      if (t >= 1) return
+      const cy = floor + (FLOAT.has(b.id) ? b.size / 2 : 0) - drop * 1.42
+      const a = Math.min(1, (1 - t) * 3.5)
+      if (!this.coil || !serpent(this, b, this.coil.tick, t))
+        this.rig(b.id, bossPose(b, this.clock), x, cy, b.face, 1, {
+          a,
+          rot: drop * b.face * 0.44,
+          flash: this.o.calm ? 0 : Math.max(0, 1 - t * 6) * 0.42,
+          gray: t * 0.85,
+        })
+      const tone = b.id === 'treachery' ? 0xb7ebff : 0xffdb91
+      const k = Math.max(0, (t - 0.25) / 0.75)
+      if (!this.o.calm) {
+        for (let j = 0; j < 11; j++) {
+          const q = j * 2.4,
+            r = k * (4 + (j % 4))
+          this.line(
+            x + Math.cos(q) * r * 0.25,
+            y + Math.sin(q) * r * 0.25,
+            x + Math.cos(q) * r,
+            y + Math.sin(q) * r,
+            0.11 * (1 - k),
+            tone,
+            Math.sin(k * Math.PI) * 0.85,
+            0.72,
+          )
+        }
+      }
+      if (t > 0.28) fragments(this, x, y, 6.7, (t - 0.28) / 0.72, b.ord)
+      if (!this.o.calm && t > 0.45) {
+        const u = (t - 0.45) / 0.55
+        this.kit('glow', x, y, 12 * u, 16 * u, { tint: tone, add: 0.85, a: Math.sin(u * Math.PI) * 0.92 })
+        this.kit('ring', x, y, 13 * u, 9 * u, { tint: tone, add: 0.84, a: Math.sin(u * Math.PI) })
+        for (let j = 0; j < 28; j++) {
+          const theta = j * 2.4,
+            r = u * (3 + (j % 6))
+          const size = 0.19 + 0.09 * (j % 5)
+          this.kit('dot', x + Math.cos(theta) * r, y + Math.sin(theta) * r + 3 * u * u, size, size * 3, {
+            tint: tone,
+            add: 0.85,
+            rot: theta + u * 3,
+            a: 1 - u,
+          })
+        }
+      }
+      return
+    }
     if (this.after.boss(S, b, x, y)) return this.after.free.parts(S, b, x)
     const float = FLOAT.has(b.id)
     // Contact shadow. Only a real body casts one.
@@ -1973,7 +2035,11 @@ export class View {
     const pose = courierPose(R, this.C, R.over === 'dead' ? this.clock - this.deadAt : this.clock)
     const feet = y - P.g * 0.8
     const road = R.af?.ab?.sin?.road
-    if (road?.spine && road.beaten.includes(8)) {
+    if (
+      road?.spine &&
+      road.beaten.includes(8) &&
+      !(R.boss?.id === 'treachery' && R.boss.mode === 'dead' && R.boss.t < guardianFallTicks)
+    ) {
       // After the ice breaks the inactive traveller walks half a step behind.
       const bx = x - 1.32 * P.face,
         idle = P.sup !== null && Math.abs(P.vx) < 0.5

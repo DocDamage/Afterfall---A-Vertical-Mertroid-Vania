@@ -1,4 +1,4 @@
-import { returned, wardens } from './returns.ts'
+import { MOON, returned, wardens } from './returns.ts'
 import { BIT } from '../../input/frame.ts'
 import { hitFoe, strikeBox, threaten, type Contact } from '../../sim/combat.ts'
 import { spawnFoe } from '../../sim/foes.ts'
@@ -422,6 +422,7 @@ function guests(S: S, st: Stage, L: Live, by: number) {
     if (st.id === 'redpost') f.hp = f.max = 445
     if (st.id.startsWith('cloister.')) f.hp = f.max = 320 + st.c * 40
     if (st.kind === 'vault') f.hp = f.max = 270 + st.c * 25 - (f.kind === 'ub103' ? 82 : 0) + (f.max > 1000 ? 75 : 0)
+    if (guest === MOON && S.R.af?.ab?.sin?.road?.spine) f.hp = f.max = 2150
     // Keep the unique summon id but pay ordinary spoils. Training and giant encounters stay separate.
     if (S.C.feel?.impact && !S.R.af?.ab?.sin?.titan && st.kind !== 'trial' && st.kind !== 'school') f.summon = false
     f.x0 = Math.max(-st.half, p.x - p.w / 2)

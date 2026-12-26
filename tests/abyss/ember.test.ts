@@ -4,6 +4,8 @@ import { ember, emberFit } from '../../src/view/ember.ts'
 import type { Batch, Tex } from '../../src/view/batch.ts'
 import type { S } from '../../src/sim/kit.ts'
 import { COURIER_HEIGHT_M } from '../../src/view/anim.ts'
+import { MOON_ART } from '../../src/view/hollow-moon.ts'
+import { MOON } from '../../src/abyss/road/returns.ts'
 import { sentry, warden, witness } from '../../src/view/returns.ts'
 import type { View } from '../../src/view/scene.ts'
 import type { Foe } from '../../src/sim/types.ts'
@@ -67,7 +69,8 @@ it('prints the same two inks behind every pixel warden, guard and visitor withou
   function draw(n: number, face: number, calm: boolean, clock = 0) {
     const calls: Parameters<Batch['quad']>[] = []
     const v = {
-      assets: { get: () => tex },
+      // Exercise each packed cel, including the fallback while the skull layers load.
+      assets: { get: (key: string) => (key === MOON_ART ? null : tex) },
       b: { quad: (...args: Parameters<Batch['quad']>) => calls.push(args) },
       o: { calm },
       time: clock,
@@ -96,4 +99,32 @@ it('prints the same two inks behind every pixel warden, guard and visitor withou
       }
     }
   }
+})
+
+it('keeps the layered Hollow Moon facing forward while its eyes follow the traveller', () => {
+  function draw(face: number, tick: number, calm = false) {
+    const calls: Parameters<Batch['quad']>[] = []
+    const v = {
+      assets: { get: (file: string) => (file === MOON_ART ? {} : null) },
+      kit: () => {},
+      b: { quad: (...args: Parameters<Batch['quad']>) => calls.push(args) },
+      o: { calm },
+    } as unknown as View
+    const f = { face, mode: 'idle', sy: 3, x: 1, max: 100, hp: 100, seen: 0 } as Foe
+    expect(warden(v, tick, f, MOON, 1)).toBe(true)
+    return calls
+  }
+  const left = draw(-1, 85),
+    right = draw(1, 85)
+  const ink = left.filter((q) => q[9]?.tint)
+  expect(ink).toHaveLength(7)
+  expect(new Set(ink.map((q) => q[9]?.tint))).toEqual(new Set([0xff86a5, 0x80d9f6]))
+  const layer = (calls: typeof left, row: number) => calls.find((q) => q[2] === 96 * row && !q[9]?.tint)!
+  expect(layer(left, 0)).toEqual(layer(right, 0))
+  expect(layer(left, 0)[8]).toBeGreaterThan(11)
+  expect(left.filter((q) => q[2] === 13 * 96)).toHaveLength(2)
+  for (const i of [6, 7]) expect(layer(left, i)[5]).toBeLessThan(layer(right, i)[5])
+  expect(layer(left, 1)[6]).not.toEqual(layer(draw(-1, 108), 1)[6])
+  expect(draw(-1, 85, true)).toEqual(draw(-1, 108, true))
+  expect(draw(-1, 85, true).some((q) => q[9]?.tint)).toBe(false)
 })

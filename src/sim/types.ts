@@ -391,6 +391,8 @@ export type EventKind =
   | 'journal' | 'notice' | 'saveError' | 'kill' | 'super' | 'soul' | 'gate' | 'break' | 'step' | 'release' | 'interact'
   | 'shard' | 'lock' | 'shatter' | 'spawn' | 'intro' | 'hint' | 'crumble' | 'recover' | 'full' | 'af' // prettier-ignore
 export interface GameEvent {
+  /** Visual identity survives removal from the active enemy list. */
+  fallen?: { face: number; floor: number; guest?: number; guard?: 'head' | 'twisted' | 'damned' }
   runId: string
   tick: number
   seq: number

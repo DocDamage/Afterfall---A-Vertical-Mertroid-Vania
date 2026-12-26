@@ -9,6 +9,7 @@ type Enemy = {
   hurt: number
 }
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b))
+export const fallTicks = 96
 export const spearCycle = 210
 
 /** Short encounters at the three points where control of the body matters.
@@ -33,6 +34,8 @@ export class Siege {
   startX = 0
   target = 0
   enemies: Enemy[] = []
+  // A dying body no longer has collision, AI or a health bar.
+  fallen: { kind: Enemy['kind']; x: number; y: number; face: number; tick: number }[] = []
   bolts: { x: number; y: number; v: number }[] = []
   phase = 0
   effect = 0
@@ -142,6 +145,9 @@ export class Siege {
         e.wind = flying ? 215 : 152
       }
     }
+    this.fallen = this.fallen.filter((e) => this.tick - e.tick < fallTicks)
+    for (const e of this.enemies)
+      if (e.hp <= 0) this.fallen.push({ kind: e.kind, x: e.x, y: e.y, face: this.x < e.x ? -1 : 1, tick: this.tick })
     this.enemies = this.enemies.filter((e) => e.hp > 0)
     this.bolts = this.bolts.filter((b) => {
       b.x += b.v
@@ -153,7 +159,7 @@ export class Siege {
       return b.x > 0 && b.x < 1600
     })
     if (this.kind === 'bridge') {
-      if (!this.enemies.length && this.x > 1380) this.done = true
+      if (!this.enemies.length && !this.fallen.length && this.x > 1380) this.done = true
     } else if (this.stage === 2) {
       if (++this.charge > 120) this.done = true
     } else if (
